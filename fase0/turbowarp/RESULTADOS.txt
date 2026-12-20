@@ -1,0 +1,5 @@
+Tamaño de la extensión: 3.8 MB
+Bloques: ['cámara [ESTADO]', 'reconocer imagen de la cámara', 'clase reconocida', 'confianza de [CLASE] (%)', '¿es [CLASE]?', 'cuando se reconozca [CLASE]']
+Carga del modelo en Node (CPU, sin WebGL): 196 ms; 463 ms por imagen
+Imágenes: 21; misma clase en JS y Keras: 100%
+Diferencia máxima de probabilidad JS - Keras: 5.92e-07
