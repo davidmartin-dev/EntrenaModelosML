@@ -1,0 +1,8 @@
+Ejecución de prueba en el entorno de desarrollo (no es el servidor del colegio):
+Intel Xeon 2,1 GHz, 4 núcleos, 15,7 GB RAM, sin GPU
+
+embedding MobileNetV2 0.35 96 px: 7,0 ms/imagen
+embedding MobileNetV2 0.35 224 px: 9,3 ms/imagen
+capa final, 50 épocas: 3,0 s
+Recomendación: perfil medio, 2 trabajadores, 5 s por proyecto de 150 imágenes,
+1,3 minutos para 30 proyectos encolados.
