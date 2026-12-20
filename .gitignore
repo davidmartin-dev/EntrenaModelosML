@@ -1,0 +1,4 @@
+__pycache__/
+*.pyc
+fase0/audio_paridad/mel_constantes.*
+fase0/**/salida/

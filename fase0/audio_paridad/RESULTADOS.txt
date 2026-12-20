@@ -1,0 +1,8 @@
+señal       máx |C++ - Py|  máx |JS - Py|           rango Py
+silencio          7.50e-07       7.50e-07   -13.82 a -13.82
+tono_1khz         4.05e-04       3.41e-05   -13.82 a   8.15
+barrido           2.04e-03       2.22e-04   -13.81 a   8.58
+ruido             9.71e-07       9.68e-07    -0.26 a   6.11
+palmada           9.17e-07       9.17e-07   -13.82 a   7.41
+saturado          1.32e-04       3.22e-05    -7.27 a  10.00
+Diferencia máxima: 2.04e-03 (en escala logarítmica)
