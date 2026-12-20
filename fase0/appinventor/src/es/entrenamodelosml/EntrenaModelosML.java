@@ -5,6 +5,7 @@ import java.io.InputStream;
 
 import com.google.appinventor.components.annotations.DesignerComponent;
 import com.google.appinventor.components.annotations.DesignerProperty;
+import com.google.appinventor.components.annotations.PropertyCategory;
 import com.google.appinventor.components.annotations.SimpleEvent;
 import com.google.appinventor.components.annotations.SimpleFunction;
 import com.google.appinventor.components.annotations.SimpleObject;
@@ -35,13 +36,14 @@ public class EntrenaModelosML extends AndroidNonvisibleComponent {
   }
 
   @DesignerProperty(editorType = PropertyTypeConstants.PROPERTY_TYPE_ASSET, defaultValue = "")
-  @SimpleProperty(description = "Archivo del modelo descargado de EntrenaModelosML.")
+  @SimpleProperty(description = "Archivo del modelo descargado de EntrenaModelosML.",
+      category = PropertyCategory.BEHAVIOR)
   public void ArchivoModelo(String archivo) {
     archivoModelo = archivo;
     modelo = null;
   }
 
-  @SimpleProperty
+  @SimpleProperty(category = PropertyCategory.BEHAVIOR)
   public String ArchivoModelo() {
     return archivoModelo;
   }

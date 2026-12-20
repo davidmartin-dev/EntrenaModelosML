@@ -1,0 +1,35 @@
+Compilación de los sketches de la fase 0 (2026-12-20)
+
+Herramientas: arduino-cli 1.6.1, núcleo esp32:esp32 3.3.13 (Espressif), núcleo
+arduino:renesas_uno 1.6.0 (código de GitHub con arm-none-eabi-gcc 13.2 de Ubuntu,
+no el 7-2017q4 oficial), librería Chirale_TensorFlowLite 2.0.0.
+Modelo de imagen: MobileNetV2 0.35 96 px int8 (631 KB, 3 clases de flores).
+Modelo de texto: modelo_regresion_logistica.h (3 clases, 59 palabras).
+
+Placa (FQBN)                                   Sketch                      Flash            RAM estática
+arduino:renesas_uno:minima                     arduino_ejemplo (texto)     44,8 KB (17 %)   4,4 KB (13 %)
+arduino:renesas_uno:unor4wifi                  arduino_ejemplo (texto)     62,4 KB (23 %)   7,2 KB (22 %)
+esp32:esp32:esp32s3                            arduino_ejemplo (texto)     279,1 KB (21 %)  22,0 KB (6 %)
+esp32:esp32:XIAO_ESP32S3:PSRAM=opi             sketch_esp32s3_camara       1086 KB (32 %)   36,0 KB (10 %)
+esp32:esp32:XIAO_ESP32S3:PSRAM=opi             sketch_prueba_inferencia    1019 KB (30 %)   24,3 KB (7 %)
+esp32:esp32:esp32p4:PSRAM=enabled              sketch_prueba_inferencia    1108 KB (84 %)   24,7 KB (7 %)
+esp32p4 + FlashSize=16M, app3M_fat9M_16MB      sketch_prueba_inferencia    1108 KB (35 %)   24,7 KB (7 %)
+esp32:esp32:esp32p4                            sketch_esp32s3_camara       NO COMPILA: esp_camera.h no existe para P4
+
+Coste del clasificador de texto (frente a un sketch vacío con Serial):
+  UNO R4 Minima +5,2 KB flash, +0,2 KB RAM; UNO R4 WiFi +4,8 KB y +0,2 KB; ESP32-S3 +4,4 KB y +0,2 KB.
+
+Conclusiones:
+- El texto cabe con mucho margen en UNO R4; el porcentaje real lo fija el vocabulario.
+- La imagen (MobileNetV2 96 px) cabe en ESP32-S3 con 8 MB de flash; la arena (300-600 KB) va en PSRAM.
+- ESP32-P4: con la partición por defecto de 4 MB queda al 84 %. La plataforma debe exportar con
+  FlashSize=16M y PartitionScheme=app3M_fat9M_16MB (o mayor). La cámara del P4 es MIPI-CSI y
+  esp_camera no la admite: hace falta otro código de captura (componente esp_video / esp_cam_sensor),
+  pendiente para la fase de exportación. sketch_prueba_inferencia sirve para medir el P4 sin cámara.
+- Falta medir en placa real: tiempo por inferencia y arena usada (los imprime sketch_prueba_inferencia).
+
+Notas del entorno: la sesión no tenía acceso a downloads.arduino.cc ni espressif.github.io. Se usó el
+índice de Espressif desde raw.githubusercontent.com (rama gh-pages), las herramientas desde GitHub,
+el núcleo renesas desde github.com/arduino/ArduinoCore-renesas (con ArduinoCore-API y submódulos) y
+ctags compilado desde github.com/arduino/ctags. En un equipo normal basta con el gestor de placas y
+de librerías de Arduino IDE 2 o arduino-cli. Reproducir: ./compilar.sh RUTA/model_data.h
