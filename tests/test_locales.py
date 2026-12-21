@@ -52,3 +52,22 @@ def test_claves_dinamicas():
         assert f"origen_ejemplo.{origen}" in es
     for clave in ("usuario", "proyecto", "grupo"):
         assert f"panel.identidad_{clave}" in es
+
+
+def test_claves_dinamicas_fase3():
+    """Estados de trabajos y módulos, niveles, destinos y avisos de las acciones sobre trabajos."""
+    es = _cargar("es.json")
+    for estado in ("en_cola", "ejecutando", "pausando", "pausado", "cancelando", "terminado", "cancelado", "fallido"):
+        assert f"estado_trabajo.{estado}" in es
+    for estado in ("sin_probar", "probando", "correcto", "fallido"):
+        assert f"modulos.prueba_{estado}" in es
+    for nivel in ("principiante", "avanzado"):
+        assert f"nivel.{nivel}" in es
+    for destino in ("turbowarp", "appinventor", "esp32s3", "esp32p4", "unor4"):
+        assert f"destino.{destino}" in es
+    for accion, estado in (("pausar", "pausado"), ("pausar", "pausando"), ("reanudar", "en_cola"),
+                           ("cancelar", "cancelado"), ("cancelar", "cancelando")):
+        assert f"trabajo.aviso_{accion}_{estado}" in es
+    for paso in ("datos", "modelo", "pruebas", "descargas"):
+        assert f"proyecto.paso_{paso}" in es and f"proyecto.paso_{paso}_ayuda" in es
+    assert "error.faltan_datos" in es

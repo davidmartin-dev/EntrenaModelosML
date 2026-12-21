@@ -13,7 +13,7 @@ from fastapi.staticfiles import StaticFiles
 from . import __version__
 from .config import Config, cargar
 from .db import actualizar_esquema, crear_motor, fabrica_sesiones
-from .rutas import admin, alumnado, clases, grupos, panel, sesion
+from .rutas import admin, alumnado, clases, entrenamiento, grupos, panel, sesion
 
 RAIZ = Path(__file__).resolve().parent.parent
 METODOS_SEGUROS = {"GET", "HEAD", "OPTIONS"}
@@ -46,6 +46,11 @@ def crear_app(cfg: Config | None = None, migrar: bool = True) -> FastAPI:
     app.state.config = cfg
     app.state.motor = crear_motor(cfg.url_bd)
     app.state.fabrica = fabrica_sesiones(app.state.motor)
+    if migrar:
+        from .modulos import sincronizar
+        with app.state.fabrica() as s:
+            sincronizar(s, cfg.datos)
+            s.commit()
 
     @app.middleware("http")
     async def proteccion_csrf(request: Request, siguiente):
@@ -59,7 +64,8 @@ def crear_app(cfg: Config | None = None, migrar: bool = True) -> FastAPI:
         respuesta.headers.setdefault("Referrer-Policy", "same-origin")
         return respuesta
 
-    for r in (sesion.router, admin.router, grupos.router, alumnado.router, panel.router, clases.router):
+    for r in (sesion.router, admin.router, grupos.router, alumnado.router, panel.router, clases.router,
+              entrenamiento.router):
         app.include_router(r)
 
     # En la instalación clásica Apache sirve estas carpetas directamente;

@@ -1,0 +1,63 @@
+# Módulo de prueba de la fase 3: regresión logística (softmax) entrenada por épocas con numpy.
+# Sirve para comprobar la cola (progreso, pausa, reanudación y cancelación) y como ejemplo
+# para escribir módulos nuevos. Ver docs/modulos.md.
+id = "demo_lineal"
+api = 1
+version = "1.0.0"
+tipos = ["texto", "imagen", "audio"]
+nivel = "principiante"
+pausable = true
+destinos = []
+dependencias = ["numpy"]
+
+nombre = { es = "Clasificador lineal sencillo (módulo de prueba)", en = "Simple linear classifier (test module)" }
+descripcion = { es = "Aprende una puntuación por clase a partir de rasgos muy simples: palabras en los textos, colores y formas pequeñas en las imágenes y la energía de cada banda de frecuencia en los sonidos. Es rápido pero poco preciso: úsalo para probar la plataforma.", en = "Learns a score per class from very simple features: words in texts, small colours and shapes in images and the energy of each frequency band in sounds. Fast but not very accurate: use it to try the platform." }
+como_aprende = { es = "En cada época mira todos los ejemplos, calcula cuánto se equivoca y ajusta un poco los pesos de cada rasgo para equivocarse menos. Con más épocas aprende más, hasta que deja de mejorar.", en = "In each epoch it looks at every example, measures how wrong it is and nudges the weight of each feature to be less wrong. More epochs mean more learning, until it stops improving." }
+
+[coste]
+fijo = 1.0
+por_ejemplo = 0.004
+por_ejemplo_epoca = 0.00002
+parametro_epocas = "epocas"
+por_epoca_segun = { espera_ms = 0.001 }
+
+[[parametros]]
+nombre = "epocas"
+tipo = "entero"
+defecto = 40
+min = 1
+max = 1000
+etiqueta = { es = "Épocas", en = "Epochs" }
+ayuda = { es = "Cuántas veces repasa todos los ejemplos.", en = "How many times it goes through all the examples." }
+
+[[parametros]]
+nombre = "tasa"
+tipo = "real"
+defecto = 0.5
+min = 0.001
+max = 5.0
+avanzado = true
+etiqueta = { es = "Tasa de aprendizaje", en = "Learning rate" }
+ayuda = { es = "Tamaño de cada ajuste. Muy alta: salta sin aprender; muy baja: aprende despacio.", en = "Size of each adjustment. Too high: it jumps around; too low: it learns slowly." }
+
+[[parametros]]
+nombre = "validacion"
+tipo = "opcion"
+defecto = "20"
+avanzado = true
+etiqueta = { es = "Ejemplos reservados para validar", en = "Examples kept for validation" }
+opciones = [
+  { valor = "0", etiqueta = { es = "Ninguno", en = "None" } },
+  { valor = "20", etiqueta = { es = "20 %", en = "20%" } },
+  { valor = "30", etiqueta = { es = "30 %", en = "30%" } },
+]
+
+[[parametros]]
+nombre = "espera_ms"
+tipo = "entero"
+defecto = 0
+min = 0
+max = 5000
+avanzado = true
+etiqueta = { es = "Espera por época (ms)", en = "Delay per epoch (ms)" }
+ayuda = { es = "Ralentiza el entrenamiento para ver en clase cómo funciona la cola, la pausa y la cancelación.", en = "Slows training down to show the queue, pause and cancel in class." }

@@ -4,6 +4,7 @@ import { api } from "../api.js";
 import { t } from "../i18n.js";
 import { botonIcono, enlaceIcono } from "../iconos.js";
 import { instruccionesDocente } from "../instrucciones.js";
+import { seccionCola } from "../trabajos.js";
 import { avisoError, esc, fechaHora, html, resumenRecursos, tamano } from "../ui.js";
 
 const INTERVALO = 30_000;
@@ -73,8 +74,6 @@ function contenido(d) {
         ? `<table class="tabla compacta"><tbody>${d.identidades_con_fallos.map((f) =>
           `<tr><td>${esc(identidad(f.identidad))}</td><td class="num">${numero(f.fallos)}</td></tr>`).join("")}</tbody></table>`
         : `<p class="vacio">${esc(t("panel.sin_fallos"))}</p>`}</section>` : ""}
-    <section class="tarjeta lista-panel proximamente"><h2>${esc(t("panel.cola"))}</h2>
-      <p class="vacio">${esc(t("panel.cola_proximamente"))}</p></section>
   </div>`);
   return partes.join("");
 }
@@ -85,6 +84,7 @@ export async function vistaPanel() {
       <h1 data-i18n="panel.titulo"></h1>
       <span class="ayuda" id="panel-hora"></span>
     </div>
+    <div id="panel-cola"></div>
     <div id="panel-cuerpo"><p class="cargando" data-i18n="comun.cargando"></p></div>`);
   const cuerpo = v.querySelector("#panel-cuerpo");
   const hora = v.querySelector("#panel-hora");
@@ -104,7 +104,9 @@ export async function vistaPanel() {
     if (p) instruccionesDocente(p, pintar).catch(avisoError);
   });
 
-  await pintar().catch(avisoError);
+  // La cola se actualiza por su cuenta, más a menudo que el resto del panel.
+  const [cola] = await Promise.all([seccionCola(), pintar().catch(avisoError)]);
+  v.querySelector("#panel-cola").replaceWith(cola);
   const temporizador = setInterval(() => {
     if (!cuerpo.isConnected) return clearInterval(temporizador);
     if (document.hidden || document.getElementById("dialogo").open) return;

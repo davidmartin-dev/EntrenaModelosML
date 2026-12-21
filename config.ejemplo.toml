@@ -28,3 +28,10 @@ duracion_sesion_horas = 12
 # Intentos fallidos permitidos por nombre e IP en la ventana indicada.
 intentos_max = 5
 ventana_intentos_minutos = 10
+
+[cola]
+# Entrenamientos que se ejecutan a la vez. Cada uno usa un núcleo y hasta ~1 GB de memoria.
+# En un servidor de 8 hilos y 16 GB caben 4; deja al menos 2 hilos para la web.
+trabajadores = 2
+# Segundos que se espera a que un entrenamiento cancelado se detenga antes de forzarlo.
+espera_cancelacion = 5

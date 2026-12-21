@@ -13,7 +13,7 @@ CARPETA_MIGRACIONES = Path(__file__).parent / "migraciones"
 
 def crear_motor(url: str) -> Engine:
     if url.startswith("sqlite"):
-        motor = create_engine(url, connect_args={"check_same_thread": False})
+        motor = create_engine(url, connect_args={"check_same_thread": False, "timeout": 30})
 
         @event.listens_for(motor, "connect")
         def _pragmas(con, _):  # noqa: ANN001

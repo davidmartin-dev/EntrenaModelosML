@@ -1,0 +1,100 @@
+# Módulos de algoritmos
+
+Un módulo es una carpeta con dos archivos:
+
+```
+mi_algoritmo/
+├── manifest.toml   # qué es, para qué datos sirve, sus parámetros y cuánto tarda
+└── modulo.py       # clase Modulo que entrena y predice
+```
+
+- Los módulos **integrados** vienen con la plataforma en `entrenamodelosml/modulos/integrados/`. Se habilitan solos.
+- Los módulos **instalados** se copian en `<datos>/modulos/<id>/`. Aparecen en *Administración → Módulos de algoritmos* deshabilitados y sin probar. Hay que pulsar *Probar el módulo* (o ejecutar `entrenamodelosml probar-modulo <id>`) y, si pasa la prueba, habilitarlo. Un módulo instalado con el mismo `id` que uno integrado lo sustituye.
+- Al cambiar la `version` de un módulo hay que volver a probarlo.
+- `entrenamodelosml modulos` lista los módulos y el resultado de su prueba.
+
+El módulo de ejemplo es `demo_lineal`: una regresión logística escrita con numpy, que se puede pausar. Sirve de plantilla.
+
+## manifest.toml
+
+El formato es TOML (ver [ADR 0006](adr/0006-manifiesto-toml.md)). Los textos que ve el usuario son tablas de idiomas con al menos `es`.
+
+```toml
+id = "mi_algoritmo"            # igual que el nombre de la carpeta: minúsculas, cifras y _
+api = 1                        # versión de la interfaz de módulos (entrenamodelosml.modulos.api)
+version = "1.0.0"              # al cambiarla, el módulo se vuelve a probar
+tipos = ["imagen", "audio"]    # texto, imagen, audio
+nivel = "principiante"         # principiante | avanzado (orden en la lista del alumnado)
+pausable = true                # true si entrenar() atiende la orden de pausa
+destinos = ["turbowarp", "esp32s3"]   # turbowarp, appinventor, esp32s3, esp32p4, unor4 (exportación: fase 4)
+dependencias = ["numpy"]       # paquetes de Python que necesita (informativo)
+autor = "Nombre"               # opcional
+licencia = "MIT"               # opcional
+
+nombre = { es = "Nombre corto", en = "Short name" }
+descripcion = { es = "Para qué sirve, en una o dos frases.", en = "..." }
+como_aprende = { es = "Explicación para el alumnado (opcional).", en = "..." }
+
+# Fórmula de la duración estimada, en segundos, antes de calibrar:
+#   fijo + por_ejemplo·n + (por_ejemplo_epoca·n + por_epoca + Σ factor·parámetro)·épocas
+# n es el número de ejemplos y «épocas» el valor del parámetro indicado en parametro_epocas.
+[coste]
+fijo = 2.0
+por_ejemplo = 0.01
+por_ejemplo_epoca = 0.0005
+por_epoca = 0.0
+parametro_epocas = "epocas"
+por_epoca_segun = { espera_ms = 0.001 }
+
+# Parámetros: la web genera el formulario a partir de esta lista.
+[[parametros]]
+nombre = "epocas"              # minúsculas, cifras y _
+tipo = "entero"                # entero | real | opcion | booleano
+defecto = 20
+min = 1
+max = 500
+avanzado = false               # true: solo se ve con «Mostrar opciones avanzadas»
+etiqueta = { es = "Épocas", en = "Epochs" }
+ayuda = { es = "Cuántas veces repasa todos los ejemplos." }
+
+[[parametros]]
+nombre = "tamano"
+tipo = "opcion"
+defecto = "pequeno"
+opciones = [
+  { valor = "pequeno", etiqueta = { es = "Pequeño" } },
+  { valor = "grande", etiqueta = { es = "Grande" } },
+]
+etiqueta = { es = "Tamaño del modelo" }
+```
+
+Si el manifiesto tiene errores, el módulo aparece como *Prueba fallida* con la lista de problemas y no se puede habilitar.
+
+## modulo.py
+
+```python
+from entrenamodelosml.modulos.api import Algoritmo, Datos, Control, leer_imagen, metricas
+
+
+class Modulo(Algoritmo):
+    def entrenar(self, datos: Datos, parametros: dict, control: Control, salida, punto):
+        entreno, validacion = datos.dividir(0.2)        # índices estratificados por clase
+        for epoca in range(parametros["epocas"]):
+            ...                                         # aprender
+            orden = control.paso((epoca + 1) / parametros["epocas"], f"Época {epoca + 1}")
+            if orden == "pausar":
+                ...                                     # guardar el estado en la carpeta `punto`
+                return control.pausado()
+        ...                                             # guardar el modelo en la carpeta `salida`
+        return metricas(reales, predichas, datos.clases) # exactitud, por_clase y matriz
+
+    def predecir(self, carpeta, entradas):
+        return [[0.1, 0.9] for _ in entradas]           # probabilidades por clase
+```
+
+- `datos.ejemplos` es una lista de `(ruta, índice de clase)`. Las imágenes son JPEG de 512 px como máximo, los sonidos WAV mono de 16 kHz y 1 s, y los textos archivos UTF-8 con una frase. `leer_texto`, `leer_imagen` y `leer_audio` los abren.
+- `control.paso(progreso, mensaje)` guarda el progreso (de 0 a 1) y el mensaje que ve el alumnado. Devuelve `"seguir"` o `"pausar"` y lanza `Cancelado` si se ha pedido cancelar, así que el módulo no tiene que ocuparse de la cancelación. Conviene llamarlo al menos una vez por segundo: si un módulo no atiende la cancelación en `espera_cancelacion` segundos (5 por defecto), el proceso se mata.
+- **Pausa**: al reanudar se llama otra vez a `entrenar()` con la misma carpeta `punto`. Si hay un punto de control, el módulo sigue desde él. La lista de ejemplos es la misma que en el primer arranque, aunque el alumnado haya añadido o borrado ejemplos mientras tanto.
+- Lo que haya en `salida` al terminar se guarda como modelo en `proyectos/<id>/modelos/<id modelo>/` y cuenta en la cuota del proyecto. Las métricas devueltas se guardan en la ficha del modelo. Si se devuelve `"sin_validacion": True`, la ficha avisa de que la exactitud se midió con los mismos ejemplos del entrenamiento.
+- `ErrorModulo("mensaje")` muestra el mensaje al usuario tal cual. Cualquier otra excepción marca el trabajo como fallido con el nombre de la excepción.
+- **Prueba al instalar**: entrena con un conjunto sintético pequeño de cada tipo de `tipos` (`datos_de_prueba`) y comprueba que `entrenar()` devuelve métricas y que `predecir()` devuelve una probabilidad por clase.

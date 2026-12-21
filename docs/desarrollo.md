@@ -5,6 +5,8 @@
 | Carpeta | Contenido |
 | --- | --- |
 | `entrenamodelosml/` | Servidor Python (FastAPI): configuración, modelo de datos, seguridad y rutas de la API |
+| `entrenamodelosml/cola.py` | Cola de entrenamientos y trabajadores |
+| `entrenamodelosml/modulos/` | Cargador de módulos de algoritmos, su interfaz (`api.py`) y los módulos integrados (ver [modulos.md](modulos.md)) |
 | `entrenamodelosml/migraciones/` | Migraciones de la base de datos (Alembic), válidas para SQLite y MySQL/MariaDB |
 | `web/` | Interfaz: HTML, CSS y JavaScript nativo (módulos ES), sin frameworks ni compilación |
 | `locales/` | Diccionarios clave-valor de la interfaz y de los errores de la API (`es.json`, `en.json`...) |
@@ -21,6 +23,8 @@ cp config.ejemplo.toml config.toml     # y cambia `datos` y `cookie_segura = fal
 venv/bin/entrenamodelosml servir       # http://127.0.0.1:8000  (API documentada en /api/docs)
 ```
 
+`servir` arranca también los trabajadores de la cola (`[cola] trabajadores` en `config.toml`, 2 por defecto). En producción conviene ejecutarlos como servicio aparte: `entrenamodelosml servir --sin-trabajadores` para la web y `entrenamodelosml trabajador` para la cola. Así un reinicio de la web no corta los entrenamientos.
+
 La primera vez que se abre la web aparece el asistente para crear el administrador. También se puede crear desde la terminal con `entrenamodelosml crear-admin USUARIO`.
 
 ## Pruebas
@@ -30,7 +34,10 @@ venv/bin/pytest -q                                   # SQLite
 EMML_PRUEBAS_BD_URL="mysql+pymysql://u:c@localhost/emml_pruebas?charset=utf8mb4" venv/bin/pytest -q   # MySQL
 node tests/e2e/recorrido.mjs http://127.0.0.1:8000 capturas datos   # navegador, con base de datos vacía; «datos» es la carpeta de datos del servidor
 python tests/e2e/generar_muestras.py muestras && node tests/e2e/recorrido_fase2.mjs http://127.0.0.1:8000 capturas muestras   # editor de clases, con cámara y micrófono simulados
+node tests/e2e/recorrido_fase3.mjs http://127.0.0.1:8000 capturas   # entrenar, pausar, reanudar y cancelar desde la web (servidor con trabajadores)
 ```
+
+`tests/test_cola.py` incluye una prueba con trabajadores reales en procesos aparte (unos 5 s).
 
 ## Roles y acceso
 
@@ -57,7 +64,9 @@ Cada proyecto guarda sus archivos en `<datos>/proyectos/<id>/`:
 | `papelera/<id ejemplo>.<ext>` | Ejemplos con borrado lógico. No se usan para entrenar y se pueden restaurar |
 | `miniaturas/<id ejemplo>.jpg` | Miniaturas de 160 px de las imágenes |
 | `originales/` | Archivos sin normalizar, solo con `guardar_originales = true` |
-| `modelos/...` | Modelos entrenados y exportaciones (fases 3 y 4) |
+| `modelos/<id modelo>/` | Modelos entrenados (lo que guarda el módulo) y, en la fase 4, sus exportaciones |
+
+Mientras se entrena, el trabajo usa `<datos>/trabajos/<id trabajo>/` (lista de ejemplos, punto de control para la pausa y salida). Se borra al terminar o cancelar.
 
 El espacio ocupado de un proyecto es todo lo que hay en su carpeta. Al borrar un proyecto se borra su carpeta.
 El Markdown se convierte en el navegador con `web/js/markdown.js`, que escapa todo el HTML y solo admite enlaces `http(s)`, `mailto` y relativos.
@@ -74,11 +83,22 @@ La API está en `/api/proyectos/{id}/...` (ver `/api/docs`). La usan el alumnado
 - **.zip**: cada carpeta es una clase. Si todas cuelgan de una carpeta raíz común, esa carpeta se ignora. Se descartan las rutas con `..`, los archivos ocultos y `__MACOSX`. El .zip admite como máximo 10 000 archivos y 20 veces `max_archivo_mb` descomprimido. La exportación añade `proyecto.json` (formato 1) e `instrucciones.md`. El docente puede importar un .zip como proyecto nuevo en un grupo.
 - **Cámara y micrófono**: solo funcionan con HTTPS o en `localhost`. La cámara hace fotos sueltas o en ráfaga (4 por segundo mientras se mantiene pulsado el botón). El micrófono graba en el formato del navegador (webm u ogg con Opus) y el servidor trocea la grabación.
 
+## Cola de entrenamientos y registro de modelos (fase 3)
+
+Ver [ADR 0001](adr/0001-cola-de-trabajos-propia.md) y [modulos.md](modulos.md).
+
+- **Estados**: `en_cola → ejecutando → terminado | fallido`; `ejecutando → pausando → pausado → (reanudar) en_cola`; `ejecutando → cancelando → cancelado`. Un trabajo en cola se puede pausar (sale de la cola) o cancelar sin más.
+- **Para entrenar** hacen falta al menos dos clases con 2 ejemplos o más. Las clases con menos se ignoran. Un proyecto solo puede tener un trabajo activo.
+- **Estimación**: fórmula de coste del manifiesto × factor de calibración del módulo. `previsiones()` simula el reparto entre los trabajadores para dar a cada trabajo su puesto, su hora de inicio y su hora de fin. La web muestra segundos calculados en el servidor, así que el reloj del equipo del alumnado no influye.
+- **Proceso**: cada trabajo se ejecuta en un proceso hijo (`multiprocessing` con `spawn`). El módulo escribe el progreso como mucho cada medio segundo y el supervisor da un latido cada medio segundo.
+- **Registro de modelos**: al terminar se crea un modelo («Modelo N») con su ficha: algoritmo y versión, parámetros, clases con su número de ejemplos, métricas (exactitud, aciertos por clase y matriz de confusión), tamaño y duración. Se puede renombrar, añadir notas y borrar. Los modelos cuentan en la cuota del proyecto.
+- **API**: `GET /api/proyectos/{id}/algoritmos`, `POST …/estimar`, `POST …/entrenar`, `GET …/trabajos`, `GET|PATCH|DELETE …/modelos[/{id}]`, `GET /api/trabajos/{id}`, `POST /api/trabajos/{id}/pausar|reanudar|cancelar`, `GET /api/cola`, `GET|PATCH /api/admin/modulos[/{id}]` y `POST /api/admin/modulos/{id}/probar`. Los textos de los módulos llegan en el idioma pedido con `?idioma=`.
+
 ## Panel de seguimiento
 
 `GET /api/panel` devuelve un resumen según el rol. El docente ve sus grupos y proyectos; el administrador ve todo el centro, el disco del servidor y los accesos fallidos de las últimas 24 horas.
 El panel muestra: proyectos con alumnado conectado, actividad reciente, proyectos sin actividad en 14 días, proyectos que más ocupan y recursos totales. Se actualiza solo cada 30 segundos.
-La cola de entrenamientos se añadirá al panel en la fase 3.
+Arriba aparece la cola de entrenamientos (los de sus proyectos para el docente, todos para el administrador), con pausar, reanudar y cancelar. Se actualiza cada 3 segundos mientras hay trabajos activos.
 
 ## Traducciones
 

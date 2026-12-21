@@ -141,7 +141,12 @@ def borrar_clase(s: Session, cfg: Config, clase: Clase) -> int:
 # --- Ocupación y cuota -------------------------------------------------------------------
 
 def bytes_ocupados(s: Session, proyecto_id: int) -> int:
-    return s.scalar(select(func.coalesce(func.sum(Muestra.bytes), 0)).where(Muestra.proyecto_id == proyecto_id))
+    """Ejemplos (también los de la papelera) y modelos guardados."""
+    from .modelos import Modelo
+
+    ejemplos = s.scalar(select(func.coalesce(func.sum(Muestra.bytes), 0)).where(Muestra.proyecto_id == proyecto_id))
+    modelos = s.scalar(select(func.coalesce(func.sum(Modelo.bytes), 0)).where(Modelo.proyecto_id == proyecto_id))
+    return int(ejemplos) + int(modelos)
 
 
 def cuota_bytes(cfg: Config, p: Proyecto) -> int:

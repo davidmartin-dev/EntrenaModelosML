@@ -98,3 +98,23 @@ export function resumenRecursos(r) {
   if (!partes.length) partes.push(t("recursos.ninguno"));
   return `${partes.join(" · ")} · ${tamano(r.bytes)}`;
 }
+
+// Duración aproximada y legible: «unos 40 s», «unos 3 min», «1 h 20 min».
+export function duracion(segundos, { aproximada = true } = {}) {
+  const s = Math.max(0, Math.round(segundos));
+  let texto;
+  if (s < 60) texto = t("tiempo.segundos", { n: Math.max(1, s) });
+  else if (s < 3600) {
+    const m = Math.floor(s / 60), r = s % 60;
+    texto = aproximada || !r ? t("tiempo.minutos", { n: aproximada ? Math.round(s / 60) : m }) : t("tiempo.minutos_segundos", { m, s: r });
+  } else {
+    const h = Math.floor(s / 3600), m = Math.round((s % 3600) / 60);
+    texto = t("tiempo.horas_minutos", { h, m });
+  }
+  return aproximada ? t("tiempo.aproximado", { tiempo: texto }) : texto;
+}
+
+// Hora local (HH:MM) de una fecha ISO del servidor (UTC sin zona).
+export function hora(iso) {
+  return new Date(iso + "Z").toLocaleTimeString(document.documentElement.lang, { hour: "2-digit", minute: "2-digit" });
+}

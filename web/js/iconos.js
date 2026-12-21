@@ -29,6 +29,14 @@ const TRAZOS = {
   // Botón de encendido: activar o desactivar una cuenta
   activar: '<path d="M12 3v9"/><path d="M6.3 7a8 8 0 1 0 11.4 0"/>',
   desactivar: '<circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/>',
+  // Dos barras: pausar; triángulo: reanudar; cuadrado: cancelar (detener)
+  pausar: '<rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/>',
+  reanudar: '<path d="M7 4.5v15a1 1 0 0 0 1.5.9l12-7.5a1 1 0 0 0 0-1.8l-12-7.5A1 1 0 0 0 7 4.5z"/>',
+  detener: '<rect x="5" y="5" width="14" height="14" rx="2"/>',
+  // Matraz: probar un módulo
+  probar: '<path d="M9 3h6M10 3v6L4.5 18.5A1.7 1.7 0 0 0 6 21h12a1.7 1.7 0 0 0 1.5-2.5L14 9V3"/><path d="M7 15h10"/>',
+  // Ficha con gráfico de barras: ver la ficha de un modelo
+  ficha: '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M8 17v-4M12 17V8M16 17v-6"/>',
 };
 
 export function icono(nombre) {

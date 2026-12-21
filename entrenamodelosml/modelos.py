@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from datetime import datetime, timezone
 
-from sqlalchemy import Boolean, DateTime, Float, ForeignKey, Index, Integer, String, UniqueConstraint
+from sqlalchemy import JSON, BigInteger, Boolean, DateTime, Float, ForeignKey, Index, Integer, String, Text, UniqueConstraint
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
 
 ROLES = ("admin", "docente")
@@ -138,3 +138,91 @@ class Muestra(Base):
     en_papelera: Mapped[bool] = mapped_column(Boolean, default=False)
     papelera_desde: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
     creada: Mapped[datetime] = mapped_column(DateTime, default=ahora)
+
+
+# --- Fase 3: módulos, cola de trabajos y registro de modelos -------------------------------
+
+ESTADOS_ACTIVOS = ("en_cola", "ejecutando", "pausando", "pausado", "cancelando")
+ESTADOS_EN_MARCHA = ("ejecutando", "pausando", "cancelando")
+ESTADOS_FINALES = ("terminado", "cancelado", "fallido")
+
+
+class Modulo(Base):
+    """Módulo de algoritmo instalado. El código y el manifiesto están en su carpeta."""
+
+    __tablename__ = "modulos"
+
+    id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    version: Mapped[str] = mapped_column(String(32), default="")
+    ruta: Mapped[str] = mapped_column(String(500), default="")
+    integrado: Mapped[bool] = mapped_column(Boolean, default=False)
+    habilitado: Mapped[bool] = mapped_column(Boolean, default=False)
+    # sin_probar, probando, correcto, fallido
+    prueba: Mapped[str] = mapped_column(String(16), default="sin_probar")
+    prueba_mensaje: Mapped[str] = mapped_column(Text, default="")
+    probado: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    instalado: Mapped[datetime] = mapped_column(DateTime, default=ahora)
+
+
+class Trabajo(Base):
+    """Un trabajo de la cola: entrenar un modelo o probar un módulo."""
+
+    __tablename__ = "trabajos"
+    __table_args__ = (Index("ix_trabajos_estado", "estado", "prioridad", "creado"),)
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    tipo: Mapped[str] = mapped_column(String(16), default="entrenar")  # entrenar | probar_modulo
+    proyecto_id: Mapped[int | None] = mapped_column(ForeignKey("proyectos.id", ondelete="CASCADE"), nullable=True,
+                                                    index=True)
+    modulo_id: Mapped[str] = mapped_column(String(64))
+    parametros: Mapped[dict] = mapped_column(JSON, default=dict)
+    estado: Mapped[str] = mapped_column(String(16), default="en_cola")
+    prioridad: Mapped[int] = mapped_column(Integer, default=0)
+    num_ejemplos: Mapped[int] = mapped_column(Integer, default=0)
+    duracion_estimada: Mapped[float] = mapped_column(Float, default=1.0)
+    estimada_bruta: Mapped[float] = mapped_column(Float, default=1.0)
+    progreso: Mapped[float] = mapped_column(Float, default=0.0)
+    mensaje: Mapped[str] = mapped_column(Text, default="")
+    # Segundos de ejecución acumulados en tramos anteriores (antes de una pausa).
+    segundos_previos: Mapped[float] = mapped_column(Float, default=0.0)
+    con_pausas: Mapped[bool] = mapped_column(Boolean, default=False)
+    creado_por: Mapped[str] = mapped_column(String(80), default="")
+    creado: Mapped[datetime] = mapped_column(DateTime, default=ahora)
+    iniciado: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    tramo_iniciado: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    terminado: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    latido: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    trabajador: Mapped[str] = mapped_column(String(80), default="")
+    modelo_id: Mapped[int | None] = mapped_column(Integer, nullable=True)
+
+
+class Calibracion(Base):
+    """Factor que corrige la fórmula de coste de cada módulo con la duración real."""
+
+    __tablename__ = "calibracion"
+
+    modulo_id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    factor: Mapped[float] = mapped_column(Float, default=1.0)
+    muestras: Mapped[int] = mapped_column(Integer, default=0)
+
+
+class Modelo(Base):
+    """Modelo entrenado. Sus archivos están en proyectos/<id>/modelos/<id del modelo>/."""
+
+    __tablename__ = "modelos"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    proyecto_id: Mapped[int] = mapped_column(ForeignKey("proyectos.id", ondelete="CASCADE"), index=True)
+    trabajo_id: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    nombre: Mapped[str] = mapped_column(String(80))
+    modulo_id: Mapped[str] = mapped_column(String(64))
+    modulo_version: Mapped[str] = mapped_column(String(32), default="")
+    parametros: Mapped[dict] = mapped_column(JSON, default=dict)
+    clases: Mapped[list] = mapped_column(JSON, default=list)  # [{"nombre": ..., "ejemplos": n}]
+    metricas: Mapped[dict] = mapped_column(JSON, default=dict)
+    destinos: Mapped[list] = mapped_column(JSON, default=list)
+    bytes: Mapped[int] = mapped_column(BigInteger, default=0)
+    duracion: Mapped[float] = mapped_column(Float, default=0.0)
+    notas: Mapped[str] = mapped_column(Text, default="")
+    creado_por: Mapped[str] = mapped_column(String(80), default="")
+    creado: Mapped[datetime] = mapped_column(DateTime, default=ahora)

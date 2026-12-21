@@ -21,6 +21,10 @@ class Config:
     cuota_proyecto_mb: int = 500
     max_archivo_mb: int = 25
     guardar_originales: bool = False
+    # Procesos que entrenan a la vez. En el servidor de referencia (8 hilos, 16 GB) caben 4.
+    trabajadores: int = 2
+    # Segundos que se espera a que un trabajo atienda la cancelación antes de matarlo.
+    espera_cancelacion: float = 5.0
 
     @property
     def url_bd(self) -> str:
@@ -53,6 +57,9 @@ def cargar(ruta: str | os.PathLike | None = None) -> Config:
         c.cuota_proyecto_mb = int(d.get("cuota_proyecto_mb", c.cuota_proyecto_mb))
         c.max_archivo_mb = int(d.get("max_archivo_mb", c.max_archivo_mb))
         c.guardar_originales = bool(d.get("guardar_originales", c.guardar_originales))
+        q = datos.get("cola", {})
+        c.trabajadores = max(1, int(q.get("trabajadores", c.trabajadores)))
+        c.espera_cancelacion = float(q.get("espera_cancelacion", c.espera_cancelacion))
     # Las variables de entorno tienen prioridad (útil en Docker).
     c.bd_url = os.environ.get("ENTRENAMODELOSML_BD_URL", c.bd_url)
     if os.environ.get("ENTRENAMODELOSML_DATOS"):

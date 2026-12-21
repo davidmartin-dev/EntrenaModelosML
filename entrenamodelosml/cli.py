@@ -2,7 +2,10 @@
 
   bd-actualizar          aplica las migraciones pendientes
   crear-admin USUARIO    crea un administrador (pide la contraseña)
-  servir                 arranca el servidor web (desarrollo)
+  servir                 arranca el servidor web y, salvo --sin-trabajadores, los trabajadores
+  trabajador             arranca solo los trabajadores de la cola (servicio aparte)
+  modulos                lista los módulos de algoritmos y el resultado de su prueba
+  probar-modulo ID       prueba un módulo con datos sintéticos (lo habilita si la pasa)
 """
 
 from __future__ import annotations
@@ -30,6 +33,14 @@ def main(argv: list[str] | None = None) -> int:
     sv = sub.add_parser("servir")
     sv.add_argument("--host", default="127.0.0.1")
     sv.add_argument("--puerto", type=int, default=8000)
+    sv.add_argument("--sin-trabajadores", action="store_true",
+                    help="no arrancar trabajadores (se ejecutan como servicio aparte)")
+    sv.add_argument("--trabajadores", type=int, help="número de trabajadores (por defecto, el de config.toml)")
+    tr = sub.add_parser("trabajador")
+    tr.add_argument("--procesos", type=int, help="número de trabajadores (por defecto, el de config.toml)")
+    sub.add_parser("modulos")
+    pm = sub.add_parser("probar-modulo")
+    pm.add_argument("id")
     a = ap.parse_args(argv)
     cfg = cargar(a.config)
     cfg.datos.mkdir(parents=True, exist_ok=True)
@@ -54,8 +65,84 @@ def main(argv: list[str] | None = None) -> int:
         import uvicorn
 
         from .principal import crear_app
-        uvicorn.run(crear_app(cfg), host=a.host, port=a.puerto, proxy_headers=True)
+        app = crear_app(cfg)
+        procesos = parar = None
+        if not a.sin_trabajadores:
+            from .cola import lanzar_trabajadores
+            procesos, parar = lanzar_trabajadores(cfg, a.trabajadores or cfg.trabajadores)
+        try:
+            uvicorn.run(app, host=a.host, port=a.puerto, proxy_headers=True)
+        finally:
+            if procesos:
+                from .cola import parar_trabajadores
+                parar_trabajadores(procesos, parar)
+    elif a.orden == "trabajador":
+        return _trabajador(cfg, a.procesos or cfg.trabajadores)
+    elif a.orden == "modulos":
+        actualizar_esquema(cfg.url_bd)
+        from .modelos import Modulo
+        from .modulos import sincronizar
+        with fabrica_sesiones(crear_motor(cfg.url_bd))() as s:
+            sincronizar(s, cfg.datos)
+            s.commit()
+            for m in s.scalars(select(Modulo).order_by(Modulo.id)):
+                estado = "habilitado" if m.habilitado else "deshabilitado"
+                print(f"{m.id:24} {m.version:10} {estado:14} prueba: {m.prueba} {m.prueba_mensaje}")
+    elif a.orden == "probar-modulo":
+        return _probar_modulo(cfg, a.id)
     return 0
+
+
+def _trabajador(cfg, procesos: int) -> int:
+    import signal
+
+    from .cola import lanzar_trabajadores, parar_trabajadores
+    from .principal import configurar_registro
+    configurar_registro(cfg)
+    actualizar_esquema(cfg.url_bd)
+    hijos, parar = lanzar_trabajadores(cfg, procesos)
+    signal.signal(signal.SIGTERM, lambda *_: parar.set())
+    try:
+        while not parar.wait(1):
+            pass
+    except KeyboardInterrupt:
+        pass
+    parar_trabajadores(hijos, parar)
+    return 0
+
+
+def _probar_modulo(cfg, id_: str) -> int:
+    from .cola import ejecutar, encolar
+    from .modelos import Modulo
+    from .modulos import info_modulo, sincronizar, validar_parametros
+    actualizar_esquema(cfg.url_bd)
+    fabrica = fabrica_sesiones(crear_motor(cfg.url_bd))
+    with fabrica() as s:
+        sincronizar(s, cfg.datos)
+        try:
+            _, manifiesto = info_modulo(s, id_)
+        except KeyError:
+            print("Ese módulo no existe o su manifiesto no es válido.", file=sys.stderr)
+            return 1
+        t = encolar(s, None, id_, manifiesto, validar_parametros(manifiesto, {}), 24, "cli", tipo="probar_modulo")
+        t.prioridad = 10
+        s.commit()
+        id_trabajo = t.id
+        # Se ejecuta aquí mismo, sin esperar a los trabajadores.
+        from sqlalchemy import update
+        from .modelos import Trabajo, ahora
+        s.execute(update(Trabajo).where(Trabajo.id == id_trabajo).values(
+            estado="ejecutando", trabajador="cli", iniciado=ahora(), tramo_iniciado=ahora(), latido=ahora()))
+        s.commit()
+    ejecutar(cfg, id_trabajo)
+    with fabrica() as s:
+        m = s.get(Modulo, id_)
+        print(f"{m.id}: prueba {m.prueba}. {m.prueba_mensaje}")
+        if m.prueba == "correcto" and not m.habilitado:
+            m.habilitado = True
+            s.commit()
+            print("Módulo habilitado.")
+        return 0 if m.prueba == "correcto" else 1
 
 
 if __name__ == "__main__":

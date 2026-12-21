@@ -57,9 +57,12 @@ export async function mostrar() {
   if (!estado.servidor.instalado) vista = vistaInstalacion;
   else if (s.tipo === "usuario" && ruta === "#/admin" && s.usuario.rol === "admin") vista = vistaAdmin;
   else if (s.tipo === "usuario" && ruta === "#/panel") vista = vistaPanel;
-  else if (s.tipo === "usuario" && /^#\/proyecto\/\d+$/.test(ruta)) vista = () => vistaProyectoDocente(Number(ruta.split("/")[2]));
+  else if (s.tipo === "usuario" && /^#\/proyecto\/\d+(\/modelo)?$/.test(ruta)) {
+    const [, , id, seccion] = ruta.split("/");
+    vista = () => vistaProyectoDocente(Number(id), seccion ?? "datos");
+  }
   else if (s.tipo === "usuario") vista = vistaDocente;
-  else if (s.tipo === "proyecto") vista = vistaProyecto;
+  else if (s.tipo === "proyecto") vista = () => vistaProyecto(ruta === "#/proyecto/modelo" ? "modelo" : "datos");
   else if (ruta === "#/docentes") vista = vistaAccesoDocente;
   else vista = vistaInicio;
   menu();
