@@ -13,7 +13,7 @@ mi_algoritmo/
 - Al cambiar la `version` de un módulo hay que volver a probarlo.
 - `entrenamodelosml modulos` lista los módulos y el resultado de su prueba.
 
-El módulo de ejemplo es `demo_lineal`: una regresión logística escrita con numpy, que se puede pausar. Sirve de plantilla.
+El módulo de ejemplo es `demo_lineal`: una regresión logística escrita con numpy, que se puede pausar. Sirve de plantilla. Los diez algoritmos integrados (ver [algoritmos.md](algoritmos.md)) usan las piezas de `entrenamodelosml/modulos/comun/`, que también pueden usar los módulos instalados: caché de rasgos, aumentación, redes base y redes Keras con pausa.
 
 ## manifest.toml
 
@@ -27,7 +27,9 @@ tipos = ["imagen", "audio"]    # texto, imagen, audio
 nivel = "principiante"         # principiante | avanzado (orden en la lista del alumnado)
 pausable = true                # true si entrenar() atiende la orden de pausa
 destinos = ["turbowarp", "esp32s3"]   # turbowarp, appinventor, esp32s3, esp32p4, unor4 (exportación: fase 4)
-dependencias = ["numpy"]       # paquetes de Python que necesita (informativo)
+dependencias = ["numpy"]       # paquetes de Python (nombre de importación). Si falta alguno, el módulo queda deshabilitado
+orden = 1                      # posición en la lista del alumnado dentro de su nivel (por defecto 100)
+habilitar_al_instalar = true   # solo para integrados; false en el módulo de prueba
 autor = "Nombre"               # opcional
 licencia = "MIT"               # opcional
 
@@ -92,6 +94,7 @@ class Modulo(Algoritmo):
         return [[0.1, 0.9] for _ in entradas]           # probabilidades por clase
 ```
 
+- `datos.cache` es una carpeta del proyecto para guardar rasgos ya calculados (`comun.cache.rasgos` la gestiona).
 - `datos.ejemplos` es una lista de `(ruta, índice de clase)`. Las imágenes son JPEG de 512 px como máximo, los sonidos WAV mono de 16 kHz y 1 s, y los textos archivos UTF-8 con una frase. `leer_texto`, `leer_imagen` y `leer_audio` los abren.
 - `control.paso(progreso, mensaje)` guarda el progreso (de 0 a 1) y el mensaje que ve el alumnado. Devuelve `"seguir"` o `"pausar"` y lanza `Cancelado` si se ha pedido cancelar, así que el módulo no tiene que ocuparse de la cancelación. Conviene llamarlo al menos una vez por segundo: si un módulo no atiende la cancelación en `espera_cancelacion` segundos (5 por defecto), el proceso se mata.
 - **Pausa**: al reanudar se llama otra vez a `entrenar()` con la misma carpeta `punto`. Si hay un punto de control, el módulo sigue desde él. La lista de ejemplos es la misma que en el primer arranque, aunque el alumnado haya añadido o borrado ejemplos mientras tanto.

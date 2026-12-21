@@ -1,6 +1,6 @@
 # ADR 0002: Imagen y audio por transferencia de aprendizaje con embeddings en caché
 
-- Estado: propuesta (fase 0)
+- Estado: aceptada (propuesta en la fase 0, implementada en la fase 4)
 - Fecha: 2026-12-20
 
 ## Contexto

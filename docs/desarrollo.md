@@ -6,7 +6,9 @@
 | --- | --- |
 | `entrenamodelosml/` | Servidor Python (FastAPI): configuración, modelo de datos, seguridad y rutas de la API |
 | `entrenamodelosml/cola.py` | Cola de entrenamientos y trabajadores |
-| `entrenamodelosml/modulos/` | Cargador de módulos de algoritmos, su interfaz (`api.py`) y los módulos integrados (ver [modulos.md](modulos.md)) |
+| `entrenamodelosml/modulos/` | Cargador de módulos de algoritmos, su interfaz (`api.py`), piezas comunes (`comun/`) y los módulos integrados (ver [modulos.md](modulos.md) y [algoritmos.md](algoritmos.md)) |
+| `entrenamodelosml/pesos.py` | Redes preentrenadas (MobileNetV2, YAMNet): descarga y comprobación |
+| `ejemplos/` | Conjuntos de datos de ejemplo y medida de la exactitud de cada algoritmo |
 | `entrenamodelosml/migraciones/` | Migraciones de la base de datos (Alembic), válidas para SQLite y MySQL/MariaDB |
 | `web/` | Interfaz: HTML, CSS y JavaScript nativo (módulos ES), sin frameworks ni compilación |
 | `locales/` | Diccionarios clave-valor de la interfaz y de los errores de la API (`es.json`, `en.json`...) |
@@ -18,7 +20,8 @@
 
 ```bash
 python3 -m venv venv
-venv/bin/pip install -e ".[pruebas]"
+venv/bin/pip install -e ".[pruebas,redes]"   # «redes» (TensorFlow) es opcional: sin él solo hay módulos de scikit-learn
+venv/bin/entrenamodelosml descargar-pesos
 cp config.ejemplo.toml config.toml     # y cambia `datos` y `cookie_segura = false` para http://localhost
 venv/bin/entrenamodelosml servir       # http://127.0.0.1:8000  (API documentada en /api/docs)
 ```
@@ -35,9 +38,14 @@ EMML_PRUEBAS_BD_URL="mysql+pymysql://u:c@localhost/emml_pruebas?charset=utf8mb4"
 node tests/e2e/recorrido.mjs http://127.0.0.1:8000 capturas datos   # navegador, con base de datos vacía; «datos» es la carpeta de datos del servidor
 python tests/e2e/generar_muestras.py muestras && node tests/e2e/recorrido_fase2.mjs http://127.0.0.1:8000 capturas muestras   # editor de clases, con cámara y micrófono simulados
 node tests/e2e/recorrido_fase3.mjs http://127.0.0.1:8000 capturas   # entrenar, pausar, reanudar y cancelar desde la web (servidor con trabajadores)
+node tests/e2e/recorrido_fase4.mjs http://127.0.0.1:8000 capturas imagen_flores.zip   # algoritmos de imagen: MobileNet, vecinos y 96 px (necesita el extra «redes»)
 ```
 
-`tests/test_cola.py` incluye una prueba con trabajadores reales en procesos aparte (unos 5 s).
+`tests/test_cola.py` incluye una prueba con trabajadores reales en procesos aparte (unos 5 s). `tests/test_modulos.py` prueba los diez algoritmos (1 a 2 minutos con TensorFlow; sin él, las pruebas de redes se saltan).
+
+```bash
+python ejemplos/preparar.py /tmp/conjuntos && python ejemplos/evaluar.py /tmp/conjuntos   # exactitud de cada algoritmo → ejemplos/RESULTADOS.md
+```
 
 ## Roles y acceso
 

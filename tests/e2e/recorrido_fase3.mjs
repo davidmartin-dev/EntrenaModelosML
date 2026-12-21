@@ -35,6 +35,8 @@ const FRASES = {
 const prep = await navegador.newContext();
 await api(prep, "POST", "/api/instalacion/admin", { usuario: "admin", nombre: "Admin", clave: "clave-admin" });
 await api(prep, "POST", "/api/admin/docentes", { usuario: "ana", nombre: "Ana López", clave: "clave-ana" });
+// El módulo de prueba no se habilita al instalar (fase 4): lo habilita la administración.
+await api(prep, "PATCH", "/api/admin/modulos/demo_lineal", { habilitado: true });
 await api(prep, "DELETE", "/api/sesion");
 await api(prep, "POST", "/api/sesion/usuario", { usuario: "ana", clave: "clave-ana" });
 const g = await api(prep, "POST", "/api/grupos", { nombre: "1º ESO A" });
@@ -57,6 +59,7 @@ await f.getByRole("button", { name: "Entrar" }).click();
 await pagina.getByRole("heading", { name: "Clases" }).waitFor();
 await pagina.getByRole("link", { name: /2\. Generar modelo/ }).click();
 await pagina.getByRole("heading", { name: "Entrenar un modelo" }).waitFor();
+await pagina.getByRole("radio", { name: /Clasificador lineal sencillo/ }).check();
 await pagina.locator("#estimacion", { hasText: "Tardará" }).waitFor();
 comprobar(await pagina.locator(".chips-clases li").count() === 3, "el paso 2 muestra las tres clases y la estimación de tiempo");
 comprobar(await pagina.locator("#param-tasa").isHidden(), "las opciones avanzadas empiezan ocultas");
@@ -64,7 +67,7 @@ await foto("31-generar-modelo");
 
 // 2. Opciones avanzadas: más épocas y una espera por época para que dé tiempo a pausar.
 await pagina.getByLabel("Mostrar opciones avanzadas").check();
-await pagina.getByLabel("Épocas").fill("80");
+await pagina.locator("#param-epocas").fill("80");
 await pagina.getByLabel("Espera por época (ms)").fill("150");
 await pagina.locator("#estimacion", { hasText: /Tardará unos (1[0-9]|[2-9][0-9]) s/ }).waitFor();
 comprobar(true, "la estimación cambia con los parámetros (80 épocas × 150 ms)");

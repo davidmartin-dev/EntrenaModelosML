@@ -43,3 +43,15 @@ jobs:
       - run: pytest -q
         env:
           EMML_PRUEBAS_BD_URL: mysql+pymysql://emml:emml@127.0.0.1:3306/emml_pruebas?charset=utf8mb4
+
+  modulos:
+    # Los diez algoritmos con TensorFlow (las demás pruebas se ejecutan sin él).
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: sudo apt-get update -q && sudo apt-get install -y -q ffmpeg
+      - run: pip install -e ".[pruebas,redes]"
+      - run: pytest -q tests/test_modulos.py

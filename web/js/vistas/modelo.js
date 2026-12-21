@@ -103,6 +103,8 @@ async function verFicha(base, modelo, algoritmos, editable, alCambiar) {
         <dt>${esc(t("modelo.entrenamiento"))}</dt><dd>${esc(duracion(modelo.duracion, { aproximada: false }))}</dd>
         <dt>${esc(t("modelo.ejemplos"))}</dt><dd>${esc(t("modelo.ejemplos_clases", { n: numero(ejemplos), clases: clases.length }))}</dd>
         <dt>${esc(t("modelo.tamano"))}</dt><dd>${esc(tamano(modelo.bytes))}</dd>
+        ${m.exactitud_int8 != null ? `<dt>${esc(t("modelo.exactitud_int8"))}</dt><dd>${esc(porcentaje(m.exactitud_int8))}
+          ${m.tflite_kb ? `<span class="ayuda">(${esc(tamano(m.tflite_kb * 1024))})</span>` : ""}</dd>` : ""}
         <dt>${esc(t("modelo.destinos"))}</dt><dd>${esc(modelo.destinos.length ? modelo.destinos.map((d) => t("destino." + d)).join(", ") : t("modelo.sin_destinos"))}</dd>
       </dl>
     </div>
@@ -175,7 +177,9 @@ export async function vistaModelo(proyecto) {
           ${algoritmos.map((x) => `<label class="opcion-algoritmo${x.id === a.id ? " elegida" : ""}">
             <input type="radio" name="__algoritmo" value="${esc(x.id)}" ${x.id === a.id ? "checked" : ""}>
             <span><strong>${esc(x.nombre)}</strong> <span class="etiqueta etiqueta-nivel">${esc(t("nivel." + x.nivel))}</span>
-            <span class="ayuda">${esc(x.descripcion)}</span></span></label>`).join("")}
+            <span class="ayuda">${esc(x.descripcion)}</span>
+            ${x.como_aprende && x.id === a.id ? `<details class="como-aprende"><summary>${esc(t("modelo.como_aprende"))}</summary>
+              <p>${esc(x.como_aprende)}</p></details>` : ""}</span></label>`).join("")}
         </fieldset>
         ${hayAvanzadas ? `<label class="casilla"><input type="checkbox" id="c-avanzadas" ${estado.avanzadas ? "checked" : ""}>
           <span>${esc(t("modelo.mostrar_avanzadas"))}</span></label>` : ""}

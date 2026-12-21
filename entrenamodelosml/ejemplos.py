@@ -269,7 +269,7 @@ def importar_zip(s: Session, cfg: Config, p: Proyecto, contenido: bytes, clase_d
     saltar = 1 if len(raices) == 1 and all(len(m[0]) >= 3 for m in utiles) else 0
     for partes, datos, error in miembros:
         nombre = "/".join(partes)
-        if partes[-1] in ("proyecto.json", "instrucciones.md"):
+        if partes[-1] in ("proyecto.json", "instrucciones.md", "CREDITOS.txt"):
             continue
         if error:
             alta.resultado.rechazar(nombre, error)

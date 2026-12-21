@@ -354,3 +354,6 @@ h1 .boton-icono, h2 .boton-icono { margin-left: 0.25rem; }
 .formulario label.casilla { display: flex; font-weight: 400; }
 .opcion-algoritmo input[type=radio], .casilla input[type=checkbox] { width: auto; flex: none; margin: 0.3rem 0 0; accent-color: var(--primario); }
 .casilla input[type=checkbox] { margin: 0; }
+.como-aprende { margin-top: 0.35rem; font-size: 0.9rem; }
+.como-aprende summary { cursor: pointer; color: var(--primario-oscuro); }
+.como-aprende p { margin: 0.25rem 0 0; color: var(--texto-suave); }
