@@ -58,6 +58,20 @@ li.mejor .nombre { font-weight: 700; }
 .cifra { text-align: right; font-variant-numeric: tabular-nums; }
 .aviso { color: var(--peligro); }
 .suave { color: var(--suave); font-size: 0.9rem; }
+section.resumen { grid-column: 1 / -1; }
+h3 { margin: 1rem 0 0.5rem; font-size: 1rem; }
+dl.ficha { display: grid; grid-template-columns: max-content 1fr; gap: 0.3rem 1rem; margin: 0; }
+dl.ficha dt { font-weight: 600; }
+dl.ficha dd { margin: 0; }
+code { font-size: 0.85em; background: var(--fondo); border: 1px solid var(--borde); border-radius: 4px; padding: 0 0.3em; }
+table.clases { border-collapse: collapse; min-width: min(100%, 420px); font-variant-numeric: tabular-nums; }
+table.clases th, table.clases td { padding: 0.3rem 0.75rem; border-bottom: 1px solid var(--borde); }
+table.clases thead th { text-align: right; color: var(--suave); font-weight: 600; }
+table.clases thead th:first-child, table.clases tbody th, table.clases tfoot th { text-align: left; }
+table.clases tbody th { font-weight: 400; }
+table.clases td { text-align: right; }
+table.clases tfoot th, table.clases tfoot td { font-weight: 700; border-bottom: 0; }
+@media (max-width: 560px) { dl.ficha { grid-template-columns: 1fr; } dl.ficha dd { margin-bottom: 0.4rem; } }
 footer { text-align: center; color: var(--suave); font-size: 0.85rem; padding: 1rem; }
 </style>
 </head>
@@ -102,6 +116,10 @@ footer { text-align: center; color: var(--suave); font-size: 0.85rem; padding: 1
     <h2>{{resultado}}</h2>
     <p class="ganadora" id="ganadora">—</p>
     <ul class="barras" id="barras"></ul>
+  </section>
+
+  <section class="resumen" id="resumen">
+<!--__RESUMEN__-->
   </section>
 </main>
 <footer>{{pie}}</footer>

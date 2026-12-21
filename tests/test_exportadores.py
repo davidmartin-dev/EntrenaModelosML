@@ -183,6 +183,15 @@ def test_descargar_cada_destino(app, docente, texto, destino, tmp_path):
         sb3 = zipfile.ZipFile(io.BytesIO(z.read(raiz + f"{nombre}_ejemplo.sb3")))
         proyecto = json.loads(sb3.read("project.json"))
         assert proyecto["extensions"] == [f"emml{nombre.replace('_', '')}"]
+        bloques = proyecto["targets"][1]["blocks"]
+        repetir = next(b for b in bloques.values() if b["opcode"] == "control_repeat")
+        assert repetir["inputs"]["TIMES"][1][1] == "10"
+        girar = bloques[repetir["inputs"]["SUBSTACK"][1]]
+        assert girar["opcode"] == "motion_turnright" and girar["inputs"]["DEGREES"][1][1] == "36"
+        assert bloques[girar["next"]]["opcode"] == "control_wait"
+    if destino == "html":
+        pagina = z.read(raiz + f"{nombre}.html").decode() if (raiz + f"{nombre}.html") in z.namelist() else ""
+        assert '<section class="resumen"' in pagina and "<td>6</td>" in pagina and "Textos" in pagina
 
 
 def test_errores_al_descargar(app, nuevo_cliente, docente, texto):

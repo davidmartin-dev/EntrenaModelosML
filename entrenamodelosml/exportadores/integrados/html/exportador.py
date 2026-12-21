@@ -32,6 +32,7 @@ class Exportador(Base):
             "/*__TEXTOS__*/": _script(json.dumps(textos, ensure_ascii=False)),
             "/*__TIPO__*/": json.dumps(m["tipo"]),
             "__MODELO__": _script(modelo),
+            "<!--__RESUMEN__-->": e.resumen_html(),
         }
         # Primero los textos traducidos (escapados para HTML) y después el código.
         pagina = re.sub(r"\{\{([\w.]+)\}\}", lambda x: html.escape(t(x.group(1), **variables)), pagina)

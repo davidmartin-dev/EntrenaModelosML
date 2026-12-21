@@ -51,6 +51,10 @@ class Exportacion:
         """Resumen técnico del modelo en Markdown (para el LEEME.md), en el idioma de la descarga."""
         return resumen_tecnico(self)
 
+    def resumen_html(self) -> str:
+        """Resumen técnico del modelo como fragmento HTML, en el idioma de la descarga."""
+        return resumen_html(self)
+
     @property
     def nombre_archivo(self) -> str:
         """Nombre del proyecto apto para archivos e identificadores: «Mis Frutas» → «mis_frutas»."""
@@ -109,24 +113,24 @@ def _numero(n: float, idioma: str, decimales: int = 0) -> str:
     return s.replace(",", " ").replace(".", ",") if idioma.startswith("es") else s
 
 
-def resumen_tecnico(e: Exportacion) -> str:
-    """Ficha del modelo en Markdown, en el idioma de la descarga: tipo de datos, algoritmo,
-    preparación de la entrada, clases y ejemplos de cada una."""
+def datos_resumen(e: Exportacion) -> dict:
+    """Ficha del modelo, en el idioma de la descarga, lista para escribirla en Markdown o HTML:
+    tipo de datos, algoritmo, preparación de la entrada, clases y ejemplos de cada una."""
+    from datetime import date
+
     f, m, idioma = e.ficha or {}, e.modelo, e.idioma
 
     def t(clave, **v):
         return _texto_resumen(clave, idioma, **v)
 
-    lineas = [f"## {t('resumen.titulo')}", ""]
+    datos = []  # (etiqueta, valor, código o None)
     if f.get("proyecto"):
-        lineas.append(f"- **{t('resumen.proyecto')}**: {f['proyecto']}")
+        datos.append((t("resumen.proyecto"), f["proyecto"], None))
     if f.get("modelo"):
-        lineas.append(f"- **{t('resumen.modelo')}**: {f['modelo']}")
-    lineas.append(f"- **{t('resumen.tipo')}**: {t('resumen.tipo.' + m['tipo'])}")
-    algoritmo = f.get("algoritmo") or m.get("algoritmo", "")
-    if f.get("algoritmo_id"):
-        algoritmo += f" (`{f['algoritmo_id']}` {f.get('algoritmo_version', '')})".replace(" )", ")")
-    lineas.append(f"- **{t('resumen.algoritmo')}**: {algoritmo}")
+        datos.append((t("resumen.modelo"), f["modelo"], None))
+    datos.append((t("resumen.tipo"), t("resumen.tipo." + m["tipo"]), None))
+    codigo = (f["algoritmo_id"], f.get("algoritmo_version", "")) if f.get("algoritmo_id") else None
+    datos.append((t("resumen.algoritmo"), f.get("algoritmo") or m.get("algoritmo", ""), codigo))
     r = m["rasgos"]
     prep = {"bolsa": lambda: t("resumen.rasgos.bolsa", n=len(r.get("vocabulario", []))),
             "secuencia": lambda: t("resumen.rasgos.secuencia", n=r.get("largo"), v=len(r.get("vocabulario", {}))),
@@ -136,34 +140,75 @@ def resumen_tecnico(e: Exportacion) -> str:
             "mfcc": lambda: t("resumen.rasgos.mfcc", n=r.get("coeficientes", 0) * (2 + r.get("segmentos", 0))),
             "yamnet": lambda: t("resumen.rasgos.yamnet")}.get(r["tipo"])
     if prep:
-        lineas.append(f"- **{t('resumen.preparacion')}**: {prep()}")
+        datos.append((t("resumen.preparacion"), prep(), None))
     if f.get("creado"):
-        lineas.append(f"- **{t('resumen.entrenado')}**: {f['creado']}")
+        datos.append((t("resumen.entrenado"), f["creado"], None))
     if f.get("exactitud") is not None:
         clave = "resumen.exactitud_sin_validacion" if f.get("sin_validacion") else "resumen.exactitud"
-        lineas.append(f"- **{t(clave)}**: {_numero(f['exactitud'] * 100, idioma, 1)} %")
+        datos.append((t(clave), f"{_numero(f['exactitud'] * 100, idioma, 1)} %", None))
+
     fichas = {c["nombre"]: c for c in f.get("clases", [])}
     con_validacion = any(c.get("validacion") is not None for c in fichas.values())
     num = lambda n: "" if n is None else _numero(n, idioma)  # noqa: E731
-    lineas += ["", f"### {t('resumen.clases')}", ""]
+    columnas = [t("resumen.clase"), t("resumen.ejemplos")]
     if con_validacion:
-        lineas += [f"| {t('resumen.clase')} | {t('resumen.ejemplos')} | {t('resumen.para_aprender')} | "
-                   f"{t('resumen.para_validar')} |", "|---|---:|---:|---:|"]
-    else:
-        lineas += [f"| {t('resumen.clase')} | {t('resumen.ejemplos')} |", "|---|---:|"]
-    totales = [0, 0, 0]
+        columnas += [t("resumen.para_aprender"), t("resumen.para_validar")]
+    filas, totales = [], [0, 0, 0]
     for nombre in m["clases"]:
         c = fichas.get(nombre, {})
         n, v = c.get("ejemplos"), c.get("validacion")
         a = None if n is None else n - (v or 0)
         for i, x in enumerate((n, a, v)):
             totales[i] += x or 0
-        lineas.append(f"| {nombre} | {num(n)} | {num(a)} | {num(v)} |" if con_validacion else f"| {nombre} | {num(n)} |")
+        filas.append([nombre] + [num(x) for x in ((n, a, v) if con_validacion else (n,))])
+    total = None
     if any(c.get("ejemplos") is not None for c in fichas.values()):
-        tot = [f"**{_numero(x, idioma)}**" for x in totales]
-        lineas.append(f"| **{t('resumen.total')}** | " + " | ".join(tot if con_validacion else tot[:1]) + " |")
-    if con_validacion:
-        lineas += ["", t("resumen.nota_validacion")]
-    from datetime import date
-    lineas += ["", t("resumen.generado", fecha=date.today().isoformat())]
+        total = [t("resumen.total")] + [_numero(x, idioma) for x in totales[:len(columnas) - 1]]
+    return {"titulo": t("resumen.titulo"), "datos": datos, "titulo_clases": t("resumen.clases"),
+            "columnas": columnas, "filas": filas, "total": total,
+            "nota": t("resumen.nota_validacion") if con_validacion else None,
+            "generado": t("resumen.generado", fecha=date.today().isoformat())}
+
+
+def resumen_tecnico(e: Exportacion) -> str:
+    """Ficha del modelo en Markdown (para los LEEME.md)."""
+    d = datos_resumen(e)
+    lineas = [f"## {d['titulo']}", ""]
+    for etiqueta, valor, codigo in d["datos"]:
+        extra = f" (`{codigo[0]}` {codigo[1]})".replace(" )", ")") if codigo else ""
+        lineas.append(f"- **{etiqueta}**: {valor}{extra}")
+    lineas += ["", f"### {d['titulo_clases']}", "", "| " + " | ".join(d["columnas"]) + " |",
+               "|---|" + "---:|" * (len(d["columnas"]) - 1)]
+    lineas += ["| " + " | ".join(f) + " |" for f in d["filas"]]
+    if d["total"]:
+        lineas.append("| " + " | ".join(f"**{x}**" for x in d["total"]) + " |")
+    if d["nota"]:
+        lineas += ["", d["nota"]]
+    lineas += ["", d["generado"]]
     return "\n".join(lineas)
+
+
+def resumen_html(e: Exportacion) -> str:
+    """Ficha del modelo como fragmento HTML (para la página única)."""
+    from html import escape
+
+    d = datos_resumen(e)
+    partes = [f"<h2>{escape(d['titulo'])}</h2>", '<dl class="ficha">']
+    for etiqueta, valor, codigo in d["datos"]:
+        extra = f" (<code>{escape(codigo[0])}</code> {escape(codigo[1])})".replace(" )", ")") if codigo else ""
+        partes.append(f"<dt>{escape(etiqueta)}</dt><dd>{escape(str(valor))}{extra}</dd>")
+    partes += ["</dl>", f"<h3>{escape(d['titulo_clases'])}</h3>", '<table class="clases">', "<thead><tr>"]
+    partes += [f'<th scope="col">{escape(c)}</th>' for c in d["columnas"]]
+    partes.append("</tr></thead><tbody>")
+    for fila in d["filas"]:
+        partes.append(f'<tr><th scope="row">{escape(fila[0])}</th>'
+                      + "".join(f"<td>{escape(x)}</td>" for x in fila[1:]) + "</tr>")
+    partes.append("</tbody>")
+    if d["total"]:
+        partes.append(f'<tfoot><tr><th scope="row">{escape(d["total"][0])}</th>'
+                      + "".join(f"<td>{escape(x)}</td>" for x in d["total"][1:]) + "</tr></tfoot>")
+    partes.append("</table>")
+    if d["nota"]:
+        partes.append(f'<p class="suave">{escape(d["nota"])}</p>')
+    partes.append(f'<p class="suave">{escape(d["generado"])}</p>')
+    return "\n".join(partes)

@@ -38,6 +38,42 @@
     });
   }
 
+  // Imagen desde una dirección (data:image/... que dan otras extensiones, o una URL con CORS).
+  function imagenDeDireccion(url) {
+    return new Promise((resolver) => {
+      const img = new Image();
+      img.crossOrigin = "anonymous";
+      img.onload = () => { try { resolver(CapturaEMML.imagenDe(img)); } catch (e) { resolver(null); } };
+      img.onerror = () => resolver(null);
+      img.src = String(url);
+    });
+  }
+
+  // Lo que se ve en el escenario: fondo, objetos y la cámara si está encendida.
+  function imagenDelEscenario() {
+    const render = Scratch.vm.renderer;
+    if (!render) return Promise.resolve(null);
+    return new Promise((resolver) => {
+      render.requestSnapshot((url) => imagenDeDireccion(url).then(resolver));
+      Scratch.vm.runtime.requestRedraw && Scratch.vm.runtime.requestRedraw();
+    });
+  }
+
+  // Sonidos del objeto (grabados con el editor de sonidos de TurboWarp o subidos).
+  function buscarSonido(target, nombre) {
+    const sonidos = target.getSounds ? target.getSounds() : target.sprite.sounds;
+    const n = Number(nombre);
+    let s = sonidos.find((x) => x.name === String(nombre));
+    if (!s && Number.isInteger(n) && n >= 1 && n <= sonidos.length) s = sonidos[n - 1];
+    return s || null;
+  }
+
+  async function sonidoDelObjeto(target, nombre) {
+    const s = buscarSonido(target, nombre);
+    if (!s || !s.asset || !s.asset.data) return null;
+    return CapturaEMML.leerSonido(new Blob([s.asset.data]));
+  }
+
   async function abrirMicrofono() {
     if (!microfono) microfono = await CapturaEMML.Microfono.abrir();
     return microfono;
@@ -69,12 +105,17 @@
           { opcode: "camara", blockType: Scratch.BlockType.COMMAND, text: T.camara,
             arguments: { ESTADO: { type: Scratch.ArgumentType.STRING, menu: "estados", defaultValue: "on" } } },
           { opcode: "reconocerCamara", blockType: Scratch.BlockType.COMMAND, text: T.reconocer_camara },
-          { opcode: "reconocerDisfraz", blockType: Scratch.BlockType.COMMAND, text: T.reconocer_disfraz });
+          { opcode: "reconocerDisfraz", blockType: Scratch.BlockType.COMMAND, text: T.reconocer_disfraz },
+          { opcode: "reconocerEscenario", blockType: Scratch.BlockType.COMMAND, text: T.reconocer_escenario },
+          { opcode: "reconocerImagen", blockType: Scratch.BlockType.COMMAND, text: T.reconocer_imagen,
+            arguments: { IMAGEN: { type: Scratch.ArgumentType.STRING, defaultValue: "data:image/png;base64,..." } } });
       } else {
         bloques.push(
           { opcode: "escucharSegundo", blockType: Scratch.BlockType.COMMAND, text: T.escuchar_segundo },
           { opcode: "escucharSinParar", blockType: Scratch.BlockType.COMMAND, text: T.escuchar_sin_parar,
-            arguments: { ESTADO: { type: Scratch.ArgumentType.STRING, menu: "estados", defaultValue: "on" } } });
+            arguments: { ESTADO: { type: Scratch.ArgumentType.STRING, menu: "estados", defaultValue: "on" } } },
+          { opcode: "reconocerSonido", blockType: Scratch.BlockType.COMMAND, text: T.reconocer_sonido,
+            arguments: { SONIDO: { type: Scratch.ArgumentType.STRING, menu: "sonidos" } } });
       }
       bloques.push(
         "---",
@@ -92,9 +133,16 @@
         blocks: bloques,
         menus: {
           clases: { acceptReporters: true, items: clases.slice() },
+          sonidos: { acceptReporters: true, items: "menuSonidos" },
           estados: { acceptReporters: false, items: [{ text: T.encender, value: "on" }, { text: T.apagar, value: "off" }] },
         },
       };
+    }
+
+    menuSonidos() {
+      const objeto = Scratch.vm.editingTarget || Scratch.vm.runtime.getEditingTarget?.();
+      const sonidos = objeto ? (objeto.getSounds ? objeto.getSounds() : objeto.sprite.sounds) : [];
+      return sonidos.length ? sonidos.map((s) => s.name) : [""];
     }
 
     claseDeTexto({ TEXTO }) { return reconocer(String(TEXTO)).clase; }
@@ -117,6 +165,25 @@
       if (datos) reconocer(datos);
     }
 
+    async reconocerEscenario() {
+      const datos = await imagenDelEscenario();
+      if (datos) reconocer(datos);
+    }
+
+    async reconocerImagen({ IMAGEN }) {
+      const datos = await imagenDeDireccion(IMAGEN);
+      if (datos) reconocer(datos);
+    }
+
+    async reconocerSonido({ SONIDO }, util) {
+      try {
+        const datos = await sonidoDelObjeto(util.target, SONIDO);
+        if (datos) reconocer(datos);
+      } catch (e) {
+        console.warn("EntrenaModelosML:", e);
+      }
+    }
+
     async escucharSegundo() {
       const m = await abrirMicrofono();
       reconocer(await m.grabarSegundo());
@@ -137,6 +204,6 @@
   }
 
   const extension = new Extension();
-  extension._pruebas = { modelo, reconocer };   // para las pruebas automáticas
+  extension._pruebas = { modelo, reconocer, sonidoDelObjeto };   // para las pruebas automáticas
   Scratch.extensions.register(extension);
 })(Scratch);

@@ -19,7 +19,8 @@ del sketch, los textos de la página, etc. están en `locales/` de cada exportad
 Cada `LEEME.md` termina con un **resumen técnico** del modelo (`e.resumen()`, textos en
 `exportadores/locales/`): proyecto, tipo de datos, algoritmo y versión, preparación de la entrada,
 fecha, exactitud y, por clase, los ejemplos que había al entrenar, cuántos usó para aprender y
-cuántos apartó para validar. Los datos del registro llegan al exportador en `e.ficha`.
+cuántos apartó para validar. Los datos del registro llegan al exportador en `e.ficha`. La página
+HTML lo muestra en una sección propia (`e.resumen_html()`).
 
 ## Formato portable (versión 1)
 
@@ -136,6 +137,22 @@ Para que el servidor compile al descargar: instala arduino-cli, los núcleos `es
 `arduino:renesas_uno`, y la librería Chirale_TensorFlowLite, con el mismo usuario que ejecuta el
 servicio (o define `ARDUINO_DIRECTORIES_DATA`/`_USER` en su entorno), y pon la ruta en
 `[exportar] arduino_cli`. Una compilación con TensorFlow Lite tarda de 1 a 3 minutos.
+
+## TurboWarp
+
+La extensión se carga sin sandbox y lleva dentro el modelo, `motor.js` y `captura.js`.
+
+- Cámara: usa `runtime.ioDevices.video`, el mismo dispositivo que la extensión **Detección de vídeo**
+  de Scratch/TurboWarp, así que los bloques de ambas se combinan.
+- Micrófono: ninguna extensión de TurboWarp entrega el sonido en crudo (Detección de sonido solo
+  da el volumen), así que la extensión lo captura con `getUserMedia`.
+- Compatibles con lo que ya tiene TurboWarp: «reconocer el sonido (nombre) de este objeto» decodifica
+  un sonido del objeto (grabado con el editor de sonidos o subido); «reconocer la imagen del
+  escenario» usa `renderer.requestSnapshot`; «reconocer la imagen (dirección)» acepta los
+  `data:image/...` que devuelven otras extensiones.
+- El proyecto de ejemplo gira 10 × 36° con esperas de 0,1 s al reconocer la primera clase.
+
+Se probó en Chromium con `scratch-vm` y `scratch-render` reales (los de TurboWarp derivan de ellos).
 
 ## App Inventor
 

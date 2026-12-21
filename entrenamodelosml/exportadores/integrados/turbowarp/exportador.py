@@ -10,7 +10,8 @@ import zipfile
 from entrenamodelosml.exportadores.api import Base, identificador, motor
 
 TEXTOS_BLOQUES = ["sin_sandbox", "clase_de_texto", "reconocer_texto", "texto_defecto", "camara", "reconocer_camara",
-                  "reconocer_disfraz", "escuchar_segundo", "escuchar_sin_parar", "clase", "confianza", "es_clase",
+                  "reconocer_disfraz", "reconocer_escenario", "reconocer_imagen", "reconocer_sonido",
+                  "escuchar_segundo", "escuchar_sin_parar", "clase", "confianza", "es_clase",
                   "cuando_clase", "encender", "apagar"]
 
 
@@ -100,6 +101,10 @@ class _Bloques:
     def texto(self, padre: str, entrada: str, valor) -> None:
         self.bloques[padre]["inputs"][entrada] = [1, [10, str(valor)]]
 
+    def numero(self, padre: str, entrada: str, valor, tipo: int = 4) -> None:
+        """Entrada numérica (4 = número, 5 = positivo, 6 = entero positivo, 8 = ángulo)."""
+        self.bloques[padre]["inputs"][entrada] = [1, [tipo, str(valor)]]
+
     def menu(self, padre: str, entrada: str, menu: str, valor: str) -> None:
         sombra = self.nuevo(f"{self.ext}_menu_{menu}", fields={menu: [valor, None]}, shadow=True, parent=padre)
         self.bloques[padre]["inputs"][entrada] = [1, sombra]
@@ -138,9 +143,15 @@ def _guion_evento(b: _Bloques, clase: str) -> None:
     e = b.ext
     cuando = b.nuevo(f"{e}_cuandoClase", top=(420, 40))
     b.menu(cuando, "CLASE", "clases", clase)
+    # Una vuelta completa poco a poco (10 × 36°), para que se vea girar.
+    repetir = b.nuevo("control_repeat")
+    b.numero(repetir, "TIMES", 10, 6)
     girar = b.nuevo("motion_turnright")
-    b.texto(girar, "DEGREES", 360)
-    b.pila([cuando, girar])
+    b.numero(girar, "DEGREES", 36)
+    esperar = b.nuevo("control_wait")
+    b.numero(esperar, "DURATION", 0.1, 5)
+    b.dentro(repetir, "SUBSTACK", [girar, esperar])
+    b.pila([cuando, repetir])
 
 
 def proyecto_ejemplo(m: dict, ext_id: str, codigo: str, t) -> bytes:
