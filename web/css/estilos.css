@@ -260,3 +260,17 @@ h1 .etiqueta { font-size: 0.85rem; vertical-align: middle; }
 .tiempo { font-size: 1.6rem; font-variant-numeric: tabular-nums; margin: 0; }
 .controles-captura .contador-captura { min-height: 1.5em; }
 .tira { min-height: 92px; align-content: flex-start; }
+
+/* Botones de acción con icono (el texto va en el título emergente) */
+.boton-icono {
+  display: inline-flex; align-items: center; justify-content: center; width: 2rem; height: 2rem; padding: 0;
+  border: 1px solid transparent; border-radius: 8px; background: transparent; color: var(--primario);
+  vertical-align: middle; cursor: pointer; text-decoration: none;
+}
+.boton-icono:hover:not(:disabled) { background: var(--primario-claro); border-color: var(--primario); color: var(--primario-oscuro); }
+button.boton-icono.peligro, .boton-icono.peligro { color: var(--peligro); background: transparent; border-color: transparent; }
+button.boton-icono.peligro:hover:not(:disabled) { background: color-mix(in srgb, var(--peligro) 12%, transparent); border-color: var(--peligro); color: var(--peligro); }
+.boton-icono:disabled { opacity: 0.35; cursor: default; }
+.boton-icono svg { pointer-events: none; }
+.acciones .boton-icono + .boton-icono { margin-left: 0.1rem; }
+h1 .boton-icono, h2 .boton-icono { margin-left: 0.25rem; }

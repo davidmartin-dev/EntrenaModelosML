@@ -108,3 +108,15 @@ def test_cambio_de_clave_propia(docente, nuevo_cliente):
 def test_cerrar_sesion(docente):
     assert docente.delete("/api/sesion").status_code == 204
     assert docente.get("/api/sesion").json() == {"tipo": None}
+
+
+def test_docente_renombra_proyecto(docente, nuevo_cliente):
+    g = docente.post("/api/grupos", json={"nombre": "G"}).json()
+    p = docente.post(f"/api/grupos/{g['id']}/proyectos", json={"nombre": "Viejo", "clave": "1234", "tipo": "texto"}).json()
+    docente.post(f"/api/grupos/{g['id']}/proyectos", json={"nombre": "Otro", "clave": "1234", "tipo": "texto"})
+    assert docente.patch(f"/api/proyectos/{p['id']}", json={"nombre": "otro"}).status_code == 409
+    r = docente.patch(f"/api/proyectos/{p['id']}", json={"nombre": "Nuevo  nombre"})
+    assert r.status_code == 200 and r.json()["nombre"] == "Nuevo nombre"
+    alumno = nuevo_cliente()
+    assert alumno.post("/api/sesion/proyecto", json={"nombre": "viejo", "clave": "1234"}).status_code == 401
+    assert alumno.post("/api/sesion/proyecto", json={"nombre": "nuevo nombre", "clave": "1234"}).status_code == 200

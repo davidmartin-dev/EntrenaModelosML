@@ -54,6 +54,7 @@ const crearClase = async (nombre) => {
   await pagina.locator("#nueva-clase").fill(nombre);
   await pagina.locator("#f-clase").getByRole("button", { name: "Añadir" }).click();
   await pagina.getByRole("heading", { level: 2, name: new RegExp(`^${nombre}`) }).waitFor();
+  await pagina.locator(".aviso", { hasText: `Clase «${nombre}» creada.` }).waitFor();
 };
 const claseEnLista = (nombre) => pagina.locator(".lista-clases li", { hasText: nombre });
 const cuenta = async (nombre) => Number((await claseEnLista(nombre).locator(".contador").textContent()).trim());
@@ -112,20 +113,24 @@ await pagina.getByRole("button", { name: "Papelera (2)" }).click();
 await pagina.getByRole("button", { name: "Seleccionar todos" }).click();
 await pagina.getByRole("button", { name: "Restaurar" }).click();
 await pagina.getByRole("button", { name: "Papelera (0)" }).waitFor();
+await pagina.locator(".aviso", { hasText: "2 ejemplos restaurados." }).waitFor();
 comprobar(await cuenta("fresa") === 8, "restaura desde la papelera");
 
 // 4. Renombrar, reordenar y borrar una clase.
 await claseEnLista("limon").locator("button").first().click();
-await pagina.getByRole("button", { name: "Renombrar" }).click();
+await pagina.getByRole("button", { name: "Cambiar el nombre de la clase" }).click();
 await pagina.locator("#dialogo input[name=nombre]").fill("limón");
 await pagina.locator("#dialogo").getByRole("button", { name: "Aceptar" }).click();
 await claseEnLista("limón").waitFor();
+await pagina.locator(".aviso", { hasText: "La clase «limon» ahora se llama «limón»." }).waitFor();
 await pagina.getByRole("button", { name: "Subir la clase fondo" }).click();
+await pagina.locator(".aviso", { hasText: "Orden de las clases guardado." }).waitFor();
 await pagina.waitForFunction(() => document.querySelector(".lista-clases li:nth-child(3) .nombre-clase").textContent === "fondo");
 comprobar(true, "renombra y reordena clases");
 const exportacion = pagina.waitForEvent("download");
-await pagina.getByRole("link", { name: "Exportar .zip" }).click();
+await pagina.getByRole("button", { name: "Exportar .zip" }).click();
 const descarga = await exportacion;
+await pagina.locator(".aviso", { hasText: /Proyecto exportado/ }).waitFor();
 comprobar((await descarga.suggestedFilename()) === "Frutas.zip", "exporta el proyecto en .zip");
 await pagina.getByRole("button", { name: "Salir" }).click();
 
@@ -171,7 +176,16 @@ await pagina.getByLabel("Usuario").fill("ana");
 await pagina.getByLabel("Contraseña").fill("clave-ana");
 await pagina.getByRole("button", { name: "Entrar" }).click();
 await pagina.getByRole("button", { name: /1º ESO A/ }).click();
-await pagina.getByRole("link", { name: "Frutas" }).click();
+await pagina.getByRole("cell", { name: "Frutas" }).waitFor();
+await foto("18-docente-iconos");
+// Renombrar un proyecto desde la lista.
+await pagina.getByRole("row", { name: /Saludos/ }).getByRole("button", { name: "Cambiar el nombre del proyecto" }).click();
+await pagina.locator("#dialogo input[name=nombre]").fill("Saludos y despedidas");
+await pagina.locator("#dialogo").getByRole("button", { name: "Aceptar" }).click();
+await pagina.locator(".aviso", { hasText: "El proyecto «Saludos» ahora se llama «Saludos y despedidas»." }).waitFor();
+await pagina.getByRole("cell", { name: "Saludos y despedidas" }).waitFor();
+comprobar(true, "la docente renombra un proyecto y la lista se actualiza");
+await pagina.getByRole("row", { name: /Frutas/ }).getByRole("link", { name: "Abrir el proyecto (clases y ejemplos)" }).click();
 await pagina.getByRole("heading", { name: "Clases" }).waitFor();
 await claseEnLista("limón").waitFor();
 await foto("17-docente-editor");

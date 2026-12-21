@@ -2,6 +2,7 @@
 // Se actualiza solo cada 30 segundos mientras está a la vista.
 import { api } from "../api.js";
 import { t } from "../i18n.js";
+import { botonIcono, enlaceIcono } from "../iconos.js";
 import { instruccionesDocente } from "../instrucciones.js";
 import { avisoError, esc, fechaHora, html, resumenRecursos, tamano } from "../ui.js";
 
@@ -38,7 +39,7 @@ function listaProyectos(titulo, proyectos, columna, vacio) {
   const filas = proyectos.map((p) => `<tr data-id="${p.id}">
       <td><strong>${esc(p.nombre)}</strong><br><span class="ayuda">${esc(p.grupo_nombre ?? "")}</span></td>
       <td class="num sin-salto">${esc(columna(p))}</td>
-      <td class="acciones">${p.tiene_instrucciones ? `<button class="enlace" data-accion="instrucciones">${esc(t("instrucciones.ver"))}</button>` : ""}</td>
+      <td class="acciones">${enlaceIcono(`#/proyecto/${p.id}`, "abrir", t("docente.abrir_proyecto"))}${p.tiene_instrucciones ? botonIcono("instrucciones", "instrucciones", t("instrucciones.ver")) : ""}</td>
     </tr>`).join("");
   return `<section class="tarjeta lista-panel"><h2>${esc(titulo)}</h2>${proyectos.length
     ? `<div class="tabla-desplazable"><table class="tabla compacta"><tbody>${filas}</tbody></table></div>`
@@ -96,7 +97,7 @@ export async function vistaPanel() {
   }
 
   cuerpo.addEventListener("click", (ev) => {
-    if (ev.target.dataset?.accion !== "instrucciones") return;
+    if (ev.target.closest("[data-accion]")?.dataset.accion !== "instrucciones") return;
     const id = Number(ev.target.closest("tr").dataset.id);
     const todos = [...datos.actividad_reciente, ...datos.sin_actividad, ...datos.mas_pesados];
     const p = todos.find((x) => x.id === id);

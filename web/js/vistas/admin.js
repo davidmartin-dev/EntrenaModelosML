@@ -2,6 +2,8 @@
 import { api } from "../api.js";
 import { estado } from "../app.js";
 import { t } from "../i18n.js";
+import { renombrarProyecto } from "../acciones.js";
+import { botonIcono, enlaceIcono } from "../iconos.js";
 import { instruccionesDocente } from "../instrucciones.js";
 import { alEnviar, aviso, avisoError, dialogo, esc, fechaHora, html, tamano } from "../ui.js";
 
@@ -20,7 +22,11 @@ function tablaProyectos(proyectos, { conDocente = true, alCambiar } = {}) {
       <td class="num">${numero(p.recursos.audios)}</td>
       <td class="num">${esc(tamano(p.recursos.bytes))}</td>
       <td>${esc(p.ultimo_acceso ? fechaHora(p.ultimo_acceso) : t("panel.nunca"))}</td>
-      <td class="acciones"><button class="enlace" data-accion="instrucciones">${esc(t(p.tiene_instrucciones ? "instrucciones.ver" : "instrucciones.anadir"))}</button></td>
+      <td class="acciones">
+        ${enlaceIcono(`#/proyecto/${p.id}`, "abrir", t("docente.abrir_proyecto"))}
+        ${botonIcono("instrucciones", p.tiene_instrucciones ? "instrucciones" : "instrucciones_anadir", t(p.tiene_instrucciones ? "instrucciones.ver" : "instrucciones.anadir"))}
+        ${botonIcono("renombrar", "renombrar", t("docente.renombrar"))}
+      </td>
     </tr>`).join("");
   const tabla = html(`<div class="tabla-desplazable"><table class="tabla"><thead><tr>
       <th>${esc(t("campo.nombre_proyecto"))}</th>${conDocente ? `<th>${esc(t("rol.docente"))}</th>` : ""}
@@ -33,6 +39,9 @@ function tablaProyectos(proyectos, { conDocente = true, alCambiar } = {}) {
     const p = proyectos.find((x) => x.id === Number(fila.dataset.id));
     fila.querySelector("[data-accion=instrucciones]").addEventListener("click", () =>
       instruccionesDocente(p, alCambiar).catch(avisoError));
+    fila.querySelector("[data-accion=renombrar]").addEventListener("click", async () => {
+      if (await renombrarProyecto(p)) await alCambiar?.();
+    });
   }
   return tabla;
 }
@@ -82,9 +91,9 @@ export async function vistaAdmin() {
         <td class="num">${numero(u.recursos.audios)}</td>
         <td class="num">${esc(tamano(u.recursos.bytes))}</td>
         <td class="acciones">
-          ${u.num_proyectos ? `<button class="enlace" data-accion="detalle" aria-expanded="${abiertos.has(u.id)}">${esc(t(abiertos.has(u.id) ? "admin.ocultar_proyectos" : "admin.ver_proyectos"))}</button>` : ""}
-          <button class="enlace" data-accion="clave">${esc(t("admin.restablecer_clave"))}</button>
-          ${u.id === estado.sesion.usuario.id ? "" : `<button class="enlace" data-accion="activo">${esc(t(u.activo ? "admin.desactivar" : "admin.activar"))}</button>`}
+          ${u.num_proyectos ? botonIcono("detalle", abiertos.has(u.id) ? "ocultar" : "ver", t(abiertos.has(u.id) ? "admin.ocultar_proyectos" : "admin.ver_proyectos"), { extra: `aria-expanded="${abiertos.has(u.id)}"` }) : ""}
+          ${botonIcono("clave", "clave", t("admin.restablecer_clave"))}
+          ${u.id === estado.sesion.usuario.id ? "" : botonIcono("activo", u.activo ? "desactivar" : "activar", t(u.activo ? "admin.desactivar" : "admin.activar"), { peligro: u.activo })}
         </td>
       </tr>
       ${abiertos.has(u.id) ? `<tr class="fila-detalle" data-detalle="${u.id}"><td colspan="11"></td></tr>` : ""}`).join("");
@@ -99,12 +108,13 @@ export async function vistaAdmin() {
     for (const fila of tabla.querySelectorAll("tbody tr[data-id]")) {
       const u = docentes.find((x) => x.id === Number(fila.dataset.id));
       fila.addEventListener("click", async (ev) => {
-        const accion = ev.target.dataset?.accion;
+        const accion = ev.target.closest("[data-accion]")?.dataset.accion;
         try {
           if (accion === "detalle") {
             if (abiertos.has(u.id)) abiertos.delete(u.id); else abiertos.add(u.id);
           } else if (accion === "activo") {
             await api.patch(`/api/admin/docentes/${u.id}`, { activo: !u.activo });
+            aviso(t(u.activo ? "admin.cuenta_desactivada" : "admin.cuenta_activada", { usuario: u.usuario }));
           } else if (accion === "clave") {
             const d = await dialogo({ titulo: t("admin.restablecer_clave_de", { usuario: u.usuario }),
               cuerpo: `<label class="formulario"><span>${esc(t("campo.clave_nueva"))}</span><input name="clave" type="password" minlength="8" required autocomplete="new-password"></label>` });
@@ -137,7 +147,7 @@ export async function vistaAdmin() {
     await api.post("/api/admin/docentes", d);
     aviso(t("admin.docente_creado", { usuario: d.usuario }));
     formulario.reset();
-    pintarDocentes();
+    await pintarDocentes();
   });
 
   await recargar().catch(avisoError);

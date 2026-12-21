@@ -2,6 +2,8 @@
 import { api } from "../api.js";
 import { estado } from "../app.js";
 import { t } from "../i18n.js";
+import { renombrarProyecto } from "../acciones.js";
+import { botonIcono, enlaceIcono, icono } from "../iconos.js";
 import { campoInstrucciones, instruccionesDocente } from "../instrucciones.js";
 import { alEnviar, aviso, avisoError, dialogo, esc, fecha, fechaHora, html, resumenRecursos } from "../ui.js";
 import { OPCIONES_TIPO } from "./inicio.js";
@@ -62,19 +64,21 @@ export async function vistaDocente() {
         <td>${esc(p.ultimo_acceso ? fechaHora(p.ultimo_acceso) : t("panel.nunca"))}</td>
         <td class="recursos">${esc(resumenRecursos(p.recursos))}</td>
         <td class="acciones">
-          <button class="enlace" data-accion="instrucciones">${esc(t(p.tiene_instrucciones ? "instrucciones.ver" : "instrucciones.anadir"))}</button>
-          <button class="enlace" data-accion="clave">${esc(t("docente.cambiar_clave"))}</button>
-          <button class="enlace" data-accion="cuota">${esc(t("docente.cuota"))}</button>
-          <button class="enlace" data-accion="archivar">${esc(t(p.archivado ? "docente.restaurar" : "docente.archivar"))}</button>
-          ${p.archivado ? `<button class="enlace peligro" data-accion="borrar">${esc(t("comun.borrar"))}</button>` : ""}
+          ${enlaceIcono(`#/proyecto/${p.id}`, "abrir", t("docente.abrir_proyecto"))}
+          ${botonIcono("instrucciones", p.tiene_instrucciones ? "instrucciones" : "instrucciones_anadir", t(p.tiene_instrucciones ? "instrucciones.ver" : "instrucciones.anadir"))}
+          ${botonIcono("renombrar", "renombrar", t("docente.renombrar"))}
+          ${botonIcono("clave", "clave", t("docente.cambiar_clave_proyecto"))}
+          ${botonIcono("cuota", "cuota", t("docente.cuota"))}
+          ${botonIcono("archivar", p.archivado ? "restaurar" : "archivar", t(p.archivado ? "docente.restaurar" : "docente.archivar"))}
+          ${p.archivado ? botonIcono("borrar", "borrar", t("docente.borrar_proyecto"), { peligro: true }) : ""}
         </td>
       </tr>`).join("");
     const contenido = html(`
       <div class="barra-titulo">
-        <h2>${esc(g.nombre)}</h2>
+        <h2>${esc(g.nombre)} <button type="button" class="boton-icono" id="b-renombrar-grupo" title="${esc(t("docente.renombrar_grupo"))}" aria-label="${esc(t("docente.renombrar_grupo"))}">${icono("renombrar")}</button></h2>
         <div class="codigo-grupo">
           <span>${esc(t("docente.codigo"))}</span> <strong class="codigo">${esc(g.codigo)}</strong>
-          <button class="enlace" id="b-codigo">${esc(t("docente.nuevo_codigo"))}</button>
+          <button type="button" class="boton-icono" id="b-codigo" title="${esc(t("docente.nuevo_codigo"))}" aria-label="${esc(t("docente.nuevo_codigo"))}">${icono("regenerar")}</button>
         </div>
       </div>
       <p class="ayuda">${esc(t("docente.explicacion_codigo"))}</p>
@@ -108,15 +112,31 @@ export async function vistaDocente() {
           <button type="submit">${esc(t("docente.importar"))}</button>
         </form>
       </details>
-      <p class="pie-detalle"><button class="enlace peligro" id="b-borrar-grupo" data-i18n="docente.borrar_grupo"></button></p>`);
+      <p class="pie-detalle"><button type="button" class="boton-icono peligro" id="b-borrar-grupo" title="${esc(t("docente.borrar_grupo"))}" aria-label="${esc(t("docente.borrar_grupo"))}">${icono("borrar")}</button></p>`);
     contenido.querySelector("#b-codigo").addEventListener("click", async () => {
       const g2 = await api.patch(`/api/grupos/${g.id}`, { nuevo_codigo: true }).catch(avisoError);
-      if (g2) pintarDetalle(g2).catch(avisoError);
+      if (g2) {
+        aviso(t("docente.codigo_cambiado", { codigo: g2.codigo }));
+        pintarDetalle(g2).catch(avisoError);
+      }
+    });
+    contenido.querySelector("#b-renombrar-grupo").addEventListener("click", async () => {
+      const d = await dialogo({ titulo: t("docente.renombrar_grupo"),
+        cuerpo: `<label class="formulario"><span>${esc(t("docente.nombre_grupo"))}</span><input name="nombre" required maxlength="120" value="${esc(g.nombre)}"></label>` });
+      const nombre = d?.nombre?.trim();
+      if (!nombre || nombre === g.nombre) return;
+      try {
+        const g2 = await api.patch(`/api/grupos/${g.id}`, { nombre });
+        aviso(t("docente.grupo_renombrado", { nombre: g2.nombre }));
+        await pintarDetalle(g2);
+        pintarGrupos();
+      } catch (e) { avisoError(e); }
     });
     contenido.querySelector("#b-borrar-grupo").addEventListener("click", async () => {
       if (!(await dialogo({ titulo: t("docente.borrar_grupo"), cuerpo: `<p>${esc(t("docente.confirmar_borrar_grupo", { nombre: g.nombre }))}</p>`, aceptar: "comun.borrar", peligro: true }))) return;
       try {
         await api.delete(`/api/grupos/${g.id}`);
+        aviso(t("docente.grupo_borrado", { nombre: g.nombre }));
         grupoSeleccionado = null;
         detalle.replaceChildren(html(`<p class="vacio">${esc(t("docente.elige_grupo"))}</p>`));
         delete detalle.dataset.grupo;
@@ -150,8 +170,12 @@ export async function vistaDocente() {
   }
 
   async function accionProyecto(ev, p, g) {
-    const accion = ev.target.dataset?.accion;
+    const accion = ev.target.closest("[data-accion]")?.dataset.accion;
     if (!accion) return;
+    if (accion === "renombrar") {
+      if (await renombrarProyecto(p)) { await pintarDetalle(g); pintarGrupos(); }
+      return;
+    }
     if (accion === "instrucciones") {
       await instruccionesDocente(p, () => pintarDetalle(g));
       return;
@@ -170,10 +194,12 @@ export async function vistaDocente() {
       aviso(t("docente.clave_cambiada"));
     } else if (accion === "archivar") {
       await api.patch(`/api/proyectos/${p.id}`, { archivado: !p.archivado });
+      aviso(t(p.archivado ? "docente.proyecto_restaurado" : "docente.proyecto_archivado", { nombre: p.nombre }));
     } else if (accion === "borrar") {
       const ok = await dialogo({ titulo: t("docente.borrar_proyecto"), cuerpo: `<p>${esc(t("docente.confirmar_borrar_proyecto", { nombre: p.nombre }))}</p>`, aceptar: "comun.borrar", peligro: true });
       if (!ok) return;
       await api.delete(`/api/proyectos/${p.id}`);
+      aviso(t("docente.proyecto_borrado", { nombre: p.nombre }));
     }
     await pintarDetalle(g);
     pintarGrupos();
@@ -181,6 +207,7 @@ export async function vistaDocente() {
 
   alEnviar(v.querySelector("#f-grupo"), async (d) => {
     const g = await api.post("/api/grupos", d);
+    aviso(t("docente.grupo_creado", { nombre: g.nombre }));
     grupoSeleccionado = g.id;
     campoGrupo.value = "";
     delete detalle.dataset.grupo;

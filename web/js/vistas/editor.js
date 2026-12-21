@@ -5,6 +5,8 @@ import { t } from "../i18n.js";
 import { instruccionesDocente, verInstrucciones } from "../instrucciones.js";
 import { aviso, avisoError, dialogo, esc, html, tamano } from "../ui.js";
 import { abrirCamara, abrirMicrofono } from "../captura.js";
+import { renombrarProyecto } from "../acciones.js";
+import { botonIcono } from "../iconos.js";
 
 const POR_PAGINA = 120;
 const MINIMO_RECOMENDADO = 10;
@@ -26,12 +28,13 @@ export async function vistaEditor(proyecto, { esDocente = false } = {}) {
     <div class="barra-titulo">
       <div>
         ${esDocente ? `<a href="#/docente" class="volver">← ${esc(t("editor.volver_grupos"))}</a>` : ""}
-        <h1>${esc(proyecto.nombre)} <span class="etiqueta">${esc(t("tipo." + tipo))}</span></h1>
+        <h1><span id="nombre-proyecto">${esc(proyecto.nombre)}</span> <span class="etiqueta">${esc(t("tipo." + tipo))}</span>
+          ${esDocente ? botonIcono("renombrar-proyecto", "renombrar", t("docente.renombrar")) : ""}</h1>
       </div>
       <div class="botonera">
         <button class="secundario" id="b-instrucciones">${esc(t("instrucciones.ver"))}</button>
         <button class="secundario" id="b-importar">${esc(t("editor.importar_zip"))}</button>
-        <a class="boton secundario" id="b-exportar" href="${base}/exportar" download>${esc(t("editor.exportar_zip"))}</a>
+        <button class="secundario" id="b-exportar">${esc(t("editor.exportar_zip"))}</button>
         <button class="secundario" id="b-papelera"></button>
         <input type="file" id="i-importar" accept=".zip,application/zip" hidden>
       </div>
@@ -152,6 +155,7 @@ export async function vistaEditor(proyecto, { esDocente = false } = {}) {
     const ids = estado.clases.map((c) => c.id).filter((x) => x !== id);
     ids.splice(Math.max(0, Math.min(posicion, ids.length)), 0, id);
     await api.put(`${base}/clases/orden`, { ids });
+    aviso(t("editor.orden_guardado"));
     await cargarClases();
   }
 
@@ -180,8 +184,8 @@ export async function vistaEditor(proyecto, { esDocente = false } = {}) {
       <div class="barra-titulo">
         <h2>${esc(c.nombre)} <span class="contador">${esc(t("editor.n_ejemplos", { n: numero(c.num_ejemplos) }))}</span></h2>
         <div class="botonera">
-          <button class="enlace" data-accion="renombrar">${esc(t("editor.renombrar"))}</button>
-          <button class="enlace peligro" data-accion="borrar-clase">${esc(t("editor.borrar_clase"))}</button>
+          ${botonIcono("renombrar", "renombrar", t("editor.renombrar_esta_clase"))}
+          ${botonIcono("borrar-clase", "borrar", t("editor.borrar_clase"), { peligro: true })}
         </div>
       </div>
       ${tipo === "texto" ? `
@@ -242,7 +246,7 @@ export async function vistaEditor(proyecto, { esDocente = false } = {}) {
     const contenido = html(`
       <div class="barra-titulo">
         <h2>${esc(t("editor.papelera"))}</h2>
-        <button class="enlace peligro" data-accion="vaciar" ${estado.ejemplos.length ? "" : "disabled"}>${esc(t("editor.vaciar_papelera"))}</button>
+        ${botonIcono("vaciar", "borrar", t("editor.vaciar_papelera"), { peligro: true, extra: estado.ejemplos.length ? "" : "disabled" })}
       </div>
       <p class="ayuda">${esc(t("editor.papelera_ayuda"))}</p>
       <div class="barra-seleccion" id="barra-seleccion"></div>
@@ -251,7 +255,8 @@ export async function vistaEditor(proyecto, { esDocente = false } = {}) {
       const ok = await dialogo({ titulo: t("editor.vaciar_papelera"), cuerpo: `<p>${esc(t("editor.confirmar_vaciar", { n: numero(estado.ejemplos.length) }))}</p>`, aceptar: "comun.borrar", peligro: true });
       if (!ok) return;
       try {
-        await api.delete(`${base}/papelera`);
+        const r = await api.delete(`${base}/papelera`);
+        aviso(t("editor.papelera_vaciada", { n: numero(r.borrados) }));
         await recargar();
       } catch (e) { avisoError(e); }
     });
@@ -359,6 +364,7 @@ export async function vistaEditor(proyecto, { esDocente = false } = {}) {
       if (!ok) return;
       try {
         await api.post(`${base}/papelera/borrar`, { ids: ids() });
+        aviso(t("editor.borrados_def", { n: numero(n) }));
         await recargar();
       } catch (e) { avisoError(e); }
     });
@@ -411,7 +417,8 @@ export async function vistaEditor(proyecto, { esDocente = false } = {}) {
     const d = await dialogo({ titulo: t("editor.renombrar_clase", { nombre: c.nombre }),
       cuerpo: `<label class="formulario"><span>${esc(t("editor.nombre_clase"))}</span><input name="nombre" required maxlength="60" value="${esc(c.nombre)}"></label>` });
     if (!d || !d.nombre.trim() || d.nombre.trim() === c.nombre) return;
-    await api.patch(`${base}/clases/${c.id}`, { nombre: d.nombre });
+    const nueva = await api.patch(`${base}/clases/${c.id}`, { nombre: d.nombre });
+    aviso(t("editor.clase_renombrada", { antes: c.nombre, nombre: nueva.nombre }));
     await cargarClases();
     pintarPanel();
   }
@@ -431,6 +438,7 @@ export async function vistaEditor(proyecto, { esDocente = false } = {}) {
     const campo = e.target.elements.nombre;
     try {
       const c = await api.post(`${base}/clases`, { nombre: campo.value });
+      aviso(t("editor.clase_creada", { nombre: c.nombre }));
       campo.value = "";
       estado.seleccionada = c.id;
       estado.papelera = false;
@@ -453,6 +461,32 @@ export async function vistaEditor(proyecto, { esDocente = false } = {}) {
     } catch (e) { avisoError(e); }
   });
   v.querySelector("#b-importar").addEventListener("click", () => entradaImportar.click());
+  // La exportación se descarga con fetch para poder avisar del resultado.
+  v.querySelector("#b-exportar").addEventListener("click", async (e) => {
+    const boton = e.currentTarget;
+    boton.disabled = true;
+    aviso(t("editor.exportando"));
+    try {
+      const r = await fetch(`${base}/exportar`, { credentials: "same-origin" });
+      if (!r.ok) throw { clave: "error.exportacion" };
+      const blob = await r.blob();
+      const nombre = /filename="?([^";]+)"?/.exec(r.headers.get("content-disposition") ?? "")?.[1] ?? `proyecto.zip`;
+      const enlace = Object.assign(document.createElement("a"), { href: URL.createObjectURL(blob), download: decodeURIComponent(nombre) });
+      document.body.append(enlace);
+      enlace.click();
+      enlace.remove();
+      setTimeout(() => URL.revokeObjectURL(enlace.href), 10_000);
+      aviso(t("editor.exportado", { tamano: tamano(blob.size) }));
+    } catch (err) { avisoError(err); } finally { boton.disabled = false; }
+  });
+  v.querySelector("[data-accion=renombrar-proyecto]")?.addEventListener("click", async () => {
+    const nuevo = await renombrarProyecto(proyecto);
+    if (nuevo) {
+      proyecto.nombre = nuevo.nombre;
+      nombreProyecto.textContent = nuevo.nombre;
+    }
+  });
+  const nombreProyecto = v.querySelector("#nombre-proyecto");
   entradaImportar.addEventListener("change", async () => {
     const archivo = entradaImportar.files[0];
     entradaImportar.value = "";
