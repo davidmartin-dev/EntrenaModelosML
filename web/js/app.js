@@ -6,6 +6,7 @@ import { vistaInicio, vistaInstalacion, vistaAccesoDocente } from "./vistas/inic
 import { vistaDocente } from "./vistas/docente.js";
 import { vistaAdmin } from "./vistas/admin.js";
 import { vistaProyecto } from "./vistas/proyecto.js";
+import { vistaPanel } from "./vistas/panel.js";
 
 export const estado = { servidor: null, sesion: { tipo: null } };
 
@@ -26,6 +27,7 @@ function menu() {
   const s = estado.sesion;
   const enlaces = [];
   if (s.tipo === "usuario") {
+    enlaces.push(["#/panel", "menu.panel"]);
     enlaces.push(["#/docente", "menu.mis_grupos"]);
     if (s.usuario.rol === "admin") enlaces.push(["#/admin", "menu.administracion"]);
   } else if (s.tipo === "proyecto") {
@@ -54,6 +56,7 @@ export async function mostrar() {
   let vista;
   if (!estado.servidor.instalado) vista = vistaInstalacion;
   else if (s.tipo === "usuario" && ruta === "#/admin" && s.usuario.rol === "admin") vista = vistaAdmin;
+  else if (s.tipo === "usuario" && ruta === "#/panel") vista = vistaPanel;
   else if (s.tipo === "usuario") vista = vistaDocente;
   else if (s.tipo === "proyecto") vista = vistaProyecto;
   else if (ruta === "#/docentes") vista = vistaAccesoDocente;

@@ -28,8 +28,13 @@ export function avisoError(e) {
 }
 
 // Diálogo de confirmación o con formulario. Devuelve los datos del formulario o null.
-export function dialogo({ titulo, cuerpo = "", aceptar = "comun.aceptar", peligro = false }) {
+// Con ancho=true el diálogo es amplio (lectura); con cancelar=null solo muestra el botón de aceptar.
+export function dialogo({ titulo, cuerpo = "", aceptar = "comun.aceptar", peligro = false, ancho = false, cancelar = "comun.cancelar" }) {
   const d = document.getElementById("dialogo");
+  d.classList.toggle("ancho", ancho);
+  const botonCancelar = d.querySelector("button[value=cancelar]");
+  botonCancelar.hidden = cancelar === null;
+  if (cancelar) botonCancelar.textContent = t(cancelar);
   document.getElementById("dialogo-titulo").textContent = titulo;
   const contenedor = document.getElementById("dialogo-cuerpo");
   contenedor.replaceChildren(typeof cuerpo === "string" ? html(cuerpo) : cuerpo);
@@ -69,4 +74,27 @@ export function alEnviar(formulario, accion) {
 
 export function fecha(iso) {
   return new Date(iso + "Z").toLocaleDateString(document.documentElement.lang, { day: "numeric", month: "short", year: "numeric" });
+}
+
+export function fechaHora(iso) {
+  return new Date(iso + "Z").toLocaleString(document.documentElement.lang, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+}
+
+// Tamaño legible: 1,2 MB
+export function tamano(bytes) {
+  const unidades = ["B", "KB", "MB", "GB", "TB"];
+  let n = bytes, i = 0;
+  while (n >= 1024 && i < unidades.length - 1) { n /= 1024; i++; }
+  return `${n.toLocaleString(document.documentElement.lang, { maximumFractionDigits: i ? 1 : 0 })} ${unidades[i]}`;
+}
+
+// Resumen de recursos de un proyecto o docente: «12 img · 3 aud · 1,2 MB»
+export function resumenRecursos(r) {
+  if (!r) return "";
+  const partes = [];
+  if (r.textos) partes.push(t("recursos.textos_n", { n: r.textos }));
+  if (r.imagenes) partes.push(t("recursos.imagenes_n", { n: r.imagenes }));
+  if (r.audios) partes.push(t("recursos.audios_n", { n: r.audios }));
+  if (!partes.length) partes.push(t("recursos.ninguno"));
+  return `${partes.join(" · ")} · ${tamano(r.bytes)}`;
 }

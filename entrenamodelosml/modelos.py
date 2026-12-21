@@ -63,6 +63,7 @@ class Proyecto(Base):
     archivado: Mapped[bool] = mapped_column(Boolean, default=False)
     creado: Mapped[datetime] = mapped_column(DateTime, default=ahora)
     actualizado: Mapped[datetime] = mapped_column(DateTime, default=ahora, onupdate=ahora)
+    ultimo_acceso: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
 
     grupo: Mapped[Grupo | None] = relationship(back_populates="proyectos")
 

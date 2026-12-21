@@ -130,3 +130,63 @@ button.peligro:not(.enlace) { background: var(--peligro); border-color: var(--pe
 .dialogo::backdrop { background: rgb(0 0 0 / 0.4); }
 .dialogo .botones { display: flex; justify-content: flex-end; gap: 0.5rem; margin-top: 1rem; }
 .cargando { color: var(--texto-suave); }
+
+/* Tablas anchas, números y filas de detalle */
+.tabla-desplazable { overflow-x: auto; }
+.tabla .num { text-align: right; font-variant-numeric: tabular-nums; }
+.tabla td.recursos { color: var(--texto-suave); white-space: nowrap; }
+.tabla.compacta td { padding: 0.35rem 0.5rem; }
+.tabla tr.fila-detalle > td { background: var(--fondo); padding: 0.5rem 0.75rem 1rem 1.5rem; }
+.ancho-completo { grid-column: 1 / -1; display: grid; gap: 0.25rem; }
+.etiqueta-campo { font-weight: 500; font-size: 0.95rem; }
+.botonera { display: flex; gap: 0.75rem; align-items: center; }
+
+/* Diálogo amplio para leer o editar instrucciones */
+.dialogo.ancho { width: min(820px, 100% - 2rem); }
+.dialogo.ancho #dialogo-cuerpo { max-height: 70vh; overflow-y: auto; }
+
+/* Campo de instrucciones con pestañas Escribir / Vista previa */
+.campo-instrucciones { display: grid; gap: 0.25rem; }
+.campo-instrucciones textarea { width: 100%; min-height: 12rem; resize: vertical; font-family: ui-monospace, monospace; font-size: 0.9rem; }
+.campo-instrucciones .vista-previa { min-height: 12rem; border: 1px dashed var(--borde); border-radius: 8px; padding: 0.5rem 0.75rem; }
+.pestanas { display: flex; gap: 0.25rem; }
+.pestana { background: transparent; color: var(--texto-suave); border: 1px solid var(--borde); border-bottom: none; border-radius: 8px 8px 0 0; padding: 0.3rem 0.8rem; font-weight: 500; }
+.pestana:hover { background: var(--primario-claro); }
+.pestana.activa { background: var(--primario-claro); color: var(--primario-oscuro); border-color: var(--primario); }
+.contador-caracteres { margin: 0; font-size: 0.85rem; text-align: right; }
+
+/* Texto Markdown renderizado */
+.markdown { overflow-wrap: anywhere; }
+.markdown h2 { font-size: 1.3rem; margin: 1rem 0 0.5rem; }
+.markdown h3 { font-size: 1.1rem; }
+.markdown > :first-child { margin-top: 0; }
+.markdown img { max-width: 100%; border-radius: 6px; }
+.markdown pre { background: var(--fondo); padding: 0.75rem; border-radius: 8px; overflow-x: auto; }
+.markdown code { font-family: ui-monospace, monospace; font-size: 0.9em; background: var(--fondo); padding: 0.05rem 0.3rem; border-radius: 4px; }
+.markdown pre code { padding: 0; background: none; }
+.markdown blockquote { margin: 0.75rem 0; padding: 0.25rem 1rem; border-left: 4px solid var(--primario); color: var(--texto-suave); }
+.markdown table { border-collapse: collapse; margin: 0.75rem 0; }
+.markdown th, .markdown td { border: 1px solid var(--borde); padding: 0.35rem 0.6rem; }
+.markdown li.tarea { list-style: none; margin-left: -1.25rem; }
+
+/* Panel de seguimiento */
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 0.75rem; margin-bottom: 1.25rem; }
+.tile { background: var(--superficie); border: 1px solid var(--borde); border-radius: var(--radio); padding: 0.9rem 1rem; display: grid; gap: 0.15rem; box-shadow: var(--sombra); }
+.tile-etiqueta { color: var(--texto-suave); font-size: 0.9rem; }
+.tile-valor { font-size: 1.8rem; font-weight: 600; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.tile-detalle { color: var(--texto-suave); font-size: 0.85rem; }
+.rejilla-paneles { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 0 1.25rem; }
+.lista-panel h2 { font-size: 1.05rem; }
+.proximamente { border-style: dashed; box-shadow: none; }
+.medidor-texto { display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; margin-bottom: 0.4rem; }
+.medidor { height: 10px; border-radius: 999px; background: var(--primario-claro); overflow: hidden; }
+.medidor > span { display: block; height: 100%; border-radius: 999px; background: var(--primario); }
+.medidor-aviso { background: color-mix(in srgb, var(--aviso) 20%, transparent); }
+.medidor-aviso > span { background: var(--aviso); }
+.medidor-peligro { background: color-mix(in srgb, var(--peligro) 20%, transparent); }
+.medidor-peligro > span { background: var(--peligro); }
+.medidor-caja .ayuda { margin: 0.5rem 0 0; }
+.texto-aviso { color: var(--aviso); }
+.texto-peligro { color: var(--peligro); }
+.sin-salto { white-space: nowrap; }
+.lista-panel td:first-child { width: 100%; }

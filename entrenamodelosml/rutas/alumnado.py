@@ -8,10 +8,12 @@ from fastapi import APIRouter, Depends, Request, Response
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from ..almacen import leer_instrucciones
 from ..dependencias import bd, ip_cliente, proyecto_actual
 from ..errores import ErrorApi
-from ..esquemas import AltaAlumnado, SalidaProyecto
-from ..modelos import Grupo, Proyecto
+from ..esquemas import AltaAlumnado, Instrucciones, SalidaProyecto
+from ..informes import salida_proyecto
+from ..modelos import Grupo, Proyecto, ahora
 from ..seguridad import bloqueado, registrar_intento
 from .grupos import crear_proyecto
 from .sesion import _abrir_sesion
@@ -35,11 +37,17 @@ def alta_proyecto(datos: AltaAlumnado, request: Request, respuesta: Response, s:
         s.commit()
         raise ErrorApi(404, "codigo_grupo_incorrecto")
     p = crear_proyecto(s, datos, g, "alumnado")
+    p.ultimo_acceso = ahora()
     _abrir_sesion(request, respuesta, s, proyecto_id=p.id)
     registro.info("Alta de proyecto %s en el grupo %s desde %s", p.nombre, g.nombre, ip_cliente(request))
-    return {"tipo": "proyecto", "proyecto": SalidaProyecto.model_validate(p)}
+    return {"tipo": "proyecto", "proyecto": salida_proyecto(cfg.datos, p)}
 
 
 @router.get("/proyecto", response_model=SalidaProyecto)
-def proyecto_abierto(p: Proyecto = Depends(proyecto_actual)):
-    return p
+def proyecto_abierto(request: Request, p: Proyecto = Depends(proyecto_actual)):
+    return salida_proyecto(request.app.state.config.datos, p)
+
+
+@router.get("/proyecto/instrucciones", response_model=Instrucciones)
+def instrucciones_proyecto_abierto(request: Request, p: Proyecto = Depends(proyecto_actual)):
+    return Instrucciones(texto=leer_instrucciones(request.app.state.config.datos, p.id))

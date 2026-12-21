@@ -12,7 +12,8 @@ from sqlalchemy.orm import Session
 from .. import __version__
 from ..dependencias import COOKIE, Actual, actual, bd, docente, ip_cliente
 from ..errores import ErrorApi
-from ..esquemas import CambioClavePropia, EntradaProyecto, EntradaUsuario, NuevoAdmin, SalidaProyecto, SalidaUsuario
+from ..esquemas import CambioClavePropia, EntradaProyecto, EntradaUsuario, NuevoAdmin, SalidaUsuario
+from ..informes import salida_proyecto
 from ..modelos import Proyecto, Sesion, Usuario, ahora
 from ..seguridad import (bloqueado, cifrar_clave, comprobar_clave, huella, normalizar_nombre, nuevo_token,
                          registrar_intento)
@@ -85,16 +86,17 @@ def entrar_proyecto(datos: EntradaProyecto, request: Request, respuesta: Respons
     if not ok:
         s.commit()
         raise ErrorApi(401, "credenciales_incorrectas")
+    p.ultimo_acceso = ahora()
     _abrir_sesion(request, respuesta, s, proyecto_id=p.id)
-    return {"tipo": "proyecto", "proyecto": SalidaProyecto.model_validate(p)}
+    return {"tipo": "proyecto", "proyecto": salida_proyecto(request.app.state.config.datos, p)}
 
 
 @router.get("/sesion")
-def quien_soy(a: Actual = Depends(actual)):
+def quien_soy(request: Request, a: Actual = Depends(actual)):
     if a.usuario:
         return {"tipo": "usuario", "usuario": SalidaUsuario.model_validate(a.usuario)}
     if a.proyecto:
-        return {"tipo": "proyecto", "proyecto": SalidaProyecto.model_validate(a.proyecto)}
+        return {"tipo": "proyecto", "proyecto": salida_proyecto(request.app.state.config.datos, a.proyecto)}
     return {"tipo": None}
 
 

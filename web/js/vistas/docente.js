@@ -2,7 +2,8 @@
 import { api } from "../api.js";
 import { estado } from "../app.js";
 import { t } from "../i18n.js";
-import { alEnviar, aviso, avisoError, dialogo, esc, fecha, html } from "../ui.js";
+import { campoInstrucciones, instruccionesDocente } from "../instrucciones.js";
+import { alEnviar, aviso, avisoError, dialogo, esc, fecha, fechaHora, html, resumenRecursos } from "../ui.js";
 import { OPCIONES_TIPO } from "./inicio.js";
 
 let grupoSeleccionado = null;
@@ -58,7 +59,10 @@ export async function vistaDocente() {
         <td>${esc(t("tipo." + p.tipo))}</td>
         <td>${esc(t("origen." + p.creado_por))}</td>
         <td>${esc(fecha(p.creado))}</td>
+        <td>${esc(p.ultimo_acceso ? fechaHora(p.ultimo_acceso) : t("panel.nunca"))}</td>
+        <td class="recursos">${esc(resumenRecursos(p.recursos))}</td>
         <td class="acciones">
+          <button class="enlace" data-accion="instrucciones">${esc(t(p.tiene_instrucciones ? "instrucciones.ver" : "instrucciones.anadir"))}</button>
           <button class="enlace" data-accion="clave">${esc(t("docente.cambiar_clave"))}</button>
           <button class="enlace" data-accion="archivar">${esc(t(p.archivado ? "docente.restaurar" : "docente.archivar"))}</button>
           ${p.archivado ? `<button class="enlace peligro" data-accion="borrar">${esc(t("comun.borrar"))}</button>` : ""}
@@ -74,18 +78,22 @@ export async function vistaDocente() {
       </div>
       <p class="ayuda">${esc(t("docente.explicacion_codigo"))}</p>
       ${proyectos.length ? `
-      <table class="tabla">
+      <div class="tabla-desplazable"><table class="tabla">
         <thead><tr>
           <th>${esc(t("campo.nombre_proyecto"))}</th><th>${esc(t("campo.tipo"))}</th>
-          <th>${esc(t("docente.creado_por"))}</th><th>${esc(t("docente.fecha"))}</th><th></th>
+          <th>${esc(t("docente.creado_por"))}</th><th>${esc(t("docente.fecha"))}</th>
+          <th>${esc(t("panel.ultimo_acceso"))}</th><th>${esc(t("recursos.titulo"))}</th><th></th>
         </tr></thead>
         <tbody>${filas}</tbody>
-      </table>` : `<p class="vacio">${esc(t("docente.sin_proyectos"))}</p>`}
+      </table></div>` : `<p class="vacio">${esc(t("docente.sin_proyectos"))}</p>`}
       <h3 data-i18n="docente.nuevo_proyecto"></h3>
       <form id="f-proyecto" class="formulario rejilla-campos">
         <label><span data-i18n="campo.nombre_proyecto"></span><input name="nombre" required minlength="2" maxlength="80"></label>
         <label><span data-i18n="campo.tipo"></span><select name="tipo">${OPCIONES_TIPO}</select></label>
         <label><span data-i18n="campo.clave_proyecto"></span><input name="clave" required minlength="4" autocomplete="off"></label>
+        <div class="ancho-completo" id="hueco-instrucciones">
+          <span class="etiqueta-campo" data-i18n="instrucciones.campo"></span>
+        </div>
         <button type="submit" data-i18n="comun.crear"></button>
       </form>
       <p class="pie-detalle"><button class="enlace peligro" id="b-borrar-grupo" data-i18n="docente.borrar_grupo"></button></p>`);
@@ -103,6 +111,7 @@ export async function vistaDocente() {
         pintarGrupos();
       } catch (e) { avisoError(e); }
     });
+    contenido.querySelector("#hueco-instrucciones").append(campoInstrucciones());
     alEnviar(contenido.querySelector("#f-proyecto"), async (d) => {
       await api.post(`/api/grupos/${g.id}/proyectos`, d);
       aviso(t("docente.proyecto_creado", { nombre: d.nombre }));
@@ -119,6 +128,10 @@ export async function vistaDocente() {
   async function accionProyecto(ev, p, g) {
     const accion = ev.target.dataset?.accion;
     if (!accion) return;
+    if (accion === "instrucciones") {
+      await instruccionesDocente(p, () => pintarDetalle(g));
+      return;
+    }
     if (accion === "clave") {
       const d = await dialogo({ titulo: t("docente.cambiar_clave_de", { nombre: p.nombre }),
         cuerpo: `<label class="formulario"><span>${esc(t("campo.clave_nueva"))}</span><input name="clave" minlength="4" required autocomplete="off"></label>` });

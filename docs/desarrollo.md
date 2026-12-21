@@ -28,7 +28,7 @@ La primera vez que se abre la web aparece el asistente para crear el administrad
 ```bash
 venv/bin/pytest -q                                   # SQLite
 EMML_PRUEBAS_BD_URL="mysql+pymysql://u:c@localhost/emml_pruebas?charset=utf8mb4" venv/bin/pytest -q   # MySQL
-node tests/e2e/recorrido.mjs http://127.0.0.1:8000 capturas   # navegador, con base de datos vacía
+node tests/e2e/recorrido.mjs http://127.0.0.1:8000 capturas datos   # navegador, con base de datos vacía; «datos» es la carpeta de datos del servidor
 ```
 
 ## Roles y acceso
@@ -44,6 +44,25 @@ node tests/e2e/recorrido.mjs http://127.0.0.1:8000 capturas   # navegador, con b
 - Límite de intentos fallidos por nombre (5 en 10 minutos por defecto) y por IP (50, porque un aula sale por una sola IP).
 - Los nombres de proyecto se comparan sin mayúsculas, tildes ni espacios repetidos.
 - Un proyecto se archiva antes de poder borrarlo. Archivar o cambiar la clave cierra las sesiones abiertas.
+
+## Archivos de cada proyecto
+
+Cada proyecto guarda sus archivos en `<datos>/proyectos/<id>/`:
+
+| Ruta | Contenido |
+| --- | --- |
+| `instrucciones.md` | Instrucciones del docente en Markdown (máximo 60 000 caracteres). Se escriben al crear el proyecto o desde la lista de proyectos, y el alumnado las ve en una ventana al entrar |
+| `datos/<clase>/...` | Ejemplos de entrenamiento (fase 2). Se cuentan como textos (`.txt`), imágenes (`.jpg`, `.png`, `.webp`...) o sonidos (`.wav`, `.ogg`, `.webm`...) |
+| `modelos/...` | Modelos entrenados y exportaciones (fases 3 y 4) |
+
+El espacio ocupado de un proyecto es todo lo que hay en su carpeta. Al borrar un proyecto se borra su carpeta.
+El Markdown se convierte en el navegador con `web/js/markdown.js`, que escapa todo el HTML y solo admite enlaces `http(s)`, `mailto` y relativos.
+
+## Panel de seguimiento
+
+`GET /api/panel` devuelve un resumen según el rol. El docente ve sus grupos y proyectos; el administrador ve todo el centro, el disco del servidor y los accesos fallidos de las últimas 24 horas.
+El panel muestra: proyectos con alumnado conectado, actividad reciente, proyectos sin actividad en 14 días, proyectos que más ocupan y recursos totales. Se actualiza solo cada 30 segundos.
+La cola de entrenamientos se añadirá al panel en la fase 3.
 
 ## Traducciones
 

@@ -7,6 +7,8 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from .almacen import MAX_INSTRUCCIONES
+
 TipoProyecto = Literal["texto", "imagen", "audio"]
 Rol = Literal["admin", "docente"]
 
@@ -60,6 +62,14 @@ class NuevoProyecto(BaseModel):
     tipo: TipoProyecto
 
 
+class NuevoProyectoDocente(NuevoProyecto):
+    instrucciones: str = Field(default="", max_length=MAX_INSTRUCCIONES)
+
+
+class Instrucciones(BaseModel):
+    texto: str = Field(default="", max_length=MAX_INSTRUCCIONES)
+
+
 class AltaAlumnado(NuevoProyecto):
     codigo_grupo: str = Field(min_length=4, max_length=16)
 
@@ -92,6 +102,19 @@ class SalidaGrupo(BaseModel):
     num_proyectos: int = 0
 
 
+class SalidaRecursos(BaseModel):
+    textos: int = 0
+    imagenes: int = 0
+    audios: int = 0
+    bytes: int = 0
+
+
+class SalidaDocente(SalidaUsuario):
+    num_grupos: int = 0
+    num_proyectos: int = 0
+    recursos: SalidaRecursos = SalidaRecursos()
+
+
 class SalidaProyecto(BaseModel):
     model_config = ConfigDict(from_attributes=True)
     id: int
@@ -102,3 +125,8 @@ class SalidaProyecto(BaseModel):
     archivado: bool
     creado: datetime
     actualizado: datetime
+    ultimo_acceso: datetime | None = None
+    tiene_instrucciones: bool = False
+    recursos: SalidaRecursos | None = None
+    grupo_nombre: str | None = None
+    docente: str | None = None

@@ -8,14 +8,17 @@ from __future__ import annotations
 
 import logging
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, Request
 from sqlalchemy import delete, func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
+from ..almacen import borrar_carpeta_proyecto, guardar_instrucciones, leer_instrucciones
 from ..dependencias import bd, docente
 from ..errores import ErrorApi, no_encontrado, prohibido
-from ..esquemas import CambioGrupo, CambioProyecto, NuevoGrupo, NuevoProyecto, SalidaGrupo, SalidaProyecto
+from ..esquemas import (CambioGrupo, CambioProyecto, Instrucciones, NuevoGrupo, NuevoProyecto, NuevoProyectoDocente,
+                        SalidaGrupo, SalidaProyecto)
+from ..informes import salida_proyecto
 from ..modelos import Grupo, Proyecto, Sesion, Usuario
 from ..seguridad import cifrar_clave, normalizar_nombre, nuevo_codigo_grupo
 
@@ -109,21 +112,27 @@ def borrar_grupo(id_: int, yo: Usuario = Depends(docente), s: Session = Depends(
 
 
 @router.get("/grupos/{id_}/proyectos", response_model=list[SalidaProyecto])
-def listar_proyectos_grupo(id_: int, yo: Usuario = Depends(docente), s: Session = Depends(bd)):
+def listar_proyectos_grupo(id_: int, request: Request, yo: Usuario = Depends(docente), s: Session = Depends(bd)):
     g = _grupo_permitido(s, yo, id_)
-    return s.scalars(select(Proyecto).where(Proyecto.grupo_id == g.id).order_by(Proyecto.nombre)).all()
+    datos = request.app.state.config.datos
+    return [salida_proyecto(datos, p)
+            for p in s.scalars(select(Proyecto).where(Proyecto.grupo_id == g.id).order_by(Proyecto.nombre))]
 
 
 @router.post("/grupos/{id_}/proyectos", response_model=SalidaProyecto, status_code=201)
-def crear_proyecto_grupo(id_: int, datos: NuevoProyecto, yo: Usuario = Depends(docente), s: Session = Depends(bd)):
+def crear_proyecto_grupo(id_: int, datos: NuevoProyectoDocente, request: Request, yo: Usuario = Depends(docente),
+                         s: Session = Depends(bd)):
     g = _grupo_permitido(s, yo, id_)
     p = crear_proyecto(s, datos, g, "docente")
+    carpeta_datos = request.app.state.config.datos
+    guardar_instrucciones(carpeta_datos, p.id, datos.instrucciones)
     registro.info("%s crea el proyecto %s en el grupo %s", yo.usuario, p.nombre, g.nombre)
-    return p
+    return salida_proyecto(carpeta_datos, p)
 
 
 @router.patch("/proyectos/{id_}", response_model=SalidaProyecto)
-def cambiar_proyecto(id_: int, datos: CambioProyecto, yo: Usuario = Depends(docente), s: Session = Depends(bd)):
+def cambiar_proyecto(id_: int, datos: CambioProyecto, request: Request, yo: Usuario = Depends(docente),
+                     s: Session = Depends(bd)):
     p = _proyecto_permitido(s, yo, id_)
     if datos.nombre is not None:
         p.nombre = " ".join(datos.nombre.split())
@@ -140,15 +149,33 @@ def cambiar_proyecto(id_: int, datos: CambioProyecto, yo: Usuario = Depends(doce
         s.flush()
     except IntegrityError:
         raise ErrorApi(409, "proyecto_existe") from None
-    return p
+    return salida_proyecto(request.app.state.config.datos, p)
+
+
+@router.get("/proyectos/{id_}/instrucciones", response_model=Instrucciones)
+def ver_instrucciones(id_: int, request: Request, yo: Usuario = Depends(docente), s: Session = Depends(bd)):
+    p = _proyecto_permitido(s, yo, id_)
+    return Instrucciones(texto=leer_instrucciones(request.app.state.config.datos, p.id))
+
+
+@router.put("/proyectos/{id_}/instrucciones", response_model=Instrucciones)
+def editar_instrucciones(id_: int, datos: Instrucciones, request: Request, yo: Usuario = Depends(docente),
+                         s: Session = Depends(bd)):
+    p = _proyecto_permitido(s, yo, id_)
+    guardar_instrucciones(request.app.state.config.datos, p.id, datos.texto)
+    registro.info("%s edita las instrucciones del proyecto %s", yo.usuario, p.nombre)
+    return datos
 
 
 @router.delete("/proyectos/{id_}", status_code=204)
-def borrar_proyecto(id_: int, yo: Usuario = Depends(docente), s: Session = Depends(bd)):
+def borrar_proyecto(id_: int, request: Request, yo: Usuario = Depends(docente), s: Session = Depends(bd)):
     """Borrado definitivo. Por seguridad, el proyecto debe estar archivado antes."""
     p = _proyecto_permitido(s, yo, id_)
     if not p.archivado:
         raise ErrorApi(409, "archivar_antes_de_borrar")
     s.execute(delete(Sesion).where(Sesion.proyecto_id == p.id))
     registro.info("%s borra definitivamente el proyecto %s", yo.usuario, p.nombre)
+    id_proyecto = p.id
     s.delete(p)
+    s.flush()
+    borrar_carpeta_proyecto(request.app.state.config.datos, id_proyecto)

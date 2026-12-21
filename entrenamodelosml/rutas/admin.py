@@ -4,24 +4,46 @@ from __future__ import annotations
 
 import logging
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, Request
 from sqlalchemy import delete, func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from ..dependencias import admin, bd
 from ..errores import ErrorApi, no_encontrado
-from ..esquemas import CambioDocente, NuevoDocente, SalidaProyecto, SalidaUsuario
-from ..modelos import Proyecto, Sesion, Usuario
+from ..almacen import Recursos, recursos_proyecto
+from ..esquemas import CambioDocente, NuevoDocente, SalidaDocente, SalidaProyecto, SalidaRecursos, SalidaUsuario
+from ..informes import salida_proyecto
+from ..modelos import Grupo, Proyecto, Sesion, Usuario
 from ..seguridad import cifrar_clave
 
 router = APIRouter(prefix="/api/admin", tags=["administración"])
 registro = logging.getLogger("entrenamodelosml.admin")
 
 
-@router.get("/docentes", response_model=list[SalidaUsuario])
-def listar_docentes(_: Usuario = Depends(admin), s: Session = Depends(bd)):
-    return s.scalars(select(Usuario).order_by(Usuario.usuario)).all()
+@router.get("/docentes", response_model=list[SalidaDocente])
+def listar_docentes(request: Request, _: Usuario = Depends(admin), s: Session = Depends(bd)):
+    """Cuentas con el número de grupos y proyectos y el total de recursos de sus proyectos."""
+    datos = request.app.state.config.datos
+    salida = []
+    for u in s.scalars(select(Usuario).order_by(Usuario.usuario)):
+        ids = s.scalars(select(Proyecto.id).join(Grupo).where(Grupo.docente_id == u.id)).all()
+        total = Recursos()
+        for i in ids:
+            total = total + recursos_proyecto(datos, i)
+        num_grupos = s.scalar(select(func.count()).select_from(Grupo).where(Grupo.docente_id == u.id))
+        salida.append(SalidaDocente.model_validate(u).model_copy(update={
+            "num_grupos": num_grupos, "num_proyectos": len(ids), "recursos": SalidaRecursos(**total.como_dict())}))
+    return salida
+
+
+@router.get("/docentes/{id_}/proyectos", response_model=list[SalidaProyecto])
+def proyectos_de_docente(id_: int, request: Request, _: Usuario = Depends(admin), s: Session = Depends(bd)):
+    if s.get(Usuario, id_) is None:
+        raise no_encontrado()
+    datos = request.app.state.config.datos
+    q = select(Proyecto).join(Grupo).where(Grupo.docente_id == id_).order_by(Grupo.nombre, Proyecto.nombre)
+    return [salida_proyecto(datos, p) for p in s.scalars(q)]
 
 
 @router.post("/docentes", response_model=SalidaUsuario, status_code=201)
@@ -62,5 +84,6 @@ def cambiar_docente(id_: int, datos: CambioDocente, yo: Usuario = Depends(admin)
 
 
 @router.get("/proyectos", response_model=list[SalidaProyecto])
-def listar_todos_los_proyectos(_: Usuario = Depends(admin), s: Session = Depends(bd)):
-    return s.scalars(select(Proyecto).order_by(Proyecto.nombre)).all()
+def listar_todos_los_proyectos(request: Request, _: Usuario = Depends(admin), s: Session = Depends(bd)):
+    datos = request.app.state.config.datos
+    return [salida_proyecto(datos, p) for p in s.scalars(select(Proyecto).order_by(Proyecto.nombre))]

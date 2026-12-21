@@ -1,8 +1,41 @@
-// Vista del administrador: docentes y todos los proyectos.
+// Vista del administrador: cuentas con sus recursos y todos los proyectos.
 import { api } from "../api.js";
 import { estado } from "../app.js";
 import { t } from "../i18n.js";
-import { alEnviar, aviso, avisoError, dialogo, esc, fecha, html } from "../ui.js";
+import { instruccionesDocente } from "../instrucciones.js";
+import { alEnviar, aviso, avisoError, dialogo, esc, fechaHora, html, tamano } from "../ui.js";
+
+const numero = (n) => Number(n).toLocaleString(document.documentElement.lang);
+
+// Tabla de proyectos con recursos. Se usa en «todos los proyectos» y en el detalle de cada docente.
+function tablaProyectos(proyectos, { conDocente = true, alCambiar } = {}) {
+  if (!proyectos.length) return html(`<p class="vacio">${esc(t("docente.sin_proyectos"))}</p>`);
+  const filas = proyectos.map((p) => `<tr data-id="${p.id}" class="${p.archivado ? "archivado" : ""}">
+      <td>${esc(p.nombre)}</td>
+      ${conDocente ? `<td>${esc(p.docente ?? "")}</td>` : ""}
+      <td>${esc(p.grupo_nombre ?? "")}</td>
+      <td>${esc(t("tipo." + p.tipo))}</td>
+      <td class="num">${numero(p.recursos.textos)}</td>
+      <td class="num">${numero(p.recursos.imagenes)}</td>
+      <td class="num">${numero(p.recursos.audios)}</td>
+      <td class="num">${esc(tamano(p.recursos.bytes))}</td>
+      <td>${esc(p.ultimo_acceso ? fechaHora(p.ultimo_acceso) : t("panel.nunca"))}</td>
+      <td class="acciones"><button class="enlace" data-accion="instrucciones">${esc(t(p.tiene_instrucciones ? "instrucciones.ver" : "instrucciones.anadir"))}</button></td>
+    </tr>`).join("");
+  const tabla = html(`<div class="tabla-desplazable"><table class="tabla"><thead><tr>
+      <th>${esc(t("campo.nombre_proyecto"))}</th>${conDocente ? `<th>${esc(t("rol.docente"))}</th>` : ""}
+      <th>${esc(t("admin.grupo"))}</th><th>${esc(t("campo.tipo_corto"))}</th>
+      <th class="num">${esc(t("recursos.textos"))}</th><th class="num">${esc(t("recursos.imagenes"))}</th>
+      <th class="num">${esc(t("recursos.audios"))}</th><th class="num">${esc(t("recursos.espacio"))}</th>
+      <th>${esc(t("panel.ultimo_acceso"))}</th><th></th>
+    </tr></thead><tbody>${filas}</tbody></table></div>`);
+  for (const fila of tabla.querySelectorAll("tbody tr")) {
+    const p = proyectos.find((x) => x.id === Number(fila.dataset.id));
+    fila.querySelector("[data-accion=instrucciones]").addEventListener("click", () =>
+      instruccionesDocente(p, alCambiar).catch(avisoError));
+  }
+  return tabla;
+}
 
 export async function vistaAdmin() {
   const v = html(`
@@ -29,6 +62,12 @@ export async function vistaAdmin() {
   const cajaDocentes = v.querySelector("#tabla-docentes");
   const cajaProyectos = v.querySelector("#tabla-proyectos");
   const formulario = v.querySelector("#f-docente");
+  const abiertos = new Set();
+
+  async function pintarDetalle(u, celda) {
+    const proyectos = await api.get(`/api/admin/docentes/${u.id}/proyectos`);
+    celda.replaceChildren(tablaProyectos(proyectos, { conDocente: false, alCambiar: recargar }));
+  }
 
   async function pintarDocentes() {
     const docentes = await api.get("/api/admin/docentes");
@@ -36,20 +75,35 @@ export async function vistaAdmin() {
       <tr data-id="${u.id}" class="${u.activo ? "" : "archivado"}">
         <td>${esc(u.usuario)}</td><td>${esc(u.nombre)}</td><td>${esc(t("rol." + u.rol))}</td>
         <td>${esc(t(u.activo ? "admin.activo" : "admin.inactivo"))}</td>
+        <td class="num">${numero(u.num_grupos)}</td>
+        <td class="num">${numero(u.num_proyectos)}</td>
+        <td class="num">${numero(u.recursos.textos)}</td>
+        <td class="num">${numero(u.recursos.imagenes)}</td>
+        <td class="num">${numero(u.recursos.audios)}</td>
+        <td class="num">${esc(tamano(u.recursos.bytes))}</td>
         <td class="acciones">
+          ${u.num_proyectos ? `<button class="enlace" data-accion="detalle" aria-expanded="${abiertos.has(u.id)}">${esc(t(abiertos.has(u.id) ? "admin.ocultar_proyectos" : "admin.ver_proyectos"))}</button>` : ""}
           <button class="enlace" data-accion="clave">${esc(t("admin.restablecer_clave"))}</button>
           ${u.id === estado.sesion.usuario.id ? "" : `<button class="enlace" data-accion="activo">${esc(t(u.activo ? "admin.desactivar" : "admin.activar"))}</button>`}
         </td>
-      </tr>`).join("");
-    const tabla = html(`<table class="tabla"><thead><tr>
+      </tr>
+      ${abiertos.has(u.id) ? `<tr class="fila-detalle" data-detalle="${u.id}"><td colspan="11"></td></tr>` : ""}`).join("");
+    const tabla = html(`<div class="tabla-desplazable"><table class="tabla"><thead><tr>
       <th>${esc(t("campo.usuario"))}</th><th>${esc(t("campo.nombre"))}</th><th>${esc(t("campo.rol"))}</th>
-      <th>${esc(t("admin.estado"))}</th><th></th></tr></thead><tbody>${filas}</tbody></table>`);
-    for (const fila of tabla.querySelectorAll("tbody tr")) {
+      <th>${esc(t("admin.estado"))}</th><th class="num">${esc(t("docente.grupos"))}</th>
+      <th class="num">${esc(t("admin.proyectos"))}</th>
+      <th class="num">${esc(t("recursos.textos"))}</th><th class="num">${esc(t("recursos.imagenes"))}</th>
+      <th class="num">${esc(t("recursos.audios"))}</th><th class="num">${esc(t("recursos.espacio"))}</th>
+      <th></th></tr></thead><tbody>${filas}</tbody></table></div>`);
+    const pendientes = [];
+    for (const fila of tabla.querySelectorAll("tbody tr[data-id]")) {
       const u = docentes.find((x) => x.id === Number(fila.dataset.id));
       fila.addEventListener("click", async (ev) => {
         const accion = ev.target.dataset?.accion;
         try {
-          if (accion === "activo") {
+          if (accion === "detalle") {
+            if (abiertos.has(u.id)) abiertos.delete(u.id); else abiertos.add(u.id);
+          } else if (accion === "activo") {
             await api.patch(`/api/admin/docentes/${u.id}`, { activo: !u.activo });
           } else if (accion === "clave") {
             const d = await dialogo({ titulo: t("admin.restablecer_clave_de", { usuario: u.usuario }),
@@ -58,21 +112,25 @@ export async function vistaAdmin() {
             await api.patch(`/api/admin/docentes/${u.id}`, { clave: d.clave });
             aviso(t("docente.clave_cambiada"));
           } else return;
-          pintarDocentes();
+          await pintarDocentes();
         } catch (e) { avisoError(e); }
       });
     }
+    for (const fila of tabla.querySelectorAll("tr.fila-detalle")) {
+      const u = docentes.find((x) => x.id === Number(fila.dataset.detalle));
+      pendientes.push(pintarDetalle(u, fila.firstElementChild));
+    }
+    await Promise.all(pendientes);
     cajaDocentes.replaceChildren(tabla);
   }
 
   async function pintarProyectos() {
     const proyectos = await api.get("/api/admin/proyectos");
-    const filas = proyectos.map((p) => `<tr class="${p.archivado ? "archivado" : ""}">
-      <td>${esc(p.nombre)}</td><td>${esc(t("tipo." + p.tipo))}</td><td>${esc(fecha(p.creado))}</td></tr>`).join("");
-    cajaProyectos.replaceChildren(proyectos.length
-      ? html(`<table class="tabla"><thead><tr><th>${esc(t("campo.nombre_proyecto"))}</th><th>${esc(t("campo.tipo"))}</th>
-          <th>${esc(t("docente.fecha"))}</th></tr></thead><tbody>${filas}</tbody></table>`)
-      : html(`<p class="vacio">${esc(t("docente.sin_proyectos"))}</p>`));
+    cajaProyectos.replaceChildren(tablaProyectos(proyectos, { alCambiar: recargar }));
+  }
+
+  async function recargar() {
+    await Promise.all([pintarDocentes(), pintarProyectos()]);
   }
 
   alEnviar(formulario, async (d) => {
@@ -82,6 +140,6 @@ export async function vistaAdmin() {
     pintarDocentes();
   });
 
-  await Promise.all([pintarDocentes(), pintarProyectos()]).catch(avisoError);
+  await recargar().catch(avisoError);
   return v;
 }
