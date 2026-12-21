@@ -21,7 +21,7 @@ class Exportador(Base):
                                                 ensure_ascii=False),
             "ejemplo.py": self._plantilla(f"ejemplo_{tipo}.py", t, variables),
             "requirements.txt": "numpy>=1.24\n" + ("pillow>=9\n" if tipo == "imagen" else ""),
-            "LEEME.md": t("leeme", **variables) + "\n\n" + t(f"leeme_{tipo}", **variables) + "\n",
+            "LEEME.md": t("leeme", **variables) + "\n\n" + t(f"leeme_{tipo}", **variables) + "\n\n" + e.resumen() + "\n",
         }
         if tipo == "imagen":
             archivos["camara.py"] = self._plantilla("camara.py", t, variables)

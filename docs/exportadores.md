@@ -16,6 +16,11 @@ misma respuesta que el servidor.
 Lo exportado sale en el idioma de quien descarga: los nombres de los bloques, los comentarios
 del sketch, los textos de la página, etc. están en `locales/` de cada exportador.
 
+Cada `LEEME.md` termina con un **resumen técnico** del modelo (`e.resumen()`, textos en
+`exportadores/locales/`): proyecto, tipo de datos, algoritmo y versión, preparación de la entrada,
+fecha, exactitud y, por clase, los ejemplos que había al entrenar, cuántos usó para aprender y
+cuántos apartó para validar. Los datos del registro llegan al exportador en `e.ficha`.
+
 ## Formato portable (versión 1)
 
 `Algoritmo.portable(carpeta)` devuelve un diccionario JSON. El proceso predictor lo calcula y lo

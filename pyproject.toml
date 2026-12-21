@@ -36,7 +36,7 @@ include = ["entrenamodelosml*"]
 
 [tool.setuptools.package-data]
 entrenamodelosml = ["migraciones/*.py", "migraciones/*.mako", "migraciones/versions/*.py", "modulos/integrados/*/*", "modulos/comun/yamnet/*",
-                    "modulos/integrados/*/locales/*", "exportadores/motor/*", "exportadores/integrados/*/*",
+                    "modulos/integrados/*/locales/*", "exportadores/motor/*", "exportadores/locales/*", "exportadores/integrados/*/*",
                     "exportadores/integrados/*/locales/*", "exportadores/integrados/*/recursos/*",
                     "exportadores/integrados/*/recursos/aix/*"]
 

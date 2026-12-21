@@ -169,6 +169,11 @@ def test_descargar_cada_destino(app, docente, texto, destino, tmp_path):
     for a in esperados[destino]:
         assert raiz + a in archivos, (a, archivos)
     assert not list((app.state.config.datos / "tmp").iterdir())   # sin restos temporales
+    # El LEEME lleva el resumen técnico: tipo, algoritmo, clases y ejemplos de cada una.
+    leeme = z.read(raiz + "LEEME.md").decode()
+    assert "## Resumen técnico del modelo" in leeme and "Textos" in leeme
+    assert "Algoritmo de aprendizaje**: Naive Bayes" in leeme or "`texto_naive_bayes`" in leeme
+    assert "| saludos | 6 |" in leeme and "| despedidas | 6 |" in leeme and "| **Total** | **12** |" in leeme  # sin validación
     if destino == "python":
         z.extractall(tmp_path)
         codigo = f"import {nombre} as m; print(m.predecir('hola buenos días')[0])"
@@ -321,3 +326,21 @@ def test_red_de_audio_int8_para_placa(app, docente, tmp_path):
     with wave.open(io.BytesIO(_tono(3000, 1))) as w:
         x = np.frombuffer(w.readframes(w.getnframes()), dtype="<i2").astype(np.float32) / 32768
     assert np.abs(np.array(modelo.probabilidades(x)) - ref).max() < 1e-4
+
+
+def test_resumen_tecnico_con_validacion():
+    from entrenamodelosml.exportadores.api import Exportacion
+    modelo = {"tipo": "imagen", "algoritmo": "cnn_gris", "clases": ["gato", "perro"],
+              "rasgos": {"tipo": "imagen", "lado": 96, "gris": True}}
+    ficha = {"proyecto": "Mascotas", "modelo": "Modelo 1", "algoritmo": "Red propia", "algoritmo_id": "imagen_cnn",
+             "algoritmo_version": "1.0.0", "exactitud": 0.875, "creado": "2026-12-21",
+             "clases": [{"nombre": "gato", "ejemplos": 1200, "validacion": 240},
+                        {"nombre": "perro", "ejemplos": 50, "validacion": 10}]}
+    for idioma, esperado in (("es", ["Imágenes", "96 × 96 píxeles, en gris", "87,5 %", "| gato | 1 200 | 960 | 240 |",
+                                     "| **Total** | **1 250** | **1 000** | **250** |"]),
+                             ("en", ["Images", "in gray", "87.5 %", "| gato | 1,200 | 960 | 240 |"])):
+        e = Exportacion(modelo=modelo, carpeta_modelo=Path("."), destino="python", nombre="Mascotas", opciones={},
+                        idioma=idioma, t=lambda k, **v: k, salida=Path("."), ficha=ficha)
+        texto = e.resumen()
+        for x in esperado:
+            assert x in texto, (idioma, x, texto)

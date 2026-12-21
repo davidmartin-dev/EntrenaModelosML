@@ -47,7 +47,7 @@ class Exportador(Base):
             z.writestr(f"{carpeta}/{archivo_modelo}", modelo)
             z.writestr(f"{carpeta}/{nombre}_ejemplo.aia", aia)
             z.writestr(f"{carpeta}/LEEME.md", t("leeme", proyecto=e.nombre, aix="entrenamodelosml.aix",
-                                                 modelo=archivo_modelo, aia=f"{nombre}_ejemplo.aia"))
+                                                 modelo=archivo_modelo, aia=f"{nombre}_ejemplo.aia") + "\n\n" + e.resumen() + "\n")
         e.avance(2, 3, "empaquetando")
         return ruta
 

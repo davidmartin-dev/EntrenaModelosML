@@ -248,7 +248,7 @@ class Exportador(Base):
         if compilado is not None:
             leeme += "\n\n" + (t("leeme_compilado", **variables, resumen=compilado["resumen"]) if compilado["ok"]
                                else t("leeme_no_compilado", **variables))
-        (carpeta / "LEEME.md").write_text(leeme + "\n", encoding="utf-8")
+        (carpeta / "LEEME.md").write_text(leeme + "\n\n" + e.resumen() + "\n", encoding="utf-8")
         e.avance(3, 4, "empaquetando")
 
         ruta = e.salida / f"{nombre}_{e.destino}.zip"

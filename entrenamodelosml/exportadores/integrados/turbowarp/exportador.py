@@ -49,7 +49,7 @@ class Exportador(Base):
             if e.opciones.get("ejemplo", True):
                 z.writestr(f"{nombre}_turbowarp/{nombre}_ejemplo.sb3", proyecto_ejemplo(m, ext_id, codigo, t))
             z.writestr(f"{nombre}_turbowarp/LEEME.md", t("leeme", proyecto=e.nombre, archivo=f"{nombre}.js",
-                                                         ejemplo=f"{nombre}_ejemplo.sb3"))
+                                                         ejemplo=f"{nombre}_ejemplo.sb3") + "\n\n" + e.resumen() + "\n")
         e.avance(2, 3, "empaquetando")
         return ruta
 

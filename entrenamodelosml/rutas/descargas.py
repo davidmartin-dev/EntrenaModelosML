@@ -32,7 +32,7 @@ from ..modulos import ErrorManifiesto, info_modulo
 from ..operaciones import Avance
 from ..prediccion import ErrorPrediccion
 from .clases import proyecto_accesible
-from .entrenamiento import _idioma
+from .entrenamiento import _idioma, _nombres_modulos
 from .pruebas import _ruta_modulo, predictor
 
 router = APIRouter(prefix="/api", tags=["descargas"])
@@ -118,6 +118,16 @@ def descargar(mid: int, destino: str, request: Request, opciones: str = "{}", op
     ruta_modulo = _ruta_modulo(s, m.modulo_id)
     carpeta_modelo = cola.carpeta_modelo(cfg, p.id, m.id)
     nombre_modelo, nombre_proyecto = m.nombre, p.nombre
+    metricas = m.metricas or {}
+    validacion = {} if metricas.get("sin_validacion") else \
+        {c.get("clase"): c.get("ejemplos") for c in metricas.get("por_clase") or [] if isinstance(c, dict)}
+    ficha = {"proyecto": p.nombre, "modelo": m.nombre, "tipo": p.tipo,
+             "algoritmo": _nombres_modulos(s, idioma).get(m.modulo_id, {}).get("nombre", m.modulo_id),
+             "algoritmo_id": m.modulo_id, "algoritmo_version": m.modulo_version,
+             "clases": [{"nombre": c.get("nombre"), "ejemplos": c.get("ejemplos"),
+                         "validacion": validacion.get(c.get("nombre"))} for c in (m.clases or [])],
+             "exactitud": metricas.get("exactitud"), "sin_validacion": bool(metricas.get("sin_validacion")),
+             "creado": m.creado.strftime("%Y-%m-%d") if m.creado else ""}
     s.commit()  # la exportación puede tardar: se libera la conexión con la base de datos
 
     avance = Avance(cfg, op)
@@ -140,7 +150,7 @@ def descargar(mid: int, destino: str, request: Request, opciones: str = "{}", op
 
         e = Exportacion(modelo=modelo, carpeta_modelo=carpeta_modelo, destino=destino, nombre=nombre_proyecto,
                         opciones=valores, idioma=idioma, t=exportadores.traductor(man, idioma), salida=salida,
-                        avance=informar, herramientas=herramientas(request))
+                        avance=informar, herramientas=herramientas(request), ficha=ficha)
         ruta = exportador.exportar(e)
         avance(3, 3, "empaquetando")
     except (ErrorExportacion, ErrorPrediccion) as error:
