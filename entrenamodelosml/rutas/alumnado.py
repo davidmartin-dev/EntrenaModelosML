@@ -1,0 +1,45 @@
+"""Alta de proyectos por el alumnado y datos del proyecto abierto."""
+
+from __future__ import annotations
+
+import logging
+
+from fastapi import APIRouter, Depends, Request, Response
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
+from ..dependencias import bd, ip_cliente, proyecto_actual
+from ..errores import ErrorApi
+from ..esquemas import AltaAlumnado, SalidaProyecto
+from ..modelos import Grupo, Proyecto
+from ..seguridad import bloqueado, registrar_intento
+from .grupos import crear_proyecto
+from .sesion import _abrir_sesion
+
+router = APIRouter(prefix="/api", tags=["alumnado"])
+registro = logging.getLogger("entrenamodelosml.alumnado")
+
+
+@router.post("/proyectos/alta", status_code=201)
+def alta_proyecto(datos: AltaAlumnado, request: Request, respuesta: Response, s: Session = Depends(bd)):
+    cfg = request.app.state.config
+    if not cfg.alta_alumnado:
+        raise ErrorApi(403, "alta_desactivada")
+    codigo = datos.codigo_grupo.strip().upper()
+    identidad = f"grupo:{codigo}"
+    if bloqueado(s, identidad, ip_cliente(request), cfg.intentos_max * 4, cfg.ventana_intentos_minutos):
+        raise ErrorApi(429, "demasiados_intentos", minutos=cfg.ventana_intentos_minutos)
+    g = s.scalar(select(Grupo).where(Grupo.codigo == codigo, Grupo.activo.is_(True)))
+    registrar_intento(s, identidad, ip_cliente(request), g is not None)
+    if g is None:
+        s.commit()
+        raise ErrorApi(404, "codigo_grupo_incorrecto")
+    p = crear_proyecto(s, datos, g, "alumnado")
+    _abrir_sesion(request, respuesta, s, proyecto_id=p.id)
+    registro.info("Alta de proyecto %s en el grupo %s desde %s", p.nombre, g.nombre, ip_cliente(request))
+    return {"tipo": "proyecto", "proyecto": SalidaProyecto.model_validate(p)}
+
+
+@router.get("/proyecto", response_model=SalidaProyecto)
+def proyecto_abierto(p: Proyecto = Depends(proyecto_actual)):
+    return p

@@ -1,0 +1,55 @@
+"""Carga de la configuración desde config.toml con valores por defecto."""
+
+from __future__ import annotations
+
+import os
+import tomllib
+from dataclasses import dataclass, field
+from pathlib import Path
+
+
+@dataclass
+class Config:
+    datos: Path = field(default_factory=lambda: Path("datos").resolve())
+    idioma: str = "es"
+    alta_alumnado: bool = True
+    bd_url: str = ""
+    cookie_segura: bool = True
+    duracion_sesion_horas: int = 12
+    intentos_max: int = 5
+    ventana_intentos_minutos: int = 10
+
+    @property
+    def url_bd(self) -> str:
+        return self.bd_url or f"sqlite:///{self.datos / 'entrenamodelosml.sqlite'}"
+
+    @property
+    def carpeta_registros(self) -> Path:
+        return self.datos / "registros"
+
+
+def cargar(ruta: str | os.PathLike | None = None) -> Config:
+    ruta = ruta or os.environ.get("ENTRENAMODELOSML_CONFIG") or "config.toml"
+    c = Config()
+    p = Path(ruta)
+    if p.exists():
+        datos = tomllib.loads(p.read_text(encoding="utf-8"))
+        g = datos.get("general", {})
+        b = datos.get("base_datos", {})
+        s = datos.get("seguridad", {})
+        if g.get("datos"):
+            c.datos = Path(g["datos"])
+        c.idioma = g.get("idioma", c.idioma)
+        c.alta_alumnado = bool(g.get("alta_alumnado", c.alta_alumnado))
+        c.bd_url = b.get("url", c.bd_url)
+        c.cookie_segura = bool(s.get("cookie_segura", c.cookie_segura))
+        c.duracion_sesion_horas = int(s.get("duracion_sesion_horas", c.duracion_sesion_horas))
+        c.intentos_max = int(s.get("intentos_max", c.intentos_max))
+        c.ventana_intentos_minutos = int(s.get("ventana_intentos_minutos", c.ventana_intentos_minutos))
+    # Las variables de entorno tienen prioridad (útil en Docker).
+    c.bd_url = os.environ.get("ENTRENAMODELOSML_BD_URL", c.bd_url)
+    if os.environ.get("ENTRENAMODELOSML_DATOS"):
+        c.datos = Path(os.environ["ENTRENAMODELOSML_DATOS"])
+    if os.environ.get("ENTRENAMODELOSML_COOKIE_SEGURA"):
+        c.cookie_segura = os.environ["ENTRENAMODELOSML_COOKIE_SEGURA"].lower() in ("1", "true", "si", "sí")
+    return c

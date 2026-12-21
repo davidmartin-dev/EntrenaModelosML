@@ -1,0 +1,118 @@
+"""Estado del servidor, instalación inicial e inicio/cierre de sesión."""
+
+from __future__ import annotations
+
+import logging
+from datetime import timedelta
+
+from fastapi import APIRouter, Depends, Request, Response
+from sqlalchemy import delete, func, select
+from sqlalchemy.orm import Session
+
+from .. import __version__
+from ..dependencias import COOKIE, Actual, actual, bd, docente, ip_cliente
+from ..errores import ErrorApi
+from ..esquemas import CambioClavePropia, EntradaProyecto, EntradaUsuario, NuevoAdmin, SalidaProyecto, SalidaUsuario
+from ..modelos import Proyecto, Sesion, Usuario, ahora
+from ..seguridad import (bloqueado, cifrar_clave, comprobar_clave, huella, normalizar_nombre, nuevo_token,
+                         registrar_intento)
+
+router = APIRouter(prefix="/api", tags=["sesión"])
+registro = logging.getLogger("entrenamodelosml.acceso")
+
+
+def _abrir_sesion(request: Request, respuesta: Response, s: Session, usuario_id=None, proyecto_id=None) -> None:
+    cfg = request.app.state.config
+    token = nuevo_token()
+    s.add(Sesion(token_hash=huella(token), usuario_id=usuario_id, proyecto_id=proyecto_id,
+                 expira=ahora() + timedelta(hours=cfg.duracion_sesion_horas), ip=ip_cliente(request)))
+    s.execute(delete(Sesion).where(Sesion.expira < ahora()))
+    respuesta.set_cookie(COOKIE, token, httponly=True, samesite="lax", secure=cfg.cookie_segura,
+                         max_age=cfg.duracion_sesion_horas * 3600, path="/")
+
+
+def _comprobar_bloqueo(request: Request, s: Session, identidad: str) -> None:
+    cfg = request.app.state.config
+    if bloqueado(s, identidad, ip_cliente(request), cfg.intentos_max, cfg.ventana_intentos_minutos):
+        raise ErrorApi(429, "demasiados_intentos", minutos=cfg.ventana_intentos_minutos)
+
+
+@router.get("/estado")
+def estado(request: Request, s: Session = Depends(bd)):
+    cfg = request.app.state.config
+    hay_admin = s.scalar(select(func.count()).select_from(Usuario).where(Usuario.rol == "admin")) > 0
+    return {"version": __version__, "instalado": hay_admin, "alta_alumnado": cfg.alta_alumnado,
+            "idioma": cfg.idioma}
+
+
+@router.post("/instalacion/admin", status_code=201)
+def crear_primer_admin(datos: NuevoAdmin, request: Request, respuesta: Response, s: Session = Depends(bd)):
+    """Solo funciona mientras no exista ningún administrador (asistente de primera instalación)."""
+    if s.scalar(select(func.count()).select_from(Usuario)) > 0:
+        raise ErrorApi(409, "ya_instalado")
+    u = Usuario(usuario=datos.usuario.lower(), nombre=datos.nombre, clave_hash=cifrar_clave(datos.clave), rol="admin")
+    s.add(u)
+    s.flush()
+    _abrir_sesion(request, respuesta, s, usuario_id=u.id)
+    registro.info("Primer administrador creado: %s", u.usuario)
+    return SalidaUsuario.model_validate(u)
+
+
+@router.post("/sesion/usuario")
+def entrar_usuario(datos: EntradaUsuario, request: Request, respuesta: Response, s: Session = Depends(bd)):
+    identidad = f"usuario:{datos.usuario.lower()}"
+    _comprobar_bloqueo(request, s, identidad)
+    u = s.scalar(select(Usuario).where(Usuario.usuario == datos.usuario.lower()))
+    ok = comprobar_clave(u.clave_hash if u else None, datos.clave) and u is not None and u.activo
+    registrar_intento(s, identidad, ip_cliente(request), ok)
+    registro.info("Acceso de usuario %s desde %s: %s", datos.usuario, ip_cliente(request), "correcto" if ok else "fallido")
+    if not ok:
+        s.commit()  # el intento fallido debe quedar guardado aunque se lance el error
+        raise ErrorApi(401, "credenciales_incorrectas")
+    _abrir_sesion(request, respuesta, s, usuario_id=u.id)
+    return {"tipo": "usuario", "usuario": SalidaUsuario.model_validate(u)}
+
+
+@router.post("/sesion/proyecto")
+def entrar_proyecto(datos: EntradaProyecto, request: Request, respuesta: Response, s: Session = Depends(bd)):
+    nombre = normalizar_nombre(datos.nombre)
+    identidad = f"proyecto:{nombre}"
+    _comprobar_bloqueo(request, s, identidad)
+    p = s.scalar(select(Proyecto).where(Proyecto.nombre_normalizado == nombre))
+    ok = comprobar_clave(p.clave_hash if p else None, datos.clave) and p is not None and not p.archivado
+    registrar_intento(s, identidad, ip_cliente(request), ok)
+    registro.info("Acceso al proyecto %s desde %s: %s", nombre, ip_cliente(request), "correcto" if ok else "fallido")
+    if not ok:
+        s.commit()
+        raise ErrorApi(401, "credenciales_incorrectas")
+    _abrir_sesion(request, respuesta, s, proyecto_id=p.id)
+    return {"tipo": "proyecto", "proyecto": SalidaProyecto.model_validate(p)}
+
+
+@router.get("/sesion")
+def quien_soy(a: Actual = Depends(actual)):
+    if a.usuario:
+        return {"tipo": "usuario", "usuario": SalidaUsuario.model_validate(a.usuario)}
+    if a.proyecto:
+        return {"tipo": "proyecto", "proyecto": SalidaProyecto.model_validate(a.proyecto)}
+    return {"tipo": None}
+
+
+@router.delete("/sesion", status_code=204)
+def salir(request: Request, respuesta: Response, s: Session = Depends(bd)):
+    token = request.cookies.get(COOKIE)
+    if token:
+        s.execute(delete(Sesion).where(Sesion.token_hash == huella(token)))
+    respuesta.delete_cookie(COOKIE, path="/")
+
+
+@router.put("/sesion/clave", status_code=204)
+def cambiar_clave_propia(datos: CambioClavePropia, request: Request, u: Usuario = Depends(docente),
+                         s: Session = Depends(bd)):
+    if not comprobar_clave(u.clave_hash, datos.actual):
+        raise ErrorApi(400, "clave_actual_incorrecta")
+    u = s.merge(u)
+    u.clave_hash = cifrar_clave(datos.nueva)
+    # Se cierran las demás sesiones del usuario.
+    actual_hash = huella(request.cookies.get(COOKIE, ""))
+    s.execute(delete(Sesion).where(Sesion.usuario_id == u.id, Sesion.token_hash != actual_hash))

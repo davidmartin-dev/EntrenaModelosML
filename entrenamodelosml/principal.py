@@ -1,0 +1,69 @@
+"""Aplicación FastAPI."""
+
+from __future__ import annotations
+
+import logging
+import logging.handlers
+from pathlib import Path
+
+from fastapi import FastAPI, Request
+from fastapi.responses import JSONResponse
+from fastapi.staticfiles import StaticFiles
+
+from . import __version__
+from .config import Config, cargar
+from .db import actualizar_esquema, crear_motor, fabrica_sesiones
+from .rutas import admin, alumnado, grupos, sesion
+
+RAIZ = Path(__file__).resolve().parent.parent
+METODOS_SEGUROS = {"GET", "HEAD", "OPTIONS"}
+CABECERA_CSRF = "x-entrenamodelosml"
+
+
+def configurar_registro(cfg: Config) -> None:
+    cfg.carpeta_registros.mkdir(parents=True, exist_ok=True)
+    raiz = logging.getLogger("entrenamodelosml")
+    if raiz.handlers:
+        return
+    raiz.setLevel(logging.INFO)
+    formato = logging.Formatter("%(asctime)s %(levelname)s %(name)s: %(message)s")
+    archivo = logging.handlers.RotatingFileHandler(cfg.carpeta_registros / "entrenamodelosml.log",
+                                                   maxBytes=5_000_000, backupCount=5, encoding="utf-8")
+    archivo.setFormatter(formato)
+    consola = logging.StreamHandler()
+    consola.setFormatter(formato)
+    raiz.addHandler(archivo)
+    raiz.addHandler(consola)
+
+
+def crear_app(cfg: Config | None = None, migrar: bool = True) -> FastAPI:
+    cfg = cfg or cargar()
+    cfg.datos.mkdir(parents=True, exist_ok=True)
+    configurar_registro(cfg)
+    if migrar:
+        actualizar_esquema(cfg.url_bd)
+    app = FastAPI(title="EntrenaModelosML", version=__version__, docs_url="/api/docs", openapi_url="/api/openapi.json")
+    app.state.config = cfg
+    app.state.motor = crear_motor(cfg.url_bd)
+    app.state.fabrica = fabrica_sesiones(app.state.motor)
+
+    @app.middleware("http")
+    async def proteccion_csrf(request: Request, siguiente):
+        # Las peticiones que modifican datos deben llevar una cabecera propia, que un
+        # formulario de otra web no puede añadir. Junto con SameSite=Lax evita CSRF.
+        if (request.method not in METODOS_SEGUROS and request.url.path.startswith("/api/")
+                and request.headers.get(CABECERA_CSRF) != "1"):
+            return JSONResponse({"detail": {"error": "error.csrf"}}, status_code=403)
+        respuesta = await siguiente(request)
+        respuesta.headers.setdefault("X-Content-Type-Options", "nosniff")
+        respuesta.headers.setdefault("Referrer-Policy", "same-origin")
+        return respuesta
+
+    for r in (sesion.router, admin.router, grupos.router, alumnado.router):
+        app.include_router(r)
+
+    # En la instalación clásica Apache sirve estas carpetas directamente;
+    # aquí se montan para desarrollo y para la imagen Docker.
+    app.mount("/locales", StaticFiles(directory=RAIZ / "locales"), name="locales")
+    app.mount("/", StaticFiles(directory=RAIZ / "web", html=True), name="web")
+    return app

@@ -1,0 +1,43 @@
+name: Pruebas
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  sqlite:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python: ["3.11", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - run: pip install -e ".[pruebas]"
+      - run: pytest -q
+
+  mysql:
+    runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_ROOT_PASSWORD: raiz
+          MYSQL_DATABASE: emml_pruebas
+          MYSQL_USER: emml
+          MYSQL_PASSWORD: emml
+        ports: ["3306:3306"]
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -praiz"
+          --health-interval=5s --health-timeout=5s --health-retries=20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install -e ".[pruebas]"
+      - run: pytest -q
+        env:
+          EMML_PRUEBAS_BD_URL: mysql+pymysql://emml:emml@127.0.0.1:3306/emml_pruebas?charset=utf8mb4

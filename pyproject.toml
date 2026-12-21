@@ -1,0 +1,34 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "entrenamodelosml"
+version = "0.1.0"
+description = "Plataforma web libre para entrenar modelos de aprendizaje automático en el aula"
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.11"
+dependencies = [
+  "fastapi>=0.115",
+  "uvicorn[standard]>=0.30",
+  "sqlalchemy>=2.0",
+  "alembic>=1.13",
+  "argon2-cffi>=23.1",
+  "pymysql>=1.1",
+]
+
+[project.optional-dependencies]
+pruebas = ["pytest>=8", "httpx>=0.27"]
+
+[project.scripts]
+entrenamodelosml = "entrenamodelosml.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["entrenamodelosml*"]
+
+[tool.setuptools.package-data]
+entrenamodelosml = ["migraciones/*.py", "migraciones/*.mako", "migraciones/versions/*.py"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

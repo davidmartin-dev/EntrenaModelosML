@@ -4,3 +4,10 @@ fase0/audio_paridad/mel_constantes.*
 fase0/**/salida/
 fase0/imagen_micro/sketch_esp32s3_camara/model_data.h
 fase0/imagen_micro/sketch_prueba_inferencia/model_data.h
+
+venv/
+config.toml
+datos/
+*.egg-info/
+node_modules/
+capturas/

@@ -1,0 +1,22 @@
+# Configuración de EntrenaModelosML. Copia este archivo como config.toml
+# (o indica su ruta en la variable ENTRENAMODELOSML_CONFIG).
+
+[general]
+# Carpeta donde se guardan datos, modelos, registros y la base SQLite.
+datos = "/var/lib/entrenamodelosml"
+idioma = "es"
+# Permite que el alumnado cree sus propios proyectos con el código de su grupo.
+alta_alumnado = true
+
+[base_datos]
+# SQLite (por defecto): sqlite:////var/lib/entrenamodelosml/entrenamodelosml.sqlite
+# MySQL/MariaDB:        mysql+pymysql://usuario:clave@localhost/entrenamodelosml?charset=utf8mb4
+url = ""
+
+[seguridad]
+# true cuando la web se sirve por HTTPS (obligatorio para usar cámara y micrófono).
+cookie_segura = true
+duracion_sesion_horas = 12
+# Intentos fallidos permitidos por nombre e IP en la ventana indicada.
+intentos_max = 5
+ventana_intentos_minutos = 10

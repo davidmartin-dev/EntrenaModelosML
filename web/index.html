@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>EntrenaModelosML</title>
+  <link rel="icon" href="img/icono.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/estilos.css">
+  <script type="module" src="js/app.js"></script>
+</head>
+<body>
+  <a class="saltar" href="#contenido" data-i18n="comun.saltar_al_contenido">Saltar al contenido</a>
+  <header class="cabecera">
+    <a class="marca" href="#/">
+      <img src="img/icono.svg" alt="" width="28" height="28">
+      <span>EntrenaModelosML</span>
+    </a>
+    <nav id="menu" class="menu" aria-label="Menú principal"></nav>
+  </header>
+
+  <main id="contenido" tabindex="-1">
+    <p class="cargando" data-i18n="comun.cargando">Cargando…</p>
+  </main>
+
+  <footer class="pie">
+    <span data-i18n="comun.pie">Software libre (licencia MIT)</span>
+    <label class="idioma">
+      <span data-i18n="comun.idioma">Idioma</span>
+      <select id="selector-idioma">
+        <option value="es">Español</option>
+        <option value="en">English</option>
+      </select>
+    </label>
+  </footer>
+
+  <div id="avisos" class="avisos" role="status" aria-live="polite"></div>
+
+  <dialog id="dialogo" class="dialogo">
+    <form method="dialog">
+      <h2 id="dialogo-titulo"></h2>
+      <div id="dialogo-cuerpo"></div>
+      <div class="botones">
+        <button value="cancelar" class="secundario" data-i18n="comun.cancelar">Cancelar</button>
+        <button value="aceptar" id="dialogo-aceptar" data-i18n="comun.aceptar">Aceptar</button>
+      </div>
+    </form>
+  </dialog>
+</body>
+</html>

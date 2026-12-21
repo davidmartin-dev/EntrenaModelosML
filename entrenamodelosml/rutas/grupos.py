@@ -1,0 +1,154 @@
+"""Grupos (clases) y proyectos gestionados por los docentes.
+
+Un docente ve y gestiona solo sus grupos y los proyectos de esos grupos.
+El administrador ve y gestiona todos.
+"""
+
+from __future__ import annotations
+
+import logging
+
+from fastapi import APIRouter, Depends
+from sqlalchemy import delete, func, select
+from sqlalchemy.exc import IntegrityError
+from sqlalchemy.orm import Session
+
+from ..dependencias import bd, docente
+from ..errores import ErrorApi, no_encontrado, prohibido
+from ..esquemas import CambioGrupo, CambioProyecto, NuevoGrupo, NuevoProyecto, SalidaGrupo, SalidaProyecto
+from ..modelos import Grupo, Proyecto, Sesion, Usuario
+from ..seguridad import cifrar_clave, normalizar_nombre, nuevo_codigo_grupo
+
+router = APIRouter(prefix="/api", tags=["grupos y proyectos"])
+registro = logging.getLogger("entrenamodelosml.docente")
+
+
+def _grupo_permitido(s: Session, yo: Usuario, id_: int) -> Grupo:
+    g = s.get(Grupo, id_)
+    if g is None:
+        raise no_encontrado()
+    if yo.rol != "admin" and g.docente_id != yo.id:
+        raise prohibido()
+    return g
+
+
+def _proyecto_permitido(s: Session, yo: Usuario, id_: int) -> Proyecto:
+    p = s.get(Proyecto, id_)
+    if p is None:
+        raise no_encontrado()
+    if yo.rol != "admin" and (p.grupo is None or p.grupo.docente_id != yo.id):
+        raise prohibido()
+    return p
+
+
+def _salida_grupo(s: Session, g: Grupo) -> SalidaGrupo:
+    n = s.scalar(select(func.count()).select_from(Proyecto).where(Proyecto.grupo_id == g.id))
+    return SalidaGrupo.model_validate(g).model_copy(update={"num_proyectos": n})
+
+
+def _codigo_libre(s: Session) -> str:
+    while True:
+        c = nuevo_codigo_grupo()
+        if s.scalar(select(Grupo.id).where(Grupo.codigo == c)) is None:
+            return c
+
+
+def crear_proyecto(s: Session, datos: NuevoProyecto, grupo: Grupo | None, creado_por: str) -> Proyecto:
+    p = Proyecto(nombre=" ".join(datos.nombre.split()), nombre_normalizado=normalizar_nombre(datos.nombre),
+                 clave_hash=cifrar_clave(datos.clave), tipo=datos.tipo, grupo=grupo, creado_por=creado_por)
+    s.add(p)
+    try:
+        s.flush()
+    except IntegrityError:
+        raise ErrorApi(409, "proyecto_existe") from None
+    return p
+
+
+@router.get("/grupos", response_model=list[SalidaGrupo])
+def listar_grupos(yo: Usuario = Depends(docente), s: Session = Depends(bd)):
+    q = select(Grupo).order_by(Grupo.nombre)
+    if yo.rol != "admin":
+        q = q.where(Grupo.docente_id == yo.id)
+    return [_salida_grupo(s, g) for g in s.scalars(q)]
+
+
+@router.post("/grupos", response_model=SalidaGrupo, status_code=201)
+def crear_grupo(datos: NuevoGrupo, yo: Usuario = Depends(docente), s: Session = Depends(bd)):
+    docente_id = yo.id
+    if datos.docente_id is not None and datos.docente_id != yo.id:
+        if yo.rol != "admin":
+            raise prohibido()
+        if s.get(Usuario, datos.docente_id) is None:
+            raise no_encontrado()
+        docente_id = datos.docente_id
+    g = Grupo(nombre=datos.nombre, docente_id=docente_id, codigo=_codigo_libre(s))
+    s.add(g)
+    s.flush()
+    registro.info("%s crea el grupo %s", yo.usuario, g.nombre)
+    return _salida_grupo(s, g)
+
+
+@router.patch("/grupos/{id_}", response_model=SalidaGrupo)
+def cambiar_grupo(id_: int, datos: CambioGrupo, yo: Usuario = Depends(docente), s: Session = Depends(bd)):
+    g = _grupo_permitido(s, yo, id_)
+    if datos.nombre is not None:
+        g.nombre = datos.nombre
+    if datos.activo is not None:
+        g.activo = datos.activo
+    if datos.nuevo_codigo:
+        g.codigo = _codigo_libre(s)
+    return _salida_grupo(s, g)
+
+
+@router.delete("/grupos/{id_}", status_code=204)
+def borrar_grupo(id_: int, yo: Usuario = Depends(docente), s: Session = Depends(bd)):
+    g = _grupo_permitido(s, yo, id_)
+    if s.scalar(select(func.count()).select_from(Proyecto).where(Proyecto.grupo_id == g.id)):
+        raise ErrorApi(409, "grupo_con_proyectos")
+    s.delete(g)
+
+
+@router.get("/grupos/{id_}/proyectos", response_model=list[SalidaProyecto])
+def listar_proyectos_grupo(id_: int, yo: Usuario = Depends(docente), s: Session = Depends(bd)):
+    g = _grupo_permitido(s, yo, id_)
+    return s.scalars(select(Proyecto).where(Proyecto.grupo_id == g.id).order_by(Proyecto.nombre)).all()
+
+
+@router.post("/grupos/{id_}/proyectos", response_model=SalidaProyecto, status_code=201)
+def crear_proyecto_grupo(id_: int, datos: NuevoProyecto, yo: Usuario = Depends(docente), s: Session = Depends(bd)):
+    g = _grupo_permitido(s, yo, id_)
+    p = crear_proyecto(s, datos, g, "docente")
+    registro.info("%s crea el proyecto %s en el grupo %s", yo.usuario, p.nombre, g.nombre)
+    return p
+
+
+@router.patch("/proyectos/{id_}", response_model=SalidaProyecto)
+def cambiar_proyecto(id_: int, datos: CambioProyecto, yo: Usuario = Depends(docente), s: Session = Depends(bd)):
+    p = _proyecto_permitido(s, yo, id_)
+    if datos.nombre is not None:
+        p.nombre = " ".join(datos.nombre.split())
+        p.nombre_normalizado = normalizar_nombre(datos.nombre)
+    if datos.clave is not None:
+        p.clave_hash = cifrar_clave(datos.clave)
+    if datos.archivado is not None:
+        p.archivado = datos.archivado
+    if datos.grupo_id is not None:
+        p.grupo = _grupo_permitido(s, yo, datos.grupo_id)
+    if datos.clave is not None or datos.archivado:
+        s.execute(delete(Sesion).where(Sesion.proyecto_id == p.id))
+    try:
+        s.flush()
+    except IntegrityError:
+        raise ErrorApi(409, "proyecto_existe") from None
+    return p
+
+
+@router.delete("/proyectos/{id_}", status_code=204)
+def borrar_proyecto(id_: int, yo: Usuario = Depends(docente), s: Session = Depends(bd)):
+    """Borrado definitivo. Por seguridad, el proyecto debe estar archivado antes."""
+    p = _proyecto_permitido(s, yo, id_)
+    if not p.archivado:
+        raise ErrorApi(409, "archivar_antes_de_borrar")
+    s.execute(delete(Sesion).where(Sesion.proyecto_id == p.id))
+    registro.info("%s borra definitivamente el proyecto %s", yo.usuario, p.nombre)
+    s.delete(p)
