@@ -57,6 +57,11 @@ def carpeta_trabajo(cfg: Config, trabajo_id: int) -> Path:
     return Path(cfg.datos) / "trabajos" / str(int(trabajo_id))
 
 
+def carpeta_cache(cfg: Config, proyecto_id: int) -> Path:
+    """Rasgos ya calculados de los ejemplos (embeddings...). Se puede borrar sin perder nada."""
+    return carpeta_proyecto(cfg.datos, proyecto_id) / "cache"
+
+
 def carpeta_modelo(cfg: Config, proyecto_id: int, modelo_id: int) -> Path:
     return carpeta_proyecto(cfg.datos, proyecto_id) / "modelos" / str(int(modelo_id))
 
@@ -274,7 +279,8 @@ def _ejecutar_entrenamiento(s: Session, cfg: Config, t: Trabajo, fabrica) -> Non
         carpeta.mkdir(parents=True, exist_ok=True)
         ruta_instantanea.write_text(json.dumps(inst, ensure_ascii=False), encoding="utf-8")
     s.commit()
-    datos = Datos(inst["tipo"], inst["clases"], [(Path(r), c) for r, c in inst["ejemplos"] if Path(r).exists()])
+    datos = Datos(inst["tipo"], inst["clases"], [(Path(r), c) for r, c in inst["ejemplos"] if Path(r).exists()],
+                  cache=carpeta_cache(cfg, p.id))
     salida = carpeta / "salida"
     shutil.rmtree(salida, ignore_errors=True)
     salida.mkdir(parents=True)
@@ -379,15 +385,26 @@ def ejecutar(cfg: Config, trabajo_id: int) -> None:
         motor.dispose()
 
 
+def preparar_entorno(cfg: Config) -> None:
+    """Variables que leen los módulos: carpeta de datos (pesos preentrenados) y hilos por trabajo."""
+    os.environ["ENTRENAMODELOSML_DATOS"] = str(cfg.datos)
+    hilos = max(1, (os.cpu_count() or 2) // max(1, cfg.trabajadores))
+    os.environ.setdefault("EMML_HILOS", str(hilos))
+    for variable in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS"):
+        os.environ.setdefault(variable, str(hilos))
+
+
 def _hijo(cfg: Config, trabajo_id: int) -> None:
     from .principal import configurar_registro
 
+    preparar_entorno(cfg)
     configurar_registro(cfg)
     ejecutar(cfg, trabajo_id)
 
 
 def procesar_pendientes(cfg: Config, maximo: int = 100) -> int:
     """Ejecuta en este mismo proceso los trabajos en cola (pruebas y depuración)."""
+    os.environ["ENTRENAMODELOSML_DATOS"] = str(cfg.datos)
     fabrica = fabrica_sesiones(crear_motor(cfg.url_bd))
     hechos = 0
     while hechos < maximo:

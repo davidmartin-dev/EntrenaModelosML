@@ -1,0 +1,68 @@
+# Transferencia de aprendizaje: MobileNetV2 0,35 a 224 px (la red base de Teachable Machine) congelada,
+# con sus embeddings en caché, y una capa final entrenada para el proyecto.
+id = "imagen_mobilenet"
+api = 1
+version = "1.0.0"
+tipos = ["imagen"]
+nivel = "principiante"
+orden = 1
+pausable = true
+destinos = ["turbowarp", "appinventor"]
+dependencias = ["numpy", "tensorflow"]
+licencia = "MIT (pesos de MobileNetV2: Apache 2.0)"
+
+nombre = { es = "Reconocedor de imágenes (MobileNet)", en = "Image recogniser (MobileNet)" }
+descripcion = { es = "Parte de una red que ya sabe ver formas, colores y texturas y solo aprende a distinguir tus clases. Acierta mucho con pocas fotos (unas 20 por clase). Para TurboWarp y App Inventor; demasiado grande para las placas.", en = "Starts from a network that already knows shapes, colours and textures and only learns to tell your classes apart. Very accurate with few photos (about 20 per class). For TurboWarp and App Inventor; too big for the boards." }
+como_aprende = { es = "Una red entrenada con millones de fotos convierte cada imagen en una lista de 1280 números que la describen. Con esas listas se entrena solo la última capa, que aprende qué números importan en cada clase.", en = "A network trained on millions of photos turns each image into a list of 1280 numbers describing it. Only the last layer is trained on those lists, learning which numbers matter for each class." }
+
+[coste]
+fijo = 8.0
+por_ejemplo = 0.03
+por_ejemplo_epoca = 0.00005
+por_epoca = 0.02
+parametro_epocas = "epocas"
+por_epoca_segun = {}
+
+[[parametros]]
+nombre = "aumentacion"
+tipo = "opcion"
+defecto = "2"
+etiqueta = { es = "Aumentación de datos", en = "Data augmentation" }
+ayuda = { es = "Crea variantes de cada ejemplo (girado, con otro brillo, desplazado…) para que el modelo no dependa de detalles. Tarda más la primera vez.", en = "Creates variants of each example (rotated, brighter, shifted…) so the model doesn't rely on details. Slower the first time." }
+opciones = [
+  { valor = "0", etiqueta = { es = "Sin variantes", en = "No variants" } },
+  { valor = "2", etiqueta = { es = "2 variantes por ejemplo", en = "2 variants per example" } },
+  { valor = "4", etiqueta = { es = "4 variantes por ejemplo", en = "4 variants per example" } },
+]
+
+[[parametros]]
+nombre = "epocas"
+tipo = "entero"
+defecto = 50
+min = 5
+max = 500
+avanzado = true
+etiqueta = { es = "Épocas", en = "Epochs" }
+ayuda = { es = "Cuántas veces repasa todos los ejemplos la capa final.", en = "How many times the final layer goes through all the examples." }
+
+[[parametros]]
+nombre = "tasa"
+tipo = "real"
+defecto = 0.001
+min = 0.00001
+max = 0.1
+avanzado = true
+etiqueta = { es = "Tasa de aprendizaje", en = "Learning rate" }
+
+[[parametros]]
+nombre = "validacion"
+tipo = "opcion"
+defecto = "20"
+avanzado = true
+etiqueta = { es = "Ejemplos reservados para validar", en = "Examples kept for validation" }
+ayuda = { es = "Se apartan para medir los aciertos con ejemplos que el modelo no ha visto. Con muy pocos ejemplos por clase no se aparta ninguno.", en = "Kept aside to measure accuracy on examples the model has not seen. With very few examples per class none are kept." }
+opciones = [
+  { valor = "0", etiqueta = { es = "Ninguno", en = "None" } },
+  { valor = "20", etiqueta = { es = "20 %", en = "20%" } },
+  { valor = "30", etiqueta = { es = "30 %", en = "30%" } },
+]

@@ -163,13 +163,14 @@ def algoritmos(request: Request, p: Proyecto = Depends(proyecto_accesible), s: S
         lista.append({"id": fila.id, "version": fila.version, "nombre": _texto(m["nombre"], idioma),
                       "descripcion": _texto(m["descripcion"], idioma),
                       "como_aprende": _texto(m.get("como_aprende", ""), idioma), "nivel": m["nivel"],
+                      "orden": m["orden"],
                       "pausable": bool(m.get("pausable")), "destinos": m["destinos"],
                       "parametros": [{**q, "etiqueta": _texto(q.get("etiqueta", q["nombre"]), idioma),
                                       "ayuda": _texto(q.get("ayuda", ""), idioma),
                                       "opciones": [{**o, "etiqueta": _texto(o.get("etiqueta", o["valor"]), idioma)}
                                                    for o in q.get("opciones", [])]}
                                      for q in m.get("parametros", [])]})
-    lista.sort(key=lambda x: (x["nivel"] != "principiante", x["nombre"]))
+    lista.sort(key=lambda x: (x["nivel"] != "principiante", x["orden"], x["nombre"]))
     resumen = cola.resumen_datos(s, p.id)
     return {"algoritmos": lista, "clases": resumen, "problema": cola.comprobar_datos(resumen),
             "minimo_por_clase": cola.MINIMO_EJEMPLOS_CLASE}

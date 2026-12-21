@@ -1,0 +1,52 @@
+# TF-IDF + regresión logística. Misma forma lineal que Naive Bayes: se exporta a C++ puro y a JavaScript.
+id = "texto_regresion"
+api = 1
+version = "1.0.0"
+tipos = ["texto"]
+nivel = "principiante"
+orden = 2
+pausable = false
+destinos = ["turbowarp", "appinventor", "esp32s3", "esp32p4", "unor4"]
+dependencias = ["numpy", "sklearn"]
+licencia = "MIT"
+
+nombre = { es = "Palabras importantes (regresión logística)", en = "Important words (logistic regression)" }
+descripcion = { es = "Da a cada palabra un peso a favor o en contra de cada clase, y resta importancia a las palabras que salen en todas. Suele acertar algo más que la cuenta de palabras.", en = "Gives each word a weight for or against each class and downplays words that appear everywhere. Usually a bit more accurate than word counts." }
+como_aprende = { es = "Convierte cada frase en una lista de palabras con su importancia (TF-IDF) y ajusta poco a poco un peso por palabra y clase hasta que separa bien las clases.", en = "It turns each sentence into a list of words with their importance (TF-IDF) and gradually tunes one weight per word and class until the classes are well separated." }
+
+[coste]
+fijo = 0.8
+por_ejemplo = 0.001
+
+[[parametros]]
+nombre = "max_vocabulario"
+tipo = "entero"
+defecto = 1000
+min = 20
+max = 5000
+avanzado = true
+etiqueta = { es = "Palabras como máximo", en = "Maximum words" }
+ayuda = { es = "Se quedan las palabras más frecuentes. Menos palabras: modelo más pequeño.", en = "The most frequent words are kept. Fewer words: a smaller model." }
+
+[[parametros]]
+nombre = "regularizacion"
+tipo = "real"
+defecto = 0.1
+min = 0.001
+max = 10.0
+avanzado = true
+etiqueta = { es = "Regularización", en = "Regularisation" }
+ayuda = { es = "Más alta: pesos más prudentes (menos memorizar). Más baja: se ajusta más a los ejemplos.", en = "Higher: more cautious weights (less memorising). Lower: fits the examples more closely." }
+
+[[parametros]]
+nombre = "validacion"
+tipo = "opcion"
+defecto = "20"
+avanzado = true
+etiqueta = { es = "Ejemplos reservados para validar", en = "Examples kept for validation" }
+ayuda = { es = "Se apartan para medir los aciertos con ejemplos que el modelo no ha visto. Con muy pocos ejemplos por clase no se aparta ninguno.", en = "Kept aside to measure accuracy on examples the model has not seen. With very few examples per class none are kept." }
+opciones = [
+  { valor = "0", etiqueta = { es = "Ninguno", en = "None" } },
+  { valor = "20", etiqueta = { es = "20 %", en = "20%" } },
+  { valor = "30", etiqueta = { es = "30 %", en = "30%" } },
+]

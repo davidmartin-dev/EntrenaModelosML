@@ -1,0 +1,52 @@
+# Bolsa de palabras + Naive Bayes multinomial. Se exporta a C++ puro (cabe en un UNO R4) y a JavaScript.
+id = "texto_naive_bayes"
+api = 1
+version = "1.0.0"
+tipos = ["texto"]
+nivel = "principiante"
+orden = 1
+pausable = false
+destinos = ["turbowarp", "appinventor", "esp32s3", "esp32p4", "unor4"]
+dependencias = ["numpy", "sklearn"]
+licencia = "MIT"
+
+nombre = { es = "Cuenta de palabras (Naive Bayes)", en = "Word counts (Naive Bayes)" }
+descripcion = { es = "Aprende qué palabras aparecen más en cada clase. Muy rápido, funciona con pocas frases y cabe incluso en un Arduino UNO R4.", en = "Learns which words appear most in each class. Very fast, works with few sentences and even fits on an Arduino UNO R4." }
+como_aprende = { es = "Cuenta cuántas veces sale cada palabra en las frases de cada clase. Ante una frase nueva, suma lo típicas que son sus palabras en cada clase y elige la que más puntos saca. No entiende el orden de las palabras.", en = "It counts how often each word appears in each class. For a new sentence it adds up how typical its words are in each class and picks the highest score. It ignores word order." }
+
+[coste]
+fijo = 0.5
+por_ejemplo = 0.0005
+
+[[parametros]]
+nombre = "max_vocabulario"
+tipo = "entero"
+defecto = 1000
+min = 20
+max = 5000
+avanzado = true
+etiqueta = { es = "Palabras como máximo", en = "Maximum words" }
+ayuda = { es = "Se quedan las palabras más frecuentes. Menos palabras: modelo más pequeño (en el UNO R4 caben unas 1000).", en = "The most frequent words are kept. Fewer words: a smaller model (about 1000 fit on the UNO R4)." }
+
+[[parametros]]
+nombre = "suavizado"
+tipo = "real"
+defecto = 1.0
+min = 0.01
+max = 10.0
+avanzado = true
+etiqueta = { es = "Suavizado", en = "Smoothing" }
+ayuda = { es = "Evita que una palabra que nunca salió en una clase la descarte del todo.", en = "Stops a word never seen in a class from ruling it out completely." }
+
+[[parametros]]
+nombre = "validacion"
+tipo = "opcion"
+defecto = "20"
+avanzado = true
+etiqueta = { es = "Ejemplos reservados para validar", en = "Examples kept for validation" }
+ayuda = { es = "Se apartan para medir los aciertos con ejemplos que el modelo no ha visto. Con muy pocos ejemplos por clase no se aparta ninguno.", en = "Kept aside to measure accuracy on examples the model has not seen. With very few examples per class none are kept." }
+opciones = [
+  { valor = "0", etiqueta = { es = "Ninguno", en = "None" } },
+  { valor = "20", etiqueta = { es = "20 %", en = "20%" } },
+  { valor = "30", etiqueta = { es = "30 %", en = "30%" } },
+]

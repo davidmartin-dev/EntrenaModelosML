@@ -6,6 +6,7 @@
   trabajador             arranca solo los trabajadores de la cola (servicio aparte)
   modulos                lista los módulos de algoritmos y el resultado de su prueba
   probar-modulo ID       prueba un módulo con datos sintéticos (lo habilita si la pasa)
+  descargar-pesos        descarga las redes preentrenadas que usan los módulos (MobileNet, YAMNet)
 """
 
 from __future__ import annotations
@@ -41,6 +42,7 @@ def main(argv: list[str] | None = None) -> int:
     sub.add_parser("modulos")
     pm = sub.add_parser("probar-modulo")
     pm.add_argument("id")
+    sub.add_parser("descargar-pesos")
     a = ap.parse_args(argv)
     cfg = cargar(a.config)
     cfg.datos.mkdir(parents=True, exist_ok=True)
@@ -90,6 +92,15 @@ def main(argv: list[str] | None = None) -> int:
                 print(f"{m.id:24} {m.version:10} {estado:14} prueba: {m.prueba} {m.prueba_mensaje}")
     elif a.orden == "probar-modulo":
         return _probar_modulo(cfg, a.id)
+    elif a.orden == "descargar-pesos":
+        from . import pesos
+        for nombre, info in pesos.PESOS.items():
+            try:
+                ruta = pesos.ruta(nombre, cfg.datos)
+                print(f"{nombre}: {ruta} ({info['licencia']})")
+            except pesos.ErrorPesos as e:
+                print(f"{nombre}: {e}", file=sys.stderr)
+                return 1
     return 0
 
 
@@ -112,10 +123,11 @@ def _trabajador(cfg, procesos: int) -> int:
 
 
 def _probar_modulo(cfg, id_: str) -> int:
-    from .cola import ejecutar, encolar
+    from .cola import ejecutar, encolar, preparar_entorno
     from .modelos import Modulo
     from .modulos import info_modulo, sincronizar, validar_parametros
     actualizar_esquema(cfg.url_bd)
+    preparar_entorno(cfg)
     fabrica = fabrica_sesiones(crear_motor(cfg.url_bd))
     with fabrica() as s:
         sincronizar(s, cfg.datos)

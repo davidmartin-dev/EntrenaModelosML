@@ -1,0 +1,74 @@
+# MFCC (coeficientes cepstrales a partir del log-mel de la fase 0) + bosque aleatorio o SVM (scikit-learn).
+# Se exportará a C++ puro y JavaScript (fase 6).
+id = "audio_mfcc"
+api = 1
+version = "1.0.0"
+tipos = ["audio"]
+nivel = "principiante"
+orden = 2
+pausable = false
+destinos = ["esp32s3", "esp32p4", "turbowarp", "appinventor"]
+dependencias = ["numpy", "sklearn"]
+licencia = "MIT"
+
+nombre = { es = "Huella del sonido (MFCC + árboles)", en = "Sound fingerprint (MFCC + trees)" }
+descripcion = { es = "Resume cada sonido en 65 números (su timbre medio y cómo cambia) y decide con muchos árboles de decisión que votan. Rápido y sin redes neuronales; bueno para sonidos muy distintos entre sí.", en = "Sums up each sound in 65 numbers (its average timbre and how it changes) and decides with many voting decision trees. Fast and without neural networks; good for very different sounds." }
+como_aprende = { es = "Cada árbol hace preguntas del tipo «¿es este número mayor que…?» hasta llegar a una clase. Cada árbol ve una parte distinta de los ejemplos y al final votan todos.", en = "Each tree asks questions like “is this number larger than…?” until it reaches a class. Each tree sees a different part of the examples and they all vote." }
+
+[coste]
+fijo = 1.0
+por_ejemplo = 0.006
+
+[[parametros]]
+nombre = "clasificador"
+tipo = "opcion"
+defecto = "bosque"
+etiqueta = { es = "Clasificador", en = "Classifier" }
+opciones = [
+  { valor = "bosque", etiqueta = { es = "Bosque aleatorio", en = "Random forest" } },
+  { valor = "svm", etiqueta = { es = "Máquina de vectores de soporte (SVM)", en = "Support vector machine (SVM)" } },
+]
+
+[[parametros]]
+nombre = "arboles"
+tipo = "entero"
+defecto = 30
+min = 5
+max = 300
+avanzado = true
+etiqueta = { es = "Árboles del bosque", en = "Trees in the forest" }
+ayuda = { es = "Más árboles: más estable pero más grande en la placa.", en = "More trees: more stable but bigger on the board." }
+
+[[parametros]]
+nombre = "profundidad"
+tipo = "entero"
+defecto = 8
+min = 2
+max = 20
+avanzado = true
+etiqueta = { es = "Preguntas por árbol como máximo", en = "Maximum questions per tree" }
+
+[[parametros]]
+nombre = "aumentacion"
+tipo = "opcion"
+defecto = "2"
+etiqueta = { es = "Aumentación de datos", en = "Data augmentation" }
+ayuda = { es = "Crea variantes de cada ejemplo (adelantado o retrasado, más fuerte o más flojo, con algo de ruido) para que el modelo no dependa de detalles. Tarda más la primera vez.", en = "Creates variants of each example (shifted in time, louder or quieter, with some noise) so the model doesn't rely on details. Slower the first time." }
+opciones = [
+  { valor = "0", etiqueta = { es = "Sin variantes", en = "No variants" } },
+  { valor = "2", etiqueta = { es = "2 variantes por ejemplo", en = "2 variants per example" } },
+  { valor = "4", etiqueta = { es = "4 variantes por ejemplo", en = "4 variants per example" } },
+]
+
+[[parametros]]
+nombre = "validacion"
+tipo = "opcion"
+defecto = "20"
+avanzado = true
+etiqueta = { es = "Ejemplos reservados para validar", en = "Examples kept for validation" }
+ayuda = { es = "Se apartan para medir los aciertos con ejemplos que el modelo no ha visto. Con muy pocos ejemplos por clase no se aparta ninguno.", en = "Kept aside to measure accuracy on examples the model has not seen. With very few examples per class none are kept." }
+opciones = [
+  { valor = "0", etiqueta = { es = "Ninguno", en = "None" } },
+  { valor = "20", etiqueta = { es = "20 %", en = "20%" } },
+  { valor = "30", etiqueta = { es = "30 %", en = "30%" } },
+]

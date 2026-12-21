@@ -5,7 +5,10 @@ id = "demo_lineal"
 api = 1
 version = "1.0.0"
 tipos = ["texto", "imagen", "audio"]
-nivel = "principiante"
+nivel = "avanzado"
+orden = 99
+# Solo para probar la cola: no se habilita al instalar (el administrador puede habilitarlo).
+habilitar_al_instalar = false
 pausable = true
 destinos = []
 dependencias = ["numpy"]

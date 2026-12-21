@@ -144,7 +144,16 @@ def leer_manifiesto(carpeta: Path) -> dict:
     m.setdefault("coste", {})
     m.setdefault("parametros", [])
     m.setdefault("dependencias", [])
+    m.setdefault("orden", 100)
+    m.setdefault("habilitar_al_instalar", True)
     return m
+
+
+def dependencias_que_faltan(manifiesto: dict) -> list[str]:
+    """Paquetes de Python (nombre de importación) que pide el módulo y no están instalados."""
+    import importlib.util
+
+    return [d for d in manifiesto.get("dependencias", []) if importlib.util.find_spec(d) is None]
 
 
 def cargar_algoritmo(carpeta: Path, manifiesto: dict) -> Algoritmo:
@@ -177,14 +186,18 @@ def sincronizar(s: Session, datos: Path) -> None:
     en_disco = carpetas_de_modulos(datos)
     registrados = {m.id: m for m in s.scalars(select(Modulo))}
     for id_, (carpeta, integrado) in en_disco.items():
+        habilitar = True
         try:
             m = leer_manifiesto(carpeta)
-            version, error = m["version"], ""
+            version, error, habilitar = m["version"], "", m["habilitar_al_instalar"]
+            faltan = dependencias_que_faltan(m)
+            if faltan:
+                error = "faltan los paquetes de Python: " + ", ".join(faltan)
         except ErrorManifiesto as e:
             version, error = "", str(e)
         fila = registrados.get(id_)
         if fila is None:
-            fila = Modulo(id=id_, integrado=integrado, habilitado=integrado and not error)
+            fila = Modulo(id=id_, integrado=integrado, habilitado=integrado and habilitar and not error)
             s.add(fila)
         if fila.version != version or fila.ruta != str(carpeta):
             if fila.version and fila.version != version:
@@ -193,6 +206,10 @@ def sincronizar(s: Session, datos: Path) -> None:
         if error:
             fila.habilitado = False
             fila.prueba, fila.prueba_mensaje = "fallido", error
+        elif fila.prueba == "fallido" and fila.prueba_mensaje.startswith("faltan los paquetes"):
+            # Se han instalado las dependencias que faltaban.
+            fila.prueba, fila.prueba_mensaje = "sin_probar", ""
+            fila.habilitado = integrado and habilitar
     for id_, fila in registrados.items():
         if id_ not in en_disco:
             s.delete(fila)

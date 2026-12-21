@@ -1,0 +1,78 @@
+# CNN pequeña desde cero, 96×96 en grises. Cabe en placas sin PSRAM grande (unos 20 KB en int8),
+# pero necesita muchos ejemplos: con 100 por clase da resultados modestos (ver fase 0).
+id = "imagen_cnn"
+api = 1
+version = "1.0.0"
+tipos = ["imagen"]
+nivel = "avanzado"
+orden = 4
+pausable = true
+destinos = ["esp32s3", "esp32p4", "turbowarp", "appinventor"]
+dependencias = ["numpy", "tensorflow", "ai_edge_litert"]
+licencia = "MIT"
+
+nombre = { es = "Red convolucional pequeña desde cero", en = "Small convolutional network from scratch" }
+descripcion = { es = "Una red que aprende a ver solo con tus fotos, en blanco y negro y a 96 × 96 píxeles. Muy pequeña (unos 20 KB), pero necesita muchas fotos por clase y acierta menos que MobileNet. Sirve para experimentar.", en = "A network that learns to see only from your photos, in black and white at 96 × 96 pixels. Very small (about 20 KB), but it needs many photos per class and is less accurate than MobileNet. Good for experimenting." }
+como_aprende = { es = "Unas capas buscan bordes y manchas en trocitos de la foto; las siguientes combinan esos detalles en formas. Todo empieza al azar y se ajusta época a época.", en = "Some layers look for edges and blobs in small patches; the next ones combine them into shapes. Everything starts random and is tuned epoch by epoch." }
+
+[coste]
+fijo = 15.0
+por_ejemplo = 0.01
+por_ejemplo_epoca = 0.006
+parametro_epocas = "epocas"
+
+[[parametros]]
+nombre = "epocas"
+tipo = "entero"
+defecto = 30
+min = 5
+max = 300
+etiqueta = { es = "Épocas", en = "Epochs" }
+ayuda = { es = "Cuántas veces repasa todas las fotos.", en = "How many times it goes through all the photos." }
+
+[[parametros]]
+nombre = "filtros"
+tipo = "opcion"
+defecto = "8"
+avanzado = true
+etiqueta = { es = "Filtros de la primera capa", en = "First-layer filters" }
+ayuda = { es = "Más filtros: más capacidad, más lento y más grande.", en = "More filters: more capacity, slower and bigger." }
+opciones = [
+  { valor = "4", etiqueta = { es = "4", en = "4" } },
+  { valor = "8", etiqueta = { es = "8", en = "8" } },
+  { valor = "16", etiqueta = { es = "16", en = "16" } },
+]
+
+[[parametros]]
+nombre = "tasa"
+tipo = "real"
+defecto = 0.002
+min = 0.00001
+max = 0.1
+avanzado = true
+etiqueta = { es = "Tasa de aprendizaje", en = "Learning rate" }
+
+[[parametros]]
+nombre = "aumentacion"
+tipo = "opcion"
+defecto = "2"
+etiqueta = { es = "Aumentación de datos", en = "Data augmentation" }
+ayuda = { es = "Crea variantes de cada ejemplo (girado, con otro brillo, desplazado…) para que el modelo no dependa de detalles. Tarda más la primera vez.", en = "Creates variants of each example (rotated, brighter, shifted…) so the model doesn't rely on details. Slower the first time." }
+opciones = [
+  { valor = "0", etiqueta = { es = "Sin variantes", en = "No variants" } },
+  { valor = "2", etiqueta = { es = "2 variantes por ejemplo", en = "2 variants per example" } },
+  { valor = "4", etiqueta = { es = "4 variantes por ejemplo", en = "4 variants per example" } },
+]
+
+[[parametros]]
+nombre = "validacion"
+tipo = "opcion"
+defecto = "20"
+avanzado = true
+etiqueta = { es = "Ejemplos reservados para validar", en = "Examples kept for validation" }
+ayuda = { es = "Se apartan para medir los aciertos con ejemplos que el modelo no ha visto. Con muy pocos ejemplos por clase no se aparta ninguno.", en = "Kept aside to measure accuracy on examples the model has not seen. With very few examples per class none are kept." }
+opciones = [
+  { valor = "0", etiqueta = { es = "Ninguno", en = "None" } },
+  { valor = "20", etiqueta = { es = "20 %", en = "20%" } },
+  { valor = "30", etiqueta = { es = "30 %", en = "30%" } },
+]

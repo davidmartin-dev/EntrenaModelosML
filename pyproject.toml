@@ -19,10 +19,14 @@ dependencies = [
   "pillow>=10.3",
   "python-multipart>=0.0.9",
   "numpy>=1.26",
+  "scikit-learn>=1.4",
 ]
 
 [project.optional-dependencies]
 pruebas = ["pytest>=8", "httpx>=0.27"]
+# Redes neuronales (MobileNet, YAMNet, CNN y red de texto). Sin ellas solo funcionan los
+# módulos de scikit-learn; los demás aparecen deshabilitados con el paquete que falta.
+redes = ["tensorflow-cpu>=2.16", "tf-keras>=2.16", "ai-edge-litert>=1.0"]
 
 [project.scripts]
 entrenamodelosml = "entrenamodelosml.cli:main"
@@ -31,7 +35,7 @@ entrenamodelosml = "entrenamodelosml.cli:main"
 include = ["entrenamodelosml*"]
 
 [tool.setuptools.package-data]
-entrenamodelosml = ["migraciones/*.py", "migraciones/*.mako", "migraciones/versions/*.py", "modulos/integrados/*/*"]
+entrenamodelosml = ["migraciones/*.py", "migraciones/*.mako", "migraciones/versions/*.py", "modulos/integrados/*/*", "modulos/comun/yamnet/*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

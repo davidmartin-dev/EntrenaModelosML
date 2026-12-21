@@ -57,6 +57,7 @@ class Datos:
     clases: list[str]
     ejemplos: list[tuple[Path, int]]       # (ruta del archivo, índice de la clase)
     idioma: str = "es"
+    cache: Path | None = None              # carpeta para guardar rasgos ya calculados (ver comun/cache.py)
 
     @property
     def etiquetas(self) -> list[int]:
@@ -113,7 +114,8 @@ class Algoritmo:
         raise NotImplementedError
 
     def predecir(self, carpeta: Path, entradas: list) -> list[list[float]]:
-        """Probabilidades por clase para cada entrada (ruta de archivo o texto)."""
+        """Probabilidades por clase para cada entrada: una ruta (Path) de archivo o, en los
+        proyectos de texto, también el texto mismo (str)."""
         raise NotImplementedError
 
 

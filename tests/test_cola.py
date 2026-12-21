@@ -17,6 +17,15 @@ FRASES = {
 }
 
 
+@pytest.fixture(autouse=True)
+def demo_habilitado(request):
+    """El módulo de prueba no se habilita al instalar: estas pruebas lo habilitan."""
+    if "admin" not in request.fixturenames and "proyecto_texto" not in request.fixturenames:
+        return
+    admin = request.getfixturevalue("admin")
+    assert admin.patch("/api/admin/modulos/demo_lineal", json={"habilitado": True}).status_code == 200
+
+
 @pytest.fixture
 def proyecto_texto(docente, nuevo_cliente):
     g = docente.post("/api/grupos", json={"nombre": "Grupo"}).json()
@@ -118,8 +127,10 @@ def test_modulo_que_falla_la_prueba(app, admin):
 def test_algoritmos_y_estimacion(proyecto_texto):
     p, a = proyecto_texto()
     r = a.get(f"/api/proyectos/{p['id']}/algoritmos").json()
-    assert r["problema"] is None and [x["id"] for x in r["algoritmos"]] == ["demo_lineal"]
-    assert {q["nombre"] for q in r["algoritmos"][0]["parametros"]} >= {"epocas", "tasa"}
+    ids = [x["id"] for x in r["algoritmos"]]
+    assert r["problema"] is None and ids[0] == "texto_naive_bayes" and ids[-1] == "demo_lineal"
+    demo = next(x for x in r["algoritmos"] if x["id"] == "demo_lineal")
+    assert {q["nombre"] for q in demo["parametros"]} >= {"epocas", "tasa"}
     e = a.post(f"/api/proyectos/{p['id']}/estimar", json={"modulo_id": "demo_lineal", "parametros": {}}).json()
     assert e["ejemplos"] == 12 and e["segundos"] > 0 and e["espera"] == 0
     r = a.post(f"/api/proyectos/{p['id']}/estimar", json={"modulo_id": "demo_lineal", "parametros": {"epocas": -1}})
