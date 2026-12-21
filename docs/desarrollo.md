@@ -6,6 +6,7 @@
 | --- | --- |
 | `entrenamodelosml/` | Servidor Python (FastAPI): configuración, modelo de datos, seguridad y rutas de la API |
 | `entrenamodelosml/cola.py` | Cola de entrenamientos y trabajadores |
+| `entrenamodelosml/compilador.py` | Servicio de compilación: cola propia para comprobar sketches con arduino-cli (ADR 0009) |
 | `entrenamodelosml/modulos/` | Cargador de módulos de algoritmos, su interfaz (`api.py`), piezas comunes (`comun/`) y los módulos integrados (ver [modulos.md](modulos.md) y [algoritmos.md](algoritmos.md)) |
 | `entrenamodelosml/prediccion.py` | Proceso que usa los modelos en la sección de Pruebas y los guarda en memoria |
 | `entrenamodelosml/pesos.py` | Redes preentrenadas (MobileNetV2, YAMNet): descarga y comprobación |
@@ -28,6 +29,8 @@ venv/bin/entrenamodelosml servir       # http://127.0.0.1:8000  (API documentada
 ```
 
 `servir` arranca también los trabajadores de la cola (`[cola] trabajadores` en `config.toml`, 2 por defecto). En producción conviene ejecutarlos como servicio aparte: `entrenamodelosml servir --sin-trabajadores` para la web y `entrenamodelosml trabajador` para la cola. Así un reinicio de la web no corta los entrenamientos.
+
+La comprobación de que compilan los sketches de placas la hace otro servicio, nunca `servir`: `entrenamodelosml compilador` (y `entrenamodelosml compilador --revisar` para ver qué falta). Ver «Comprobar que compila» en `docs/exportadores.md`.
 
 La primera vez que se abre la web aparece el asistente para crear el administrador. También se puede crear desde la terminal con `entrenamodelosml crear-admin USUARIO`.
 

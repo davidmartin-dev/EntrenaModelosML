@@ -226,3 +226,42 @@ class Modelo(Base):
     notas: Mapped[str] = mapped_column(Text, default="")
     creado_por: Mapped[str] = mapped_column(String(80), default="")
     creado: Mapped[datetime] = mapped_column(DateTime, default=ahora)
+
+
+class Compilacion(Base):
+    """Comprobación de que compila un sketch descargado. La hace el servicio de compilación
+    (`entrenamodelosml compilador`), aparte del servidor web y de los trabajadores."""
+
+    __tablename__ = "compilaciones"
+    __table_args__ = (Index("ix_compilaciones_estado", "estado", "creado"),)
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    proyecto_id: Mapped[int] = mapped_column(ForeignKey("proyectos.id", ondelete="CASCADE"), index=True)
+    modelo_id: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    modelo_nombre: Mapped[str] = mapped_column(String(120), default="")
+    destino: Mapped[str] = mapped_column(String(32))
+    placa: Mapped[str] = mapped_column(String(120), default="")
+    fqbn: Mapped[str] = mapped_column(String(255))
+    requisitos: Mapped[dict] = mapped_column(JSON, default=dict)
+    estado: Mapped[str] = mapped_column(String(16), default="en_cola")  # en_cola | compilando | correcta | fallida | cancelada
+    resumen: Mapped[str] = mapped_column(Text, default="")
+    informe: Mapped[str] = mapped_column(Text, default="")
+    idioma: Mapped[str] = mapped_column(String(8), default="es")
+    creado_por: Mapped[str] = mapped_column(String(80), default="")
+    creado: Mapped[datetime] = mapped_column(DateTime, default=ahora)
+    iniciado: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    terminado: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    latido: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    compilador: Mapped[str] = mapped_column(String(80), default="")
+
+
+class Servicio(Base):
+    """Estado que publica un servicio aparte (por ahora, el de compilación): señal de vida y
+    lo que tiene instalado."""
+
+    __tablename__ = "servicios"
+
+    nombre: Mapped[str] = mapped_column(String(80), primary_key=True)
+    tipo: Mapped[str] = mapped_column(String(32), default="compilador")
+    latido: Mapped[datetime] = mapped_column(DateTime, default=ahora)
+    datos: Mapped[dict] = mapped_column(JSON, default=dict)

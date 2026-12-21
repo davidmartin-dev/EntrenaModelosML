@@ -37,6 +37,6 @@ opciones = [
 [[opciones]]
 nombre = "comprobar"
 tipo = "booleano"
-defecto = true
+defecto = false
 destinos = ["esp32s3", "esp32p4", "unor4"]
-herramienta = "arduino_cli"
+herramienta = "compilar"

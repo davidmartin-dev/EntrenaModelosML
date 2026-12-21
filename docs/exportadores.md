@@ -133,10 +133,44 @@ del propio `.tflite`.
   `esp32:esp32:esp32p4:PSRAM=enabled,FlashSize=16M,PartitionScheme=app3M_fat9M_16MB`,
   `arduino:renesas_uno:minima` y `arduino:renesas_uno:unor4wifi`.
 
-Para que el servidor compile al descargar: instala arduino-cli, los núcleos `esp32:esp32` (3.x) y
-`arduino:renesas_uno`, y la librería Chirale_TensorFlowLite, con el mismo usuario que ejecuta el
-servicio (o define `ARDUINO_DIRECTORIES_DATA`/`_USER` en su entorno), y pon la ruta en
-`[exportar] arduino_cli`. Una compilación con TensorFlow Lite tarda de 1 a 3 minutos.
+### Comprobar que compila: el servicio de compilación
+
+Compilar un sketch con TensorFlow Lite para un ESP32 tarda de 1 a 3 minutos y ocupa varios
+núcleos: pesa más que entrenar muchos modelos. Por eso la descarga nunca espera a compilar
+(ADR 0009). Con la opción «Comprobar que compila», el sketch descargado se copia a
+`datos/compilaciones/<id>/` y entra en la cola de un servicio aparte,
+`entrenamodelosml compilador`, que lo compila con arduino-cli, con su propia prioridad (`nice`) y
+su número de compilaciones a la vez. El resultado (tamaños y mensajes) aparece en la página de
+Descargas, en «Comprobaciones de compilación», que se actualiza sola.
+
+La casilla solo se puede marcar si el servicio está en marcha (da señales de vida cada 5 s en la
+tabla `servicios`) y tiene lo que necesita la placa. El servicio publica al arrancar, y cada
+`revisar_minutos`, qué tiene instalado:
+
+- `arduino-cli` (ruta en `[compilacion] arduino_cli` o en el PATH);
+- los núcleos `esp32:esp32` ≥ 3.0 (con las placas ESP32-S3 y ESP32-P4; trae `ESP_I2S` y
+  `esp_camera`) y `arduino:renesas_uno`;
+- las librerías que incluye cada sketch (`#include <...>`): `Chirale_TensorFlowLite` para las
+  redes int8 y `ESP_I2S` para el micrófono. Se miran al descargar; si falta alguna, el sketch se
+  descarga igual y un aviso dice qué falta.
+
+Instalación (con el mismo usuario que ejecuta el servicio, o con `config_arduino` apuntando a un
+`arduino-cli.yaml` propio):
+
+```sh
+arduino-cli core update-index --additional-urls https://espressif.github.io/arduino-esp32/package_esp32_index.json
+arduino-cli core install esp32:esp32 --additional-urls https://espressif.github.io/arduino-esp32/package_esp32_index.json
+arduino-cli core install arduino:renesas_uno
+arduino-cli lib install Chirale_TensorFlowLite
+entrenamodelosml compilador --revisar   # dice, placa a placa, si está listo o qué falta
+entrenamodelosml compilador             # el servicio (systemd: un servicio aparte; Docker: otro contenedor)
+```
+
+El servicio comparte con el servidor web la base de datos y la carpeta de datos. Opciones en
+`[compilacion]` de `config.toml`: `procesos` (compilaciones a la vez, 1), `hilos` (`--jobs`, 2),
+`prioridad` (`nice`, 10), `tiempo_max` (900 s) y `max_por_proyecto` (3 pendientes por proyecto).
+Si se para el servicio, la compilación en curso vuelve a la cola; si se cancela desde la página,
+se detiene y se borra su carpeta.
 
 ## TurboWarp
 

@@ -20,8 +20,8 @@
  "opcion.entrada.opcion.serie": "What the computer sends over USB",
  "opcion.entrada.opcion.camara": "The board's camera",
  "opcion.entrada.opcion.microfono": "The board's microphone",
- "opcion.comprobar.etiqueta": "Check that it compiles (takes longer)",
- "opcion.comprobar.ayuda": "The server compiles the sketch with arduino-cli before the download and adds the result.",
+ "opcion.comprobar.etiqueta": "Check that it compiles",
+ "opcion.comprobar.ayuda": "The compilation service compiles the sketch afterwards, in its own queue. The result appears below, under «Compilation checks».",
  "saber_mas": "You download a .zip with an Arduino sketch (a folder with the `.ino` and its `.h` files) and the `enviar.py` program. The model is inside the sketch: the board works offline.\n\n## Set up Arduino IDE (once)\n1. Install **Arduino IDE 2**.\n2. **ESP32-S3 and ESP32-P4**: in *File > Preferences > Additional boards manager URLs* add `https://espressif.github.io/arduino-esp32/package_esp32_index.json`. Then install **esp32** by Espressif (version 3.x) in the *Boards Manager*.\n3. **Arduino UNO R4**: install **Arduino UNO R4 Boards** in the *Boards Manager*.\n4. Image and sound models with a neural network: install **Chirale_TensorFlowLite** in the *Library Manager*.\n\n## Upload the sketch\n1. Unzip the file and open the `.ino` file.\n2. Choose the board and port in *Tools*. On ESP32 boards enable **PSRAM** (XIAO and S3-EYE: «OPI PSRAM») and choose a partition scheme with a 3 MB app (*Huge APP*). On the ESP32-P4: *Flash Size* 16 MB and the 3 MB app partition.\n3. Press **Upload** and open the **serial monitor** at 115200 baud.\n\n## Try it\n- **Text**: type a sentence in the serial monitor and press Enter.\n- **Images and sounds from the computer**: close the serial monitor and run `python enviar.py PORT photo.jpg` (or `sound.wav`). It needs `pip install pyserial pillow numpy`.\n- **Camera or microphone**: the board recognizes continuously and writes the result in the serial monitor.\n\n## Do something with the result\nIn the sketch, the function `alReconocer(clase, confianza)` runs every time the board recognizes something. Write your code there: turn on an LED, move a servo...\n\n## Troubleshooting\n- «no hay memoria para el modelo» (no memory for the model): enable PSRAM.\n- Nothing in the serial monitor of an ESP32-S3 with a single USB port: enable *USB CDC On Boot*.\n- The microphone hears too little or too much: change `MIC_GANANCIA` in `microfono.h`.",
  "error.sin_camara": "The board «{placa}» has no compatible camera: choose another board or «What the computer sends over USB».",
  "error.sin_microfono": "Choose «What the computer sends over USB»: «{placa}» has no microphone for this model.",
@@ -91,10 +91,5 @@
  "leeme_audio": "## Sounds\nEach sound is 1 second at 16 kHz: `python enviar.py PORT sound.wav`.",
  "leeme_entrada_serie": "## Input\nThe board recognizes what comes through the USB cable.",
  "leeme_entrada_camara": "## Camera\nThe board continuously recognizes what the camera sees and writes the result in the serial monitor. Shrinking the photo on the board is simpler than on the server: confidence may vary a little.",
- "leeme_entrada_microfono": "## Microphone\nThe board listens second by second. If it hears too little or too much, change `MIC_GANANCIA` in `microfono.h`. For another I2S microphone (INMP441), change the pins in `microfono.h`.",
- "leeme_compilado": "## Check\nThe server compiled this sketch without errors:\n\n```\n{resumen}\n```",
- "leeme_no_compilado": "## Check\nThe server could not compile the sketch: see `compilacion.txt`.",
- "compilacion.cabecera": "Check compilation with arduino-cli (board {fqbn})",
- "compilacion.ok": "Compiles without errors.",
- "compilacion.error": "Does not compile. Messages:"
+ "leeme_entrada_microfono": "## Microphone\nThe board listens second by second. If it hears too little or too much, change `MIC_GANANCIA` in `microfono.h`. For another I2S microphone (INMP441), change the pins in `microfono.h`."
 }

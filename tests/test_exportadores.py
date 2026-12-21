@@ -142,7 +142,7 @@ def test_lista_de_destinos(docente, texto):
     unor4 = next(d for d in r["destinos"] if d["destino"] == "unor4")
     assert unor4["nombre"] == "Arduino UNO R4" and unor4["tiene_instrucciones"]
     assert {o["nombre"] for o in unor4["opciones"]} == {"placa_r4", "entrada", "comprobar"}
-    assert next(o for o in unor4["opciones"] if o["nombre"] == "comprobar")["herramienta"] == "arduino_cli"
+    assert next(o for o in unor4["opciones"] if o["nombre"] == "comprobar")["herramienta"] == "compilar"
     i = docente.get("/api/exportadores/arduino/instrucciones", params={"destino": "esp32s3", "idioma": "en"}).json()
     assert i["nombre"] == "ESP32-S3" and "Arduino IDE" in i["markdown"]
 
@@ -353,3 +353,97 @@ def test_resumen_tecnico_con_validacion():
         texto = e.resumen()
         for x in esperado:
             assert x in texto, (idioma, x, texto)
+
+
+# --- Servicio de compilación ---------------------------------------------------------------
+
+INVENTARIO = {"arduino_cli": "1.3.1", "error": "", "nucleos": {
+    "esp32:esp32": {"version": "3.3.5", "placas": ["esp32:esp32:esp32s3", "esp32:esp32:XIAO_ESP32S3"],
+                    "includes": ["ESP_I2S.h", "Chirale_TensorFlowLite.h"]},
+    "arduino:renesas_uno": {"version": "1.5.0", "placas": ["arduino:renesas_uno:minima"], "includes": []}}}
+
+
+def test_lo_que_falta_para_compilar():
+    from entrenamodelosml.compilador import faltas
+    s3 = {"fqbn": "esp32:esp32:esp32s3:PSRAM=opi", "includes": ["Chirale_TensorFlowLite.h", "ESP_I2S.h"]}
+    assert faltas(INVENTARIO, s3) == []
+    assert faltas(None, s3)[0]["tipo"] == "servicio"
+    assert faltas(dict(INVENTARIO, activo=False), s3)[0]["tipo"] == "servicio"
+    assert faltas(dict(INVENTARIO, arduino_cli=None), s3)[0]["tipo"] == "arduino_cli"
+    sin_chirale = json.loads(json.dumps(INVENTARIO))
+    sin_chirale["nucleos"]["esp32:esp32"]["includes"] = ["ESP_I2S.h"]
+    assert [f["nombre"] for f in faltas(sin_chirale, s3)] == ["Chirale_TensorFlowLite"]
+    viejo = json.loads(json.dumps(INVENTARIO))
+    viejo["nucleos"]["esp32:esp32"]["version"] = "2.0.17"
+    assert faltas(viejo, s3)[0]["tipo"] == "nucleo"
+    assert faltas(INVENTARIO, {"fqbn": "esp32:esp32:esp32p4", "includes": []})[0]["tipo"] == "placa"
+    assert faltas(INVENTARIO, {"fqbn": "arduino:renesas_uno:unor4wifi", "includes": []}) == [
+        {"tipo": "placa", "nombre": "arduino:renesas_uno:unor4wifi", "ayuda": "actualiza el núcleo arduino:renesas_uno"}]
+
+
+def _servicio(app, datos=INVENTARIO, hace=0):
+    from datetime import timedelta
+
+    from entrenamodelosml.modelos import Servicio, ahora
+    with app.state.fabrica() as s:
+        sv = s.get(Servicio, "compilador-prueba") or Servicio(nombre="compilador-prueba", tipo="compilador")
+        sv.datos, sv.latido = datos, ahora() - timedelta(seconds=hace)
+        s.merge(sv)
+        s.commit()
+
+
+def test_cola_de_compilacion(app, docente, texto):
+    from urllib.parse import unquote
+    p, base, nb, _ = texto
+    destinos = lambda: docente.get(f"{base}/modelos/{nb['id']}/descargas").json()["compilar"]  # noqa: E731
+    # Sin servicio no se ofrece y no se encola.
+    assert destinos()["activo"] is False
+    r = _descargar(docente, base, nb["id"], "unor4", {"comprobar": True})
+    assert "x-compilacion" not in r.headers
+    # Con el servicio en marcha (su señal de vida es reciente).
+    _servicio(app)
+    d = destinos()
+    assert d["activo"] and d["destinos"]["unor4"] == [] and d["destinos"]["esp32p4"][0]["tipo"] == "placa"
+    r = _descargar(docente, base, nb["id"], "unor4", {"comprobar": True})
+    cid = int(r.headers["x-compilacion"])
+    lista = docente.get(f"{base}/compilaciones").json()
+    assert lista["servicio_activo"] and lista["compilaciones"][0]["estado"] == "en_cola"
+    assert lista["compilaciones"][0]["posicion"] == 1
+    carpeta = app.state.config.datos / "compilaciones" / str(cid) / "mis_frases"
+    assert (carpeta / "mis_frases.ino").exists()
+    # Sin la opción, no se encola; con demasiadas pendientes, tampoco.
+    assert "x-compilacion" not in _descargar(docente, base, nb["id"], "unor4", {"comprobar": False}).headers
+    for _ in range(2):
+        _descargar(docente, base, nb["id"], "unor4", {"comprobar": True})
+    r = _descargar(docente, base, nb["id"], "unor4", {"comprobar": True})
+    assert json.loads(unquote(r.headers["x-compilacion-falta"]))[0]["tipo"] == "limite"
+    # Cancelar una en cola borra su carpeta.
+    r = docente.delete(f"{base}/compilaciones/{cid}")
+    assert r.status_code == 200 and r.json()["estado"] == "cancelada" and not carpeta.exists()
+    # Un servicio sin señal de vida reciente no cuenta.
+    _servicio(app, hace=300)
+    assert destinos()["activo"] is False
+
+
+@pytest.mark.skipif(shutil.which("arduino-cli") is None, reason="sin arduino-cli")
+def test_servicio_compila_de_verdad(app, docente, texto):
+    import threading
+
+    from entrenamodelosml import compilador
+    from entrenamodelosml.modelos import Compilacion
+    _, base, nb, _ = texto
+    cfg = app.state.config
+    inv = compilador.inventario(cfg)
+    if compilador.faltas(inv, {"fqbn": "arduino:renesas_uno:minima", "includes": []}):
+        pytest.skip("sin el núcleo arduino:renesas_uno")
+    _servicio(app, inv)
+    cid = int(_descargar(docente, base, nb["id"], "unor4", {"comprobar": True}).headers["x-compilacion"])
+    with app.state.fabrica() as s:
+        assert compilador.reclamar(s, "prueba").id == cid
+    compilador.compilar(cfg, app.state.fabrica, cid, threading.Event())
+    c = docente.get(f"{base}/compilaciones").json()["compilaciones"][0]
+    assert c["estado"] == "correcta", docente.get(f"{base}/compilaciones/{cid}/informe").text
+    assert "Sketch uses" in c["resumen"] and not compilador.carpeta(cfg, cid).exists()
+    assert "arduino-cli compile" in docente.get(f"{base}/compilaciones/{cid}/informe").text
+    with app.state.fabrica() as s:
+        assert s.get(Compilacion, cid).terminado is not None

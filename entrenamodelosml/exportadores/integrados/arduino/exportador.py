@@ -2,8 +2,8 @@
 
 El sketch lleva el modelo en ``modelo.h`` (tablas de C++ generadas aquí) y el motor en
 ``emml_nucleo.h`` + ``emml.h``; las redes int8 van con TensorFlow Lite para
-microcontroladores (librería Chirale_TensorFlowLite). Si el servidor tiene arduino-cli
-con los núcleos instalados, se compila para comprobar que todo está bien.
+microcontroladores (librería Chirale_TensorFlowLite). Con la opción «comprobar», el sketch
+se deja en ``e.compilacion`` y lo compila después el servicio de compilación (compilador.py).
 """
 
 from __future__ import annotations
@@ -11,9 +11,7 @@ from __future__ import annotations
 import importlib.util
 import math
 import re
-import shutil
 import struct
-import subprocess
 import zipfile
 from pathlib import Path
 
@@ -237,17 +235,11 @@ class Exportador(Base):
         (carpeta / "enviar.py").write_text(self._enviar(m, t), encoding="utf-8")
         e.avance(2, 4, "empaquetando")
 
-        compilado = None
-        cli = (e.herramientas or {}).get("arduino_cli")
-        if cli and e.opciones.get("comprobar", True):
-            e.avance(2, 4, "compilando")
-            compilado = self.compilar(cli, fqbn, sketch, t)
-            (carpeta / "compilacion.txt").write_text(compilado["informe"], encoding="utf-8")
+        if (e.herramientas or {}).get("compilar") and e.opciones.get("comprobar", False):
+            # Lo compila después el servicio de compilación, en su propia cola.
+            e.compilacion = {"sketch": sketch, "fqbn": fqbn, "placa": placa_nombre}
         leeme = t("leeme", **variables) + "\n\n" + t(f"leeme_{tipo}", **variables) + "\n\n" + \
             t(f"leeme_entrada_{entrada}", **variables)
-        if compilado is not None:
-            leeme += "\n\n" + (t("leeme_compilado", **variables, resumen=compilado["resumen"]) if compilado["ok"]
-                               else t("leeme_no_compilado", **variables))
         (carpeta / "LEEME.md").write_text(leeme + "\n\n" + e.resumen() + "\n", encoding="utf-8")
         e.avance(3, 4, "empaquetando")
 
@@ -552,21 +544,6 @@ class Exportador(Base):
         vars_ = {"tipo": m["tipo"], "lado": r.get("lado", 0), "gris": bool(r.get("gris", False)),
                  "clases": repr(list(m["clases"]))}
         return self._plantilla("enviar.py", t, vars_, c=False)
-
-    def compilar(self, cli: str, fqbn: str, sketch: Path, t) -> dict:
-        """Compila con arduino-cli. Devuelve {ok, resumen, informe}."""
-        orden = [cli, "compile", "--fqbn", fqbn, str(sketch)]
-        try:
-            r = subprocess.run(orden, capture_output=True, text=True, timeout=900)
-            salida, ok = (r.stdout or "") + (r.stderr or ""), r.returncode == 0
-        except (OSError, subprocess.TimeoutExpired) as error:
-            salida, ok = str(error), False
-        lineas = [x for x in salida.splitlines() if not x.startswith(("Downloading index", "Error initializing"))]
-        resumen = "\n".join(x for x in lineas if re.search(r"Sketch uses|Global variables|bytes", x))
-        informe = t("compilacion.cabecera", fqbn=fqbn) + "\n\n" + \
-            (t("compilacion.ok") if ok else t("compilacion.error")) + "\n\n" + "\n".join(lineas[-60:]) + "\n"
-        shutil.rmtree(sketch / "build", ignore_errors=True)
-        return {"ok": ok, "resumen": resumen or t("compilacion.ok"), "informe": informe}
 
     def _plantilla(self, archivo: str, t, variables: dict, c: bool = True) -> str:
         """«{{clave}}» -> texto traducido (escapado si está dentro de una cadena de C);

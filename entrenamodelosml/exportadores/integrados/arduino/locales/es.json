@@ -20,8 +20,8 @@
  "opcion.entrada.opcion.serie": "Lo que envía el ordenador por USB",
  "opcion.entrada.opcion.camara": "La cámara de la placa",
  "opcion.entrada.opcion.microfono": "El micrófono de la placa",
- "opcion.comprobar.etiqueta": "Comprobar que compila (tarda más)",
- "opcion.comprobar.ayuda": "El servidor compila el sketch con arduino-cli antes de descargarlo y añade el resultado.",
+ "opcion.comprobar.etiqueta": "Comprobar que compila",
+ "opcion.comprobar.ayuda": "El servicio de compilación compila el sketch después, en su propia cola. El resultado aparece abajo, en «Comprobaciones de compilación».",
  "saber_mas": "Descargas un .zip con un sketch de Arduino (una carpeta con el `.ino` y sus archivos `.h`) y el programa `enviar.py`. El modelo va dentro del sketch: la placa reconoce sin conexión.\n\n## Preparar Arduino IDE (una vez)\n1. Instala **Arduino IDE 2**.\n2. **ESP32-S3 y ESP32-P4**: en *Archivo > Preferencias > URLs adicionales del gestor de placas* añade `https://espressif.github.io/arduino-esp32/package_esp32_index.json`. Después, en el *Gestor de placas*, instala **esp32** de Espressif (versión 3.x).\n3. **Arduino UNO R4**: en el *Gestor de placas*, instala **Arduino UNO R4 Boards**.\n4. Modelos de imágenes y sonidos con red neuronal: en el *Gestor de librerías*, instala **Chirale_TensorFlowLite**.\n\n## Cargar el sketch\n1. Descomprime el .zip y abre el archivo `.ino`.\n2. Elige la placa y el puerto en *Herramientas*. En las ESP32 activa la **PSRAM** (XIAO y S3-EYE: «OPI PSRAM») y elige un esquema de particiones con 3 MB para la aplicación (*Huge APP*). En la ESP32-P4: *Flash Size* 16 MB y la partición de 3 MB.\n3. Pulsa **Subir** y abre el **monitor serie** a 115200 baudios.\n\n## Probar\n- **Texto**: escribe una frase en el monitor serie y pulsa Intro.\n- **Imágenes y sonidos desde el ordenador**: cierra el monitor serie y ejecuta `python enviar.py PUERTO foto.jpg` (o `sonido.wav`). Necesita `pip install pyserial pillow numpy`.\n- **Cámara o micrófono**: la placa reconoce sin parar y escribe el resultado en el monitor serie.\n\n## Hacer algo con el resultado\nEn el sketch, la función `alReconocer(clase, confianza)` se ejecuta cada vez que la placa reconoce algo. Escribe ahí tu código: encender un LED, mover un servo...\n\n## Si algo falla\n- «no hay memoria para el modelo»: activa la PSRAM.\n- No sale nada en el monitor serie de una ESP32-S3 con un solo USB: activa *USB CDC On Boot*.\n- El micrófono oye poco o demasiado: cambia `MIC_GANANCIA` en `microfono.h`.",
  "error.sin_camara": "La placa «{placa}» no tiene cámara compatible: elige otra placa o «Lo que envía el ordenador por USB».",
  "error.sin_microfono": "Elige «Lo que envía el ordenador por USB»: «{placa}» no tiene micrófono para este modelo.",
@@ -91,10 +91,5 @@
  "leeme_audio": "## Sonidos\nCada sonido es 1 segundo a 16 kHz: `python enviar.py PUERTO sonido.wav`.",
  "leeme_entrada_serie": "## Entrada\nLa placa reconoce lo que le llega por el cable USB.",
  "leeme_entrada_camara": "## Cámara\nLa placa reconoce sin parar lo que ve la cámara y escribe el resultado en el monitor serie. La reducción de la foto en la placa es más sencilla que la del servidor: la confianza puede variar un poco.",
- "leeme_entrada_microfono": "## Micrófono\nLa placa escucha segundo a segundo. Si oye poco o demasiado, cambia `MIC_GANANCIA` en `microfono.h`. Para otro micrófono I2S (INMP441), cambia los pines en `microfono.h`.",
- "leeme_compilado": "## Comprobación\nEl servidor compiló este sketch sin errores:\n\n```\n{resumen}\n```",
- "leeme_no_compilado": "## Comprobación\nEl servidor no pudo compilar el sketch: mira `compilacion.txt`.",
- "compilacion.cabecera": "Compilación de comprobación con arduino-cli (placa {fqbn})",
- "compilacion.ok": "Compila sin errores.",
- "compilacion.error": "No compila. Mensajes:"
+ "leeme_entrada_microfono": "## Micrófono\nLa placa escucha segundo a segundo. Si oye poco o demasiado, cambia `MIC_GANANCIA` en `microfono.h`. Para otro micrófono I2S (INMP441), cambia los pines en `microfono.h`."
 }
