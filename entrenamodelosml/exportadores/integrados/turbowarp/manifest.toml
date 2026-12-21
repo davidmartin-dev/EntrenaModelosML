@@ -1,0 +1,14 @@
+# Extensión de TurboWarp autocontenida (el modelo y el motor van dentro) y proyecto .sb3 de ejemplo.
+id = "turbowarp"
+api = 1
+version = "1.0.0"
+destinos = ["turbowarp"]
+tipos = ["texto", "imagen", "audio"]
+extension = "zip"
+orden = 10
+licencia = "MIT"
+
+[[opciones]]
+nombre = "ejemplo"
+tipo = "booleano"
+defecto = true

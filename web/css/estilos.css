@@ -396,3 +396,16 @@ button.secundario.activo { background: var(--primario); color: var(--superficie)
 .progreso-operacion { width: min(460px, 100% - 2rem); }
 .progreso-operacion progress { width: 100%; height: 1rem; accent-color: var(--primario); }
 .progreso-operacion .estado-progreso { margin: 0.5rem 0 0; font-variant-numeric: tabular-nums; }
+
+/* Descargas (paso 4) */
+#caja-descargas > select { width: auto; max-width: 100%; }
+.rejilla-destinos { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 1rem; margin-top: 1rem; }
+.rejilla-destinos > p { grid-column: 1 / -1; }
+.tarjeta.destino { margin: 0; display: flex; flex-direction: column; gap: 0.5rem; border: 1px solid var(--borde); box-shadow: none; }
+.tarjeta.destino h3 { margin: 0; font-size: 1.05rem; display: flex; align-items: center; gap: 0.5rem; }
+.tarjeta.destino h3 .etiqueta { font-weight: normal; font-size: 0.75rem; }
+.tarjeta.destino > p { margin: 0; color: var(--texto-suave); font-size: 0.92rem; }
+.opciones-destino { display: grid; gap: 0.3rem; }
+.opciones-destino select, .opciones-destino input:not([type=checkbox]) { width: 100%; }
+.opciones-destino .ayuda { font-size: 0.82rem; margin-bottom: 0.3rem; }
+.tarjeta.destino .botonera { margin-top: auto; padding-top: 0.25rem; }

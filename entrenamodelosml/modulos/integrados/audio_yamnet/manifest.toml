@@ -7,7 +7,7 @@ tipos = ["audio"]
 nivel = "avanzado"
 orden = 3
 pausable = true
-destinos = ["turbowarp"]
+destinos = ["turbowarp", "appinventor", "python", "html"]
 dependencias = ["numpy", "tensorflow", "tf_keras"]
 licencia = "MIT (YAMNet: Apache 2.0)"
 

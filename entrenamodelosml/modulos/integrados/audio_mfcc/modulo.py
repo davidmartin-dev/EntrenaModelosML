@@ -8,7 +8,7 @@ from pathlib import Path
 import numpy as np
 
 from entrenamodelosml.modulos.api import PAUSADO, Algoritmo
-from entrenamodelosml.modulos.comun import audio, cache, entreno
+from entrenamodelosml.modulos.comun import audio, cache, entreno, portable
 from entrenamodelosml.modulos.comun.api_audio import leer_audio_ajustado
 
 
@@ -61,3 +61,13 @@ class Modulo(Algoritmo):
         prob = np.zeros((len(entradas), len(info["clases"])))
         prob[:, info["clases_vistas"]] = parcial
         return prob.tolist()
+
+    def portable(self, carpeta):
+        info = entreno.leer_json(carpeta)
+        with open(Path(carpeta) / "clasificador.pkl", "rb") as f:
+            clasificador = pickle.load(f)  # noqa: S301 - archivo generado por la propia plataforma
+        if info["algoritmo"] == "mfcc_svm":
+            cabeza = portable.cabeza_svm(clasificador, info["clases_vistas"])
+        else:
+            cabeza = portable.cabeza_bosque(clasificador, info["clases_vistas"])
+        return portable.modelo("audio", info["algoritmo"], info["clases"], portable.rasgos_mfcc(), cabeza)

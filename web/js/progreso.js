@@ -75,18 +75,23 @@ export async function subirConProgreso(ruta, formulario, titulo) {
 }
 
 // Descarga una exportación: progreso de la preparación en el servidor y luego de la descarga.
-// Devuelve { blob, nombre }.
-export async function descargarConProgreso(ruta, titulo) {
+// `fases` traduce las fases que informa el servidor a claves de texto. Devuelve { blob, nombre }.
+export async function descargarConProgreso(ruta, titulo, fases = null, espera = "progreso.preparando_espera") {
   const op = nuevaOperacion();
   const v = ventanaProgreso(titulo);
-  v.paso(t("progreso.preparando_espera"), null);
-  const parar = seguirServidor(op, v, { comprimiendo: "progreso.comprimiendo", procesando: "progreso.comprimiendo" });
+  v.paso(t(espera), null);
+  const parar = seguirServidor(op, v, fases ?? { comprimiendo: "progreso.comprimiendo", procesando: "progreso.comprimiendo" });
   try {
     let r;
     try {
       r = await fetch(`${ruta}${ruta.includes("?") ? "&" : "?"}op=${op}`, { credentials: "same-origin" });
     } finally { parar(); }
-    if (!r.ok) throw { clave: "error.exportacion" };
+    if (!r.ok) {
+      // El servidor explica el error en JSON ({detail: {error, ...}}) si puede.
+      const detalle = (await r.json().catch(() => ({})))?.detail;
+      if (detalle && typeof detalle === "object" && detalle.error) throw { clave: detalle.error, datos: detalle };
+      throw { clave: "error.exportacion" };
+    }
     const total = Number(r.headers.get("content-length")) || 0;
     const nombre = /filename="?([^";]+)"?/.exec(r.headers.get("content-disposition") ?? "")?.[1];
     const lector = r.body.getReader();

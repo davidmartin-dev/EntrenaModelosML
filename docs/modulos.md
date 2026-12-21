@@ -29,7 +29,7 @@ version = "1.0.0"              # al cambiarla, el módulo se vuelve a probar
 tipos = ["imagen", "audio"]    # texto, imagen, audio
 nivel = "principiante"         # principiante | avanzado (orden en la lista del alumnado)
 pausable = true                # true si entrenar() atiende la orden de pausa
-destinos = ["turbowarp", "esp32s3"]   # turbowarp, appinventor, esp32s3, esp32p4, unor4, python, html (exportación: fase 6)
+destinos = ["turbowarp", "esp32s3"]   # turbowarp, appinventor, esp32s3, esp32p4, unor4, python, html
 dependencias = ["numpy"]       # paquetes de Python (nombre de importación). Si falta alguno, el módulo queda deshabilitado
 orden = 1                      # posición en la lista del alumnado dentro de su nivel (por defecto 100)
 habilitar_al_instalar = true   # solo para integrados; false en el módulo de prueba
@@ -115,6 +115,9 @@ class Modulo(Algoritmo):
     def cargar(self, carpeta):                          # opcional (sección de Pruebas)
         red = leer_red(carpeta)                         # lo lento, una sola vez
         return lambda entradas: red.predict(entradas)
+
+    def portable(self, carpeta):                        # obligatorio si el manifiesto tiene destinos
+        return portable.modelo("texto", "mi_algoritmo", clases, rasgos, cabeza, red=...)
 ```
 
 - `datos.cache` es una carpeta del proyecto para guardar rasgos ya calculados (`comun.cache.rasgos` la gestiona).
@@ -124,4 +127,5 @@ class Modulo(Algoritmo):
 - Lo que haya en `salida` al terminar se guarda como modelo en `proyectos/<id>/modelos/<id modelo>/` y cuenta en la cuota del proyecto. Las métricas devueltas se guardan en la ficha del modelo. Si se devuelve `"sin_validacion": True`, la ficha avisa de que la exactitud se midió con los mismos ejemplos del entrenamiento.
 - `ErrorModulo("mensaje")` muestra el mensaje al usuario tal cual. Cualquier otra excepción marca el trabajo como fallido con el nombre de la excepción.
 - **Pruebas**: la sección de Pruebas usa los modelos en un proceso aparte (`entrenamodelosml/prediccion.py`) que los guarda en memoria (los 6 últimos). Para eso llama a `cargar(carpeta)`, que devuelve una función `entradas -> probabilidades`. Por defecto `cargar` llama a `predecir()` en cada prueba; los módulos que leen una red lenta de abrir (Keras) la sustituyen para leerla una sola vez. Las entradas llegan normalizadas igual que los ejemplos (rutas de archivos temporales o, en texto, las frases como `str`). Si un módulo se actualiza, el proceso lo vuelve a importar.
+- **Descargas**: `portable(carpeta)` describe el modelo en el formato común que usan los exportadores (`docs/exportadores.md`). `entrenamodelosml/modulos/comun/portable.py` ayuda: `rasgos_imagen`, `rasgos_log_mel`, `cabeza_lineal`, `cabeza_bosque`, `cabeza_svm`, `red_keras(modelo)` (traduce una red de Keras) y `tflite_info`. Se ejecuta en el proceso predictor y el resultado se guarda en la carpeta del modelo.
 - **Prueba al instalar**: entrena con un conjunto sintético pequeño de cada tipo de `tipos` (`datos_de_prueba`) y comprueba que `entrenar()` devuelve métricas y que `predecir()` devuelve una probabilidad por clase.

@@ -1,0 +1,9 @@
+# Librería de Python 3: el modelo, el motor (numpy) y ejemplos para un ordenador o una Raspberry Pi.
+id = "python"
+api = 1
+version = "1.0.0"
+destinos = ["python"]
+tipos = ["texto", "imagen", "audio"]
+extension = "zip"
+orden = 60
+licencia = "MIT"

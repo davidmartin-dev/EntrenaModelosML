@@ -4,6 +4,7 @@ import { api } from "../api.js";
 import { idioma, t } from "../i18n.js";
 import { botonIcono } from "../iconos.js";
 import { cuerpoInstrucciones } from "../instrucciones.js";
+import { elegirModeloParaDescargar } from "./descargas.js";
 import { elegirModeloParaProbar } from "./pruebas.js";
 import { ACTIVOS, accionTrabajo, barraProgreso, botonesTrabajo, etiquetaEstado, repetir, textoSituacion } from "../trabajos.js";
 import { aviso, avisoError, dialogo, duracion, esc, fechaHora, html, tamano } from "../ui.js";
@@ -284,7 +285,7 @@ export async function vistaModelo(proyecto) {
           <td class="num">${esc(porcentaje(m.metricas.exactitud))}</td>
           <td class="num">${numero(m.clases.reduce((a, c) => a + c.ejemplos, 0))}</td>
           <td class="num">${esc(tamano(m.bytes))}</td>
-          <td class="acciones">${botonIcono("ficha", "ficha", t("modelo.ver_ficha"))}${botonIcono("probar", "probar_modelo", t("modelo.probar"))}
+          <td class="acciones">${botonIcono("ficha", "ficha", t("modelo.ver_ficha"))}${botonIcono("probar", "probar_modelo", t("modelo.probar"))}${botonIcono("descargar", "descargar", t("modelo.descargar"))}
             ${editable ? botonIcono("renombrar", "renombrar", t("modelo.renombrar")) + botonIcono("borrar", "borrar", t("modelo.borrar"), { peligro: true }) : ""}</td>
         </tr>`).join("")}</tbody></table></div>`
         : `<p class="vacio">${esc(t("modelo.sin_modelos"))}</p>`}`;
@@ -358,6 +359,9 @@ export async function vistaModelo(proyecto) {
       if (boton.dataset.accion === "probar") {
         elegirModeloParaProbar(proyecto.id, m.id);
         location.hash = location.hash.replace(/\/modelo$/, "/pruebas");
+      } else if (boton.dataset.accion === "descargar") {
+        elegirModeloParaDescargar(proyecto.id, m.id);
+        location.hash = location.hash.replace(/\/modelo$/, "/descargas");
       } else if (boton.dataset.accion === "ficha") {
         await verFicha(base, m, estado.info.algoritmos, editable, cargarModelos);
       } else if (boton.dataset.accion === "renombrar") {

@@ -7,7 +7,7 @@ tipos = ["imagen"]
 nivel = "principiante"
 orden = 1
 pausable = true
-destinos = ["turbowarp", "appinventor"]
+destinos = ["turbowarp", "appinventor", "python", "html"]
 dependencias = ["numpy", "tensorflow"]
 licencia = "MIT (pesos de MobileNetV2: Apache 2.0)"
 

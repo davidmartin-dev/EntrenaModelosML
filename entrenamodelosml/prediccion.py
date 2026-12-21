@@ -1,10 +1,13 @@
-"""Predicciones para la sección de Pruebas.
+"""Predicciones para la sección de Pruebas y modelos portables para las descargas.
 
 Los modelos se usan en un proceso aparte (el «predictor») para que la web no cargue
 TensorFlow ni el código de los módulos, y para que un módulo que falle no la tumbe.
 El predictor guarda en memoria los últimos modelos usados, así que la segunda prueba
 con el mismo modelo tarda solo lo que tarda la red. Si pasa un rato sin pruebas, el
 proceso termina y libera la memoria; la siguiente prueba lo vuelve a arrancar.
+
+El mismo proceso prepara el modelo «portable» que usan los exportadores (necesita
+TensorFlow para leer las redes), y lo guarda en la carpeta del modelo (portable.json).
 """
 
 from __future__ import annotations
@@ -34,10 +37,13 @@ class ErrorPrediccion(Exception):
 
 # --- Proceso predictor -------------------------------------------------------------------
 
+ARCHIVO_PORTABLE = "portable.json"
+
+
 def _version(carpeta: Path) -> int:
     """Cambia si se reescriben los archivos del modelo (p. ej., si se borra y se reutiliza el id)."""
     try:
-        return max((f.stat().st_mtime_ns for f in carpeta.iterdir()), default=0)
+        return max((f.stat().st_mtime_ns for f in carpeta.iterdir() if f.name != ARCHIVO_PORTABLE), default=0)
     except FileNotFoundError:
         return 0
 
@@ -62,7 +68,7 @@ def _bucle(cfg: Config, conexion, inactividad: float) -> None:
             return
         if peticion is None:
             return
-        ruta_modulo, ruta_modelo, entradas = peticion
+        operacion, ruta_modulo, ruta_modelo, entradas = peticion
         try:
             # Si el administrador actualiza el módulo, se vuelve a importar.
             clave_modulo = (ruta_modulo, (Path(ruta_modulo) / "modulo.py").stat().st_mtime_ns)
@@ -71,6 +77,11 @@ def _bucle(cfg: Config, conexion, inactividad: float) -> None:
                 modulo = cargar_algoritmo(Path(ruta_modulo), leer_manifiesto(Path(ruta_modulo)))
                 algoritmos[clave_modulo] = modulo
             carpeta = Path(ruta_modelo)
+            if operacion == "portable":
+                inicio = time.perf_counter()
+                _guardar_portable(modulo, carpeta)
+                conexion.send(("ok", None, time.perf_counter() - inicio))
+                continue
             clave = (ruta_modelo, _version(carpeta))
             funcion = cargados.get(clave)
             if funcion is None:
@@ -84,11 +95,23 @@ def _bucle(cfg: Config, conexion, inactividad: float) -> None:
             inicio = time.perf_counter()
             probabilidades = [[float(x) for x in fila] for fila in funcion(entradas)]
             conexion.send(("ok", probabilidades, time.perf_counter() - inicio))
-        except ErrorModulo as e:
+        except (ErrorModulo, ErrorPrediccion) as e:
             conexion.send(("error", str(e), 0.0))
         except Exception as e:  # noqa: BLE001 - el error se devuelve a la web
             registro.error("Error al predecir con %s: %s\n%s", ruta_modelo, e, traceback.format_exc())
             conexion.send(("error", f"{type(e).__name__}: {e}"[:500], 0.0))
+
+
+def _guardar_portable(modulo, carpeta: Path) -> None:
+    import json
+
+    try:
+        modelo = modulo.portable(carpeta)
+    except NotImplementedError:
+        raise ErrorPrediccion("el módulo no permite descargar sus modelos") from None
+    temporal = carpeta / f".{ARCHIVO_PORTABLE}.tmp"
+    temporal.write_text(json.dumps(modelo, ensure_ascii=False), encoding="utf-8")
+    temporal.replace(carpeta / ARCHIVO_PORTABLE)
 
 
 class Predictor:
@@ -126,13 +149,26 @@ class Predictor:
 
     def predecir(self, ruta_modulo: Path, ruta_modelo: Path, entradas: list) -> tuple[list[list[float]], float]:
         """Probabilidades por clase de cada entrada y segundos que ha tardado el modelo."""
+        return self._pedir("predecir", ruta_modulo, ruta_modelo, entradas)
+
+    def portable(self, ruta_modulo: Path, ruta_modelo: Path) -> Path:
+        """Ruta de portable.json del modelo; lo prepara si no existe o si el modelo ha cambiado."""
+        carpeta = Path(ruta_modelo)
+        archivo = carpeta / ARCHIVO_PORTABLE
+        modulo = Path(ruta_modulo) / "modulo.py"
+        if archivo.exists() and archivo.stat().st_mtime_ns >= max(_version(carpeta), modulo.stat().st_mtime_ns):
+            return archivo
+        self._pedir("portable", ruta_modulo, ruta_modelo, None)
+        return archivo
+
+    def _pedir(self, operacion: str, ruta_modulo: Path, ruta_modelo: Path, entradas):
         with self._cerrojo:
             for intento in range(2):
                 if self._proceso is None or not self._proceso.is_alive():
                     self._parar()
                     self._arrancar()
                 try:
-                    self._conexion.send((str(ruta_modulo), str(ruta_modelo), entradas))
+                    self._conexion.send((operacion, str(ruta_modulo), str(ruta_modelo), entradas))
                     if not self._conexion.poll(self.espera):
                         self._parar()
                         raise ErrorPrediccion("el modelo ha tardado demasiado en responder")

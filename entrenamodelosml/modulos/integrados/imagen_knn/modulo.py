@@ -7,7 +7,7 @@ from pathlib import Path
 import numpy as np
 
 from entrenamodelosml.modulos.api import PAUSADO, Algoritmo
-from entrenamodelosml.modulos.comun import bases, cache, entreno, imagen
+from entrenamodelosml.modulos.comun import bases, cache, entreno, imagen, portable
 
 LADO = 224
 
@@ -52,3 +52,12 @@ class Modulo(Algoritmo):
         lote = np.stack([imagen.abrir(e, LADO) for e in entradas])
         E = bases.mobilenet(LADO).predict(bases.preparar_mobilenet(lote), verbose=0)
         return votar(E, v["memoria"].astype(np.float32), v["etiquetas"], info["k"], len(info["clases"])).tolist()
+
+    def portable(self, carpeta):
+        info = entreno.leer_json(carpeta)
+        v = np.load(Path(carpeta) / "vecinos.npz")
+        cabeza = {"tipo": "knn", "k": int(info["k"]), "memoria": portable.tabla(v["memoria"], "f16"),
+                  "etiquetas": portable.tabla(v["etiquetas"], "i16")}
+        return portable.modelo("imagen", info["algoritmo"], info["clases"],
+                               portable.rasgos_imagen(LADO, False, 1 / 127.5, -1.0), cabeza,
+                               red=portable.red_keras(bases.mobilenet(LADO)))

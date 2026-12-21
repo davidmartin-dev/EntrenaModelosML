@@ -7,7 +7,7 @@ tipos = ["imagen"]
 nivel = "avanzado"
 orden = 3
 pausable = true
-destinos = ["esp32s3", "esp32p4", "turbowarp", "appinventor"]
+destinos = ["esp32s3", "esp32p4", "turbowarp", "appinventor", "python", "html"]
 dependencias = ["numpy", "tensorflow", "ai_edge_litert"]
 licencia = "MIT (pesos de MobileNetV2: Apache 2.0)"
 

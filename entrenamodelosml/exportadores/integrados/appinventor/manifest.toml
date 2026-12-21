@@ -1,0 +1,10 @@
+# App Inventor: extensión .aix genérica (una por idioma, compilada con java/construir_aix.py),
+# el modelo en .json y una app .aia de ejemplo.
+id = "appinventor"
+api = 1
+version = "1.0.0"
+destinos = ["appinventor"]
+tipos = ["texto", "imagen", "audio"]
+extension = "zip"
+orden = 20
+licencia = "MIT"

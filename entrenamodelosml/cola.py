@@ -315,6 +315,26 @@ def _ejecutar_entrenamiento(s: Session, cfg: Config, t: Trabajo, fabrica) -> Non
                   t.segundos_previos)
 
 
+def _comprobar_portable(algoritmo, salida: Path, datos, tipo: str) -> None:
+    """Si el módulo se puede descargar, el modelo portable debe reconocer igual que el servidor."""
+    import numpy as np
+
+    from .exportadores.motor.motor import Modelo as ModeloPortable
+
+    try:
+        portable = json.loads(json.dumps(algoritmo.portable(salida)))
+    except NotImplementedError:
+        raise ErrorModulo(f"{tipo}: el manifiesto tiene destinos pero el módulo no define portable()") from None
+    entradas = [e for e, _ in datos.ejemplos[:3]]
+    servidor = np.array(algoritmo.predecir(salida, entradas), dtype=np.float64)
+    modelo = ModeloPortable(portable)
+    exportado = np.array([modelo.probabilidades(e) for e in entradas], dtype=np.float64)
+    diferencia = float(np.abs(servidor - exportado).max())
+    if diferencia > 5e-3 or (servidor.argmax(1) != exportado.argmax(1)).any():
+        raise ErrorModulo(f"{tipo}: el modelo para descargar no reconoce igual que el servidor "
+                          f"(diferencia {diferencia:.3g})")
+
+
 def _ejecutar_prueba_modulo(s: Session, cfg: Config, t: Trabajo, fabrica) -> None:
     """Entrena con datos sintéticos de cada tipo del módulo y comprueba que predice."""
     fila, manifiesto = info_modulo(s, t.modulo_id)
@@ -339,6 +359,8 @@ def _ejecutar_prueba_modulo(s: Session, cfg: Config, t: Trabajo, fabrica) -> Non
                     raise ErrorModulo(f"{tipo}: predecir() no devuelve una probabilidad por clase")
             except NotImplementedError:
                 pass
+            if manifiesto["destinos"]:
+                _comprobar_portable(algoritmo, base / "salida", datos, tipo)
             informes.append(f"{tipo}: exactitud {r['exactitud']:.0%}" if r["exactitud"] is not None else tipo)
     s.refresh(t)
     _finalizar(s, t, "terminado", "; ".join(informes))

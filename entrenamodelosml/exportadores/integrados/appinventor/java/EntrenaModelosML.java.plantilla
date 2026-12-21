@@ -1,0 +1,290 @@
+package es.entrenamodelosml;
+
+// Plantilla de la extensión de App Inventor. construir_aix.py sustituye los {{textos}} con
+// locales/<idioma>.json (claves aix.*) y compila una .aix por idioma: los nombres de los
+// bloques salen en el idioma del alumnado.
+
+import java.io.ByteArrayOutputStream;
+import java.io.InputStream;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+
+import android.Manifest;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
+import android.graphics.Matrix;
+import android.media.AudioFormat;
+import android.media.AudioRecord;
+import android.media.ExifInterface;
+import android.media.MediaRecorder;
+
+import com.google.appinventor.components.annotations.DesignerComponent;
+import com.google.appinventor.components.annotations.DesignerProperty;
+import com.google.appinventor.components.annotations.PropertyCategory;
+import com.google.appinventor.components.annotations.SimpleEvent;
+import com.google.appinventor.components.annotations.SimpleFunction;
+import com.google.appinventor.components.annotations.SimpleObject;
+import com.google.appinventor.components.annotations.SimpleProperty;
+import com.google.appinventor.components.annotations.UsesPermissions;
+import com.google.appinventor.components.common.ComponentCategory;
+import com.google.appinventor.components.common.PropertyTypeConstants;
+import com.google.appinventor.components.runtime.AndroidNonvisibleComponent;
+import com.google.appinventor.components.runtime.ComponentContainer;
+import com.google.appinventor.components.runtime.EventDispatcher;
+import com.google.appinventor.components.runtime.PermissionResultHandler;
+import com.google.appinventor.components.runtime.util.AsynchUtil;
+import com.google.appinventor.components.runtime.util.MediaUtil;
+import com.google.appinventor.components.runtime.util.YailDictionary;
+import com.google.appinventor.components.runtime.util.YailList;
+
+/**
+ * Extensión de App Inventor que ejecuta los modelos de EntrenaModelosML sin conexión:
+ * textos, imágenes y sonidos. El modelo (.json) se sube a los Medios de la app.
+ * Licencia MIT. https://github.com/davidmartin-dev/EntrenaModelosML
+ */
+@DesignerComponent(version = 2,
+    description = "{{aix.descripcion}}",
+    category = ComponentCategory.EXTENSION, nonVisible = true,
+    iconName = "images/extension.png")
+@SimpleObject(external = true)
+@UsesPermissions(permissionNames = "android.permission.RECORD_AUDIO")
+public class EntrenaModelosML extends AndroidNonvisibleComponent {
+  private static final int FS = 16000;
+  private String archivoModelo = "";
+  private Motor motor;
+  private volatile boolean ocupado = false;
+
+  public EntrenaModelosML(ComponentContainer container) {
+    super(container.$form());
+  }
+
+  // --- Propiedades ------------------------------------------------------------------------
+
+  @DesignerProperty(editorType = PropertyTypeConstants.PROPERTY_TYPE_ASSET, defaultValue = "")
+  @SimpleProperty(description = "{{aix.archivo_modelo_ayuda}}", category = PropertyCategory.BEHAVIOR)
+  public void {{aix.ArchivoModelo}}(String archivo) {
+    archivoModelo = archivo;
+    motor = null;
+  }
+
+  @SimpleProperty(category = PropertyCategory.BEHAVIOR)
+  public String {{aix.ArchivoModelo}}() {
+    return archivoModelo;
+  }
+
+  @SimpleProperty(description = "{{aix.clases_ayuda}}", category = PropertyCategory.BEHAVIOR)
+  public YailList {{aix.Clases}}() {
+    try {
+      return YailList.makeList(Arrays.asList(cargar().clases));
+    } catch (Exception e) {
+      return YailList.makeEmptyList();
+    }
+  }
+
+  @SimpleProperty(description = "{{aix.tipo_ayuda}}", category = PropertyCategory.BEHAVIOR)
+  public String {{aix.TipoDeModelo}}() {
+    try {
+      return cargar().tipo;
+    } catch (Exception e) {
+      return "";
+    }
+  }
+
+  private synchronized Motor cargar() throws Exception {
+    if (motor == null) {
+      if (archivoModelo == null || archivoModelo.isEmpty()) throw new Exception("{{aix.falta_modelo}}");
+      InputStream in = form.openAsset(archivoModelo);
+      try {
+        motor = new Motor(leerTodo(in));
+      } finally {
+        in.close();
+      }
+    }
+    return motor;
+  }
+
+  private static String leerTodo(InputStream in) throws Exception {
+    ByteArrayOutputStream out = new ByteArrayOutputStream();
+    byte[] buf = new byte[65536];
+    for (int n; (n = in.read(buf)) > 0; ) out.write(buf, 0, n);
+    return out.toString("UTF-8");
+  }
+
+  // --- Funciones ---------------------------------------------------------------------------
+
+  @SimpleFunction(description = "{{aix.reconocer_texto_ayuda}}")
+  public void {{aix.ReconocerTexto}}(final String {{aix.texto}}) {
+    enSegundoPlano(new Tarea() {
+      public Object entrada(Motor m) {
+        return {{aix.texto}};
+      }
+    });
+  }
+
+  @SimpleFunction(description = "{{aix.reconocer_imagen_ayuda}}")
+  public void {{aix.ReconocerImagen}}(final String {{aix.imagen}}) {
+    enSegundoPlano(new Tarea() {
+      public Object entrada(Motor m) throws Exception {
+        return leerImagen({{aix.imagen}}, Math.max(m.lado(), 32));
+      }
+    });
+  }
+
+  @SimpleFunction(description = "{{aix.reconocer_sonido_ayuda}}")
+  public void {{aix.ReconocerSonido}}(final String {{aix.sonido}}) {
+    enSegundoPlano(new Tarea() {
+      public Object entrada(Motor m) throws Exception {
+        return leerWav({{aix.sonido}});
+      }
+    });
+  }
+
+  @SimpleFunction(description = "{{aix.escuchar_ayuda}}")
+  public void {{aix.EscucharUnSegundo}}() {
+    form.askPermission(Manifest.permission.RECORD_AUDIO, new PermissionResultHandler() {
+      @Override
+      public void HandlePermissionResponse(String permiso, boolean concedido) {
+        if (!concedido) {
+          avisarError("{{aix.sin_permiso_microfono}}");
+          return;
+        }
+        enSegundoPlano(new Tarea() {
+          public Object entrada(Motor m) throws Exception {
+            return grabarSegundo();
+          }
+        });
+      }
+    });
+  }
+
+  // --- Eventos ----------------------------------------------------------------------------
+
+  @SimpleEvent(description = "{{aix.reconocido_ayuda}}")
+  public void {{aix.Reconocido}}(String {{aix.clase}}, double {{aix.confianza}}, YailDictionary {{aix.confianzas}}) {
+    EventDispatcher.dispatchEvent(this, "{{aix.Reconocido}}", {{aix.clase}}, {{aix.confianza}}, {{aix.confianzas}});
+  }
+
+  @SimpleEvent(description = "{{aix.error_ayuda}}")
+  public void {{aix.Error}}(String {{aix.mensaje}}) {
+    EventDispatcher.dispatchEvent(this, "{{aix.Error}}", {{aix.mensaje}});
+  }
+
+  // --- Trabajo en segundo plano ----------------------------------------------------------
+
+  private abstract static class Tarea {
+    abstract Object entrada(Motor m) throws Exception;
+  }
+
+  private void enSegundoPlano(final Tarea tarea) {
+    if (ocupado) {
+      avisarError("{{aix.ocupado}}");
+      return;
+    }
+    ocupado = true;
+    AsynchUtil.runAsynchronously(new Runnable() {
+      @Override
+      public void run() {
+        try {
+          Motor m = cargar();
+          final String[] clases = m.clases;
+          final double[] p = m.probabilidades(tarea.entrada(m));
+          final int mejor = Motor.mejor(p);
+          form.runOnUiThread(new Runnable() {
+            @Override
+            public void run() {
+              ocupado = false;
+              YailDictionary confianzas = new YailDictionary();
+              for (int c = 0; c < p.length; c++) confianzas.put(clases[c], Math.round(p[c] * 1000) / 10.0);
+              {{aix.Reconocido}}(clases[mejor], Math.round(p[mejor] * 1000) / 10.0, confianzas);
+            }
+          });
+        } catch (final Throwable e) {
+          ocupado = false;
+          avisarError(e.getMessage() == null ? e.toString() : e.getMessage());
+        }
+      }
+    });
+  }
+
+  private void avisarError(final String mensaje) {
+    form.runOnUiThread(new Runnable() {
+      @Override
+      public void run() {
+        {{aix.Error}}(mensaje);
+      }
+    });
+  }
+
+  // --- Entradas ---------------------------------------------------------------------------
+
+  private Motor.Imagen leerImagen(String ruta, int lado) throws Exception {
+    BitmapFactory.Options medidas = new BitmapFactory.Options();
+    medidas.inJustDecodeBounds = true;
+    InputStream in = MediaUtil.openMedia(form, ruta);
+    BitmapFactory.decodeStream(in, null, medidas);
+    in.close();
+    // Las fotos grandes se leen reducidas (el modelo usa lado × lado píxeles).
+    int muestra = 1;
+    while (Math.min(medidas.outWidth, medidas.outHeight) / (muestra * 2) >= lado * 2) muestra *= 2;
+    BitmapFactory.Options opciones = new BitmapFactory.Options();
+    opciones.inSampleSize = muestra;
+    in = MediaUtil.openMedia(form, ruta);
+    Bitmap bmp = BitmapFactory.decodeStream(in, null, opciones);
+    in.close();
+    if (bmp == null) throw new Exception("{{aix.imagen_no_valida}}");
+    bmp = enderezar(bmp, ruta);
+    int ancho = bmp.getWidth(), alto = bmp.getHeight();
+    int[] argb = new int[ancho * alto];
+    bmp.getPixels(argb, 0, ancho, 0, 0, ancho, alto);
+    return new Motor.Imagen(argb, ancho, alto);
+  }
+
+  private static Bitmap enderezar(Bitmap bmp, String ruta) {
+    try {
+      String archivo = ruta.startsWith("file://") ? ruta.substring(7) : ruta;
+      if (!archivo.startsWith("/")) return bmp;
+      int o = new ExifInterface(archivo).getAttributeInt(ExifInterface.TAG_ORIENTATION, ExifInterface.ORIENTATION_NORMAL);
+      int grados = o == ExifInterface.ORIENTATION_ROTATE_90 ? 90 : o == ExifInterface.ORIENTATION_ROTATE_180 ? 180
+          : o == ExifInterface.ORIENTATION_ROTATE_270 ? 270 : 0;
+      if (grados == 0) return bmp;
+      Matrix m = new Matrix();
+      m.postRotate(grados);
+      return Bitmap.createBitmap(bmp, 0, 0, bmp.getWidth(), bmp.getHeight(), m, true);
+    } catch (Exception e) {
+      return bmp;
+    }
+  }
+
+  private float[] leerWav(String ruta) throws Exception {
+    InputStream in = MediaUtil.openMedia(form, ruta);
+    ByteArrayOutputStream out = new ByteArrayOutputStream();
+    byte[] buf = new byte[65536];
+    for (int n; (n = in.read(buf)) > 0; ) out.write(buf, 0, n);
+    in.close();
+    return Wav.leer(out.toByteArray(), FS);
+  }
+
+  private float[] grabarSegundo() throws Exception {
+    int minimo = AudioRecord.getMinBufferSize(FS, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT);
+    AudioRecord grabadora = new AudioRecord(MediaRecorder.AudioSource.MIC, FS, AudioFormat.CHANNEL_IN_MONO,
+        AudioFormat.ENCODING_PCM_16BIT, Math.max(minimo, FS * 2));
+    if (grabadora.getState() != AudioRecord.STATE_INITIALIZED) throw new Exception("{{aix.microfono_no_disponible}}");
+    short[] muestras = new short[FS];
+    try {
+      grabadora.startRecording();
+      int leidas = 0;
+      while (leidas < FS) {
+        int n = grabadora.read(muestras, leidas, FS - leidas);
+        if (n <= 0) break;
+        leidas += n;
+      }
+    } finally {
+      grabadora.stop();
+      grabadora.release();
+    }
+    float[] x = new float[FS];
+    for (int i = 0; i < FS; i++) x[i] = muestras[i] / 32768f;
+    return x;
+  }
+}

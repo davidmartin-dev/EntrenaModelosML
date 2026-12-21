@@ -7,7 +7,7 @@ tipos = ["texto"]
 nivel = "avanzado"
 orden = 3
 pausable = true
-destinos = ["turbowarp", "appinventor", "esp32s3", "esp32p4"]
+destinos = ["turbowarp", "appinventor", "esp32s3", "esp32p4", "python", "html"]
 dependencias = ["numpy", "tensorflow"]
 licencia = "MIT"
 

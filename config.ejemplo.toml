@@ -42,3 +42,8 @@ espera_cancelacion = 5
 inactividad_minutos = 10
 # Entradas que se prueban de una vez como máximo (imágenes, frases o segundos de audio).
 max_entradas = 20
+
+[exportar]
+# Ruta de arduino-cli para comprobar que compilan los sketches de Arduino/ESP32 que se
+# descargan (opcional). Vacío: se busca en el PATH; si no está, el sketch se descarga sin comprobar.
+arduino_cli = ""

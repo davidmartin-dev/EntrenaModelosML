@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="{{=idioma}}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="generator" content="EntrenaModelosML">
+<title>{{titulo}}</title>
+<style>
+:root {
+  --fondo: #f6f7f5; --superficie: #fff; --texto: #1d2321; --suave: #55615c; --borde: #d8ddd9;
+  --primario: #2f7d6d; --primario-claro: #e3f1ed; --peligro: #b3261e; --radio: 10px;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, Ubuntu, sans-serif;
+  color: var(--texto); background: var(--fondo); line-height: 1.5;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --fondo: #141816; --superficie: #1d2321; --texto: #e7ece9; --suave: #a7b3ad; --borde: #33403b;
+    --primario: #5cbfa8; --primario-claro: #1f3a33; --peligro: #f2b8b5; }
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; }
+header { background: var(--primario); color: #fff; padding: 1rem 1.25rem; }
+@media (prefers-color-scheme: dark) { header { color: #0d1513; } }
+header h1 { margin: 0; font-size: 1.4rem; }
+header p { margin: 0.2rem 0 0; opacity: 0.9; }
+main { max-width: 1100px; margin: 0 auto; padding: 1rem; display: grid; gap: 1rem; }
+@media (min-width: 860px) { main { grid-template-columns: 3fr 2fr; align-items: start; } }
+section { background: var(--superficie); border: 1px solid var(--borde); border-radius: var(--radio); padding: 1rem; }
+h2 { margin: 0 0 0.75rem; font-size: 1.1rem; }
+.botones { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.75rem; }
+button, .boton {
+  font: inherit; border: 1px solid var(--primario); background: var(--primario); color: #fff;
+  border-radius: 8px; padding: 0.45rem 0.9rem; cursor: pointer;
+}
+@media (prefers-color-scheme: dark) { button, .boton { color: #0d1513; } }
+button.secundario, .boton.secundario { background: transparent; color: var(--primario); }
+button.activo { background: var(--primario-claro); color: var(--texto); }
+button:focus-visible, .boton:focus-within, textarea:focus-visible { outline: 3px solid var(--primario); outline-offset: 2px; }
+.boton input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+textarea { width: 100%; min-height: 5rem; font: inherit; padding: 0.6rem; border-radius: 8px;
+  border: 1px solid var(--borde); background: var(--fondo); color: var(--texto); }
+.vista { display: grid; place-items: center; background: var(--fondo); border-radius: 8px; min-height: 120px;
+  overflow: hidden; }
+.vista video, .vista img { max-width: 100%; max-height: 360px; display: block; margin-bottom: 0.75rem; }
+.zona { border: 2px dashed var(--borde); border-radius: 8px; padding: 1rem; text-align: center; color: var(--suave); }
+.zona.encima { border-color: var(--primario); background: var(--primario-claro); }
+.medidor { height: 8px; background: var(--fondo); border-radius: 4px; overflow: hidden; margin: 0.5rem 0; }
+.medidor span { display: block; height: 100%; width: 0; background: var(--primario); transition: width 0.1s; }
+.ganadora { font-size: 1.6rem; font-weight: 700; margin: 0 0 0.75rem; min-height: 2.4rem; }
+.ganadora small { font-size: 1rem; font-weight: 400; color: var(--suave); margin-left: 0.5rem; }
+ul.barras { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.4rem; }
+ul.barras li { display: grid; grid-template-columns: minmax(80px, 180px) 1fr 3.5rem; gap: 0.6rem; align-items: center; }
+.nombre { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pista { height: 16px; background: var(--fondo); border-radius: 4px; overflow: hidden; }
+.valor { display: block; height: 100%; width: 0; background: var(--borde); border-radius: 0 4px 4px 0; transition: width 0.15s; }
+li.mejor .valor { background: var(--primario); }
+li.mejor .nombre { font-weight: 700; }
+.cifra { text-align: right; font-variant-numeric: tabular-nums; }
+.aviso { color: var(--peligro); }
+.suave { color: var(--suave); font-size: 0.9rem; }
+footer { text-align: center; color: var(--suave); font-size: 0.85rem; padding: 1rem; }
+</style>
+</head>
+<body>
+<header>
+  <h1>{{titulo}}</h1>
+  <p>{{subtitulo}}</p>
+</header>
+<main>
+  <section id="entrada">
+    <h2>{{entrada}}</h2>
+
+    <div data-tipo="texto" hidden>
+      <label for="texto" class="suave">{{texto_ayuda}}</label>
+      <textarea id="texto" placeholder="{{texto_ejemplo}}"></textarea>
+    </div>
+
+    <div data-tipo="imagen" hidden>
+      <div class="botones">
+        <button type="button" id="camara">{{camara_encender}}</button>
+        <button type="button" id="foto" class="secundario" hidden>{{foto}}</button>
+        <button type="button" id="vivo" class="secundario" hidden>{{en_vivo}}</button>
+        <label class="boton secundario">{{elegir_foto}}<input type="file" id="archivo-imagen" accept="image/*"></label>
+      </div>
+      <div class="vista" id="vista" hidden><video id="video" playsinline muted></video><img id="imagen" alt="" hidden></div>
+      <p class="zona" id="zona-imagen">{{arrastra_foto}}</p>
+    </div>
+
+    <div data-tipo="audio" hidden>
+      <div class="botones">
+        <button type="button" id="grabar">{{grabar}}</button>
+        <button type="button" id="escuchar" class="secundario">{{escuchar}}</button>
+        <label class="boton secundario">{{elegir_sonido}}<input type="file" id="archivo-audio" accept="audio/*,.wav"></label>
+      </div>
+      <div class="medidor" aria-hidden="true"><span id="nivel"></span></div>
+      <p class="zona" id="zona-audio">{{arrastra_sonido}}</p>
+    </div>
+    <p class="aviso" id="aviso" role="alert" hidden></p>
+  </section>
+
+  <section aria-live="polite">
+    <h2>{{resultado}}</h2>
+    <p class="ganadora" id="ganadora">—</p>
+    <ul class="barras" id="barras"></ul>
+  </section>
+</main>
+<footer>{{pie}}</footer>
+
+<script>/*__MOTOR__*/</script>
+<script>/*__CAPTURA__*/</script>
+<script type="application/json" id="modelo">__MODELO__</script>
+<script>
+(function () {
+  "use strict";
+  const TEXTOS = /*__TEXTOS__*/;
+  const TIPO = /*__TIPO__*/;
+  const $ = (id) => document.getElementById(id);
+  const modelo = new EntrenaModelosML.Modelo(JSON.parse($("modelo").textContent));
+  document.querySelector(`[data-tipo="${TIPO}"]`).hidden = false;
+
+  // Barras de resultado
+  const filas = modelo.clases.map((clase) => {
+    const li = document.createElement("li");
+    li.innerHTML = '<span class="nombre"></span><span class="pista"><span class="valor"></span></span><span class="cifra">—</span>';
+    li.querySelector(".nombre").textContent = clase;
+    li.querySelector(".nombre").title = clase;
+    $("barras").appendChild(li);
+    return li;
+  });
+
+  function mostrar(r) {
+    filas.forEach((li, i) => {
+      const p = r ? r.confianzas[modelo.clases[i]] : 0;
+      li.querySelector(".valor").style.width = (100 * p).toFixed(1) + "%";
+      li.querySelector(".cifra").textContent = r ? Math.round(100 * p) + " %" : "—";
+      li.classList.toggle("mejor", !!r && modelo.clases[i] === r.clase);
+    });
+    $("ganadora").textContent = r ? r.clase : TEXTOS.sin_resultado;
+    if (r) {
+      const s = document.createElement("small");
+      s.textContent = Math.round(100 * r.confianza) + " %";
+      $("ganadora").appendChild(s);
+    }
+  }
+
+  function aviso(texto) {
+    $("aviso").textContent = texto || "";
+    $("aviso").hidden = !texto;
+  }
+
+  function reconocer(entrada) {
+    try { mostrar(modelo.predecir(entrada)); aviso(""); } catch (e) { aviso(TEXTOS.archivo_error); console.error(e); }
+  }
+
+  function zona(elemento, alSoltar) {
+    elemento.addEventListener("dragover", (e) => { e.preventDefault(); elemento.classList.add("encima"); });
+    elemento.addEventListener("dragleave", () => elemento.classList.remove("encima"));
+    elemento.addEventListener("drop", (e) => {
+      e.preventDefault();
+      elemento.classList.remove("encima");
+      if (e.dataTransfer.files[0]) alSoltar(e.dataTransfer.files[0]);
+    });
+  }
+
+  // --- Texto ---
+  if (TIPO === "texto") {
+    let espera = null;
+    $("texto").addEventListener("input", () => {
+      clearTimeout(espera);
+      espera = setTimeout(() => {
+        const t = $("texto").value.trim();
+        if (t) reconocer(t); else mostrar(null);
+      }, 150);
+    });
+  }
+
+  // --- Imagen ---
+  if (TIPO === "imagen") {
+    const video = $("video"), img = $("imagen");
+    let flujo = null, vivo = false;
+
+    async function encender() {
+      if (flujo) { apagar(); return; }
+      try {
+        flujo = await navigator.mediaDevices.getUserMedia({ video: { width: 640, height: 480 } });
+      } catch (e) { aviso(TEXTOS.camara_error); return; }
+      video.srcObject = flujo;
+      await video.play();
+      img.hidden = true; video.hidden = false; $("vista").hidden = false;
+      $("foto").hidden = $("vivo").hidden = false;
+      $("camara").textContent = TEXTOS.camara_apagar;
+      aviso("");
+    }
+
+    function apagar() {
+      vivo = false;
+      $("vivo").classList.remove("activo");
+      $("vivo").textContent = TEXTOS.en_vivo;
+      if (flujo) flujo.getTracks().forEach((p) => p.stop());
+      flujo = null;
+      $("foto").hidden = $("vivo").hidden = true;
+      $("camara").textContent = TEXTOS.camara_encender;
+    }
+
+    function cuadro() {
+      const datos = CapturaEMML.imagenDe(video);
+      if (datos) reconocer(datos);
+    }
+
+    function bucle() {
+      if (!vivo) return;
+      cuadro();
+      setTimeout(() => requestAnimationFrame(bucle), 100);
+    }
+
+    async function archivo(f) {
+      if (!f) return;
+      apagar();
+      try {
+        const datos = await CapturaEMML.leerImagen(f);
+        img.src = URL.createObjectURL(f);
+        img.hidden = false; video.hidden = true; $("vista").hidden = false;
+        reconocer(datos);
+      } catch (e) { aviso(TEXTOS.archivo_error); }
+    }
+
+    $("camara").addEventListener("click", encender);
+    $("foto").addEventListener("click", () => { vivo = false; $("vivo").classList.remove("activo"); $("vivo").textContent = TEXTOS.en_vivo; cuadro(); });
+    $("vivo").addEventListener("click", () => {
+      vivo = !vivo;
+      $("vivo").classList.toggle("activo", vivo);
+      $("vivo").textContent = vivo ? TEXTOS.parar : TEXTOS.en_vivo;
+      bucle();
+    });
+    $("archivo-imagen").addEventListener("change", (e) => archivo(e.target.files[0]));
+    zona($("zona-imagen"), archivo);
+  }
+
+  // --- Sonido ---
+  if (TIPO === "audio") {
+    let micro = null, escuchando = false;
+
+    async function abrir() {
+      if (micro) return micro;
+      try { micro = await CapturaEMML.Microfono.abrir(); } catch (e) { aviso(TEXTOS.microfono_error); throw e; }
+      (function medir() { if (micro) { $("nivel").style.width = Math.min(100, 140 * micro.nivel()) + "%"; requestAnimationFrame(medir); } })();
+      return micro;
+    }
+
+    $("grabar").addEventListener("click", async () => {
+      const m = await abrir();
+      $("grabar").disabled = true;
+      $("ganadora").textContent = TEXTOS.escuchando;
+      reconocer(await m.grabarSegundo());
+      $("grabar").disabled = false;
+    });
+
+    $("escuchar").addEventListener("click", async () => {
+      escuchando = !escuchando;
+      $("escuchar").classList.toggle("activo", escuchando);
+      $("escuchar").textContent = escuchando ? TEXTOS.parar : TEXTOS.escuchar;
+      if (!escuchando) return;
+      const m = await abrir();
+      let ultima = 0;
+      (function bucle() {
+        if (!escuchando) return;
+        // Medio segundo nuevo: se reconoce el último segundo completo.
+        if (m.posicion - ultima >= m.frecuencia / 2 && m.posicion >= m.frecuencia) {
+          ultima = m.posicion;
+          reconocer(m.ultimoSegundo());
+        }
+        setTimeout(bucle, 50);
+      })();
+    });
+
+    async function archivo(f) {
+      if (!f) return;
+      try { reconocer(await CapturaEMML.leerSonido(f)); } catch (e) { aviso(TEXTOS.archivo_error); }
+    }
+    $("archivo-audio").addEventListener("change", (e) => archivo(e.target.files[0]));
+    zona($("zona-audio"), archivo);
+  }
+
+  mostrar(null);
+})();
+</script>
+</body>
+</html>

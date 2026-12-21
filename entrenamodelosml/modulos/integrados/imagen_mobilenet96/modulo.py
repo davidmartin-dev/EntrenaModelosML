@@ -7,7 +7,7 @@ from pathlib import Path
 import numpy as np
 
 from entrenamodelosml.modulos.api import PAUSADO, Algoritmo
-from entrenamodelosml.modulos.comun import bases, entreno, imagen, transferencia
+from entrenamodelosml.modulos.comun import bases, entreno, imagen, portable, transferencia
 
 LADO = 96
 
@@ -53,3 +53,11 @@ class Modulo(Algoritmo):
         lote = np.stack([imagen.abrir(e, LADO) for e in entradas])
         E = bases.mobilenet(LADO).predict(bases.preparar_mobilenet(lote), verbose=0)
         return entreno.softmax_lineal(E, c["W"], c["b"]).tolist()
+
+    def portable(self, carpeta):
+        info = entreno.leer_json(carpeta)
+        c = np.load(Path(carpeta) / "cabeza.npz")
+        return portable.modelo("imagen", info["algoritmo"], info["clases"],
+                               portable.rasgos_imagen(LADO, False, 1 / 127.5, -1.0), {"tipo": "ninguna"},
+                               red=portable.red_cabeza(bases.mobilenet(LADO), c["W"], c["b"]),
+                               tflite=portable.tflite_info(info["tflite"], portable.rasgos_imagen(LADO, False, 1, 0)))

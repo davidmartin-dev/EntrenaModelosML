@@ -41,10 +41,11 @@ python tests/e2e/generar_muestras.py muestras && node tests/e2e/recorrido_fase2.
 node tests/e2e/recorrido_fase3.mjs http://127.0.0.1:8000 capturas   # entrenar, pausar, reanudar y cancelar desde la web (servidor con trabajadores)
 node tests/e2e/recorrido_fase4.mjs http://127.0.0.1:8000 capturas imagen_flores.zip   # algoritmos de imagen: MobileNet, vecinos y 96 px (necesita el extra «redes»)
 node tests/e2e/recorrido_usabilidad.mjs http://127.0.0.1:8000 capturas imagen_flores.zip   # progreso al importar/exportar .zip y «Saber más...»
+node tests/e2e/recorrido_fase6.mjs http://127.0.0.1:8000 capturas /tmp/conjuntos   # Descargas de los siete destinos (con arduino-cli configurado, también la compilación)
 node tests/e2e/recorrido_fase5.mjs http://127.0.0.1:8000 capturas /tmp/conjuntos entradas   # Pruebas de texto, imagen y audio con cámara y micrófono simulados; «entradas» tiene margarita.jpg, girasol.jpg, tulipan.jpg, si.wav, no.wav e izquierda.wav que no estén en los zip
 ```
 
-`tests/test_cola.py` incluye una prueba con trabajadores reales en procesos aparte (unos 5 s). `tests/test_modulos.py` prueba los diez algoritmos (1 a 2 minutos con TensorFlow; sin él, las pruebas de redes se saltan). `tests/test_pruebas.py` prueba la sección de Pruebas y el proceso predictor.
+`tests/test_cola.py` incluye una prueba con trabajadores reales en procesos aparte (unos 5 s). `tests/test_modulos.py` prueba los diez algoritmos (1 a 2 minutos con TensorFlow; sin él, las pruebas de redes se saltan). `tests/test_pruebas.py` prueba la sección de Pruebas y el proceso predictor. `tests/test_exportadores.py` prueba las descargas y la paridad de los motores de Python, JavaScript (si hay node) y C++ (si hay g++) con el servidor.
 
 ```bash
 python ejemplos/preparar.py /tmp/conjuntos && python ejemplos/evaluar.py /tmp/conjuntos   # exactitud de cada algoritmo → ejemplos/RESULTADOS.md

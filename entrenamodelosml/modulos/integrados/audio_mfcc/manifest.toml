@@ -7,7 +7,7 @@ tipos = ["audio"]
 nivel = "principiante"
 orden = 2
 pausable = false
-destinos = ["esp32s3", "esp32p4", "turbowarp", "appinventor"]
+destinos = ["esp32s3", "esp32p4", "turbowarp", "appinventor", "python", "html"]
 dependencias = ["numpy", "sklearn"]
 licencia = "MIT"
 

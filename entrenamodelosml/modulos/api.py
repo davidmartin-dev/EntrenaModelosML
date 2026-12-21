@@ -17,6 +17,10 @@ una clase ``Modulo`` que hereda de :class:`Algoritmo`::
         def predecir(self, carpeta, entradas):
             return [[0.1, 0.9], ...]  # probabilidades por clase
 
+Para que el modelo se pueda descargar (TurboWarp, placas, librería de Python...), el módulo
+define ``portable(carpeta)``, que devuelve el modelo en el formato común de los exportadores
+(ver ``comun/portable.py`` y docs/exportadores.md).
+
 La sección de Pruebas mantiene los modelos cargados en un proceso aparte. Si cargar el
 modelo es lento (una red de Keras), el módulo puede definir ``cargar(carpeta)``, que
 lee el modelo una vez y devuelve una función ``entradas -> probabilidades``.
@@ -128,6 +132,11 @@ class Algoritmo:
         llama a predecir() cada vez; los módulos con modelos lentos de leer la sustituyen."""
         carpeta = Path(carpeta)
         return lambda entradas: self.predecir(carpeta, entradas)
+
+    def portable(self, carpeta: Path) -> dict:
+        """Modelo de `carpeta` en el formato común de los exportadores (comun/portable.py).
+        Obligatorio si el manifiesto declara destinos."""
+        raise NotImplementedError
 
 
 # --- Utilidades para los módulos --------------------------------------------------------

@@ -37,6 +37,7 @@ class Avance:
     def __init__(self, cfg: Config, op: str | None):
         self.ruta = ruta(cfg, op)
         self._ultimo = 0.0
+        self._fase = None
         if self.ruta is not None:
             self.ruta.parent.mkdir(parents=True, exist_ok=True)
             _limpiar_antiguos(self.ruta.parent)
@@ -45,9 +46,10 @@ class Avance:
         if self.ruta is None:
             return
         ahora = time.monotonic()
-        if hechos < total and ahora - self._ultimo < INTERVALO:
-            return
+        if hechos < total and fase == self._fase and ahora - self._ultimo < INTERVALO:
+            return  # un cambio de fase se escribe siempre
         self._ultimo = ahora
+        self._fase = fase
         temporal = self.ruta.with_suffix(".tmp")
         temporal.write_text(json.dumps({"hechos": hechos, "total": total, "fase": fase}), encoding="utf-8")
         os.replace(temporal, self.ruta)

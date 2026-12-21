@@ -7,7 +7,7 @@ from pathlib import Path
 import numpy as np
 
 from entrenamodelosml.modulos.api import PAUSADO, Algoritmo, leer_texto
-from entrenamodelosml.modulos.comun import entreno, texto
+from entrenamodelosml.modulos.comun import entreno, portable, texto
 
 LARGO = 20  # palabras por frase como máximo
 
@@ -56,3 +56,11 @@ class Modulo(Algoritmo):
             X = texto.secuencias([texto.texto_de(e) for e in entradas], info["vocabulario"], info["largo"])
             return red.predict(X, verbose=0).tolist()
         return predecir
+
+    def portable(self, carpeta):
+        info = entreno.leer_json(carpeta)
+        red = entreno.tf().keras.models.load_model(Path(carpeta) / "red.keras")
+        rasgos = {"tipo": "secuencia", "vocabulario": info["vocabulario"], "largo": info["largo"],
+                  "desconocida": 1, "relleno": 0}
+        return portable.modelo("texto", info["algoritmo"], info["clases"], rasgos, {"tipo": "ninguna"},
+                               red=portable.red_keras(red))

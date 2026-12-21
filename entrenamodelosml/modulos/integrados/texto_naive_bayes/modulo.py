@@ -2,8 +2,10 @@
 
 from __future__ import annotations
 
+import numpy as np
+
 from entrenamodelosml.modulos.api import Algoritmo, leer_texto
-from entrenamodelosml.modulos.comun import entreno, texto
+from entrenamodelosml.modulos.comun import entreno, portable, texto
 
 
 class Modulo(Algoritmo):
@@ -34,6 +36,13 @@ class Modulo(Algoritmo):
         modelo = entreno.leer_json(carpeta)
         return [texto.predecir_lineal(modelo, texto.texto_de(e)) for e in entradas]
 
+
+    def portable(self, carpeta):
+        m = entreno.leer_json(carpeta)
+        rasgos = {"tipo": "bolsa", "vocabulario": m["vocabulario"], "norma_l2": bool(m["norma_l2"]),
+                  "idf": None if m["idf"] is None else portable.tabla(m["idf"])}
+        return portable.modelo("texto", m["algoritmo"], m["clases"], rasgos,
+                               portable.cabeza_lineal(np.asarray(m["pesos"], np.float32).T, m["sesgos"]))
 
 def _por_clase(matriz, clases_vistas, n, relleno):
     import numpy as np

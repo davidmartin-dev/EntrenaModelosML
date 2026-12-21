@@ -7,7 +7,7 @@ from pathlib import Path
 import numpy as np
 
 from entrenamodelosml.modulos.api import PAUSADO, Algoritmo
-from entrenamodelosml.modulos.comun import cache, entreno, imagen
+from entrenamodelosml.modulos.comun import cache, entreno, imagen, portable
 
 LADO = 96
 
@@ -64,3 +64,10 @@ class Modulo(Algoritmo):
             X = np.stack([imagen.abrir(e, LADO, gris=True) for e in entradas]) / 255.0
             return red.predict(X, verbose=0).tolist()
         return predecir
+
+    def portable(self, carpeta):
+        info = entreno.leer_json(carpeta)
+        red = entreno.tf().keras.models.load_model(Path(carpeta) / "red.keras")
+        rasgos = portable.rasgos_imagen(LADO, True, 1 / 255, 0.0)
+        return portable.modelo("imagen", info["algoritmo"], info["clases"], rasgos, {"tipo": "ninguna"},
+                               red=portable.red_keras(red), tflite=portable.tflite_info(info["tflite"], rasgos))

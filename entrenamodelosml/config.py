@@ -29,6 +29,8 @@ class Config:
     pruebas_inactividad_minutos: float = 10.0
     # Entradas (imágenes, frases o segundos de audio) que se prueban como máximo de una vez.
     pruebas_max_entradas: int = 20
+    # arduino-cli para comprobar que compilan los sketches descargados (vacío: se busca en el PATH).
+    exportar_arduino_cli: str = ""
 
     @property
     def url_bd(self) -> str:
@@ -67,6 +69,8 @@ def cargar(ruta: str | os.PathLike | None = None) -> Config:
         pr = datos.get("pruebas", {})
         c.pruebas_inactividad_minutos = float(pr.get("inactividad_minutos", c.pruebas_inactividad_minutos))
         c.pruebas_max_entradas = max(1, int(pr.get("max_entradas", c.pruebas_max_entradas)))
+        ex = datos.get("exportar", {})
+        c.exportar_arduino_cli = str(ex.get("arduino_cli", c.exportar_arduino_cli))
     # Las variables de entorno tienen prioridad (útil en Docker).
     c.bd_url = os.environ.get("ENTRENAMODELOSML_BD_URL", c.bd_url)
     if os.environ.get("ENTRENAMODELOSML_DATOS"):

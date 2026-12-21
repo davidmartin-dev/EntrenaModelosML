@@ -4,6 +4,7 @@ import { estado } from "../app.js";
 import { t } from "../i18n.js";
 import { verInstrucciones } from "../instrucciones.js";
 import { avisoError, esc, html } from "../ui.js";
+import { vistaDescargas } from "./descargas.js";
 import { vistaEditor } from "./editor.js";
 import { vistaModelo } from "./modelo.js";
 import { vistaPruebas } from "./pruebas.js";
@@ -13,7 +14,7 @@ async function abrirInstrucciones(p) {
   await verInstrucciones(p.nombre, texto);
 }
 
-// Pasos del trabajo. «Descargas» llega en una fase posterior.
+// Pasos del trabajo: datos, modelo, pruebas y descargas.
 function pasos(raiz, actual) {
   const paso = (id, href) => {
     const contenido = `<strong>${esc(t(`proyecto.paso_${id}`))}</strong><span>${esc(t(`proyecto.paso_${id}_ayuda`))}</span>`;
@@ -21,7 +22,7 @@ function pasos(raiz, actual) {
     return `<li class="${id === actual ? "actual" : ""}"><a href="${href}" ${id === actual ? 'aria-current="step"' : ""}>${contenido}</a></li>`;
   };
   return html(`<nav aria-label="${esc(t("proyecto.pasos"))}"><ol class="pasos compactos enlazados">
-      ${paso("datos", raiz)}${paso("modelo", `${raiz}/modelo`)}${paso("pruebas", `${raiz}/pruebas`)}${paso("descargas")}
+      ${paso("datos", raiz)}${paso("modelo", `${raiz}/modelo`)}${paso("pruebas", `${raiz}/pruebas`)}${paso("descargas", `${raiz}/descargas`)}
     </ol></nav>`);
 }
 
@@ -32,12 +33,14 @@ function cabecera(p, esDocente) {
       <h1>${esc(p.nombre)} <span class="etiqueta">${esc(t("tipo." + p.tipo))}</span></h1></div></div>`);
 }
 
+const SECCIONES = { modelo: vistaModelo, pruebas: vistaPruebas, descargas: vistaDescargas };
+
 export async function vistaProyecto(seccion = "datos") {
   const p = estado.sesion.proyecto;
   const v = pasos("#/proyecto", seccion);
-  if (seccion === "modelo" || seccion === "pruebas") {
+  if (SECCIONES[seccion]) {
     v.append(cabecera(p, false));
-    v.append(await (seccion === "modelo" ? vistaModelo(p) : vistaPruebas(p)));
+    v.append(await SECCIONES[seccion](p));
     return v;
   }
   v.append(await vistaEditor(p));
@@ -56,9 +59,9 @@ export async function vistaProyecto(seccion = "datos") {
 export async function vistaProyectoDocente(id, seccion = "datos") {
   const p = await api.get(`/api/proyectos/${id}`);
   const v = pasos(`#/proyecto/${id}`, seccion);
-  if (seccion === "modelo" || seccion === "pruebas") {
+  if (SECCIONES[seccion]) {
     v.append(cabecera(p, true));
-    v.append(await (seccion === "modelo" ? vistaModelo(p) : vistaPruebas(p)));
+    v.append(await SECCIONES[seccion](p));
   } else {
     v.append(await vistaEditor(p, { esDocente: true }));
   }

@@ -35,7 +35,10 @@ entrenamodelosml = "entrenamodelosml.cli:main"
 include = ["entrenamodelosml*"]
 
 [tool.setuptools.package-data]
-entrenamodelosml = ["migraciones/*.py", "migraciones/*.mako", "migraciones/versions/*.py", "modulos/integrados/*/*", "modulos/comun/yamnet/*"]
+entrenamodelosml = ["migraciones/*.py", "migraciones/*.mako", "migraciones/versions/*.py", "modulos/integrados/*/*", "modulos/comun/yamnet/*",
+                    "modulos/integrados/*/locales/*", "exportadores/motor/*", "exportadores/integrados/*/*",
+                    "exportadores/integrados/*/locales/*", "exportadores/integrados/*/recursos/*",
+                    "exportadores/integrados/*/recursos/aix/*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
