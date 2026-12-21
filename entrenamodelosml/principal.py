@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import logging
 import logging.handlers
+from contextlib import asynccontextmanager
 from pathlib import Path
 
 from fastapi import FastAPI, Request
@@ -13,7 +14,7 @@ from fastapi.staticfiles import StaticFiles
 from . import __version__
 from .config import Config, cargar
 from .db import actualizar_esquema, crear_motor, fabrica_sesiones
-from .rutas import admin, alumnado, clases, entrenamiento, grupos, panel, sesion
+from .rutas import admin, alumnado, clases, entrenamiento, grupos, panel, pruebas, sesion
 
 RAIZ = Path(__file__).resolve().parent.parent
 METODOS_SEGUROS = {"GET", "HEAD", "OPTIONS"}
@@ -42,8 +43,17 @@ def crear_app(cfg: Config | None = None, migrar: bool = True) -> FastAPI:
     configurar_registro(cfg)
     if migrar:
         actualizar_esquema(cfg.url_bd)
-    app = FastAPI(title="EntrenaModelosML", version=__version__, docs_url="/api/docs", openapi_url="/api/openapi.json")
+    @asynccontextmanager
+    async def ciclo(app: FastAPI):
+        yield
+        # Al parar el servidor se cierra el proceso de las pruebas (si se llegó a arrancar).
+        if getattr(app.state, "predictor", None) is not None:
+            app.state.predictor.cerrar()
+
+    app = FastAPI(title="EntrenaModelosML", version=__version__, docs_url="/api/docs", openapi_url="/api/openapi.json",
+                  lifespan=ciclo)
     app.state.config = cfg
+    app.state.predictor = None
     app.state.motor = crear_motor(cfg.url_bd)
     app.state.fabrica = fabrica_sesiones(app.state.motor)
     if migrar:
@@ -65,7 +75,7 @@ def crear_app(cfg: Config | None = None, migrar: bool = True) -> FastAPI:
         return respuesta
 
     for r in (sesion.router, admin.router, grupos.router, alumnado.router, panel.router, clases.router,
-              entrenamiento.router):
+              entrenamiento.router, pruebas.router):
         app.include_router(r)
 
     # En la instalación clásica Apache sirve estas carpetas directamente;

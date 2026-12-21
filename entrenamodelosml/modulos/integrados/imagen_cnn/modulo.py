@@ -55,7 +55,12 @@ class Modulo(Algoritmo):
         return metricas
 
     def predecir(self, carpeta, entradas):
-        keras = entreno.tf().keras
-        red = keras.models.load_model(Path(carpeta) / "red.keras")
-        X = np.stack([imagen.abrir(e, LADO, gris=True) for e in entradas]) / 255.0
-        return red.predict(X, verbose=0).tolist()
+        return self.cargar(carpeta)(entradas)
+
+    def cargar(self, carpeta):
+        red = entreno.tf().keras.models.load_model(Path(carpeta) / "red.keras")
+
+        def predecir(entradas):
+            X = np.stack([imagen.abrir(e, LADO, gris=True) for e in entradas]) / 255.0
+            return red.predict(X, verbose=0).tolist()
+        return predecir

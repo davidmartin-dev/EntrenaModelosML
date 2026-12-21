@@ -7,6 +7,7 @@
 | `entrenamodelosml/` | Servidor Python (FastAPI): configuración, modelo de datos, seguridad y rutas de la API |
 | `entrenamodelosml/cola.py` | Cola de entrenamientos y trabajadores |
 | `entrenamodelosml/modulos/` | Cargador de módulos de algoritmos, su interfaz (`api.py`), piezas comunes (`comun/`) y los módulos integrados (ver [modulos.md](modulos.md) y [algoritmos.md](algoritmos.md)) |
+| `entrenamodelosml/prediccion.py` | Proceso que usa los modelos en la sección de Pruebas y los guarda en memoria |
 | `entrenamodelosml/pesos.py` | Redes preentrenadas (MobileNetV2, YAMNet): descarga y comprobación |
 | `ejemplos/` | Conjuntos de datos de ejemplo y medida de la exactitud de cada algoritmo |
 | `entrenamodelosml/migraciones/` | Migraciones de la base de datos (Alembic), válidas para SQLite y MySQL/MariaDB |
@@ -39,9 +40,10 @@ node tests/e2e/recorrido.mjs http://127.0.0.1:8000 capturas datos   # navegador,
 python tests/e2e/generar_muestras.py muestras && node tests/e2e/recorrido_fase2.mjs http://127.0.0.1:8000 capturas muestras   # editor de clases, con cámara y micrófono simulados
 node tests/e2e/recorrido_fase3.mjs http://127.0.0.1:8000 capturas   # entrenar, pausar, reanudar y cancelar desde la web (servidor con trabajadores)
 node tests/e2e/recorrido_fase4.mjs http://127.0.0.1:8000 capturas imagen_flores.zip   # algoritmos de imagen: MobileNet, vecinos y 96 px (necesita el extra «redes»)
+node tests/e2e/recorrido_fase5.mjs http://127.0.0.1:8000 capturas /tmp/conjuntos entradas   # Pruebas de texto, imagen y audio con cámara y micrófono simulados; «entradas» tiene margarita.jpg, girasol.jpg, tulipan.jpg, si.wav, no.wav e izquierda.wav que no estén en los zip
 ```
 
-`tests/test_cola.py` incluye una prueba con trabajadores reales en procesos aparte (unos 5 s). `tests/test_modulos.py` prueba los diez algoritmos (1 a 2 minutos con TensorFlow; sin él, las pruebas de redes se saltan).
+`tests/test_cola.py` incluye una prueba con trabajadores reales en procesos aparte (unos 5 s). `tests/test_modulos.py` prueba los diez algoritmos (1 a 2 minutos con TensorFlow; sin él, las pruebas de redes se saltan). `tests/test_pruebas.py` prueba la sección de Pruebas y el proceso predictor.
 
 ```bash
 python ejemplos/preparar.py /tmp/conjuntos && python ejemplos/evaluar.py /tmp/conjuntos   # exactitud de cada algoritmo → ejemplos/RESULTADOS.md
@@ -101,6 +103,13 @@ Ver [ADR 0001](adr/0001-cola-de-trabajos-propia.md) y [modulos.md](modulos.md).
 - **Proceso**: cada trabajo se ejecuta en un proceso hijo (`multiprocessing` con `spawn`). El módulo escribe el progreso como mucho cada medio segundo y el supervisor da un latido cada medio segundo.
 - **Registro de modelos**: al terminar se crea un modelo («Modelo N») con su ficha: algoritmo y versión, parámetros, clases con su número de ejemplos, métricas (exactitud, aciertos por clase y matriz de confusión), tamaño y duración. Se puede renombrar, añadir notas y borrar. Los modelos cuentan en la cuota del proyecto.
 - **API**: `GET /api/proyectos/{id}/algoritmos`, `POST …/estimar`, `POST …/entrenar`, `GET …/trabajos`, `GET|PATCH|DELETE …/modelos[/{id}]`, `GET /api/trabajos/{id}`, `POST /api/trabajos/{id}/pausar|reanudar|cancelar`, `GET /api/cola`, `GET|PATCH /api/admin/modulos[/{id}]` y `POST /api/admin/modulos/{id}/probar`. Los textos de los módulos llegan en el idioma pedido con `?idioma=`.
+
+## Sección de Pruebas (fase 5)
+
+- Paso «3. Pruebas» (`web/js/vistas/pruebas.js`): el alumnado prueba un modelo, o compara dos del mismo proyecto, con archivos, texto escrito (también mientras escribe), fotos de la cámara (una a una o en vivo) y el micrófono (un segundo o en continuo). Cada prueba muestra el porcentaje de cada clase con barras; la clase ganadora va resaltada. Desde el registro de modelos, el icono de la diana abre las pruebas con ese modelo.
+- `GET /api/proyectos/{id}/pruebas` lista los modelos que se pueden probar; `POST /api/proyectos/{id}/probar` (multipart: `modelos` con uno o dos ids, `texto` y/o `archivos`) devuelve las probabilidades de cada modelo para cada entrada. Las entradas se normalizan como los ejemplos (`medios.py`): los sonidos largos se prueban segundo a segundo. Se guardan en `datos/tmp/` mientras se usan y se borran después: probar no cambia el proyecto.
+- Los modelos se usan en un proceso aparte (`prediccion.py`, ver [ADR 0007](adr/0007-pruebas-en-el-servidor.md)) que guarda los 6 últimos en memoria y se cierra tras `[pruebas] inactividad_minutos` sin uso (10 por defecto). Como máximo se prueban `[pruebas] max_entradas` entradas de una vez (20).
+- El micrófono se graba sin comprimir en el navegador (`web/js/sonido.js`) y se envía como WAV de 16 kHz; así «en continuo» puede mandar el último segundo cada 0,6 s.
 
 ## Panel de seguimiento
 

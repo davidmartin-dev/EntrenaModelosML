@@ -17,6 +17,10 @@ una clase ``Modulo`` que hereda de :class:`Algoritmo`::
         def predecir(self, carpeta, entradas):
             return [[0.1, 0.9], ...]  # probabilidades por clase
 
+La sección de Pruebas mantiene los modelos cargados en un proceso aparte. Si cargar el
+modelo es lento (una red de Keras), el módulo puede definir ``cargar(carpeta)``, que
+lee el modelo una vez y devuelve una función ``entradas -> probabilidades``.
+
 ``control.paso`` lanza :class:`Cancelado` si se ha pedido cancelar, así que el módulo
 no tiene que ocuparse de ello. La pausa solo se ofrece si el manifiesto dice
 ``pausable = true``.
@@ -117,6 +121,13 @@ class Algoritmo:
         """Probabilidades por clase para cada entrada: una ruta (Path) de archivo o, en los
         proyectos de texto, también el texto mismo (str)."""
         raise NotImplementedError
+
+    def cargar(self, carpeta: Path):
+        """Prepara el modelo de `carpeta` para predecir muchas veces seguidas. Devuelve una
+        función que recibe las entradas (como predecir) y da las probabilidades. Por defecto
+        llama a predecir() cada vez; los módulos con modelos lentos de leer la sustituyen."""
+        carpeta = Path(carpeta)
+        return lambda entradas: self.predecir(carpeta, entradas)
 
 
 # --- Utilidades para los módulos --------------------------------------------------------

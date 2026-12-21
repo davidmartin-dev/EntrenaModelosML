@@ -92,6 +92,10 @@ class Modulo(Algoritmo):
 
     def predecir(self, carpeta, entradas):
         return [[0.1, 0.9] for _ in entradas]           # probabilidades por clase
+
+    def cargar(self, carpeta):                          # opcional (sección de Pruebas)
+        red = leer_red(carpeta)                         # lo lento, una sola vez
+        return lambda entradas: red.predict(entradas)
 ```
 
 - `datos.cache` es una carpeta del proyecto para guardar rasgos ya calculados (`comun.cache.rasgos` la gestiona).
@@ -100,4 +104,5 @@ class Modulo(Algoritmo):
 - **Pausa**: al reanudar se llama otra vez a `entrenar()` con la misma carpeta `punto`. Si hay un punto de control, el módulo sigue desde él. La lista de ejemplos es la misma que en el primer arranque, aunque el alumnado haya añadido o borrado ejemplos mientras tanto.
 - Lo que haya en `salida` al terminar se guarda como modelo en `proyectos/<id>/modelos/<id modelo>/` y cuenta en la cuota del proyecto. Las métricas devueltas se guardan en la ficha del modelo. Si se devuelve `"sin_validacion": True`, la ficha avisa de que la exactitud se midió con los mismos ejemplos del entrenamiento.
 - `ErrorModulo("mensaje")` muestra el mensaje al usuario tal cual. Cualquier otra excepción marca el trabajo como fallido con el nombre de la excepción.
+- **Pruebas**: la sección de Pruebas usa los modelos en un proceso aparte (`entrenamodelosml/prediccion.py`) que los guarda en memoria (los 6 últimos). Para eso llama a `cargar(carpeta)`, que devuelve una función `entradas -> probabilidades`. Por defecto `cargar` llama a `predecir()` en cada prueba; los módulos que leen una red lenta de abrir (Keras) la sustituyen para leerla una sola vez. Las entradas llegan normalizadas igual que los ejemplos (rutas de archivos temporales o, en texto, las frases como `str`). Si un módulo se actualiza, el proceso lo vuelve a importar.
 - **Prueba al instalar**: entrena con un conjunto sintético pequeño de cada tipo de `tipos` (`datos_de_prueba`) y comprueba que `entrenar()` devuelve métricas y que `predecir()` devuelve una probabilidad por clase.

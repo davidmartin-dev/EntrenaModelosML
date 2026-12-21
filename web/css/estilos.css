@@ -357,3 +357,37 @@ h1 .boton-icono, h2 .boton-icono { margin-left: 0.25rem; }
 .como-aprende { margin-top: 0.35rem; font-size: 0.9rem; }
 .como-aprende summary { cursor: pointer; color: var(--primario-oscuro); }
 .como-aprende p { margin: 0.25rem 0 0; color: var(--texto-suave); }
+
+/* Pruebas (paso 3) */
+.rejilla-pruebas { display: grid; grid-template-columns: minmax(260px, 2fr) 3fr; gap: 1rem; align-items: start; }
+@media (max-width: 860px) { .rejilla-pruebas { grid-template-columns: 1fr; } }
+.rejilla-pruebas > .tarjeta { margin: 0; }
+@media (min-width: 861px) { #caja-probar { position: sticky; top: 1rem; } }
+#caja-probar textarea { width: 100%; resize: vertical; }
+.captura-viva { display: grid; gap: 0.5rem; }
+.captura-viva video { width: 100%; border-radius: 8px; background: #000; }
+.lista-resultados { display: grid; gap: 0.75rem; }
+.resultado-prueba { display: grid; grid-template-columns: minmax(96px, 150px) 1fr; gap: 0.75rem 1rem; align-items: start;
+  border: 1px solid var(--borde); border-radius: var(--radio); padding: 0.75rem; background: var(--superficie); }
+.resultado-prueba.vivo { border-color: var(--primario); box-shadow: 0 0 0 1px var(--primario); }
+@media (max-width: 520px) { .resultado-prueba { grid-template-columns: 1fr; } }
+.entrada-prueba { display: grid; gap: 0.25rem; justify-items: start; min-width: 0; }
+.entrada-prueba audio { width: 100%; }
+.miniatura-prueba { width: 100%; max-height: 140px; object-fit: cover; border-radius: 6px; }
+.nombre-entrada { font-size: 0.8rem; overflow-wrap: anywhere; }
+.frase-prueba { margin: 0; padding-left: 0.6rem; border-left: 3px solid var(--primario); font-style: italic; overflow-wrap: anywhere; }
+.etiqueta-vivo { background: var(--primario); color: var(--superficie); }
+.modelos-prueba { display: grid; gap: 1rem; min-width: 0; }
+.modelo-prueba h3 { margin: 0 0 0.25rem; font-size: 0.9rem; color: var(--texto-suave); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.veredicto { margin: 0 0 0.4rem; font-size: 1.05rem; }
+.barras-prueba li { grid-template-columns: minmax(60px, 120px) 1fr 3.2rem; }
+.barras-prueba li:not(.ganadora) .barra-valor { background: var(--texto-suave); opacity: 0.45; }
+.barras-prueba li.ganadora .barra-nombre { font-weight: 600; }
+.coincidencia { grid-column: 1 / -1; margin: 0; font-size: 0.85rem; }
+/* Al comparar, la entrada va encima y los dos modelos debajo, uno al lado del otro. */
+.resultado-prueba.comparando { grid-template-columns: 1fr; }
+.resultado-prueba.comparando .entrada-prueba { grid-template-columns: auto 1fr; align-items: center; column-gap: 0.75rem; }
+.resultado-prueba.comparando .miniatura-prueba { width: 120px; }
+.modelos-prueba.comparando { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem 1.5rem; }
+.formulario label[hidden] { display: none; }
+button.secundario.activo { background: var(--primario); color: var(--superficie); border-color: var(--primario); }

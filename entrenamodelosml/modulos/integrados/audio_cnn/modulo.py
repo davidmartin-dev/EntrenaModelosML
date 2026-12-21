@@ -68,8 +68,13 @@ class Modulo(Algoritmo):
         return metricas
 
     def predecir(self, carpeta, entradas):
-        keras = entreno.tf().keras
+        return self.cargar(carpeta)(entradas)
+
+    def cargar(self, carpeta):
         info = entreno.leer_json(carpeta)
-        red = keras.models.load_model(Path(carpeta) / "red.keras")
-        X = np.stack([audio.log_mel(leer_audio_ajustado(e)) for e in entradas])
-        return red.predict(((X - info["media"]) / info["desviacion"])[..., None], verbose=0).tolist()
+        red = entreno.tf().keras.models.load_model(Path(carpeta) / "red.keras")
+
+        def predecir(entradas):
+            X = np.stack([audio.log_mel(leer_audio_ajustado(e)) for e in entradas])
+            return red.predict(((X - info["media"]) / info["desviacion"])[..., None], verbose=0).tolist()
+        return predecir

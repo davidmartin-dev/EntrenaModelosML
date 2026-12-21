@@ -35,6 +35,8 @@ const TRAZOS = {
   detener: '<rect x="5" y="5" width="14" height="14" rx="2"/>',
   // Matraz: probar un módulo
   probar: '<path d="M9 3h6M10 3v6L4.5 18.5A1.7 1.7 0 0 0 6 21h12a1.7 1.7 0 0 0 1.5-2.5L14 9V3"/><path d="M7 15h10"/>',
+  // Diana: probar un modelo con entradas nuevas
+  probar_modelo: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/>',
   // Ficha con gráfico de barras: ver la ficha de un modelo
   ficha: '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M8 17v-4M12 17V8M16 17v-6"/>',
 };

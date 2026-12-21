@@ -28,6 +28,8 @@ def app(tmp_path):
     cfg = Config(datos=tmp_path, bd_url=url, cookie_segura=False)
     aplicacion = crear_app(cfg)
     yield aplicacion
+    if aplicacion.state.predictor is not None:
+        aplicacion.state.predictor.cerrar()
     aplicacion.state.motor.dispose()
 
 

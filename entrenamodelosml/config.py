@@ -25,6 +25,10 @@ class Config:
     trabajadores: int = 2
     # Segundos que se espera a que un trabajo atienda la cancelación antes de matarlo.
     espera_cancelacion: float = 5.0
+    # Minutos sin pruebas tras los que se cierra el proceso que tiene los modelos en memoria.
+    pruebas_inactividad_minutos: float = 10.0
+    # Entradas (imágenes, frases o segundos de audio) que se prueban como máximo de una vez.
+    pruebas_max_entradas: int = 20
 
     @property
     def url_bd(self) -> str:
@@ -60,6 +64,9 @@ def cargar(ruta: str | os.PathLike | None = None) -> Config:
         q = datos.get("cola", {})
         c.trabajadores = max(1, int(q.get("trabajadores", c.trabajadores)))
         c.espera_cancelacion = float(q.get("espera_cancelacion", c.espera_cancelacion))
+        pr = datos.get("pruebas", {})
+        c.pruebas_inactividad_minutos = float(pr.get("inactividad_minutos", c.pruebas_inactividad_minutos))
+        c.pruebas_max_entradas = max(1, int(pr.get("max_entradas", c.pruebas_max_entradas)))
     # Las variables de entorno tienen prioridad (útil en Docker).
     c.bd_url = os.environ.get("ENTRENAMODELOSML_BD_URL", c.bd_url)
     if os.environ.get("ENTRENAMODELOSML_DATOS"):

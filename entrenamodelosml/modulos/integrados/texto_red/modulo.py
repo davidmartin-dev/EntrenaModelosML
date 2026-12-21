@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from pathlib import Path
+
 import numpy as np
 
 from entrenamodelosml.modulos.api import PAUSADO, Algoritmo, leer_texto
@@ -44,8 +46,13 @@ class Modulo(Algoritmo):
         return entreno.resultado(y[evaluar], predichas, datos.clases, not len(valid_idx), vocabulario=len(vocab))
 
     def predecir(self, carpeta, entradas):
-        keras = entreno.tf().keras
+        return self.cargar(carpeta)(entradas)
+
+    def cargar(self, carpeta):
         info = entreno.leer_json(carpeta)
-        red = keras.models.load_model(carpeta / "red.keras")
-        X = texto.secuencias([texto.texto_de(e) for e in entradas], info["vocabulario"], info["largo"])
-        return red.predict(X, verbose=0).tolist()
+        red = entreno.tf().keras.models.load_model(Path(carpeta) / "red.keras")
+
+        def predecir(entradas):
+            X = texto.secuencias([texto.texto_de(e) for e in entradas], info["vocabulario"], info["largo"])
+            return red.predict(X, verbose=0).tolist()
+        return predecir
