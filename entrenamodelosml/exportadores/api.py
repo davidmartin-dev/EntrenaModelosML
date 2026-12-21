@@ -44,10 +44,7 @@ class Exportacion:
     t: Callable[..., str]             # textos del exportador en el idioma pedido
     salida: Path                      # carpeta vacía donde dejar el archivo
     avance: Callable[[int, int, str], None] = field(default=lambda hechos, total, fase: None)
-    herramientas: dict = field(default_factory=dict)   # qué puede hacer el servidor ({"compilar": bool})
-    # Lo deja el exportador si hay que comprobar que compila: {"sketch": Path, "fqbn": str, "placa": str}.
-    # El sketch se copia y se compila en el servicio de compilación, no al descargar.
-    compilacion: dict | None = None
+    herramientas: dict = field(default_factory=dict)   # programas externos que ofrece el servidor (ninguno)
     ficha: dict = field(default_factory=dict)          # datos del registro: nombres, clases con ejemplos...
 
     def resumen(self) -> str:

@@ -4,8 +4,6 @@
   crear-admin USUARIO    crea un administrador (pide la contraseña)
   servir                 arranca el servidor web y, salvo --sin-trabajadores, los trabajadores
   trabajador             arranca solo los trabajadores de la cola (servicio aparte)
-  compilador             arranca el servicio de compilación (comprueba los sketches de Arduino/ESP32)
-  compilador --revisar   muestra si hay arduino-cli, los núcleos y las librerías que hacen falta
   modulos                lista los módulos de algoritmos y el resultado de su prueba
   probar-modulo ID       prueba un módulo con datos sintéticos (lo habilita si la pasa)
   descargar-pesos        descarga las redes preentrenadas que usan los módulos (MobileNet, YAMNet)
@@ -41,9 +39,6 @@ def main(argv: list[str] | None = None) -> int:
     sv.add_argument("--trabajadores", type=int, help="número de trabajadores (por defecto, el de config.toml)")
     tr = sub.add_parser("trabajador")
     tr.add_argument("--procesos", type=int, help="número de trabajadores (por defecto, el de config.toml)")
-    co = sub.add_parser("compilador")
-    co.add_argument("--procesos", type=int, help="compilaciones a la vez (por defecto, el de config.toml)")
-    co.add_argument("--revisar", action="store_true", help="solo muestra lo que hay instalado y lo que falta")
     sub.add_parser("modulos")
     pm = sub.add_parser("probar-modulo")
     pm.add_argument("id")
@@ -85,8 +80,6 @@ def main(argv: list[str] | None = None) -> int:
                 parar_trabajadores(procesos, parar)
     elif a.orden == "trabajador":
         return _trabajador(cfg, a.procesos or cfg.trabajadores)
-    elif a.orden == "compilador":
-        return _revisar_compilador(cfg) if a.revisar else _compilador(cfg, a.procesos or cfg.compilacion_procesos)
     elif a.orden == "modulos":
         actualizar_esquema(cfg.url_bd)
         from .modelos import Modulo
@@ -135,47 +128,6 @@ def _trabajador(cfg, procesos: int) -> int:
     hijos, parar = lanzar_trabajadores(cfg, procesos)
     _esperar_senal()
     parar_trabajadores(hijos, parar)
-    return 0
-
-
-# Lo que necesita cada placa en el caso más exigente (red int8 con TensorFlow Lite y micrófono).
-REQUISITOS_PLACAS = {
-    "ESP32-S3": ("esp32:esp32:esp32s3", ["Chirale_TensorFlowLite.h", "ESP_I2S.h"]),
-    "XIAO ESP32S3": ("esp32:esp32:XIAO_ESP32S3", ["Chirale_TensorFlowLite.h", "ESP_I2S.h"]),
-    "ESP32-P4": ("esp32:esp32:esp32p4", ["Chirale_TensorFlowLite.h", "ESP_I2S.h"]),
-    "UNO R4": ("arduino:renesas_uno:minima", []),
-}
-
-
-def _revisar_compilador(cfg) -> int:
-    from .compilador import faltas, inventario
-    inv = inventario(cfg)
-    print(f"arduino-cli: {inv['arduino_cli'] or 'no encontrado'}")
-    for id_, n in sorted(inv["nucleos"].items()):
-        print(f"núcleo {id_} {n['version']}: {len(n['placas'])} placas, {len(n['includes'])} cabeceras de librerías")
-    if inv["error"]:
-        print(f"error: {inv['error']}")
-    todo = True
-    for placa, (fqbn, includes) in REQUISITOS_PLACAS.items():
-        falta = faltas(inv, {"fqbn": fqbn, "includes": includes})
-        todo = todo and not falta
-        detalle = "; ".join(f"falta {f['nombre']}" + (f" ({f['ayuda']})" if f["ayuda"] else "") for f in falta)
-        print(f"{placa:13} {'listo' if not falta else detalle}")
-    return 0 if inv["arduino_cli"] else 1
-
-
-def _compilador(cfg, procesos: int) -> int:
-    from .compilador import lanzar
-    from .principal import configurar_registro
-    configurar_registro(cfg)
-    actualizar_esquema(cfg.url_bd)
-    hijos, parar = lanzar(cfg, procesos)
-    _esperar_senal()
-    parar.set()
-    for h in hijos:
-        h.join(15)
-        if h.is_alive():
-            h.kill()
     return 0
 
 

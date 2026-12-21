@@ -6,7 +6,6 @@
 | --- | --- |
 | `entrenamodelosml/` | Servidor Python (FastAPI): configuración, modelo de datos, seguridad y rutas de la API |
 | `entrenamodelosml/cola.py` | Cola de entrenamientos y trabajadores |
-| `entrenamodelosml/compilador.py` | Servicio de compilación: cola propia para comprobar sketches con arduino-cli (ADR 0009) |
 | `entrenamodelosml/modulos/` | Cargador de módulos de algoritmos, su interfaz (`api.py`), piezas comunes (`comun/`) y los módulos integrados (ver [modulos.md](modulos.md) y [algoritmos.md](algoritmos.md)) |
 | `entrenamodelosml/prediccion.py` | Proceso que usa los modelos en la sección de Pruebas y los guarda en memoria |
 | `entrenamodelosml/pesos.py` | Redes preentrenadas (MobileNetV2, YAMNet): descarga y comprobación |
@@ -30,8 +29,6 @@ venv/bin/entrenamodelosml servir       # http://127.0.0.1:8000  (API documentada
 
 `servir` arranca también los trabajadores de la cola (`[cola] trabajadores` en `config.toml`, 2 por defecto). En producción conviene ejecutarlos como servicio aparte: `entrenamodelosml servir --sin-trabajadores` para la web y `entrenamodelosml trabajador` para la cola. Así un reinicio de la web no corta los entrenamientos.
 
-La comprobación de que compilan los sketches de placas la hace otro servicio, nunca `servir`: `entrenamodelosml compilador` (y `entrenamodelosml compilador --revisar` para ver qué falta). Ver «Comprobar que compila» en `docs/exportadores.md`.
-
 La primera vez que se abre la web aparece el asistente para crear el administrador. También se puede crear desde la terminal con `entrenamodelosml crear-admin USUARIO`.
 
 ## Pruebas
@@ -44,7 +41,7 @@ python tests/e2e/generar_muestras.py muestras && node tests/e2e/recorrido_fase2.
 node tests/e2e/recorrido_fase3.mjs http://127.0.0.1:8000 capturas   # entrenar, pausar, reanudar y cancelar desde la web (servidor con trabajadores)
 node tests/e2e/recorrido_fase4.mjs http://127.0.0.1:8000 capturas imagen_flores.zip   # algoritmos de imagen: MobileNet, vecinos y 96 px (necesita el extra «redes»)
 node tests/e2e/recorrido_usabilidad.mjs http://127.0.0.1:8000 capturas imagen_flores.zip   # progreso al importar/exportar .zip y «Saber más...»
-node tests/e2e/recorrido_fase6.mjs http://127.0.0.1:8000 capturas /tmp/conjuntos   # Descargas de los siete destinos (con arduino-cli configurado, también la compilación)
+node tests/e2e/recorrido_fase6.mjs http://127.0.0.1:8000 capturas /tmp/conjuntos   # Descargas de los siete destinos
 node tests/e2e/recorrido_fase5.mjs http://127.0.0.1:8000 capturas /tmp/conjuntos entradas   # Pruebas de texto, imagen y audio con cámara y micrófono simulados; «entradas» tiene margarita.jpg, girasol.jpg, tulipan.jpg, si.wav, no.wav e izquierda.wav que no estén en los zip
 ```
 

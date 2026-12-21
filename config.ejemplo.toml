@@ -42,20 +42,3 @@ espera_cancelacion = 5
 inactividad_minutos = 10
 # Entradas que se prueban de una vez como máximo (imágenes, frases o segundos de audio).
 max_entradas = 20
-
-[compilacion]
-# Servicio de compilación: `entrenamodelosml compilador`, un servicio aparte (systemd o un
-# contenedor propio) que comprueba con arduino-cli que compilan los sketches de Arduino/ESP32
-# descargados. Compilar pesa más que entrenar, por eso va en su propia cola y con menos prioridad.
-# La opción «Comprobar que compila» solo aparece si el servicio está en marcha y tiene arduino-cli,
-# el núcleo de la placa (esp32:esp32 3.x, arduino:renesas_uno) y las librerías que usa el sketch
-# (Chirale_TensorFlowLite; ESP_I2S viene con el núcleo esp32). Compruébalo con
-# `entrenamodelosml compilador --revisar`.
-arduino_cli = ""        # ruta de arduino-cli; vacío: se busca en el PATH
-config_arduino = ""     # --config-file de arduino-cli (vacío: ~/.arduino15/arduino-cli.yaml)
-procesos = 1            # compilaciones a la vez
-hilos = 2               # hilos de cada compilación (--jobs)
-prioridad = 10          # nice (0-19): cuanto más alto, menos molesta al resto del servidor
-tiempo_max = 900        # segundos como máximo por compilación
-max_por_proyecto = 3    # compilaciones pendientes por proyecto
-revisar_minutos = 10    # cada cuánto se vuelve a mirar qué hay instalado

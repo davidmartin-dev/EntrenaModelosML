@@ -1,9 +1,7 @@
 // Recorrido de la fase 6 (sección de Descargas) en un navegador real.
 // Uso: node recorrido_fase6.mjs URL CARPETA_CAPTURAS CARPETA_CONJUNTOS
 //   CARPETA_CONJUNTOS: los .zip de ejemplos/preparar.py (texto_asistente, imagen_flores, audio_ordenes).
-// El servidor debe tener trabajadores y el extra «redes» (TensorFlow). Si además está en marcha
-// el servicio de compilación (`entrenamodelosml compilador`) con el núcleo de UNO R4, se comprueba
-// también la cola de compilación.
+// El servidor debe tener trabajadores y el extra «redes» (TensorFlow).
 import fs from "node:fs";
 import { chromium } from "playwright";
 
@@ -97,29 +95,16 @@ comprobar(d.suggestedFilename() === "asistente_python.zip", `Python: ${d.suggest
 d = await descargar("html");
 comprobar(d.suggestedFilename() === "asistente.html", `HTML: ${d.suggestedFilename()}`);
 
-// UNO R4 con la comprobación de compilación. Solo se puede marcar si el servicio de compilación
-// (`entrenamodelosml compilador`) está en marcha con arduino-cli y el núcleo de la placa.
+// UNO R4: el LEEME explica cómo compilarlo en el ordenador (el servidor no compila).
 const uno = tarjeta("unor4");
-const casilla = uno.getByLabel(/Comprobar que compila/);
-const conCompilacion = await casilla.isEnabled();
-if (!conCompilacion) comprobar((await uno.innerText()).includes("servicio de compilación"), "UNO R4: explica por qué no se puede comprobar");
+comprobar(await uno.getByLabel(/Comprobar que compila/).count() === 0, "UNO R4: sin opción de compilar en el servidor");
 await uno.getByLabel("Placa", { exact: true }).selectOption({ label: "Arduino UNO R4 WiFi" });
 comprobar(await uno.getByLabel("Qué reconoce la placa").count() === 0, "UNO R4: sin elección de entrada (solo el ordenador por USB)");
-if (conCompilacion) await casilla.check();
 await limpiarAvisos();
 d = await descargar("unor4");
 const contenido = fs.readFileSync(await d.path());
 comprobar(d.suggestedFilename() === "asistente_unor4.zip" && contenido.includes("asistente/asistente.ino"),
-  `UNO R4: ${d.suggestedFilename()} con el sketch (se descarga sin esperar a compilar)`);
-if (conCompilacion) {
-  const fila = pagina.locator(".compilaciones tbody tr").first();
-  await fila.waitFor();
-  comprobar(/En cola|Compilando/.test(await fila.innerText()), "UNO R4: la comprobación aparece en la cola de compilación");
-  await foto("63-descargas-compilacion-en-cola");
-  await fila.locator(".estado-compilacion-correcta, .estado-compilacion-fallida").waitFor({ timeout: 600_000 });
-  comprobar(await fila.locator(".estado-compilacion-correcta").count() === 1, "UNO R4: el servicio de compilación dice que compila");
-  await foto("63b-descargas-compilacion-terminada");
-}
+  `UNO R4: ${d.suggestedFilename()} con el sketch`);
 
 // --- 2. Imágenes: placa ESP32-S3 con cámara -----------------------------------------------
 await entrar("flores");

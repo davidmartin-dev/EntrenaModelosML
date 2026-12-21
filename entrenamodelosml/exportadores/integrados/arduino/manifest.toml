@@ -33,10 +33,3 @@ opciones = [
   { valor = "camara", destinos = ["esp32s3"], tipos = ["imagen"] },
   { valor = "microfono", destinos = ["esp32s3", "esp32p4"], tipos = ["audio"] },
 ]
-
-[[opciones]]
-nombre = "comprobar"
-tipo = "booleano"
-defecto = false
-destinos = ["esp32s3", "esp32p4", "unor4"]
-herramienta = "compilar"

@@ -75,7 +75,7 @@ export async function subirConProgreso(ruta, formulario, titulo) {
 }
 
 // Descarga una exportación: progreso de la preparación en el servidor y luego de la descarga.
-// `fases` traduce las fases que informa el servidor a claves de texto. Devuelve { blob, nombre, cabeceras }.
+// `fases` traduce las fases que informa el servidor a claves de texto. Devuelve { blob, nombre }.
 export async function descargarConProgreso(ruta, titulo, fases = null, espera = "progreso.preparando_espera") {
   const op = nuevaOperacion();
   const v = ventanaProgreso(titulo);
@@ -105,8 +105,7 @@ export async function descargarConProgreso(ruta, titulo, fases = null, espera = 
       v.paso(total ? t("progreso.descargando", { hechos: tamano(recibidos), total: tamano(total) }) : t("progreso.descargando_sin_total", { hechos: tamano(recibidos) }),
         total ? recibidos / total : null);
     }
-    return { blob: new Blob(trozos, { type: r.headers.get("content-type") ?? "application/zip" }), nombre: nombre && decodeURIComponent(nombre),
-      cabeceras: r.headers };
+    return { blob: new Blob(trozos, { type: r.headers.get("content-type") ?? "application/zip" }), nombre: nombre && decodeURIComponent(nombre) };
   } finally {
     v.cerrar();
   }

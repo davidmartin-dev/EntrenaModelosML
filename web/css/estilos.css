@@ -408,11 +408,4 @@ button.secundario.activo { background: var(--primario); color: var(--superficie)
 .opciones-destino { display: grid; gap: 0.3rem; }
 .opciones-destino select, .opciones-destino input:not([type=checkbox]) { width: 100%; }
 .opciones-destino .ayuda { font-size: 0.82rem; margin-bottom: 0.3rem; }
-.compilaciones { margin-top: 1.5rem; }
-.compilaciones h3 { margin: 0 0 0.5rem; font-size: 1.05rem; }
-.resumen-compilacion { margin: 0.25rem 0 0; font-size: 0.8rem; white-space: pre-wrap; color: var(--texto-suave); }
-.informe-compilacion { max-height: 60vh; overflow: auto; font-size: 0.8rem; white-space: pre-wrap; background: var(--fondo); padding: 0.75rem; border-radius: 8px; }
-.estado-compilacion-en_cola, .estado-compilacion-cancelada { color: var(--texto-suave); }
-.estado-compilacion-compilando, .estado-compilacion-correcta { color: var(--primario-oscuro); }
-.estado-compilacion-fallida { color: var(--peligro); }
 .tarjeta.destino .botonera { margin-top: auto; padding-top: 0.25rem; }

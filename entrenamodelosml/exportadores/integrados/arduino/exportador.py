@@ -2,8 +2,8 @@
 
 El sketch lleva el modelo en ``modelo.h`` (tablas de C++ generadas aquí) y el motor en
 ``emml_nucleo.h`` + ``emml.h``; las redes int8 van con TensorFlow Lite para
-microcontroladores (librería Chirale_TensorFlowLite). Con la opción «comprobar», el sketch
-se deja en ``e.compilacion`` y lo compila después el servicio de compilación (compilador.py).
+microcontroladores (librería Chirale_TensorFlowLite). El servidor no compila: el LEEME.md
+explica qué instalar y cómo configurar la placa para compilarlo en el ordenador del alumnado.
 """
 
 from __future__ import annotations
@@ -50,6 +50,18 @@ MICROFONOS = {
                   "#define MIC_DATOS 2   // SD\n#define MIC_GANANCIA 8",
     "inmp441_p4": "#define MIC_PDM 0\n#define MIC_BCLK 22  // SCK\n#define MIC_WS 21    // WS\n"
                   "#define MIC_DATOS 20  // SD\n#define MIC_GANANCIA 8",
+}
+
+# Ajustes del menú Herramientas de cada placa (claves «compilar.<clave>» de los textos).
+AJUSTES = {
+    "xiao_esp32s3": ["ajuste.placa_xiao", "ajuste.psram_opi", "ajuste.particion_huge"],
+    "esp32s3_eye": ["ajuste.placa_s3", "ajuste.flash_8", "ajuste.psram_opi", "ajuste.particion_huge",
+                    "ajuste.cdc"],
+    "esp32s3": ["ajuste.placa_s3", "ajuste.flash_8_o_16", "ajuste.psram_opi_o_qspi", "ajuste.particion_huge"],
+    "esp32p4": ["ajuste.placa_p4", "ajuste.variante_p4", "ajuste.flash_16", "ajuste.psram_p4",
+                "ajuste.particion_p4"],
+    "minima": ["ajuste.placa_minima"],
+    "unor4wifi": ["ajuste.placa_wifi"],
 }
 
 # Operaciones de TensorFlow Lite (código «builtin») -> método de MicroMutableOpResolver.
@@ -235,11 +247,8 @@ class Exportador(Base):
         (carpeta / "enviar.py").write_text(self._enviar(m, t), encoding="utf-8")
         e.avance(2, 4, "empaquetando")
 
-        if (e.herramientas or {}).get("compilar") and e.opciones.get("comprobar", False):
-            # Lo compila después el servicio de compilación, en su propia cola.
-            e.compilacion = {"sketch": sketch, "fqbn": fqbn, "placa": placa_nombre}
-        leeme = t("leeme", **variables) + "\n\n" + t(f"leeme_{tipo}", **variables) + "\n\n" + \
-            t(f"leeme_entrada_{entrada}", **variables)
+        leeme = t("leeme", **variables) + "\n\n" + self._como_compilar(e, m, placa, entrada, variables) + \
+            "\n\n" + t(f"leeme_{tipo}", **variables) + "\n\n" + t(f"leeme_entrada_{entrada}", **variables)
         (carpeta / "LEEME.md").write_text(leeme + "\n\n" + e.resumen() + "\n", encoding="utf-8")
         e.avance(3, 4, "empaquetando")
 
@@ -544,6 +553,55 @@ class Exportador(Base):
         vars_ = {"tipo": m["tipo"], "lado": r.get("lado", 0), "gris": bool(r.get("gris", False)),
                  "clases": repr(list(m["clases"]))}
         return self._plantilla("enviar.py", t, vars_, c=False)
+
+    def _como_compilar(self, e, m, placa, entrada, variables) -> str:
+        """Sección del LEEME.md: programas, paquete de placas, librerías y ajustes de la placa para
+        compilar en el ordenador del alumnado, más los problemas habituales."""
+        t = e.t
+        esp32 = e.destino != "unor4"
+        tflite = bool(m.get("tflite")) and esp32
+        lineas = [f"## {t('compilar.titulo')}", "", t("compilar.intro"), "",
+                  f"### {t('compilar.programas')}", "", "- " + t("compilar.ide")]
+        lineas += ["", f"### {t('compilar.paquete')}", ""]
+        lineas.append("- " + t("compilar.paquete_esp32" if esp32 else "compilar.paquete_r4"))
+        lineas += ["", f"### {t('compilar.librerias')}", ""]
+        librerias = []
+        if tflite:
+            librerias.append(t("compilar.lib_tflite"))
+        if entrada == "microfono":
+            librerias.append(t("compilar.lib_i2s"))
+        if entrada == "camara":
+            librerias.append(t("compilar.lib_camara"))
+        lineas += ["- " + x for x in librerias] if librerias else [t("compilar.sin_librerias")]
+        lineas += ["", f"### {t('compilar.ajustes')}", "", t("compilar.ajustes_intro"), "",
+                   f"| {t('compilar.ajuste')} | {t('compilar.valor')} |", "|---|---|"]
+        for clave in AJUSTES[placa]:
+            ajuste, valor = t(f"compilar.{clave}").split(" = ", 1)
+            lineas.append(f"| {ajuste} | {valor} |")
+        lineas += ["", f"### {t('compilar.cli')}", "", "```sh"]
+        if esp32:
+            url = "https://espressif.github.io/arduino-esp32/package_esp32_index.json"
+            lineas += [f"arduino-cli core update-index --additional-urls {url}",
+                       f"arduino-cli core install esp32:esp32 --additional-urls {url}"]
+        else:
+            lineas += ["arduino-cli core update-index", "arduino-cli core install arduino:renesas_uno"]
+        if tflite:
+            lineas.append("arduino-cli lib install Chirale_TensorFlowLite")
+        lineas += [f"arduino-cli compile --fqbn {variables['fqbn']} {variables['nombre']}",
+                   f"arduino-cli upload -p PUERTO --fqbn {variables['fqbn']} {variables['nombre']}", "```",
+                   "", f"### {t('compilar.problemas')}", ""]
+        problemas = ["carpeta", "particion" if esp32 else "memoria_r4"]
+        if esp32:
+            problemas += ["psram", "puerto_esp32", "monitor_esp32"]
+        else:
+            problemas += ["puerto_r4"]
+        if placa == "esp32p4":
+            problemas.append("variante_p4")
+        if tflite:
+            problemas.append("tarda")
+        problemas.append("versiones")
+        lineas += ["- " + t(f"compilar.problema.{x}") for x in problemas]
+        return "\n".join(lineas)
 
     def _plantilla(self, archivo: str, t, variables: dict, c: bool = True) -> str:
         """«{{clave}}» -> texto traducido (escapado si está dentro de una cadena de C);

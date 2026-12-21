@@ -9,7 +9,7 @@ misma respuesta que el servidor.
 |---|---|---|---|
 | `turbowarp` | `turbowarp` | `.zip`: extensión `.js` autocontenida + proyecto `.sb3` de ejemplo | `motor.js` |
 | `appinventor` | `appinventor` | `.zip`: extensión `.aix` (según el idioma) + modelo `.json` + app `.aia` de ejemplo | `Motor.java` |
-| `esp32s3`, `esp32p4`, `unor4` | `arduino` | `.zip`: sketch de Arduino + `enviar.py` (+ `compilacion.txt`) | `emml.h` (C++) y TensorFlow Lite Micro |
+| `esp32s3`, `esp32p4`, `unor4` | `arduino` | `.zip`: sketch de Arduino + `enviar.py` + `LEEME.md` con cómo compilarlo | `emml.h` (C++) y TensorFlow Lite Micro |
 | `python` | `python` | `.zip`: paquete importable con el modelo y `motor.py`, ejemplos | `motor.py` (numpy) |
 | `html` | `html` | `.html` único que funciona sin conexión (cámara, micrófono, texto) | `motor.js` |
 
@@ -83,12 +83,6 @@ nombre = "entrada"
 tipo = "opcion"            # opcion, booleano o texto
 defecto = "serie"
 opciones = [{ valor = "serie" }, { valor = "camara", destinos = ["esp32s3"], tipos = ["imagen"] }]
-
-[[opciones]]
-nombre = "comprobar"
-tipo = "booleano"
-defecto = true
-herramienta = "arduino_cli"   # la web la oculta si el servidor no tiene la herramienta
 ```
 
 `destinos` y `tipos` en una opción o en un valor limitan dónde aparece. La web oculta las opciones
@@ -111,8 +105,6 @@ class Exportador(Base):
 ```
 
 - `e.carpeta_modelo`: carpeta del modelo (para leer `modelo_int8.tflite`).
-- `e.herramientas["arduino_cli"]`: ruta de arduino-cli si el servidor lo tiene (`[exportar] arduino_cli`
-  en `config.toml` o en el PATH).
 - `ErrorExportacion("mensaje")` se muestra al usuario tal cual (p. ej. «el modelo no cabe en la placa»).
 - `motor("motor.js")` devuelve el código del motor de un lenguaje (`exportadores/motor/`).
 
@@ -128,49 +120,22 @@ del propio `.tflite`.
   ordenador el mismo recorte que la plataforma), **cámara** (ESP32-S3 con cámara: XIAO ESP32S3 Sense,
   ESP32-S3-EYE/Freenove) o **micrófono** (PDM de la XIAO, I2S de la S3-EYE o un INMP441).
 - UNO R4: solo texto clásico (tablas de hasta unos 180 KB). ESP32: hasta unos 2,4 MB de tablas.
-- FQBN usados al compilar: `esp32:esp32:XIAO_ESP32S3:PSRAM=opi,PartitionScheme=huge_app`,
+- FQBN (los del comando de compilación del LEEME): `esp32:esp32:XIAO_ESP32S3:PSRAM=opi,PartitionScheme=huge_app`,
   `esp32:esp32:esp32s3:PSRAM=opi,FlashSize=8M,PartitionScheme=huge_app[,CDCOnBoot=cdc]`,
   `esp32:esp32:esp32p4:PSRAM=enabled,FlashSize=16M,PartitionScheme=app3M_fat9M_16MB`,
   `arduino:renesas_uno:minima` y `arduino:renesas_uno:unor4wifi`.
 
-### Comprobar que compila: el servicio de compilación
+**El servidor no compila los sketches** (decisión de David, 2026-12-22): el resultado depende de
+demasiadas cosas que la plataforma no controla (placa, procesador, PSRAM, flash, particiones,
+sensores, versiones del IDE y de las librerías). En su lugar, el `LEEME.md` de cada descarga trae la
+sección «Compilar y cargar en tu ordenador», generada para la placa y las opciones elegidas:
+programas, paquete de placas (esp32 3.x, probado con 3.3.13; Arduino UNO R4 Boards), librerías que
+usa ese sketch (Chirale_TensorFlowLite 2.0.0 si hay red int8; ESP_I2S y esp_camera vienen con el
+paquete esp32), una tabla con los ajustes del menú *Herramientas*, los comandos de arduino-cli y los
+problemas habituales (particiones, PSRAM, puerto, monitor serie, Chip Variant del P4).
 
-Compilar un sketch con TensorFlow Lite para un ESP32 tarda de 1 a 3 minutos y ocupa varios
-núcleos: pesa más que entrenar muchos modelos. Por eso la descarga nunca espera a compilar
-(ADR 0009). Con la opción «Comprobar que compila», el sketch descargado se copia a
-`datos/compilaciones/<id>/` y entra en la cola de un servicio aparte,
-`entrenamodelosml compilador`, que lo compila con arduino-cli, con su propia prioridad (`nice`) y
-su número de compilaciones a la vez. El resultado (tamaños y mensajes) aparece en la página de
-Descargas, en «Comprobaciones de compilación», que se actualiza sola.
-
-La casilla solo se puede marcar si el servicio está en marcha (da señales de vida cada 5 s en la
-tabla `servicios`) y tiene lo que necesita la placa. El servicio publica al arrancar, y cada
-`revisar_minutos`, qué tiene instalado:
-
-- `arduino-cli` (ruta en `[compilacion] arduino_cli` o en el PATH);
-- los núcleos `esp32:esp32` ≥ 3.0 (con las placas ESP32-S3 y ESP32-P4; trae `ESP_I2S` y
-  `esp_camera`) y `arduino:renesas_uno`;
-- las librerías que incluye cada sketch (`#include <...>`): `Chirale_TensorFlowLite` para las
-  redes int8 y `ESP_I2S` para el micrófono. Se miran al descargar; si falta alguna, el sketch se
-  descarga igual y un aviso dice qué falta.
-
-Instalación (con el mismo usuario que ejecuta el servicio, o con `config_arduino` apuntando a un
-`arduino-cli.yaml` propio):
-
-```sh
-arduino-cli core update-index --additional-urls https://espressif.github.io/arduino-esp32/package_esp32_index.json
-arduino-cli core install esp32:esp32 --additional-urls https://espressif.github.io/arduino-esp32/package_esp32_index.json
-arduino-cli core install arduino:renesas_uno
-arduino-cli lib install Chirale_TensorFlowLite
-entrenamodelosml compilador --revisar   # dice, placa a placa, si está listo o qué falta
-entrenamodelosml compilador             # el servicio (systemd: un servicio aparte; Docker: otro contenedor)
-```
-
-El servicio comparte con el servidor web la base de datos y la carpeta de datos. Opciones en
-`[compilacion]` de `config.toml`: `procesos` (compilaciones a la vez, 1), `hilos` (`--jobs`, 2),
-`prioridad` (`nice`, 10), `tiempo_max` (900 s) y `max_por_proyecto` (3 pendientes por proyecto).
-Si se para el servicio, la compilación en curso vuelve a la cola; si se cancela desde la página,
-se detiene y se borra su carpeta.
+Las pruebas de desarrollo sí compilan con arduino-cli todas las combinaciones (ver
+`fase0/compilacion/` y las pruebas de paridad en C++ de `tests/test_exportadores.py`).
 
 ## TurboWarp
 
