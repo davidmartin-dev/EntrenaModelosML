@@ -1,4 +1,4 @@
-"""MFCC resumidos (65 valores) + bosque aleatorio o SVM de scikit-learn."""
+"""MFCC resumidos (78 valores) + bosque aleatorio o SVM de scikit-learn."""
 
 from __future__ import annotations
 

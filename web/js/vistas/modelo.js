@@ -3,6 +3,7 @@
 import { api } from "../api.js";
 import { idioma, t } from "../i18n.js";
 import { botonIcono } from "../iconos.js";
+import { cuerpoInstrucciones } from "../instrucciones.js";
 import { elegirModeloParaProbar } from "./pruebas.js";
 import { ACTIVOS, accionTrabajo, barraProgreso, botonesTrabajo, etiquetaEstado, repetir, textoSituacion } from "../trabajos.js";
 import { aviso, avisoError, dialogo, duracion, esc, fechaHora, html, tamano } from "../ui.js";
@@ -128,6 +129,12 @@ async function verFicha(base, modelo, algoritmos, editable, alCambiar) {
   }
 }
 
+// Ayuda ampliada de un algoritmo («Saber más...»), en Markdown, en una ventana.
+async function verSaberMas(id) {
+  const r = await api.get(`/api/modulos/${encodeURIComponent(id)}/saber-mas?idioma=${idioma()}`);
+  await dialogo({ titulo: r.nombre, cuerpo: cuerpoInstrucciones(r.markdown), aceptar: "comun.cerrar", cancelar: null, ancho: true });
+}
+
 // --- Vista -------------------------------------------------------------------------------
 
 export async function vistaModelo(proyecto) {
@@ -180,7 +187,7 @@ export async function vistaModelo(proyecto) {
             <span><strong>${esc(x.nombre)}</strong> <span class="etiqueta etiqueta-nivel">${esc(t("nivel." + x.nivel))}</span>
             <span class="ayuda">${esc(x.descripcion)}</span>
             ${x.como_aprende && x.id === a.id ? `<details class="como-aprende"><summary>${esc(t("modelo.como_aprende"))}</summary>
-              <p>${esc(x.como_aprende)}</p></details>` : ""}</span></label>`).join("")}
+              <p>${esc(x.como_aprende)}${x.tiene_saber_mas ? ` <a href="#" class="saber-mas" data-saber-mas="${esc(x.id)}">${esc(t("modelo.saber_mas"))}</a>` : ""}</p></details>` : ""}</span></label>`).join("")}
         </fieldset>
         ${hayAvanzadas ? `<label class="casilla"><input type="checkbox" id="c-avanzadas" ${estado.avanzadas ? "checked" : ""}>
           <span>${esc(t("modelo.mostrar_avanzadas"))}</span></label>` : ""}
@@ -326,6 +333,12 @@ export async function vistaModelo(proyecto) {
   }
 
   cajaEntrenar.addEventListener("click", async (ev) => {
+    const enlace = ev.target.closest("[data-saber-mas]");
+    if (enlace) {
+      ev.preventDefault();
+      await verSaberMas(enlace.dataset.saberMas).catch(avisoError);
+      return;
+    }
     const boton = ev.target.closest(".acciones-trabajo [data-accion]");
     if (!boton || !estado.trabajo) return;
     boton.disabled = true;

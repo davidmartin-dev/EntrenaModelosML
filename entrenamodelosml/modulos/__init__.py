@@ -5,7 +5,9 @@ Los módulos están en dos sitios:
 - ``entrenamodelosml/modulos/integrados/<id>/``: los que vienen con la aplicación.
 - ``<datos>/modulos/<id>/``: los que instala el administrador (fase 7).
 
-Cada carpeta tiene ``manifest.toml`` (descrito en docs/modulos.md) y ``modulo.py``.
+Cada carpeta tiene ``manifest.toml`` (descrito en docs/modulos.md), ``modulo.py`` y
+``locales/<idioma>.json`` con los textos que ve el usuario (nombre, descripción,
+parámetros y la ayuda ampliada «Saber más»), como los diccionarios de /locales.
 """
 
 from __future__ import annotations
@@ -20,11 +22,12 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from ..modelos import Modulo
+from ..textos import IDIOMA_BASE, buscar, leer_textos
 from .api import VERSION_API, Algoritmo
 
 CARPETA_INTEGRADOS = Path(__file__).parent / "integrados"
 TIPOS = {"texto", "imagen", "audio"}
-DESTINOS = {"turbowarp", "appinventor", "esp32s3", "esp32p4", "unor4"}
+DESTINOS = {"turbowarp", "appinventor", "esp32s3", "esp32p4", "unor4", "python", "html"}
 TIPOS_PARAMETRO = {"entero", "real", "opcion", "booleano"}
 NIVELES = {"principiante", "avanzado"}
 RE_ID = re.compile(r"^[a-z][a-z0-9_]{1,63}$")
@@ -40,11 +43,51 @@ def carpeta_instalados(datos: Path) -> Path:
     return Path(datos) / "modulos"
 
 
-def _texto(valor, nombre: str, problemas: list[str], obligatorio: bool = True) -> None:
-    if valor is None and not obligatorio:
-        return
-    if not isinstance(valor, dict) or not isinstance(valor.get("es"), str) or not valor["es"].strip():
-        problemas.append(f"«{nombre}» debe ser una tabla de idiomas con al menos «es»")
+def texto(m: dict, clave: str, idioma: str = IDIOMA_BASE, defecto: str = "") -> str:
+    """Texto de un módulo en el idioma pedido, si no en castellano. Los manifiestos antiguos
+    (texto en tablas de idiomas dentro del manifiesto) siguen funcionando."""
+    encontrado = buscar(m.get("textos", {}), clave, idioma)
+    if encontrado:
+        return encontrado
+    en_linea = _en_linea(m, clave)
+    if isinstance(en_linea, dict):
+        return en_linea.get(idioma) or en_linea.get(IDIOMA_BASE) or next(iter(en_linea.values()), defecto)
+    return en_linea if isinstance(en_linea, str) and en_linea else defecto
+
+
+def _en_linea(m: dict, clave: str):
+    partes = clave.split(".")
+    if len(partes) == 1:
+        return m.get(clave)
+    if partes[0] != "parametro" or len(partes) < 3:
+        return None
+    p = next((q for q in m.get("parametros", []) if q.get("nombre") == partes[1]), None)
+    if p is None:
+        return None
+    if partes[2] == "opcion" and len(partes) == 4:
+        o = next((x for x in p.get("opciones", []) if str(x.get("valor")) == partes[3]), None)
+        return o.get("etiqueta") if o else None
+    return p.get(partes[2])
+
+
+def textos_de(m: dict, idioma: str = IDIOMA_BASE) -> dict:
+    """Nombre, descripción y parámetros del módulo con sus textos en un idioma."""
+    def param(q: dict) -> dict:
+        base = f"parametro.{q['nombre']}"
+        salida = {k: v for k, v in q.items() if k not in ("etiqueta", "ayuda", "opciones")}
+        salida["etiqueta"] = texto(m, f"{base}.etiqueta", idioma, q["nombre"])
+        salida["ayuda"] = texto(m, f"{base}.ayuda", idioma)
+        salida["opciones"] = [{"valor": o["valor"], "etiqueta": texto(m, f"{base}.opcion.{o['valor']}", idioma, str(o["valor"]))}
+                              for o in q.get("opciones", [])]
+        return salida
+    return {"nombre": texto(m, "nombre", idioma, m.get("id", "")), "descripcion": texto(m, "descripcion", idioma),
+            "como_aprende": texto(m, "como_aprende", idioma), "tiene_saber_mas": bool(texto(m, "saber_mas", idioma)),
+            "parametros": [param(q) for q in m.get("parametros", [])]}
+
+
+def _texto_obligatorio(m: dict, clave: str, problemas: list[str]) -> None:
+    if not texto(m, clave).strip():
+        problemas.append(f"falta el texto «{clave}» (en locales/es.json)")
 
 
 def _validar_parametro(p: dict, i: int, problemas: list[str]) -> None:
@@ -58,8 +101,6 @@ def _validar_parametro(p: dict, i: int, problemas: list[str]) -> None:
     if tipo not in TIPOS_PARAMETRO:
         problemas.append(f"{donde}.tipo debe ser uno de {sorted(TIPOS_PARAMETRO)}")
         return
-    _texto(p.get("etiqueta"), f"{donde}.etiqueta", problemas)
-    _texto(p.get("ayuda"), f"{donde}.ayuda", problemas, obligatorio=False)
     defecto = p.get("defecto")
     if tipo == "entero" and (not isinstance(defecto, int) or isinstance(defecto, bool)):
         problemas.append(f"{donde}.defecto debe ser un entero")
@@ -75,8 +116,6 @@ def _validar_parametro(p: dict, i: int, problemas: list[str]) -> None:
             valores = [o.get("valor") for o in opciones if isinstance(o, dict)]
             if defecto not in valores:
                 problemas.append(f"{donde}.defecto debe ser una de las opciones")
-            for j, o in enumerate(opciones):
-                _texto(o.get("etiqueta") if isinstance(o, dict) else None, f"{donde}.opciones[{j}].etiqueta", problemas)
     if tipo in ("entero", "real"):
         for limite in ("min", "max"):
             if limite in p and not isinstance(p[limite], (int, float)):
@@ -103,9 +142,9 @@ def leer_manifiesto(carpeta: Path) -> dict:
         problemas.append(f"«api» debe ser {VERSION_API}")
     if not isinstance(m.get("version"), str) or not m["version"]:
         problemas.append("falta «version»")
-    _texto(m.get("nombre"), "nombre", problemas)
-    _texto(m.get("descripcion"), "descripcion", problemas)
-    _texto(m.get("como_aprende"), "como_aprende", problemas, obligatorio=False)
+    m["textos"] = leer_textos(carpeta, problemas)
+    _texto_obligatorio(m, "nombre", problemas)
+    _texto_obligatorio(m, "descripcion", problemas)
     tipos = m.get("tipos")
     if not isinstance(tipos, list) or not tipos or not set(tipos) <= TIPOS:
         problemas.append(f"«tipos» debe ser una lista con valores de {sorted(TIPOS)}")
@@ -132,6 +171,8 @@ def leer_manifiesto(carpeta: Path) -> dict:
         problemas.append("hay parámetros repetidos")
     for i, p in enumerate(parametros):
         _validar_parametro(p, i, problemas)
+        if isinstance(p, dict) and isinstance(p.get("nombre"), str):
+            _texto_obligatorio(m, f"parametro.{p['nombre']}.etiqueta", problemas)
     if isinstance(coste, dict) and coste.get("parametro_epocas") and coste["parametro_epocas"] not in nombres:
         problemas.append("coste.parametro_epocas no es un parámetro")
     if not (Path(carpeta) / "modulo.py").is_file():

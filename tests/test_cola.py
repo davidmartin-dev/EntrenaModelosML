@@ -1,6 +1,7 @@
 """Cola de trabajos, módulos de algoritmos y registro de modelos (fase 3)."""
 
 import time
+import shutil
 from pathlib import Path
 
 import pytest
@@ -93,6 +94,7 @@ def test_modulo_instalado_espera_a_la_prueba(app, admin):
     destino = Path(app.state.config.datos) / "modulos" / "copia_demo"
     destino.mkdir(parents=True)
     (destino / "modulo.py").write_text((origen / "modulo.py").read_text(encoding="utf-8"), encoding="utf-8")
+    shutil.copytree(origen / "locales", destino / "locales")
     (destino / "manifest.toml").write_text((origen / "manifest.toml").read_text(encoding="utf-8")
                                            .replace('id = "demo_lineal"', 'id = "copia_demo"'), encoding="utf-8")
     m = next(x for x in admin.get("/api/admin/modulos").json()["modulos"] if x["id"] == "copia_demo")

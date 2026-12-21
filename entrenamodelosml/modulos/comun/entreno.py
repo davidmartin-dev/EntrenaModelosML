@@ -10,13 +10,6 @@ import numpy as np
 
 from ..api import PAUSADO, metricas
 
-OPCIONES_VALIDACION = [
-    {"valor": "0", "etiqueta": {"es": "Ninguno", "en": "None"}},
-    {"valor": "20", "etiqueta": {"es": "20 %", "en": "20%"}},
-    {"valor": "30", "etiqueta": {"es": "30 %", "en": "30%"}},
-]
-
-
 def dividir(datos, parametros: dict) -> tuple[np.ndarray, np.ndarray]:
     proporcion = int(parametros.get("validacion", "20")) / 100
     entreno, validacion = datos.dividir(proporcion)

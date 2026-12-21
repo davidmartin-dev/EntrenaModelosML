@@ -15,6 +15,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from .. import ejemplos as ej
+from ..operaciones import Avance
 from ..almacen import borrar_carpeta_proyecto, guardar_instrucciones, leer_instrucciones
 from ..dependencias import bd, docente
 from ..errores import ErrorApi, no_encontrado, prohibido
@@ -134,7 +135,7 @@ def crear_proyecto_grupo(id_: int, datos: NuevoProyectoDocente, request: Request
 
 @router.post("/grupos/{id_}/proyectos/importar", status_code=201)
 def importar_proyecto(id_: int, request: Request, archivo: UploadFile = File(...), nombre: str = Form(...),
-                      clave: str = Form(...), tipo: str = Form(""), yo: Usuario = Depends(docente),
+                      clave: str = Form(...), tipo: str = Form(""), op: str = Form(""), yo: Usuario = Depends(docente),
                       s: Session = Depends(bd)):
     """Crea un proyecto nuevo en el grupo a partir de un .zip exportado o con una carpeta por clase."""
     g = _grupo_permitido(s, yo, id_)
@@ -158,7 +159,11 @@ def importar_proyecto(id_: int, request: Request, archivo: UploadFile = File(...
                 ej.obtener_o_crear_clase(s, p.id, c["nombre"])
             except ErrorApi:
                 pass
-    resultado = ej.importar_zip(s, cfg, p, contenido, None)
+    avance = Avance(cfg, op)
+    try:
+        resultado = ej.importar_zip(s, cfg, p, contenido, None, avance=avance)
+    finally:
+        avance.terminar()
     registro.info("%s importa el proyecto %s en el grupo %s (%d ejemplos)", yo.usuario, p.nombre, g.nombre,
                   resultado.anadidas)
     return {"proyecto": salida_proyecto(cfg.datos, p), **resultado.como_dict()}

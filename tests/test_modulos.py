@@ -156,3 +156,55 @@ def test_modelo_de_texto_predice(app, docente):
         prob = alg.predecir(cola.carpeta_modelo(app.state.config, p["id"], m["id"]), ["hola buenos días", "hasta luego"])
         assert [max(range(2), key=lambda c, f=fila: f[c]) for fila in prob] == [0, 1], m["modulo_id"]
         assert m["metricas"]["sin_validacion"]
+
+
+# --- Textos de los módulos (locales/) ---------------------------------------------------
+
+def test_textos_en_locales_y_no_en_el_manifiesto(tmp_path):
+    import json
+    import tomllib
+
+    for id_, (carpeta, _) in carpetas_de_modulos(tmp_path).items():
+        es = json.loads((carpeta / "locales" / "es.json").read_text(encoding="utf-8"))
+        en = json.loads((carpeta / "locales" / "en.json").read_text(encoding="utf-8"))
+        assert set(es) == set(en), id_
+        assert not es["saber_mas"].startswith("#") and "\n## " in es["saber_mas"], id_
+        crudo = tomllib.loads((carpeta / "manifest.toml").read_text(encoding="utf-8"))
+        assert not {"nombre", "descripcion", "como_aprende"} & set(crudo), id_
+        for p in crudo.get("parametros", []):
+            assert "etiqueta" not in p and f"parametro.{p['nombre']}.etiqueta" in es, (id_, p["nombre"])
+            if p.get("avanzado"):  # la ayuda ampliada explica los parámetros avanzados
+                assert es[f"parametro.{p['nombre']}.etiqueta"].split(" (")[0].lower()[:12] in es["saber_mas"].lower(), (id_, p["nombre"])
+
+
+def test_textos_por_idioma_y_saber_mas(app, docente, nuevo_cliente):
+    g = docente.post("/api/grupos", json={"nombre": "G"}).json()
+    p = docente.post(f"/api/grupos/{g['id']}/proyectos", json={"nombre": "Textos", "clave": "1234", "tipo": "texto"}).json()
+    es = {a["id"]: a for a in docente.get(f"/api/proyectos/{p['id']}/algoritmos").json()["algoritmos"]}
+    en = {a["id"]: a for a in docente.get(f"/api/proyectos/{p['id']}/algoritmos?idioma=en").json()["algoritmos"]}
+    assert es["texto_naive_bayes"]["nombre"].startswith("Cuenta de palabras")
+    assert en["texto_naive_bayes"]["nombre"].startswith("Word count")
+    param = next(q for q in en["texto_naive_bayes"]["parametros"] if q["nombre"] == "validacion")
+    assert param["etiqueta"] == "Examples kept for validation" and param["opciones"][0] == {"valor": "0", "etiqueta": "None"}
+    assert es["texto_naive_bayes"]["tiene_saber_mas"]
+    r = docente.get("/api/modulos/texto_naive_bayes/saber-mas?idioma=en").json()
+    assert r["nombre"].startswith("Word count") and "## Smoothing" in r["markdown"]
+    assert "## Suavizado" in docente.get("/api/modulos/texto_naive_bayes/saber-mas").json()["markdown"]
+    assert docente.get("/api/modulos/texto_naive_bayes/saber-mas?idioma=fr").json()["markdown"].startswith("Es el clasificador")
+    assert docente.get("/api/modulos/no_existe/saber-mas").status_code == 404
+    assert nuevo_cliente().get("/api/modulos/texto_naive_bayes/saber-mas").status_code == 401
+
+
+def test_locales_con_errores(app, admin):
+    import shutil
+
+    origen = Path(__file__).parent.parent / "entrenamodelosml/modulos/integrados/demo_lineal"
+    for nombre, es in (("sin_nombre", '{"descripcion": "x"}'), ("json_roto", "{no es json")):
+        destino = Path(app.state.config.datos) / "modulos" / nombre
+        shutil.copytree(origen, destino, ignore=shutil.ignore_patterns("__pycache__"))
+        (destino / "manifest.toml").write_text((destino / "manifest.toml").read_text(encoding="utf-8")
+                                               .replace('id = "demo_lineal"', f'id = "{nombre}"'), encoding="utf-8")
+        (destino / "locales" / "es.json").write_text(es, encoding="utf-8")
+    modulos = {m["id"]: m for m in admin.get("/api/admin/modulos").json()["modulos"]}
+    assert modulos["sin_nombre"]["prueba"] == "fallido" and "«nombre»" in modulos["sin_nombre"]["prueba_mensaje"]
+    assert "es.json no se puede leer" in modulos["json_roto"]["prueba_mensaje"]

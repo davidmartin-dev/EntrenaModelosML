@@ -11,10 +11,6 @@ destinos = ["turbowarp"]
 dependencias = ["numpy", "tensorflow"]
 licencia = "MIT (pesos de MobileNetV2: Apache 2.0)"
 
-nombre = { es = "Parecido a los ejemplos (k vecinos)", en = "Closest examples (k nearest neighbours)" }
-descripcion = { es = "No entrena: guarda cómo es cada foto y, ante una nueva, busca las más parecidas y mira de qué clase son. Instantáneo si ya entrenaste antes con MobileNet. El modelo crece con el número de fotos.", en = "No training: it stores what each photo looks like and, for a new one, finds the most similar ones and checks their class. Instant if you already trained with MobileNet. The model grows with the number of photos." }
-como_aprende = { es = "Cada foto se convierte en 1280 números con la red base. Para una foto nueva se buscan los k ejemplos con los números más parecidos y gana la clase que más se repite entre ellos.", en = "Each photo becomes 1280 numbers using the base network. For a new photo, the k examples with the most similar numbers are found and the most common class among them wins." }
-
 [coste]
 fijo = 6.0
 por_ejemplo = 0.03
@@ -23,13 +19,11 @@ por_ejemplo = 0.03
 nombre = "vecinos"
 tipo = "opcion"
 defecto = "3"
-etiqueta = { es = "Vecinos que se consultan (k)", en = "Neighbours consulted (k)" }
-ayuda = { es = "Con 1 manda el ejemplo más parecido; con más, votan varios y se equivoca menos por un ejemplo raro.", en = "With 1 the closest example decides; with more, several vote and a single odd example matters less." }
 opciones = [
-  { valor = "1", etiqueta = { es = "1", en = "1" } },
-  { valor = "3", etiqueta = { es = "3", en = "3" } },
-  { valor = "5", etiqueta = { es = "5", en = "5" } },
-  { valor = "9", etiqueta = { es = "9", en = "9" } },
+  { valor = "1" },
+  { valor = "3" },
+  { valor = "5" },
+  { valor = "9" },
 ]
 
 [[parametros]]
@@ -37,10 +31,8 @@ nombre = "validacion"
 tipo = "opcion"
 defecto = "20"
 avanzado = true
-etiqueta = { es = "Ejemplos reservados para validar", en = "Examples kept for validation" }
-ayuda = { es = "Se apartan para medir los aciertos con ejemplos que el modelo no ha visto. Con muy pocos ejemplos por clase no se aparta ninguno.", en = "Kept aside to measure accuracy on examples the model has not seen. With very few examples per class none are kept." }
 opciones = [
-  { valor = "0", etiqueta = { es = "Ninguno", en = "None" } },
-  { valor = "20", etiqueta = { es = "20 %", en = "20%" } },
-  { valor = "30", etiqueta = { es = "30 %", en = "30%" } },
+  { valor = "0" },
+  { valor = "20" },
+  { valor = "30" },
 ]

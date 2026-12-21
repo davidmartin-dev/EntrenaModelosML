@@ -22,7 +22,7 @@ from .. import cola
 from ..dependencias import Actual, actual, admin, bd, docente
 from ..errores import ErrorApi, no_autenticado, no_encontrado, prohibido
 from ..modelos import ESTADOS_ACTIVOS, Grupo, Modelo, Modulo, Proyecto, Trabajo, Usuario, ahora
-from ..modulos import info_modulo, sincronizar, validar_parametros
+from ..modulos import info_modulo, sincronizar, texto, textos_de, validar_parametros
 from .clases import proyecto_accesible, proyecto_editable, puede_ver
 
 router = APIRouter(prefix="/api", tags=["entrenamiento"])
@@ -49,12 +49,6 @@ class CambioModulo(BaseModel):
 
 def _autor(a: Actual) -> str:
     return a.usuario.usuario if a.usuario else "alumnado"
-
-
-def _texto(valor: dict | str, idioma: str = "es") -> str:
-    if isinstance(valor, dict):
-        return valor.get(idioma) or valor.get("es") or next(iter(valor.values()), "")
-    return valor or ""
 
 
 def _algoritmo(s: Session, modulo_id: str, tipo: str) -> tuple[Modulo, dict]:
@@ -87,7 +81,7 @@ def _nombres_modulos(s: Session, idioma: str = "es") -> dict[str, dict]:
     for fila in s.scalars(select(Modulo)):
         try:
             _, m = info_modulo(s, fila.id)
-            nombres[fila.id] = {"nombre": _texto(m["nombre"], idioma), "pausable": bool(m.get("pausable"))}
+            nombres[fila.id] = {"nombre": texto(m, "nombre", idioma, fila.id), "pausable": bool(m.get("pausable"))}
         except KeyError:
             nombres[fila.id] = {"nombre": fila.id, "pausable": False}
     return nombres
@@ -160,20 +154,25 @@ def algoritmos(request: Request, p: Proyecto = Depends(proyecto_accesible), s: S
             continue
         if p.tipo not in m["tipos"]:
             continue
-        lista.append({"id": fila.id, "version": fila.version, "nombre": _texto(m["nombre"], idioma),
-                      "descripcion": _texto(m["descripcion"], idioma),
-                      "como_aprende": _texto(m.get("como_aprende", ""), idioma), "nivel": m["nivel"],
-                      "orden": m["orden"],
-                      "pausable": bool(m.get("pausable")), "destinos": m["destinos"],
-                      "parametros": [{**q, "etiqueta": _texto(q.get("etiqueta", q["nombre"]), idioma),
-                                      "ayuda": _texto(q.get("ayuda", ""), idioma),
-                                      "opciones": [{**o, "etiqueta": _texto(o.get("etiqueta", o["valor"]), idioma)}
-                                                   for o in q.get("opciones", [])]}
-                                     for q in m.get("parametros", [])]})
+        lista.append({"id": fila.id, "version": fila.version, **textos_de(m, idioma), "nivel": m["nivel"],
+                      "orden": m["orden"], "pausable": bool(m.get("pausable")), "destinos": m["destinos"]})
     lista.sort(key=lambda x: (x["nivel"] != "principiante", x["orden"], x["nombre"]))
     resumen = cola.resumen_datos(s, p.id)
     return {"algoritmos": lista, "clases": resumen, "problema": cola.comprobar_datos(resumen),
             "minimo_por_clase": cola.MINIMO_EJEMPLOS_CLASE}
+
+
+@router.get("/modulos/{id_}/saber-mas")
+def saber_mas(id_: str, request: Request, a: Actual = Depends(actual), s: Session = Depends(bd)):
+    """Ayuda ampliada de un algoritmo (Markdown), en el idioma pedido con ?idioma=."""
+    if a.usuario is None and a.proyecto is None:
+        raise no_autenticado()
+    try:
+        _, m = info_modulo(s, id_)
+    except KeyError:
+        raise no_encontrado() from None
+    idioma = _idioma(request)
+    return {"id": id_, "nombre": texto(m, "nombre", idioma, id_), "markdown": texto(m, "saber_mas", idioma)}
 
 
 @router.post("/proyectos/{pid}/estimar")
@@ -317,7 +316,7 @@ def borrar_modelo(mid: int, request: Request, p: Proyecto = Depends(proyecto_edi
 def _salida_modulo(s: Session, fila: Modulo, activos: dict[str, int], idioma: str = "es") -> dict:
     try:
         _, m = info_modulo(s, fila.id)
-        extra = {"nombre": _texto(m["nombre"], idioma), "descripcion": _texto(m["descripcion"], idioma), "tipos": m["tipos"],
+        extra = {"nombre": texto(m, "nombre", idioma, fila.id), "descripcion": texto(m, "descripcion", idioma), "tipos": m["tipos"],
                  "nivel": m["nivel"], "pausable": bool(m.get("pausable")), "destinos": m["destinos"],
                  "autor": m.get("autor", ""), "licencia": m.get("licencia", "")}
     except KeyError:

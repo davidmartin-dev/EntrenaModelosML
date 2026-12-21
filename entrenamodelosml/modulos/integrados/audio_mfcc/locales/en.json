@@ -1,0 +1,22 @@
+{
+  "nombre": "Sound fingerprint (MFCC + trees)",
+  "descripcion": "Sums up each sound in 78 numbers (its average timbre and how it changes) and decides with many voting decision trees. Fast and without neural networks; good for very different sounds.",
+  "como_aprende": "Each tree asks questions like “is this number larger than…?” until it reaches a class. Each tree sees a different part of the examples and they all vote.",
+  "parametro.clasificador.etiqueta": "Classifier",
+  "parametro.clasificador.opcion.bosque": "Random forest",
+  "parametro.clasificador.opcion.svm": "Support vector machine (SVM)",
+  "parametro.arboles.etiqueta": "Trees in the forest",
+  "parametro.arboles.ayuda": "More trees: more stable but bigger on the board.",
+  "parametro.profundidad.etiqueta": "Maximum questions per tree",
+  "parametro.aumentacion.etiqueta": "Data augmentation",
+  "parametro.aumentacion.ayuda": "Creates variants of each example (shifted in time, louder or quieter, with some noise) so the model doesn't rely on details. Slower the first time.",
+  "parametro.aumentacion.opcion.0": "No variants",
+  "parametro.aumentacion.opcion.2": "2 variants per example",
+  "parametro.aumentacion.opcion.4": "4 variants per example",
+  "parametro.validacion.etiqueta": "Examples kept for validation",
+  "parametro.validacion.ayuda": "Kept aside to measure accuracy on examples the model has not seen. With very few examples per class none are kept.",
+  "parametro.validacion.opcion.0": "None",
+  "parametro.validacion.opcion.20": "20%",
+  "parametro.validacion.opcion.30": "30%",
+  "saber_mas": "Sums up each sound in **78 numbers** describing its timbre and how it changes, and decides with a **forest** of voting decision trees (or with an SVM). No neural networks: it trains in seconds and is easy to explain.\n\n## How it learns\n1. For each slice of the sound it computes the **MFCC** coefficients: 13 numbers describing timbre (what tells an \"a\" from an \"i\", or a flute from a drum). They are summed up by their average and spread over the whole second, and by their average in 4 consecutive stretches, to capture something of how the sound changes: 13 × 6 = 78 numbers.\n2. **Random forest**: each tree asks questions like \"is number 5 greater than 2.3?\" until it reaches a class. Each tree sees a different part of the examples and in the end they all vote.\n3. **SVM**: looks for the boundary that best separates the classes with the widest possible margin.\n\n## When to use it\n- Sounds that are very different from each other (claps, whistle, bell) and few examples.\n- For similar words it is usually less accurate than the spectrogram recogniser, because it sums up the whole second and loses the order of the sounds.\n\n## Classifier\n- **Random forest** (suggested): robust and can go to the boards.\n- **SVM**: sometimes more accurate with a few well-separated classes.\n\n## Trees in the forest (advanced)\nMore trees give a steadier result, but the model takes more space on the board. Between 30 and 100 works well; above 100 it rarely improves.\n\n## Maximum questions per tree (advanced)\nThe depth of each tree. **8** (suggested) is a balance. Deeper trees learn details of your examples (and may memorise them); shallower ones are more cautious and smaller.\n\n## Data augmentation\nCreates variants of each sound: shifted up to 0.1 s earlier or later, louder or softer and with a little noise. The model then does not depend on the exact moment the sound starts or on its volume.\n- **2 variants** is a good middle ground; **4** helps with few examples (fewer than 20 per class).\n- The first time is slower; the variants are then kept, so retraining is fast.\n\n## Examples kept for validation (advanced)\nBefore training, 20 % of each class's examples (or 30 %, or none) are set aside. The model never sees them; at the end they are used to measure the accuracy shown on the model sheet. It is the best hint of how the model will do with new things.\n- **20 %** is the usual choice. **30 %** gives a more reliable measure if you have many examples.\n- **None** uses every example for learning, but accuracy is then measured on examples the model has already seen and looks too good (the sheet warns about it).\n- Classes with fewer than 5 examples keep none aside.\n"
+}

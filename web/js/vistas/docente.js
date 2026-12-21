@@ -1,5 +1,6 @@
 // Vista del docente: sus grupos (clases) y los proyectos de cada grupo.
 import { api } from "../api.js";
+import { subirConProgreso } from "../progreso.js";
 import { estado } from "../app.js";
 import { t } from "../i18n.js";
 import { renombrarProyecto } from "../acciones.js";
@@ -149,7 +150,8 @@ export async function vistaDocente() {
       const boton = f.querySelector("button[type=submit]");
       boton.disabled = true;
       try {
-        const r = await api.archivos(`/api/grupos/${g.id}/proyectos/importar`, new FormData(f));
+        const r = await subirConProgreso(`/api/grupos/${g.id}/proyectos/importar`, new FormData(f),
+          t("progreso.titulo_importar", { nombre: f.elements.archivo.files[0]?.name ?? "" }));
         aviso(t("docente.proyecto_importado", { nombre: r.proyecto.nombre, n: r.anadidas }));
         await pintarDetalle(g);
         pintarGrupos();

@@ -1,0 +1,19 @@
+{
+  "nombre": "Word neural network",
+  "descripcion": "A small neural network that learns a meaning for each word. Needs more sentences (about 20 per class) and takes longer, but copes better with similar words.",
+  "como_aprende": "Each word starts as random numbers. Every epoch the network moves them so that words of the same class end up close. A sentence is the average of its words.",
+  "parametro.epocas.etiqueta": "Epochs",
+  "parametro.epocas.ayuda": "How many times it goes through all the sentences.",
+  "parametro.dimension.etiqueta": "Size of each word vector",
+  "parametro.dimension.opcion.8": "8 (smaller)",
+  "parametro.dimension.opcion.16": "16",
+  "parametro.dimension.opcion.32": "32 (more capacity)",
+  "parametro.max_vocabulario.etiqueta": "Maximum words",
+  "parametro.tasa.etiqueta": "Learning rate",
+  "parametro.validacion.etiqueta": "Examples kept for validation",
+  "parametro.validacion.ayuda": "Kept aside to measure accuracy on examples the model has not seen. With very few examples per class none are kept.",
+  "parametro.validacion.opcion.0": "None",
+  "parametro.validacion.opcion.20": "20%",
+  "parametro.validacion.opcion.30": "30%",
+  "saber_mas": "A small neural network that learns a **meaning** (a list of numbers called an *embedding*) for each word. Words used in the same classes end up with similar numbers, so it recognises synonyms and variants better than the single-word models.\n\n## How it learns\n1. Every word in the vocabulary starts with random numbers.\n2. A sentence is represented by the **average** of its words' numbers (the first 20 words at most).\n3. A final layer turns that average into percentages per class.\n4. In each epoch the network compares its answer with the right class and nudges all the numbers to make fewer mistakes.\n\n## When to use it\n- When you already have plenty of sentences (20 or more per class) and the other options fall short.\n- It takes longer to train and results vary a little between runs, because it starts at random. It can be **paused** and resumed later.\n\n## Epochs\nOne epoch is a full pass over all the examples. With too few the model falls short; with too many it barely improves, takes longer and may start **memorising** the examples instead of learning what they have in common.\n- Start with the suggested value (60).\n- If accuracy is low and training was very fast, try doubling it.\n- If doubling the epochs does not improve accuracy, go back: the problem is in the data.\n\n## Size of each word's vector (advanced)\nHow many numbers describe each word. **16** (suggested) suits classroom projects. **32** may capture more nuance with many sentences; **8** makes a smaller model for the boards.\n\n## Maximum number of words (advanced)\nLess frequent words are all treated as \"unknown word\". With 1000 every word fits in almost any classroom project.\n\n## Learning rate (advanced)\nThe size of each small adjustment the network makes when it gets something wrong. The suggested value (0.01) almost always works.\n- **Too high** (say 10 times more): accuracy jumps up and down or gets stuck.\n- **Too low** (10 times less): it learns very slowly and needs many more epochs.\n- Change it in steps of 10 (0.01 → 0.001 → 0.0001), not little by little.\n\n## Examples kept for validation (advanced)\nBefore training, 20 % of each class's examples (or 30 %, or none) are set aside. The model never sees them; at the end they are used to measure the accuracy shown on the model sheet. It is the best hint of how the model will do with new things.\n- **20 %** is the usual choice. **30 %** gives a more reliable measure if you have many examples.\n- **None** uses every example for learning, but accuracy is then measured on examples the model has already seen and looks too good (the sheet warns about it).\n- Classes with fewer than 5 examples keep none aside.\n"
+}

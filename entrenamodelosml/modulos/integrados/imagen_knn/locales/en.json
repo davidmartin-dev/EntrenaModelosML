@@ -1,0 +1,17 @@
+{
+  "nombre": "Closest examples (k nearest neighbours)",
+  "descripcion": "No training: it stores what each photo looks like and, for a new one, finds the most similar ones and checks their class. Instant if you already trained with MobileNet. The model grows with the number of photos.",
+  "como_aprende": "Each photo becomes 1280 numbers using the base network. For a new photo, the k examples with the most similar numbers are found and the most common class among them wins.",
+  "parametro.vecinos.etiqueta": "Neighbours consulted (k)",
+  "parametro.vecinos.ayuda": "With 1 the closest example decides; with more, several vote and a single odd example matters less.",
+  "parametro.vecinos.opcion.1": "1",
+  "parametro.vecinos.opcion.3": "3",
+  "parametro.vecinos.opcion.5": "5",
+  "parametro.vecinos.opcion.9": "9",
+  "parametro.validacion.etiqueta": "Examples kept for validation",
+  "parametro.validacion.ayuda": "Kept aside to measure accuracy on examples the model has not seen. With very few examples per class none are kept.",
+  "parametro.validacion.opcion.0": "None",
+  "parametro.validacion.opcion.20": "20%",
+  "parametro.validacion.opcion.30": "30%",
+  "saber_mas": "It does not train in the usual sense: it **stores** what each photo looks like and, for a new one, finds the most similar photos and checks their class. A good way to discuss in class what \"similar\" means to a machine.\n\n## How it works\n1. Each photo is summed up in 1280 numbers with the same base network as the MobileNet recogniser (if you already trained with it, nothing has to be recalculated and it is instant).\n2. For a new photo, it measures how similar its numbers are to those of every stored example.\n3. It takes the **k** most similar examples and the most common class among them wins.\n\n## When to use it\n- To compare with MobileNet in the Test section and see how \"remembering\" does against \"learning\".\n- The model grows with every photo because it keeps them all: with many photos it gets big. It can only go to **TurboWarp**.\n\n## Neighbours consulted (k)\n- **1**: the most similar example decides. Very sensitive to one odd or misfiled photo.\n- **3** (suggested) or **5**: several vote and one odd example cannot decide alone.\n- **9**: steadier, but classes with more photos win more votes.\nUse an odd number to avoid ties between two classes.\n\n## Examples kept for validation (advanced)\nBefore training, 20 % of each class's examples (or 30 %, or none) are set aside. The model never sees them; at the end they are used to measure the accuracy shown on the model sheet. It is the best hint of how the model will do with new things.\n- **20 %** is the usual choice. **30 %** gives a more reliable measure if you have many examples.\n- **None** uses every example for learning, but accuracy is then measured on examples the model has already seen and looks too good (the sheet warns about it).\n- Classes with fewer than 5 examples keep none aside.\n"
+}

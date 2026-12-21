@@ -11,10 +11,6 @@ destinos = ["turbowarp"]
 dependencias = ["numpy", "tensorflow", "tf_keras"]
 licencia = "MIT (YAMNet: Apache 2.0)"
 
-nombre = { es = "Reconocedor de sonidos con YAMNet", en = "Sound recogniser with YAMNet" }
-descripcion = { es = "Parte de una red de Google que ya distingue cientos de sonidos (perros, timbres, instrumentos…) y solo aprende tus clases. Muy bueno con sonidos del entorno y con pocos ejemplos. Solo para TurboWarp.", en = "Starts from a Google network that already tells hundreds of sounds apart (dogs, bells, instruments…) and only learns your classes. Very good with everyday sounds and few examples. TurboWarp only." }
-como_aprende = { es = "YAMNet convierte cada sonido en 1024 números que lo describen. Con esas listas se entrena solo la última capa.", en = "YAMNet turns each sound into 1024 numbers describing it. Only the last layer is trained on those lists." }
-
 [coste]
 fijo = 10.0
 por_ejemplo = 0.04
@@ -26,12 +22,10 @@ parametro_epocas = "epocas"
 nombre = "aumentacion"
 tipo = "opcion"
 defecto = "2"
-etiqueta = { es = "Aumentación de datos", en = "Data augmentation" }
-ayuda = { es = "Crea variantes de cada ejemplo (adelantado o retrasado, más fuerte o más flojo, con algo de ruido) para que el modelo no dependa de detalles. Tarda más la primera vez.", en = "Creates variants of each example (shifted in time, louder or quieter, with some noise) so the model doesn't rely on details. Slower the first time." }
 opciones = [
-  { valor = "0", etiqueta = { es = "Sin variantes", en = "No variants" } },
-  { valor = "2", etiqueta = { es = "2 variantes por ejemplo", en = "2 variants per example" } },
-  { valor = "4", etiqueta = { es = "4 variantes por ejemplo", en = "4 variants per example" } },
+  { valor = "0" },
+  { valor = "2" },
+  { valor = "4" },
 ]
 
 [[parametros]]
@@ -41,8 +35,6 @@ defecto = 50
 min = 5
 max = 500
 avanzado = true
-etiqueta = { es = "Épocas", en = "Epochs" }
-ayuda = { es = "Cuántas veces repasa todos los ejemplos la capa final.", en = "How many times the final layer goes through all the examples." }
 
 [[parametros]]
 nombre = "tasa"
@@ -51,17 +43,14 @@ defecto = 0.001
 min = 0.00001
 max = 0.1
 avanzado = true
-etiqueta = { es = "Tasa de aprendizaje", en = "Learning rate" }
 
 [[parametros]]
 nombre = "validacion"
 tipo = "opcion"
 defecto = "20"
 avanzado = true
-etiqueta = { es = "Ejemplos reservados para validar", en = "Examples kept for validation" }
-ayuda = { es = "Se apartan para medir los aciertos con ejemplos que el modelo no ha visto. Con muy pocos ejemplos por clase no se aparta ninguno.", en = "Kept aside to measure accuracy on examples the model has not seen. With very few examples per class none are kept." }
 opciones = [
-  { valor = "0", etiqueta = { es = "Ninguno", en = "None" } },
-  { valor = "20", etiqueta = { es = "20 %", en = "20%" } },
-  { valor = "30", etiqueta = { es = "30 %", en = "30%" } },
+  { valor = "0" },
+  { valor = "20" },
+  { valor = "30" },
 ]

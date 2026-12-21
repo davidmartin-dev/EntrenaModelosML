@@ -391,3 +391,8 @@ h1 .boton-icono, h2 .boton-icono { margin-left: 0.25rem; }
 .modelos-prueba.comparando { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem 1.5rem; }
 .formulario label[hidden] { display: none; }
 button.secundario.activo { background: var(--primario); color: var(--superficie); border-color: var(--primario); }
+
+/* Ventana de progreso de importar y exportar */
+.progreso-operacion { width: min(460px, 100% - 2rem); }
+.progreso-operacion progress { width: 100%; height: 1rem; accent-color: var(--primario); }
+.progreso-operacion .estado-progreso { margin: 0.5rem 0 0; font-variant-numeric: tabular-nums; }

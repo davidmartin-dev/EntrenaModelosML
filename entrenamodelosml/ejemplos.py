@@ -256,18 +256,21 @@ def abrir_zip(contenido: bytes) -> zipfile.ZipFile:
 
 
 def importar_zip(s: Session, cfg: Config, p: Proyecto, contenido: bytes, clase_destino: Clase | None,
-                 origen: str = "zip") -> Resultado:
+                 origen: str = "zip", avance=None) -> Resultado:
     """Cada carpeta del .zip es una clase (se crea si no existe). Los archivos sueltos van a
     `clase_destino`. Si hay una sola carpeta raíz que contiene las clases, se salta."""
     alta = _Alta(s, cfg, p, origen)
     extensiones = EXTENSIONES[p.tipo]
     with abrir_zip(contenido) as zf:
         miembros = list(_miembros_zip(zf, alta.max_archivo))
+    total = len(miembros)
     utiles = [m for m in miembros if os.path.splitext(m[0][-1])[1].lower() in extensiones]
     # Un .zip creado comprimiendo una carpeta suele tener una carpeta raíz común: se ignora.
     raices = {m[0][0] for m in utiles if len(m[0]) > 1}
     saltar = 1 if len(raices) == 1 and all(len(m[0]) >= 3 for m in utiles) else 0
-    for partes, datos, error in miembros:
+    for i, (partes, datos, error) in enumerate(miembros):
+        if avance:
+            avance(i, total, "procesando")
         nombre = "/".join(partes)
         if partes[-1] in ("proyecto.json", "instrucciones.md", "CREDITOS.txt"):
             continue
@@ -286,6 +289,8 @@ def importar_zip(s: Session, cfg: Config, p: Proyecto, contenido: bytes, clase_d
             alta.resultado.rechazar(nombre, "zip_sin_carpeta")
             continue
         alta.archivo(clase, partes[-1], datos)
+    if avance:
+        avance(total, total, "procesando")
     return alta.resultado
 
 
@@ -304,7 +309,7 @@ def leer_cabecera_exportacion(contenido: bytes) -> dict:
     return datos if isinstance(datos, dict) else {}
 
 
-def exportar_zip(s: Session, cfg: Config, p: Proyecto) -> Path:
+def exportar_zip(s: Session, cfg: Config, p: Proyecto, avance=None) -> Path:
     """Crea un .zip temporal con proyecto.json, instrucciones.md y una carpeta por clase."""
     clases = s.scalars(select(Clase).where(Clase.proyecto_id == p.id).order_by(Clase.orden, Clase.id)).all()
     temporal = tempfile.NamedTemporaryFile(prefix="emml_exportar_", suffix=".zip", delete=False)
@@ -317,10 +322,16 @@ def exportar_zip(s: Session, cfg: Config, p: Proyecto) -> Path:
         instrucciones = leer_instrucciones(cfg.datos, p.id)
         if instrucciones:
             zf.writestr("instrucciones.md", instrucciones)
+        muestras = s.scalars(select(Muestra).where(Muestra.proyecto_id == p.id, Muestra.en_papelera.is_(False))
+                             .order_by(Muestra.id)).all()
+        por_clase = {c.id: [m for m in muestras if m.clase_id == c.id] for c in clases}
+        total, hechos = len(muestras), 0
         for c in clases:
             carpeta = c.nombre
-            for m in s.scalars(select(Muestra).where(Muestra.clase_id == c.id, Muestra.en_papelera.is_(False))
-                               .order_by(Muestra.id)):
+            for m in por_clase[c.id]:
+                hechos += 1
+                if avance:
+                    avance(hechos, total, "comprimiendo")
                 ruta = ruta_muestra(cfg, m)
                 if ruta.exists():
                     # Las imágenes y sonidos ya están comprimidos: se guardan sin volver a comprimir.

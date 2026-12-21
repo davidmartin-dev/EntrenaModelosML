@@ -11,10 +11,6 @@ destinos = ["esp32s3", "esp32p4", "turbowarp", "appinventor"]
 dependencias = ["numpy", "tensorflow", "ai_edge_litert"]
 licencia = "MIT (pesos de MobileNetV2: Apache 2.0)"
 
-nombre = { es = "Reconocedor de imágenes para placas (MobileNet 96 px)", en = "Image recogniser for boards (MobileNet 96 px)" }
-descripcion = { es = "La misma idea que el reconocedor de imágenes, con fotos de 96 × 96 píxeles y números de 8 bits para que quepa en un ESP32-S3 o ESP32-P4 con PSRAM (unos 630 KB). Acierta algo menos.", en = "The same idea as the image recogniser, with 96 × 96 pixel photos and 8-bit numbers so it fits on an ESP32-S3 or ESP32-P4 with PSRAM (about 630 KB). Slightly less accurate." }
-como_aprende = { es = "Una red entrenada con millones de fotos convierte cada imagen en una lista de 1280 números que la describen. Con esas listas se entrena solo la última capa, que aprende qué números importan en cada clase.", en = "A network trained on millions of photos turns each image into a list of 1280 numbers describing it. Only the last layer is trained on those lists, learning which numbers matter for each class." }
-
 [coste]
 fijo = 25.0
 por_ejemplo = 0.02
@@ -27,12 +23,10 @@ por_epoca_segun = {}
 nombre = "aumentacion"
 tipo = "opcion"
 defecto = "2"
-etiqueta = { es = "Aumentación de datos", en = "Data augmentation" }
-ayuda = { es = "Crea variantes de cada ejemplo (girado, con otro brillo, desplazado…) para que el modelo no dependa de detalles. Tarda más la primera vez.", en = "Creates variants of each example (rotated, brighter, shifted…) so the model doesn't rely on details. Slower the first time." }
 opciones = [
-  { valor = "0", etiqueta = { es = "Sin variantes", en = "No variants" } },
-  { valor = "2", etiqueta = { es = "2 variantes por ejemplo", en = "2 variants per example" } },
-  { valor = "4", etiqueta = { es = "4 variantes por ejemplo", en = "4 variants per example" } },
+  { valor = "0" },
+  { valor = "2" },
+  { valor = "4" },
 ]
 
 [[parametros]]
@@ -42,8 +36,6 @@ defecto = 50
 min = 5
 max = 500
 avanzado = true
-etiqueta = { es = "Épocas", en = "Epochs" }
-ayuda = { es = "Cuántas veces repasa todos los ejemplos la capa final.", en = "How many times the final layer goes through all the examples." }
 
 [[parametros]]
 nombre = "tasa"
@@ -52,17 +44,14 @@ defecto = 0.001
 min = 0.00001
 max = 0.1
 avanzado = true
-etiqueta = { es = "Tasa de aprendizaje", en = "Learning rate" }
 
 [[parametros]]
 nombre = "validacion"
 tipo = "opcion"
 defecto = "20"
 avanzado = true
-etiqueta = { es = "Ejemplos reservados para validar", en = "Examples kept for validation" }
-ayuda = { es = "Se apartan para medir los aciertos con ejemplos que el modelo no ha visto. Con muy pocos ejemplos por clase no se aparta ninguno.", en = "Kept aside to measure accuracy on examples the model has not seen. With very few examples per class none are kept." }
 opciones = [
-  { valor = "0", etiqueta = { es = "Ninguno", en = "None" } },
-  { valor = "20", etiqueta = { es = "20 %", en = "20%" } },
-  { valor = "30", etiqueta = { es = "30 %", en = "30%" } },
+  { valor = "0" },
+  { valor = "20" },
+  { valor = "30" },
 ]

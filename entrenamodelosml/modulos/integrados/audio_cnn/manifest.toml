@@ -10,10 +10,6 @@ destinos = ["esp32s3", "esp32p4", "turbowarp", "appinventor"]
 dependencias = ["numpy", "tensorflow", "ai_edge_litert"]
 licencia = "MIT"
 
-nombre = { es = "Reconocedor de sonidos (espectrograma)", en = "Sound recogniser (spectrogram)" }
-descripcion = { es = "Convierte cada sonido en una imagen de sus frecuencias a lo largo del tiempo y aprende a reconocerla con una red pequeña. Cabe en un ESP32 y funciona bien con palabras, palmas o silbidos (unos 30 ejemplos por clase).", en = "Turns each sound into a picture of its frequencies over time and learns to recognise it with a small network. Fits on an ESP32 and works well with words, claps or whistles (about 30 examples per class)." }
-como_aprende = { es = "El sonido de 1 s se parte en 49 trocitos y de cada uno se mide la energía en 40 bandas, de graves a agudos. La red busca dibujos en esa imagen igual que en una foto.", en = "The 1 s sound is split into 49 slices and the energy of each is measured in 40 bands, from low to high. The network looks for patterns in that picture as it would in a photo." }
-
 [coste]
 fijo = 12.0
 por_ejemplo = 0.01
@@ -26,8 +22,6 @@ tipo = "entero"
 defecto = 40
 min = 5
 max = 300
-etiqueta = { es = "Épocas", en = "Epochs" }
-ayuda = { es = "Cuántas veces repasa todos los sonidos.", en = "How many times it goes through all the sounds." }
 
 [[parametros]]
 nombre = "tasa"
@@ -36,18 +30,15 @@ defecto = 0.002
 min = 0.00001
 max = 0.1
 avanzado = true
-etiqueta = { es = "Tasa de aprendizaje", en = "Learning rate" }
 
 [[parametros]]
 nombre = "aumentacion"
 tipo = "opcion"
 defecto = "2"
-etiqueta = { es = "Aumentación de datos", en = "Data augmentation" }
-ayuda = { es = "Crea variantes de cada ejemplo (adelantado o retrasado, más fuerte o más flojo, con algo de ruido) para que el modelo no dependa de detalles. Tarda más la primera vez.", en = "Creates variants of each example (shifted in time, louder or quieter, with some noise) so the model doesn't rely on details. Slower the first time." }
 opciones = [
-  { valor = "0", etiqueta = { es = "Sin variantes", en = "No variants" } },
-  { valor = "2", etiqueta = { es = "2 variantes por ejemplo", en = "2 variants per example" } },
-  { valor = "4", etiqueta = { es = "4 variantes por ejemplo", en = "4 variants per example" } },
+  { valor = "0" },
+  { valor = "2" },
+  { valor = "4" },
 ]
 
 [[parametros]]
@@ -55,10 +46,8 @@ nombre = "validacion"
 tipo = "opcion"
 defecto = "20"
 avanzado = true
-etiqueta = { es = "Ejemplos reservados para validar", en = "Examples kept for validation" }
-ayuda = { es = "Se apartan para medir los aciertos con ejemplos que el modelo no ha visto. Con muy pocos ejemplos por clase no se aparta ninguno.", en = "Kept aside to measure accuracy on examples the model has not seen. With very few examples per class none are kept." }
 opciones = [
-  { valor = "0", etiqueta = { es = "Ninguno", en = "None" } },
-  { valor = "20", etiqueta = { es = "20 %", en = "20%" } },
-  { valor = "30", etiqueta = { es = "30 %", en = "30%" } },
+  { valor = "0" },
+  { valor = "20" },
+  { valor = "30" },
 ]

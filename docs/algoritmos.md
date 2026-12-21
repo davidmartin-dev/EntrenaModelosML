@@ -26,7 +26,7 @@ Diez módulos en `entrenamodelosml/modulos/integrados/`, más el módulo de prue
 | Archivo | Qué hace |
 | --- | --- |
 | `texto.py` | Tokenizador de la especificación (ADR 0003) y forma lineal común de Naive Bayes y regresión logística: vocabulario, pesos por clase, sesgos y, en TF-IDF, idf y norma L2. La predicción del servidor usa esa forma, la misma que se exportará |
-| `audio.py` | log-mel de 49 × 40 (la especificación de la fase 0, vectorizada), MFCC (DCT de 13 coeficientes; 65 valores de resumen) y aumentación (desplazamiento de hasta 0,1 s, volumen y ruido) |
+| `audio.py` | log-mel de 49 × 40 (la especificación de la fase 0, vectorizada), MFCC (DCT de 13 coeficientes; 78 valores de resumen: media y desviación en todo el segundo y media en 4 tramos) y aumentación (desplazamiento de hasta 0,1 s, volumen y ruido) |
 | `imagen.py` | Carga a tamaño fijo y aumentación (volteo, giro de ±15°, zoom y brillo) |
 | `cache.py` | Caché de rasgos por ejemplo en `proyectos/<id>/cache/<rasgo>/`. La clave es el id del ejemplo y la fecha de su archivo; las variantes aumentadas son deterministas. Al entrenar se borran los rasgos de ejemplos que ya no se usan |
 | `bases.py` | Redes base: MobileNetV2 0,35 (224 px, la de Teachable Machine; y 96 px) y YAMNet |

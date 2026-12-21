@@ -1,6 +1,7 @@
 // Editor de clases y ejemplos de un proyecto. Lo usan el alumnado (su proyecto) y
 // los docentes (cualquier proyecto de sus grupos).
 import { api } from "../api.js";
+import { descargarConProgreso, subirConProgreso } from "../progreso.js";
 import { t } from "../i18n.js";
 import { instruccionesDocente, verInstrucciones } from "../instrucciones.js";
 import { aviso, avisoError, dialogo, esc, html, tamano } from "../ui.js";
@@ -376,11 +377,24 @@ export async function vistaEditor(proyecto, { esDocente = false } = {}) {
   async function subir(archivos, origen, progreso, avisar = true) {
     const claseId = estado.seleccionada;
     if (!archivos.length || !claseId) return;
+    // Los .zip pueden tardar en procesarse: cada uno se sube aparte con su ventana de progreso.
+    const zips = archivos.filter((a) => a.name.toLowerCase().endsWith(".zip"));
+    archivos = archivos.filter((a) => !zips.includes(a));
     const lotes = [];
     for (let i = 0; i < archivos.length; i += 20) lotes.push(archivos.slice(i, i + 20));
     const total = { anadidas: 0, duplicadas: 0, rechazadas: [], clases_creadas: [] };
     if (progreso) progreso.hidden = false;
     try {
+      for (const zip of zips) {
+        const f = new FormData();
+        f.append("origen", origen);
+        f.append("archivos", zip, zip.name);
+        const r = await subirConProgreso(`${base}/clases/${claseId}/ejemplos`, f, t("progreso.titulo_importar", { nombre: zip.name }));
+        total.anadidas += r.anadidas;
+        total.duplicadas += r.duplicadas;
+        total.rechazadas.push(...r.rechazadas);
+        total.clases_creadas.push(...r.clases_creadas);
+      }
       for (const [i, lote] of lotes.entries()) {
         const f = new FormData();
         f.append("origen", origen);
@@ -465,13 +479,9 @@ export async function vistaEditor(proyecto, { esDocente = false } = {}) {
   v.querySelector("#b-exportar").addEventListener("click", async (e) => {
     const boton = e.currentTarget;
     boton.disabled = true;
-    aviso(t("editor.exportando"));
     try {
-      const r = await fetch(`${base}/exportar`, { credentials: "same-origin" });
-      if (!r.ok) throw { clave: "error.exportacion" };
-      const blob = await r.blob();
-      const nombre = /filename="?([^";]+)"?/.exec(r.headers.get("content-disposition") ?? "")?.[1] ?? `proyecto.zip`;
-      const enlace = Object.assign(document.createElement("a"), { href: URL.createObjectURL(blob), download: decodeURIComponent(nombre) });
+      const { blob, nombre } = await descargarConProgreso(`${base}/exportar`, t("progreso.titulo_exportar", { nombre: proyecto.nombre }));
+      const enlace = Object.assign(document.createElement("a"), { href: URL.createObjectURL(blob), download: nombre ?? `${proyecto.nombre}.zip` });
       document.body.append(enlace);
       enlace.click();
       enlace.remove();
@@ -494,8 +504,7 @@ export async function vistaEditor(proyecto, { esDocente = false } = {}) {
     const f = new FormData();
     f.append("archivo", archivo, archivo.name);
     try {
-      aviso(t("editor.importando"));
-      mostrarResultado(await api.archivos(`${base}/importar`, f));
+      mostrarResultado(await subirConProgreso(`${base}/importar`, f, t("progreso.titulo_importar", { nombre: archivo.name })));
       await recargar();
     } catch (e) { avisoError(e); }
   });

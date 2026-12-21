@@ -1,0 +1,17 @@
+{
+  "nombre": "Parecido a los ejemplos (k vecinos)",
+  "descripcion": "No entrena: guarda cómo es cada foto y, ante una nueva, busca las más parecidas y mira de qué clase son. Instantáneo si ya entrenaste antes con MobileNet. El modelo crece con el número de fotos.",
+  "como_aprende": "Cada foto se convierte en 1280 números con la red base. Para una foto nueva se buscan los k ejemplos con los números más parecidos y gana la clase que más se repite entre ellos.",
+  "parametro.vecinos.etiqueta": "Vecinos que se consultan (k)",
+  "parametro.vecinos.ayuda": "Con 1 manda el ejemplo más parecido; con más, votan varios y se equivoca menos por un ejemplo raro.",
+  "parametro.vecinos.opcion.1": "1",
+  "parametro.vecinos.opcion.3": "3",
+  "parametro.vecinos.opcion.5": "5",
+  "parametro.vecinos.opcion.9": "9",
+  "parametro.validacion.etiqueta": "Ejemplos reservados para validar",
+  "parametro.validacion.ayuda": "Se apartan para medir los aciertos con ejemplos que el modelo no ha visto. Con muy pocos ejemplos por clase no se aparta ninguno.",
+  "parametro.validacion.opcion.0": "Ninguno",
+  "parametro.validacion.opcion.20": "20 %",
+  "parametro.validacion.opcion.30": "30 %",
+  "saber_mas": "No entrena en el sentido habitual: **guarda** cómo es cada foto y, ante una nueva, busca las fotos más parecidas y mira de qué clase son. Es una buena forma de explicar en clase qué significa «parecido» para una máquina.\n\n## Cómo funciona\n1. Cada foto se resume en 1280 números con la misma red base que el reconocedor MobileNet (si ya entrenaste con él, no hay que volver a calcularlos y es instantáneo).\n2. Para una foto nueva se calcula lo parecidos que son sus números a los de cada ejemplo guardado.\n3. Se cogen los **k** ejemplos más parecidos y gana la clase que más se repite entre ellos.\n\n## Cuándo usarlo\n- Para comparar con MobileNet en la sección de Pruebas y ver qué tal funciona «recordar» frente a «aprender».\n- El modelo crece con cada foto, porque las guarda todas: con muchas fotos se vuelve grande. Solo se puede llevar a **TurboWarp**.\n\n## Vecinos que se consultan (k)\n- **1**: manda el ejemplo más parecido. Muy sensible a una foto mal clasificada o rara.\n- **3** (propuesto) o **5**: votan varios y un ejemplo raro no decide solo.\n- **9**: más estable, pero con clases de pocas fotos las clases grandes ganan más votaciones.\nUsa un número impar para evitar empates entre dos clases.\n\n## Ejemplos reservados para validar (avanzado)\nAntes de entrenar se aparta un 20 % de los ejemplos de cada clase (o el 30 %, o ninguno). El modelo no los ve, y al final se usan para medir los aciertos de la ficha: es la mejor pista de cómo funcionará con cosas nuevas.\n- **20 %** es lo normal. **30 %** da una medida más fiable si tienes muchos ejemplos.\n- **Ninguno** usa todos los ejemplos para aprender, pero los aciertos se miden con los mismos ejemplos que ha visto y salen demasiado optimistas (la ficha lo avisa).\n- Las clases con menos de 5 ejemplos no apartan ninguno.\n"
+}

@@ -18,6 +18,7 @@ from sqlalchemy.orm import Session
 from starlette.background import BackgroundTask
 
 from .. import ejemplos as ej
+from ..operaciones import Avance
 from ..dependencias import Actual, actual, bd
 from ..informes import salida_proyecto
 from ..errores import ErrorApi, no_autenticado, no_encontrado, prohibido
@@ -185,7 +186,7 @@ def ejemplos_de_clase(cid: int, p: Proyecto = Depends(proyecto_accesible), s: Se
 
 @router.post("/clases/{cid}/ejemplos", status_code=201)
 def subir_ejemplos(cid: int, request: Request, archivos: list[UploadFile] = File(...),
-                   origen: str = Form("archivo"), p: Proyecto = Depends(proyecto_editable),
+                   origen: str = Form("archivo"), op: str = Form(""), p: Proyecto = Depends(proyecto_editable),
                    s: Session = Depends(bd)):
     c = _clase(s, p, cid)
     cfg = _cfg(request)
@@ -200,7 +201,11 @@ def subir_ejemplos(cid: int, request: Request, archivos: list[UploadFile] = File
             if len(contenido) > limite * ej.FACTOR_ZIP:
                 resultado.rechazar(nombre, "archivo_demasiado_grande")
                 continue
-            r = ej.importar_zip(s, cfg, p, contenido, c, "zip")
+            avance = Avance(cfg, op)
+            try:
+                r = ej.importar_zip(s, cfg, p, contenido, c, "zip", avance)
+            finally:
+                avance.terminar()
         else:
             contenido = a.file.read(limite + 1)
             leidos.append((nombre, contenido))
@@ -223,15 +228,19 @@ def anadir_frases(cid: int, datos: Frases, request: Request, p: Proyecto = Depen
 
 
 @router.post("/importar", status_code=201)
-def importar(request: Request, archivo: UploadFile = File(...), p: Proyecto = Depends(proyecto_editable),
-             s: Session = Depends(bd)):
+def importar(request: Request, archivo: UploadFile = File(...), op: str = Form(""),
+             p: Proyecto = Depends(proyecto_editable), s: Session = Depends(bd)):
     """Importa un .zip con una carpeta por clase (o un proyecto exportado) en este proyecto."""
     cfg = _cfg(request)
     limite = cfg.max_archivo_mb * 1024 * 1024 * ej.FACTOR_ZIP
     contenido = archivo.file.read(limite + 1)
     if len(contenido) > limite:
         raise ErrorApi(413, "zip_demasiado_grande")
-    return ej.importar_zip(s, cfg, p, contenido, None).como_dict()
+    avance = Avance(cfg, op)
+    try:
+        return ej.importar_zip(s, cfg, p, contenido, None, avance=avance).como_dict()
+    finally:
+        avance.terminar()
 
 
 def _sumar(total: ej.Resultado, parcial: ej.Resultado) -> None:
@@ -316,8 +325,12 @@ def vaciar_papelera(request: Request, p: Proyecto = Depends(proyecto_editable), 
 # --- Exportar ----------------------------------------------------------------------------
 
 @router.get("/exportar")
-def exportar(request: Request, p: Proyecto = Depends(proyecto_accesible), s: Session = Depends(bd)):
-    ruta = ej.exportar_zip(s, _cfg(request), p)
+def exportar(request: Request, op: str = "", p: Proyecto = Depends(proyecto_accesible), s: Session = Depends(bd)):
+    avance = Avance(_cfg(request), op)
+    try:
+        ruta = ej.exportar_zip(s, _cfg(request), p, avance)
+    finally:
+        avance.terminar()
     nombre = "".join(ch if ch.isalnum() or ch in "-_" else "_" for ch in p.nombre) or "proyecto"
     return FileResponse(ruta, media_type="application/zip", filename=f"{nombre}.zip",
                         background=BackgroundTask(ruta.unlink, missing_ok=True))

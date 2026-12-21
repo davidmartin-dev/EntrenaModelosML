@@ -1,11 +1,14 @@
 # Módulos de algoritmos
 
-Un módulo es una carpeta con dos archivos:
+Un módulo es una carpeta con dos archivos y sus textos:
 
 ```
 mi_algoritmo/
-├── manifest.toml   # qué es, para qué datos sirve, sus parámetros y cuánto tarda
-└── modulo.py       # clase Modulo que entrena y predice
+├── manifest.toml   # para qué datos sirve, sus parámetros y cuánto tarda
+├── modulo.py       # clase Modulo que entrena y predice
+└── locales/        # textos que ve el usuario, un diccionario por idioma
+    ├── es.json     # obligatorio
+    └── en.json
 ```
 
 - Los módulos **integrados** vienen con la plataforma en `entrenamodelosml/modulos/integrados/`. Se habilitan solos.
@@ -17,7 +20,7 @@ El módulo de ejemplo es `demo_lineal`: una regresión logística escrita con nu
 
 ## manifest.toml
 
-El formato es TOML (ver [ADR 0006](adr/0006-manifiesto-toml.md)). Los textos que ve el usuario son tablas de idiomas con al menos `es`.
+El formato es TOML (ver [ADR 0006](adr/0006-manifiesto-toml.md)). El manifiesto no lleva textos para el usuario: van en `locales/` (ver más abajo).
 
 ```toml
 id = "mi_algoritmo"            # igual que el nombre de la carpeta: minúsculas, cifras y _
@@ -26,16 +29,12 @@ version = "1.0.0"              # al cambiarla, el módulo se vuelve a probar
 tipos = ["imagen", "audio"]    # texto, imagen, audio
 nivel = "principiante"         # principiante | avanzado (orden en la lista del alumnado)
 pausable = true                # true si entrenar() atiende la orden de pausa
-destinos = ["turbowarp", "esp32s3"]   # turbowarp, appinventor, esp32s3, esp32p4, unor4 (exportación: fase 4)
+destinos = ["turbowarp", "esp32s3"]   # turbowarp, appinventor, esp32s3, esp32p4, unor4, python, html (exportación: fase 6)
 dependencias = ["numpy"]       # paquetes de Python (nombre de importación). Si falta alguno, el módulo queda deshabilitado
 orden = 1                      # posición en la lista del alumnado dentro de su nivel (por defecto 100)
 habilitar_al_instalar = true   # solo para integrados; false en el módulo de prueba
 autor = "Nombre"               # opcional
 licencia = "MIT"               # opcional
-
-nombre = { es = "Nombre corto", en = "Short name" }
-descripcion = { es = "Para qué sirve, en una o dos frases.", en = "..." }
-como_aprende = { es = "Explicación para el alumnado (opcional).", en = "..." }
 
 # Fórmula de la duración estimada, en segundos, antes de calibrar:
 #   fijo + por_ejemplo·n + (por_ejemplo_epoca·n + por_epoca + Σ factor·parámetro)·épocas
@@ -56,19 +55,39 @@ defecto = 20
 min = 1
 max = 500
 avanzado = false               # true: solo se ve con «Mostrar opciones avanzadas»
-etiqueta = { es = "Épocas", en = "Epochs" }
-ayuda = { es = "Cuántas veces repasa todos los ejemplos." }
 
 [[parametros]]
 nombre = "tamano"
 tipo = "opcion"
 defecto = "pequeno"
 opciones = [
-  { valor = "pequeno", etiqueta = { es = "Pequeño" } },
-  { valor = "grande", etiqueta = { es = "Grande" } },
+  { valor = "pequeno" },
+  { valor = "grande" },
 ]
-etiqueta = { es = "Tamaño del modelo" }
 ```
+
+## locales/
+
+Un archivo JSON por idioma (`es.json`, `en.json`…), con claves y textos como los diccionarios de `/locales`. `es.json` es obligatorio; si falta un texto en otro idioma se usa el castellano.
+
+```json
+{
+  "nombre": "Nombre corto",
+  "descripcion": "Para qué sirve, en una o dos frases.",
+  "como_aprende": "Explicación breve para el alumnado (desplegable «¿Cómo aprende?»).",
+  "saber_mas": "Explicación larga en Markdown (ventana «Saber más...»).\n\n## Cómo aprende\n...",
+  "parametro.epocas.etiqueta": "Épocas",
+  "parametro.epocas.ayuda": "Cuántas veces repasa todos los ejemplos.",
+  "parametro.tamano.etiqueta": "Tamaño del modelo",
+  "parametro.tamano.opcion.pequeno": "Pequeño",
+  "parametro.tamano.opcion.grande": "Grande"
+}
+```
+
+- Obligatorios en `es.json`: `nombre`, `descripcion` y la `etiqueta` de cada parámetro. Si falta la etiqueta de una opción se muestra su valor.
+- `saber_mas` es la ayuda ampliada (sin título: la ventana ya muestra el nombre; las secciones van con `##`): qué hace el algoritmo, cuándo conviene y cómo usar cada parámetro, sobre todo los avanzados. Admite el mismo Markdown que las instrucciones de los proyectos (títulos, listas, negrita, tablas…). La web la pide a `GET /api/modulos/{id}/saber-mas?idioma=es`.
+- Para añadir un idioma basta con añadir su archivo, sin tocar el manifiesto.
+- Compatibilidad: los manifiestos antiguos, con los textos en tablas de idiomas (`nombre = { es = "…" }`), siguen funcionando; `locales/` tiene prioridad.
 
 Si el manifiesto tiene errores, el módulo aparece como *Prueba fallida* con la lista de problemas y no se puede habilitar.
 

@@ -40,6 +40,7 @@ node tests/e2e/recorrido.mjs http://127.0.0.1:8000 capturas datos   # navegador,
 python tests/e2e/generar_muestras.py muestras && node tests/e2e/recorrido_fase2.mjs http://127.0.0.1:8000 capturas muestras   # editor de clases, con cámara y micrófono simulados
 node tests/e2e/recorrido_fase3.mjs http://127.0.0.1:8000 capturas   # entrenar, pausar, reanudar y cancelar desde la web (servidor con trabajadores)
 node tests/e2e/recorrido_fase4.mjs http://127.0.0.1:8000 capturas imagen_flores.zip   # algoritmos de imagen: MobileNet, vecinos y 96 px (necesita el extra «redes»)
+node tests/e2e/recorrido_usabilidad.mjs http://127.0.0.1:8000 capturas imagen_flores.zip   # progreso al importar/exportar .zip y «Saber más...»
 node tests/e2e/recorrido_fase5.mjs http://127.0.0.1:8000 capturas /tmp/conjuntos entradas   # Pruebas de texto, imagen y audio con cámara y micrófono simulados; «entradas» tiene margarita.jpg, girasol.jpg, tulipan.jpg, si.wav, no.wav e izquierda.wav que no estén en los zip
 ```
 
@@ -110,6 +111,10 @@ Ver [ADR 0001](adr/0001-cola-de-trabajos-propia.md) y [modulos.md](modulos.md).
 - `GET /api/proyectos/{id}/pruebas` lista los modelos que se pueden probar; `POST /api/proyectos/{id}/probar` (multipart: `modelos` con uno o dos ids, `texto` y/o `archivos`) devuelve las probabilidades de cada modelo para cada entrada. Las entradas se normalizan como los ejemplos (`medios.py`): los sonidos largos se prueban segundo a segundo. Se guardan en `datos/tmp/` mientras se usan y se borran después: probar no cambia el proyecto.
 - Los modelos se usan en un proceso aparte (`prediccion.py`, ver [ADR 0007](adr/0007-pruebas-en-el-servidor.md)) que guarda los 6 últimos en memoria y se cierra tras `[pruebas] inactividad_minutos` sin uso (10 por defecto). Como máximo se prueban `[pruebas] max_entradas` entradas de una vez (20).
 - El micrófono se graba sin comprimir en el navegador (`web/js/sonido.js`) y se envía como WAV de 16 kHz; así «en continuo» puede mandar el último segundo cada 0,6 s.
+
+## Progreso de importar y exportar
+
+Importar o exportar un .zip puede tardar. La web abre una ventana con una barra (`web/js/progreso.js`): primero el progreso de la subida y luego el del servidor, que consulta en `GET /api/operaciones/{op}`. La web inventa el identificador `op` y lo manda con la petición (`op` en el formulario o en `?op=` al exportar); el servidor apunta cuántos ejemplos lleva en `datos/tmp/operaciones/<op>.json` (`entrenamodelosml/operaciones.py`) y lo borra al terminar. Al exportar, la descarga también muestra cuánto lleva.
 
 ## Panel de seguimiento
 

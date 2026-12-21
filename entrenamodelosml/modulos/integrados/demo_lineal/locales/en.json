@@ -1,0 +1,16 @@
+{
+  "nombre": "Simple linear classifier (test module)",
+  "descripcion": "Learns a score per class from very simple features: words in texts, small colours and shapes in images and the energy of each frequency band in sounds. Fast but not very accurate: use it to try the platform.",
+  "como_aprende": "In each epoch it looks at every example, measures how wrong it is and nudges the weight of each feature to be less wrong. More epochs mean more learning, until it stops improving.",
+  "parametro.epocas.etiqueta": "Epochs",
+  "parametro.epocas.ayuda": "How many times it goes through all the examples.",
+  "parametro.tasa.etiqueta": "Learning rate",
+  "parametro.tasa.ayuda": "Size of each adjustment. Too high: it jumps around; too low: it learns slowly.",
+  "parametro.validacion.etiqueta": "Examples kept for validation",
+  "parametro.validacion.opcion.0": "None",
+  "parametro.validacion.opcion.20": "20%",
+  "parametro.validacion.opcion.30": "30%",
+  "parametro.espera_ms.etiqueta": "Delay per epoch (ms)",
+  "parametro.espera_ms.ayuda": "Slows training down to show the queue, pause and cancel in class.",
+  "saber_mas": "A demonstration module to check that the platform works and to show in class how the training queue behaves. It is not meant for real projects: its accuracy is low.\n\n## How it learns\nIt computes very simple features (words in texts, colours and small shapes in images, energy per band in sounds) and fits one score per class with gradient descent: in each epoch it measures how wrong it is and corrects the weights a little.\n\n## Epochs\nOne epoch is a full pass over all the examples. With too few the model falls short; with too many it barely improves, takes longer and may start **memorising** the examples instead of learning what they have in common.\n- Start with the suggested value (40).\n- If accuracy is low and training was very fast, try doubling it.\n- If doubling the epochs does not improve accuracy, go back: the problem is in the data.\n\n## Learning rate (advanced)\nThe size of each small adjustment the network makes when it gets something wrong. The suggested value (0.5) almost always works.\n- **Too high** (say 10 times more): accuracy jumps up and down or gets stuck.\n- **Too low** (10 times less): it learns very slowly and needs many more epochs.\n- Change it in steps of 10 (0.01 → 0.001 → 0.0001), not little by little.\n\n## Wait per epoch (advanced)\nAdds an artificial pause to each epoch so that training lasts long enough to try pausing, resuming, cancelling and the time estimate in class.\n\n## Examples kept for validation (advanced)\nBefore training, 20 % of each class's examples (or 30 %, or none) are set aside. The model never sees them; at the end they are used to measure the accuracy shown on the model sheet. It is the best hint of how the model will do with new things.\n- **20 %** is the usual choice. **30 %** gives a more reliable measure if you have many examples.\n- **None** uses every example for learning, but accuracy is then measured on examples the model has already seen and looks too good (the sheet warns about it).\n- Classes with fewer than 5 examples keep none aside.\n"
+}

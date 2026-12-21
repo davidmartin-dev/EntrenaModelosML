@@ -11,10 +11,6 @@ destinos = ["turbowarp", "appinventor", "esp32s3", "esp32p4"]
 dependencias = ["numpy", "tensorflow"]
 licencia = "MIT"
 
-nombre = { es = "Red neuronal de palabras", en = "Word neural network" }
-descripcion = { es = "Una red neuronal pequeña que aprende un significado para cada palabra. Necesita más frases (unas 20 por clase) y tarda más, pero reconoce mejor palabras parecidas.", en = "A small neural network that learns a meaning for each word. Needs more sentences (about 20 per class) and takes longer, but copes better with similar words." }
-como_aprende = { es = "Cada palabra empieza con unos números al azar. En cada época la red los va moviendo para que las palabras de una misma clase queden cerca. La frase es la media de sus palabras.", en = "Each word starts as random numbers. Every epoch the network moves them so that words of the same class end up close. A sentence is the average of its words." }
-
 [coste]
 fijo = 6.0
 por_ejemplo = 0.0005
@@ -28,19 +24,16 @@ tipo = "entero"
 defecto = 60
 min = 5
 max = 500
-etiqueta = { es = "Épocas", en = "Epochs" }
-ayuda = { es = "Cuántas veces repasa todas las frases.", en = "How many times it goes through all the sentences." }
 
 [[parametros]]
 nombre = "dimension"
 tipo = "opcion"
 defecto = "16"
 avanzado = true
-etiqueta = { es = "Tamaño del vector de cada palabra", en = "Size of each word vector" }
 opciones = [
-  { valor = "8", etiqueta = { es = "8 (más pequeño)", en = "8 (smaller)" } },
-  { valor = "16", etiqueta = { es = "16", en = "16" } },
-  { valor = "32", etiqueta = { es = "32 (más capacidad)", en = "32 (more capacity)" } },
+  { valor = "8" },
+  { valor = "16" },
+  { valor = "32" },
 ]
 
 [[parametros]]
@@ -50,7 +43,6 @@ defecto = 1000
 min = 50
 max = 5000
 avanzado = true
-etiqueta = { es = "Palabras como máximo", en = "Maximum words" }
 
 [[parametros]]
 nombre = "tasa"
@@ -59,17 +51,14 @@ defecto = 0.01
 min = 0.0001
 max = 0.1
 avanzado = true
-etiqueta = { es = "Tasa de aprendizaje", en = "Learning rate" }
 
 [[parametros]]
 nombre = "validacion"
 tipo = "opcion"
 defecto = "20"
 avanzado = true
-etiqueta = { es = "Ejemplos reservados para validar", en = "Examples kept for validation" }
-ayuda = { es = "Se apartan para medir los aciertos con ejemplos que el modelo no ha visto. Con muy pocos ejemplos por clase no se aparta ninguno.", en = "Kept aside to measure accuracy on examples the model has not seen. With very few examples per class none are kept." }
 opciones = [
-  { valor = "0", etiqueta = { es = "Ninguno", en = "None" } },
-  { valor = "20", etiqueta = { es = "20 %", en = "20%" } },
-  { valor = "30", etiqueta = { es = "30 %", en = "30%" } },
+  { valor = "0" },
+  { valor = "20" },
+  { valor = "30" },
 ]

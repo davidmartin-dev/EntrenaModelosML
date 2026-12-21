@@ -118,3 +118,16 @@ def cambiar_clave_propia(datos: CambioClavePropia, request: Request, u: Usuario 
     # Se cierran las demás sesiones del usuario.
     actual_hash = huella(request.cookies.get(COOKIE, ""))
     s.execute(delete(Sesion).where(Sesion.usuario_id == u.id, Sesion.token_hash != actual_hash))
+
+
+@router.get("/operaciones/{op}")
+def progreso_operacion(op: str, request: Request, a: Actual = Depends(actual)):
+    """Progreso de una importación o exportación en marcha (ver operaciones.py)."""
+    from .. import operaciones
+
+    if a.usuario is None and a.proyecto is None:
+        raise ErrorApi(401, "no_autenticado")
+    datos = operaciones.leer(request.app.state.config, op)
+    if datos is None:
+        raise ErrorApi(404, "no_encontrado")
+    return datos
