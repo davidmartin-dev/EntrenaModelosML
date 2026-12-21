@@ -15,10 +15,12 @@ Resultado: las piezas de riesgo funcionan. La cola soporta 30 proyectos con esti
 
 Decisiones: ver `docs/adr/`.
 
-## Pendiente para cerrar la fase 0
-1. Probar en placa: `imagen_micro/sketch_prueba_inferencia` (ESP32-S3 y ESP32-P4) para medir tiempo por inferencia y arena, `sketch_esp32s3_camara` en la XIAO ESP32S3 Sense y `texto_clasico/arduino_ejemplo.ino` en UNO R4.
-2. Probar `es.entrenamodelosml.aix` en el Companion de App Inventor.
-3. Probar `flores_turbowarp.js` en TurboWarp con la cámara.
+## Validación de David (21 de diciembre de 2026)
+- La extensión de TurboWarp carga sin errores y muestra sus bloques.
+- La extensión .aix se importa en App Inventor y muestra su componente y sus bloques.
+- Los sketches compilan en su Arduino IDE.
+
+Fase 0 cerrada. Las medidas de inferencia en placa (tiempo y arena reales) pasan a la fase 6.
 
 ## Notas para la implementación
 - `tf.lite.Interpreter` está obsoleto en TensorFlow 2.20+: usar el paquete `ai-edge-litert` para la conversión y las pruebas int8.
