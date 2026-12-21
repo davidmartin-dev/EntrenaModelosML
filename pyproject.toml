@@ -16,6 +16,8 @@ dependencies = [
   "alembic>=1.13",
   "argon2-cffi>=23.1",
   "pymysql>=1.1",
+  "pillow>=10.3",
+  "python-multipart>=0.0.9",
 ]
 
 [project.optional-dependencies]

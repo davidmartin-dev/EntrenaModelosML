@@ -5,7 +5,7 @@ import { avisoError } from "./ui.js";
 import { vistaInicio, vistaInstalacion, vistaAccesoDocente } from "./vistas/inicio.js";
 import { vistaDocente } from "./vistas/docente.js";
 import { vistaAdmin } from "./vistas/admin.js";
-import { vistaProyecto } from "./vistas/proyecto.js";
+import { vistaProyecto, vistaProyectoDocente } from "./vistas/proyecto.js";
 import { vistaPanel } from "./vistas/panel.js";
 
 export const estado = { servidor: null, sesion: { tipo: null } };
@@ -57,12 +57,19 @@ export async function mostrar() {
   if (!estado.servidor.instalado) vista = vistaInstalacion;
   else if (s.tipo === "usuario" && ruta === "#/admin" && s.usuario.rol === "admin") vista = vistaAdmin;
   else if (s.tipo === "usuario" && ruta === "#/panel") vista = vistaPanel;
+  else if (s.tipo === "usuario" && /^#\/proyecto\/\d+$/.test(ruta)) vista = () => vistaProyectoDocente(Number(ruta.split("/")[2]));
   else if (s.tipo === "usuario") vista = vistaDocente;
   else if (s.tipo === "proyecto") vista = vistaProyecto;
   else if (ruta === "#/docentes") vista = vistaAccesoDocente;
   else vista = vistaInicio;
   menu();
-  main.replaceChildren(await vista());
+  try {
+    main.replaceChildren(await vista());
+  } catch (e) {
+    avisoError(e);
+    if (ruta !== "#/") location.hash = "#/";
+    return;
+  }
   main.focus({ preventScroll: true });
 }
 

@@ -79,6 +79,7 @@ class CambioProyecto(BaseModel):
     clave: str | None = Field(default=None, min_length=4, max_length=200)
     archivado: bool | None = None
     grupo_id: int | None = None
+    cuota_mb: int | None = Field(default=None, ge=0, le=100_000)
 
 
 class SalidaUsuario(BaseModel):
@@ -126,6 +127,7 @@ class SalidaProyecto(BaseModel):
     creado: datetime
     actualizado: datetime
     ultimo_acceso: datetime | None = None
+    cuota_mb: int | None = None
     tiene_instrucciones: bool = False
     recursos: SalidaRecursos | None = None
     grupo_nombre: str | None = None

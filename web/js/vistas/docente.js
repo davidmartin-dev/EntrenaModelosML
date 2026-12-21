@@ -55,7 +55,7 @@ export async function vistaDocente() {
     const proyectos = await api.get(`/api/grupos/${g.id}/proyectos`);
     const filas = proyectos.map((p) => `
       <tr data-id="${p.id}" class="${p.archivado ? "archivado" : ""}">
-        <td>${esc(p.nombre)}</td>
+        <td><a href="#/proyecto/${p.id}">${esc(p.nombre)}</a></td>
         <td>${esc(t("tipo." + p.tipo))}</td>
         <td>${esc(t("origen." + p.creado_por))}</td>
         <td>${esc(fecha(p.creado))}</td>
@@ -64,6 +64,7 @@ export async function vistaDocente() {
         <td class="acciones">
           <button class="enlace" data-accion="instrucciones">${esc(t(p.tiene_instrucciones ? "instrucciones.ver" : "instrucciones.anadir"))}</button>
           <button class="enlace" data-accion="clave">${esc(t("docente.cambiar_clave"))}</button>
+          <button class="enlace" data-accion="cuota">${esc(t("docente.cuota"))}</button>
           <button class="enlace" data-accion="archivar">${esc(t(p.archivado ? "docente.restaurar" : "docente.archivar"))}</button>
           ${p.archivado ? `<button class="enlace peligro" data-accion="borrar">${esc(t("comun.borrar"))}</button>` : ""}
         </td>
@@ -96,6 +97,17 @@ export async function vistaDocente() {
         </div>
         <button type="submit" data-i18n="comun.crear"></button>
       </form>
+      <details class="importar-proyecto">
+        <summary>${esc(t("docente.importar_proyecto"))}</summary>
+        <p class="ayuda">${esc(t("docente.importar_ayuda"))}</p>
+        <form id="f-importar" class="formulario rejilla-campos">
+          <label><span>${esc(t("docente.archivo_zip"))}</span><input type="file" name="archivo" accept=".zip,application/zip" required></label>
+          <label><span>${esc(t("campo.nombre_proyecto"))}</span><input name="nombre" required minlength="2" maxlength="80"></label>
+          <label><span>${esc(t("campo.tipo"))}</span><select name="tipo"><option value="">${esc(t("docente.tipo_del_zip"))}</option>${OPCIONES_TIPO}</select></label>
+          <label><span>${esc(t("campo.clave_proyecto"))}</span><input name="clave" required minlength="4" autocomplete="off"></label>
+          <button type="submit">${esc(t("docente.importar"))}</button>
+        </form>
+      </details>
       <p class="pie-detalle"><button class="enlace peligro" id="b-borrar-grupo" data-i18n="docente.borrar_grupo"></button></p>`);
     contenido.querySelector("#b-codigo").addEventListener("click", async () => {
       const g2 = await api.patch(`/api/grupos/${g.id}`, { nuevo_codigo: true }).catch(avisoError);
@@ -110,6 +122,18 @@ export async function vistaDocente() {
         delete detalle.dataset.grupo;
         pintarGrupos();
       } catch (e) { avisoError(e); }
+    });
+    contenido.querySelector("#f-importar").addEventListener("submit", async (ev) => {
+      ev.preventDefault();
+      const f = ev.target;
+      const boton = f.querySelector("button[type=submit]");
+      boton.disabled = true;
+      try {
+        const r = await api.archivos(`/api/grupos/${g.id}/proyectos/importar`, new FormData(f));
+        aviso(t("docente.proyecto_importado", { nombre: r.proyecto.nombre, n: r.anadidas }));
+        await pintarDetalle(g);
+        pintarGrupos();
+      } catch (e) { avisoError(e); } finally { boton.disabled = false; }
     });
     contenido.querySelector("#hueco-instrucciones").append(campoInstrucciones());
     alEnviar(contenido.querySelector("#f-proyecto"), async (d) => {
@@ -132,7 +156,13 @@ export async function vistaDocente() {
       await instruccionesDocente(p, () => pintarDetalle(g));
       return;
     }
-    if (accion === "clave") {
+    if (accion === "cuota") {
+      const d = await dialogo({ titulo: t("docente.cuota_de", { nombre: p.nombre }),
+        cuerpo: `<label class="formulario"><span>${esc(t("docente.cuota_mb"))}</span><input name="cuota" type="number" min="0" max="100000" value="${p.cuota_mb ?? ""}" placeholder="${esc(t("docente.cuota_general"))}"></label>` });
+      if (!d) return;
+      await api.patch(`/api/proyectos/${p.id}`, { cuota_mb: Number(d.cuota || 0) });
+      aviso(t("docente.cuota_cambiada"));
+    } else if (accion === "clave") {
       const d = await dialogo({ titulo: t("docente.cambiar_clave_de", { nombre: p.nombre }),
         cuerpo: `<label class="formulario"><span>${esc(t("campo.clave_nueva"))}</span><input name="clave" minlength="4" required autocomplete="off"></label>` });
       if (!d || d.clave.length < 4) return;

@@ -8,11 +8,13 @@ from __future__ import annotations
 
 import logging
 
-from fastapi import APIRouter, Depends, Request
+from fastapi import APIRouter, Depends, File, Form, Request, UploadFile
+from pydantic import ValidationError
 from sqlalchemy import delete, func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
+from .. import ejemplos as ej
 from ..almacen import borrar_carpeta_proyecto, guardar_instrucciones, leer_instrucciones
 from ..dependencias import bd, docente
 from ..errores import ErrorApi, no_encontrado, prohibido
@@ -130,6 +132,38 @@ def crear_proyecto_grupo(id_: int, datos: NuevoProyectoDocente, request: Request
     return salida_proyecto(carpeta_datos, p)
 
 
+@router.post("/grupos/{id_}/proyectos/importar", status_code=201)
+def importar_proyecto(id_: int, request: Request, archivo: UploadFile = File(...), nombre: str = Form(...),
+                      clave: str = Form(...), tipo: str = Form(""), yo: Usuario = Depends(docente),
+                      s: Session = Depends(bd)):
+    """Crea un proyecto nuevo en el grupo a partir de un .zip exportado o con una carpeta por clase."""
+    g = _grupo_permitido(s, yo, id_)
+    cfg = request.app.state.config
+    limite = cfg.max_archivo_mb * 1024 * 1024 * ej.FACTOR_ZIP
+    contenido = archivo.file.read(limite + 1)
+    if len(contenido) > limite:
+        raise ErrorApi(413, "zip_demasiado_grande")
+    cabecera = ej.leer_cabecera_exportacion(contenido)
+    tipo = tipo or str(cabecera.get("tipo", ""))
+    try:
+        datos = NuevoProyectoDocente(nombre=nombre, clave=clave, tipo=tipo,
+                                     instrucciones=str(cabecera.get("instrucciones", ""))[:60_000])
+    except ValidationError:
+        raise ErrorApi(422, "datos_no_validos", campo="tipo" if not tipo else "nombre") from None
+    p = crear_proyecto(s, datos, g, "docente")
+    guardar_instrucciones(cfg.datos, p.id, datos.instrucciones)
+    for c in cabecera.get("clases", []) if isinstance(cabecera.get("clases"), list) else []:
+        if isinstance(c, dict) and isinstance(c.get("nombre"), str):
+            try:
+                ej.obtener_o_crear_clase(s, p.id, c["nombre"])
+            except ErrorApi:
+                pass
+    resultado = ej.importar_zip(s, cfg, p, contenido, None)
+    registro.info("%s importa el proyecto %s en el grupo %s (%d ejemplos)", yo.usuario, p.nombre, g.nombre,
+                  resultado.anadidas)
+    return {"proyecto": salida_proyecto(cfg.datos, p), **resultado.como_dict()}
+
+
 @router.patch("/proyectos/{id_}", response_model=SalidaProyecto)
 def cambiar_proyecto(id_: int, datos: CambioProyecto, request: Request, yo: Usuario = Depends(docente),
                      s: Session = Depends(bd)):
@@ -143,6 +177,8 @@ def cambiar_proyecto(id_: int, datos: CambioProyecto, request: Request, yo: Usua
         p.archivado = datos.archivado
     if datos.grupo_id is not None:
         p.grupo = _grupo_permitido(s, yo, datos.grupo_id)
+    if datos.cuota_mb is not None:
+        p.cuota_mb = datos.cuota_mb or None  # 0 vuelve a la cuota general
     if datos.clave is not None or datos.archivado:
         s.execute(delete(Sesion).where(Sesion.proyecto_id == p.id))
     try:

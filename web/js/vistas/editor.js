@@ -1,0 +1,471 @@
+// Editor de clases y ejemplos de un proyecto. Lo usan el alumnado (su proyecto) y
+// los docentes (cualquier proyecto de sus grupos).
+import { api } from "../api.js";
+import { t } from "../i18n.js";
+import { instruccionesDocente, verInstrucciones } from "../instrucciones.js";
+import { aviso, avisoError, dialogo, esc, html, tamano } from "../ui.js";
+import { abrirCamara, abrirMicrofono } from "../captura.js";
+
+const POR_PAGINA = 120;
+const MINIMO_RECOMENDADO = 10;
+const NOMBRES_FONDO = ["fondo", "otros", "otro", "ruido", "nada", "background", "other", "noise", "none"];
+const ACEPTA = {
+  imagen: "image/*,.zip",
+  audio: "audio/*,.wav,.ogg,.webm,.mp3,.flac,.m4a,.zip",
+  texto: ".txt,.csv,.zip,text/plain",
+};
+const numero = (n) => Number(n).toLocaleString(document.documentElement.lang);
+
+// esDocente: muestra las acciones del docente (editar instrucciones, volver a la lista).
+export async function vistaEditor(proyecto, { esDocente = false } = {}) {
+  const base = `/api/proyectos/${proyecto.id}`;
+  const tipo = proyecto.tipo;
+  const estado = { clases: [], seleccionada: null, ejemplos: [], marcados: new Set(), pagina: 1, papelera: false, resumen: null };
+
+  const v = html(`
+    <div class="barra-titulo">
+      <div>
+        ${esDocente ? `<a href="#/docente" class="volver">← ${esc(t("editor.volver_grupos"))}</a>` : ""}
+        <h1>${esc(proyecto.nombre)} <span class="etiqueta">${esc(t("tipo." + tipo))}</span></h1>
+      </div>
+      <div class="botonera">
+        <button class="secundario" id="b-instrucciones">${esc(t("instrucciones.ver"))}</button>
+        <button class="secundario" id="b-importar">${esc(t("editor.importar_zip"))}</button>
+        <a class="boton secundario" id="b-exportar" href="${base}/exportar" download>${esc(t("editor.exportar_zip"))}</a>
+        <button class="secundario" id="b-papelera"></button>
+        <input type="file" id="i-importar" accept=".zip,application/zip" hidden>
+      </div>
+    </div>
+    <p class="ayuda" id="ocupacion"></p>
+    <ul class="consejos" id="consejos"></ul>
+    <div class="panel-lateral editor">
+      <aside class="tarjeta">
+        <h2>${esc(t("editor.clases"))}</h2>
+        <ul id="lista-clases" class="lista-seleccion lista-clases"></ul>
+        <form id="f-clase" class="formulario en-linea">
+          <label class="oculto-visual" for="nueva-clase">${esc(t("editor.nueva_clase"))}</label>
+          <input id="nueva-clase" name="nombre" required maxlength="60" placeholder="${esc(t("editor.nueva_clase_ejemplo." + tipo))}">
+          <button type="submit">${esc(t("comun.anadir"))}</button>
+        </form>
+      </aside>
+      <section class="tarjeta" id="panel-clase"></section>
+    </div>`);
+
+  const listaClases = v.querySelector("#lista-clases");
+  const panel = v.querySelector("#panel-clase");
+  const botonPapelera = v.querySelector("#b-papelera");
+  const entradaImportar = v.querySelector("#i-importar");
+
+  // --- Datos -------------------------------------------------------------------------
+  async function cargarClases() {
+    estado.resumen = await api.get(`${base}/clases`);
+    estado.clases = estado.resumen.clases;
+    if (!estado.clases.some((c) => c.id === estado.seleccionada)) estado.seleccionada = estado.clases[0]?.id ?? null;
+    pintarClases();
+    pintarCabecera();
+  }
+
+  async function cargarEjemplos() {
+    estado.marcados.clear();
+    estado.pagina = 1;
+    if (estado.papelera) estado.ejemplos = await api.get(`${base}/papelera`);
+    else if (estado.seleccionada) estado.ejemplos = await api.get(`${base}/clases/${estado.seleccionada}/ejemplos`);
+    else estado.ejemplos = [];
+    pintarPanel();
+  }
+
+  async function recargar() {
+    await cargarClases();
+    await cargarEjemplos();
+  }
+
+  // --- Cabecera: ocupación, papelera y consejos ------------------------------------------
+  function pintarCabecera() {
+    const r = estado.resumen;
+    ocupacion.textContent = t("editor.ocupacion", { usado: tamano(r.ocupado), cuota: tamano(r.cuota) });
+    botonPapelera.textContent = t("editor.papelera_n", { n: numero(r.en_papelera) });
+    botonPapelera.classList.toggle("activo", estado.papelera);
+    const consejos = [];
+    if (estado.clases.length < 2) consejos.push(t("editor.consejo_dos_clases"));
+    const pocas = estado.clases.filter((c) => c.num_ejemplos < MINIMO_RECOMENDADO).map((c) => c.nombre);
+    if (pocas.length) consejos.push(t("editor.consejo_pocos", { minimo: MINIMO_RECOMENDADO, clases: pocas.join(", ") }));
+    const cuentas = estado.clases.map((c) => c.num_ejemplos).filter((n) => n > 0);
+    if (cuentas.length >= 2 && Math.max(...cuentas) > 3 * Math.min(...cuentas)) consejos.push(t("editor.consejo_desequilibrio"));
+    if (tipo !== "texto" && estado.clases.length >= 1 &&
+        !estado.clases.some((c) => NOMBRES_FONDO.includes(c.nombre.toLocaleLowerCase()))) {
+      consejos.push(t("editor.consejo_fondo." + tipo));
+    }
+    if (r.ocupado > 0.9 * r.cuota) consejos.push(t("editor.consejo_cuota"));
+    consejosLista.replaceChildren(...consejos.map((c) => Object.assign(document.createElement("li"), { textContent: c })));
+  }
+  const ocupacion = v.querySelector("#ocupacion");
+  const consejosLista = v.querySelector("#consejos");
+
+  // --- Lista de clases ---------------------------------------------------------------
+  function pintarClases() {
+    listaClases.replaceChildren();
+    if (!estado.clases.length) listaClases.append(html(`<li class="vacio">${esc(t("editor.sin_clases"))}</li>`));
+    estado.clases.forEach((c, i) => {
+      const activa = !estado.papelera && c.id === estado.seleccionada;
+      const li = html(`<li draggable="true" data-id="${c.id}">
+        <button class="${activa ? "seleccionado" : ""}" aria-current="${activa}">
+          <span class="nombre-clase">${esc(c.nombre)}</span>
+          <span class="contador ${c.num_ejemplos < MINIMO_RECOMENDADO ? "pocos" : ""}">${numero(c.num_ejemplos)}</span>
+        </button>
+        <span class="orden">
+          <button class="icono" data-mover="-1" ${i === 0 ? "disabled" : ""} aria-label="${esc(t("editor.subir_clase", { nombre: c.nombre }))}">↑</button>
+          <button class="icono" data-mover="1" ${i === estado.clases.length - 1 ? "disabled" : ""} aria-label="${esc(t("editor.bajar_clase", { nombre: c.nombre }))}">↓</button>
+        </span>
+      </li>`).firstElementChild;
+      li.querySelector("button").addEventListener("click", () => {
+        estado.seleccionada = c.id;
+        estado.papelera = false;
+        pintarClases();
+        pintarCabecera();
+        cargarEjemplos().catch(avisoError);
+      });
+      for (const b of li.querySelectorAll("[data-mover]")) {
+        b.addEventListener("click", () => reordenar(c.id, i + Number(b.dataset.mover)).catch(avisoError));
+      }
+      // Arrastrar una clase la reordena; soltar ejemplos sobre ella los mueve.
+      li.addEventListener("dragstart", (e) => e.dataTransfer.setData("application/x-clase", String(c.id)));
+      li.addEventListener("dragover", (e) => {
+        if ([...e.dataTransfer.types].some((x) => x === "application/x-ejemplos" || x === "application/x-clase")) {
+          e.preventDefault();
+          li.classList.add("destino");
+        }
+      });
+      li.addEventListener("dragleave", () => li.classList.remove("destino"));
+      li.addEventListener("drop", (e) => {
+        e.preventDefault();
+        li.classList.remove("destino");
+        const ejemplos = e.dataTransfer.getData("application/x-ejemplos");
+        const clase = e.dataTransfer.getData("application/x-clase");
+        if (ejemplos) moverA(JSON.parse(ejemplos), c.id).catch(avisoError);
+        else if (clase && Number(clase) !== c.id) reordenar(Number(clase), i).catch(avisoError);
+      });
+      listaClases.append(li);
+    });
+  }
+
+  async function reordenar(id, posicion) {
+    const ids = estado.clases.map((c) => c.id).filter((x) => x !== id);
+    ids.splice(Math.max(0, Math.min(posicion, ids.length)), 0, id);
+    await api.put(`${base}/clases/orden`, { ids });
+    await cargarClases();
+  }
+
+  async function moverA(ids, claseId) {
+    if (!ids.length || (claseId === estado.seleccionada && !estado.papelera)) return;
+    await api.post(`${base}/ejemplos/mover`, { ids, clase_id: claseId });
+    const destino = estado.clases.find((c) => c.id === claseId);
+    aviso(t("editor.movidos", { n: ids.length, clase: destino?.nombre ?? "" }));
+    await recargar();
+  }
+
+  // --- Panel de la clase o de la papelera ----------------------------------------------
+  function pintarPanel() {
+    if (estado.papelera) return pintarPapelera();
+    const c = estado.clases.find((x) => x.id === estado.seleccionada);
+    if (!c) {
+      panel.replaceChildren(html(`<p class="vacio">${esc(t("editor.crea_primera_clase." + tipo))}</p>`));
+      return;
+    }
+    const fuentes = {
+      imagen: `<button class="secundario" data-captura="camara">📷 ${esc(t("editor.camara"))}</button>`,
+      audio: `<button class="secundario" data-captura="microfono">🎤 ${esc(t("editor.microfono"))}</button>`,
+      texto: "",
+    };
+    const contenido = html(`
+      <div class="barra-titulo">
+        <h2>${esc(c.nombre)} <span class="contador">${esc(t("editor.n_ejemplos", { n: numero(c.num_ejemplos) }))}</span></h2>
+        <div class="botonera">
+          <button class="enlace" data-accion="renombrar">${esc(t("editor.renombrar"))}</button>
+          <button class="enlace peligro" data-accion="borrar-clase">${esc(t("editor.borrar_clase"))}</button>
+        </div>
+      </div>
+      ${tipo === "texto" ? `
+      <form class="formulario" id="f-frases">
+        <label><span>${esc(t("editor.frases_etiqueta"))}</span>
+          <textarea name="texto" rows="4" required placeholder="${esc(t("editor.frases_ejemplo"))}"></textarea></label>
+        <div class="botonera"><button type="submit">${esc(t("editor.anadir_frases"))}</button></div>
+      </form>` : ""}
+      <div class="zona-subida" id="zona-subida" tabindex="0">
+        <p>${esc(t("editor.arrastra_aqui." + tipo))}</p>
+        <div class="botonera">
+          <button class="secundario" data-accion="elegir">${esc(t("editor.elegir_archivos"))}</button>
+          ${fuentes[tipo]}
+        </div>
+        <input type="file" id="i-archivos" multiple accept="${ACEPTA[tipo]}" hidden>
+        <progress id="progreso" max="1" value="0" hidden></progress>
+      </div>
+      <div class="barra-seleccion" id="barra-seleccion"></div>
+      <div id="ejemplos"></div>`);
+    const zona = contenido.querySelector("#zona-subida");
+    const entrada = contenido.querySelector("#i-archivos");
+    const progreso = contenido.querySelector("#progreso");
+    contenido.querySelector("[data-accion=elegir]").addEventListener("click", () => entrada.click());
+    entrada.addEventListener("change", () => {
+      subir([...entrada.files], "archivo", progreso).catch(avisoError);
+      entrada.value = "";
+    });
+    zona.addEventListener("dragover", (e) => {
+      if ([...e.dataTransfer.types].includes("Files")) { e.preventDefault(); zona.classList.add("encima"); }
+    });
+    zona.addEventListener("dragleave", () => zona.classList.remove("encima"));
+    zona.addEventListener("drop", (e) => {
+      e.preventDefault();
+      zona.classList.remove("encima");
+      if (e.dataTransfer.files.length) subir([...e.dataTransfer.files], "archivo", progreso).catch(avisoError);
+    });
+    contenido.querySelector("[data-captura=camara]")?.addEventListener("click", () =>
+      abrirCamara(c.nombre, (fotos) => subir(fotos, "camara", null, false)).catch(avisoError));
+    contenido.querySelector("[data-captura=microfono]")?.addEventListener("click", () =>
+      abrirMicrofono(c.nombre, (grabacion) => subir([grabacion], "microfono", null)).catch(avisoError));
+    contenido.querySelector("#f-frases")?.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const area = e.target.elements.texto;
+      try {
+        const r = await api.post(`${base}/clases/${c.id}/frases`, { texto: area.value });
+        mostrarResultado(r);
+        area.value = "";
+        await recargar();
+      } catch (err) { avisoError(err); }
+    });
+    contenido.querySelector("[data-accion=renombrar]").addEventListener("click", () => renombrar(c).catch(avisoError));
+    contenido.querySelector("[data-accion=borrar-clase]").addEventListener("click", () => borrarClase(c).catch(avisoError));
+    panel.replaceChildren(contenido);
+    pintarEjemplos();
+  }
+
+  function pintarPapelera() {
+    const contenido = html(`
+      <div class="barra-titulo">
+        <h2>${esc(t("editor.papelera"))}</h2>
+        <button class="enlace peligro" data-accion="vaciar" ${estado.ejemplos.length ? "" : "disabled"}>${esc(t("editor.vaciar_papelera"))}</button>
+      </div>
+      <p class="ayuda">${esc(t("editor.papelera_ayuda"))}</p>
+      <div class="barra-seleccion" id="barra-seleccion"></div>
+      <div id="ejemplos"></div>`);
+    contenido.querySelector("[data-accion=vaciar]").addEventListener("click", async () => {
+      const ok = await dialogo({ titulo: t("editor.vaciar_papelera"), cuerpo: `<p>${esc(t("editor.confirmar_vaciar", { n: numero(estado.ejemplos.length) }))}</p>`, aceptar: "comun.borrar", peligro: true });
+      if (!ok) return;
+      try {
+        await api.delete(`${base}/papelera`);
+        await recargar();
+      } catch (e) { avisoError(e); }
+    });
+    panel.replaceChildren(contenido);
+    pintarEjemplos();
+  }
+
+  function urlArchivo(m, miniatura = false) {
+    return `${base}/ejemplos/${m.id}/${miniatura ? "miniatura" : "archivo"}`;
+  }
+
+  function tarjetaEjemplo(m) {
+    const marcado = estado.marcados.has(m.id);
+    const etiqueta = estado.papelera ? `<span class="de-clase">${esc(m.clase_nombre)}</span>` : "";
+    if (tipo === "imagen") {
+      return `<li class="ejemplo imagen ${marcado ? "marcado" : ""}" data-id="${m.id}" draggable="${!estado.papelera}">
+        <label><input type="checkbox" ${marcado ? "checked" : ""} aria-label="${esc(t("editor.seleccionar_ejemplo", { n: m.id }))}">
+        <img src="${urlArchivo(m, true)}" alt="" loading="lazy" width="${m.ancho ?? 96}" height="${m.alto ?? 96}"></label>${etiqueta}</li>`;
+    }
+    if (tipo === "audio") {
+      return `<li class="ejemplo sonido ${marcado ? "marcado" : ""}" data-id="${m.id}" draggable="${!estado.papelera}">
+        <label><input type="checkbox" ${marcado ? "checked" : ""} aria-label="${esc(t("editor.seleccionar_ejemplo", { n: m.id }))}"></label>
+        <button class="icono reproducir" data-reproducir="${m.id}" aria-label="${esc(t("editor.escuchar"))}">▶</button>
+        <span class="nombre-ejemplo">${esc(m.origen === "archivo" || m.origen === "zip" ? m.nombre_original : `${t("origen_ejemplo." + m.origen)} ${m.id}`)}</span>${etiqueta}</li>`;
+    }
+    return `<li class="ejemplo frase ${marcado ? "marcado" : ""}" data-id="${m.id}" draggable="${!estado.papelera}">
+      <label><input type="checkbox" ${marcado ? "checked" : ""}> <span>${esc(m.texto)}</span></label>${etiqueta}</li>`;
+  }
+
+  function pintarEjemplos() {
+    const caja = panel.querySelector("#ejemplos");
+    const visibles = estado.ejemplos.slice(0, estado.pagina * POR_PAGINA);
+    if (!estado.ejemplos.length) {
+      caja.replaceChildren(html(`<p class="vacio">${esc(t(estado.papelera ? "editor.papelera_vacia" : "editor.sin_ejemplos"))}</p>`));
+    } else {
+      const lista = html(`<ul class="ejemplos ejemplos-${tipo}">${visibles.map(tarjetaEjemplo).join("")}</ul>
+        ${estado.ejemplos.length > visibles.length ? `<p class="centrado"><button class="secundario" data-accion="mas">${esc(t("editor.mostrar_mas", { n: numero(estado.ejemplos.length - visibles.length) }))}</button></p>` : ""}`);
+      lista.querySelector("[data-accion=mas]")?.addEventListener("click", () => { estado.pagina++; pintarEjemplos(); });
+      caja.replaceChildren(lista);
+      const ul = caja.querySelector("ul");
+      ul.addEventListener("change", (e) => {
+        const li = e.target.closest("li");
+        if (!li) return;
+        const id = Number(li.dataset.id);
+        if (e.target.checked) estado.marcados.add(id); else estado.marcados.delete(id);
+        li.classList.toggle("marcado", e.target.checked);
+        pintarSeleccion();
+      });
+      ul.addEventListener("click", (e) => {
+        const id = e.target.dataset?.reproducir;
+        if (id) new Audio(`${base}/ejemplos/${id}/archivo`).play().catch(() => {});
+      });
+      ul.addEventListener("dragstart", (e) => {
+        const li = e.target.closest("li");
+        if (!li) return;
+        const id = Number(li.dataset.id);
+        const ids = estado.marcados.has(id) ? [...estado.marcados] : [id];
+        e.dataTransfer.setData("application/x-ejemplos", JSON.stringify(ids));
+        e.dataTransfer.effectAllowed = "move";
+      });
+    }
+    pintarSeleccion();
+  }
+
+  function pintarSeleccion() {
+    const barra = panel.querySelector("#barra-seleccion");
+    if (!barra) return;
+    const n = estado.marcados.size;
+    const opciones = estado.clases.filter((c) => estado.papelera || c.id !== estado.seleccionada)
+      .map((c) => `<option value="${c.id}">${esc(c.nombre)}</option>`).join("");
+    const contenido = html(`
+      <button class="enlace" data-accion="todos" ${estado.ejemplos.length ? "" : "disabled"}>${esc(t(n && n === estado.ejemplos.length ? "editor.quitar_seleccion" : "editor.seleccionar_todos"))}</button>
+      <span class="ayuda">${esc(t("editor.n_seleccionados", { n: numero(n) }))}</span>
+      ${estado.papelera ? `
+        <button class="secundario" data-accion="restaurar" ${n ? "" : "disabled"}>${esc(t("editor.restaurar"))}</button>
+        <button class="peligro" data-accion="borrar-def" ${n ? "" : "disabled"}>${esc(t("editor.borrar_definitivamente"))}</button>` : `
+        ${opciones ? `<label class="mover-a"><span>${esc(t("editor.mover_a"))}</span><select ${n ? "" : "disabled"}>${opciones}</select></label>
+        <button class="secundario" data-accion="mover" ${n ? "" : "disabled"}>${esc(t("editor.mover"))}</button>` : ""}
+        <button class="secundario peligro-suave" data-accion="papelera" ${n ? "" : "disabled"}>${esc(t("editor.a_la_papelera"))}</button>`}`);
+    contenido.querySelector("[data-accion=todos]").addEventListener("click", () => {
+      if (n && n === estado.ejemplos.length) estado.marcados.clear();
+      else estado.ejemplos.forEach((m) => estado.marcados.add(m.id));
+      pintarEjemplos();
+    });
+    const ids = () => [...estado.marcados];
+    contenido.querySelector("[data-accion=mover]")?.addEventListener("click", () =>
+      moverA(ids(), Number(barra.querySelector("select").value)).catch(avisoError));
+    contenido.querySelector("[data-accion=papelera]")?.addEventListener("click", async () => {
+      try {
+        await api.post(`${base}/ejemplos/papelera`, { ids: ids() });
+        aviso(t("editor.a_papelera_n", { n: ids().length }));
+        await recargar();
+      } catch (e) { avisoError(e); }
+    });
+    contenido.querySelector("[data-accion=restaurar]")?.addEventListener("click", async () => {
+      try {
+        const r = await api.post(`${base}/papelera/restaurar`, { ids: ids() });
+        aviso(t("editor.restaurados", { n: ids().length }));
+        if (r.clases_creadas.length) aviso(t("editor.clases_creadas", { clases: r.clases_creadas.join(", ") }));
+        await recargar();
+      } catch (e) { avisoError(e); }
+    });
+    contenido.querySelector("[data-accion=borrar-def]")?.addEventListener("click", async () => {
+      const ok = await dialogo({ titulo: t("editor.borrar_definitivamente"), cuerpo: `<p>${esc(t("editor.confirmar_borrar_def", { n: numero(n) }))}</p>`, aceptar: "comun.borrar", peligro: true });
+      if (!ok) return;
+      try {
+        await api.post(`${base}/papelera/borrar`, { ids: ids() });
+        await recargar();
+      } catch (e) { avisoError(e); }
+    });
+    barra.replaceChildren(contenido);
+  }
+
+  // --- Acciones ----------------------------------------------------------------------
+  // Sube archivos a la clase seleccionada en lotes, para mostrar el progreso y no superar límites.
+  async function subir(archivos, origen, progreso, avisar = true) {
+    const claseId = estado.seleccionada;
+    if (!archivos.length || !claseId) return;
+    const lotes = [];
+    for (let i = 0; i < archivos.length; i += 20) lotes.push(archivos.slice(i, i + 20));
+    const total = { anadidas: 0, duplicadas: 0, rechazadas: [], clases_creadas: [] };
+    if (progreso) progreso.hidden = false;
+    try {
+      for (const [i, lote] of lotes.entries()) {
+        const f = new FormData();
+        f.append("origen", origen);
+        for (const a of lote) f.append("archivos", a, a.name);
+        const r = await api.archivos(`${base}/clases/${claseId}/ejemplos`, f,
+          (x) => progreso && (progreso.value = (i + x) / lotes.length));
+        total.anadidas += r.anadidas;
+        total.duplicadas += r.duplicadas;
+        total.rechazadas.push(...r.rechazadas);
+        total.clases_creadas.push(...r.clases_creadas);
+      }
+    } finally {
+      if (progreso) progreso.hidden = true;
+    }
+    if (avisar) mostrarResultado(total);
+    await recargar();
+    return total;
+  }
+
+  function mostrarResultado(r) {
+    const partes = [t("editor.resultado_anadidos", { n: numero(r.anadidas) })];
+    if (r.duplicadas) partes.push(t("editor.resultado_duplicados", { n: numero(r.duplicadas) }));
+    if (r.clases_creadas?.length) partes.push(t("editor.clases_creadas", { clases: r.clases_creadas.join(", ") }));
+    aviso(partes.join(" "), r.anadidas ? "info" : "error");
+    if (r.rechazadas.length) {
+      dialogo({
+        titulo: t("editor.rechazados_titulo", { n: numero(r.rechazadas.length) }), cancelar: null, aceptar: "comun.cerrar",
+        cuerpo: `<ul class="rechazados">${r.rechazadas.map((x) => `<li><strong>${esc(x.archivo)}</strong>: ${esc(t(x.motivo))}</li>`).join("")}</ul>`,
+      });
+    }
+  }
+
+  async function renombrar(c) {
+    const d = await dialogo({ titulo: t("editor.renombrar_clase", { nombre: c.nombre }),
+      cuerpo: `<label class="formulario"><span>${esc(t("editor.nombre_clase"))}</span><input name="nombre" required maxlength="60" value="${esc(c.nombre)}"></label>` });
+    if (!d || !d.nombre.trim() || d.nombre.trim() === c.nombre) return;
+    await api.patch(`${base}/clases/${c.id}`, { nombre: d.nombre });
+    await cargarClases();
+    pintarPanel();
+  }
+
+  async function borrarClase(c) {
+    const ok = await dialogo({ titulo: t("editor.borrar_clase"), cuerpo: `<p>${esc(t("editor.confirmar_borrar_clase", { nombre: c.nombre, n: numero(c.num_ejemplos) }))}</p>`, aceptar: "comun.borrar", peligro: true });
+    if (!ok) return;
+    await api.delete(`${base}/clases/${c.id}`);
+    aviso(t("editor.clase_borrada", { nombre: c.nombre }));
+    estado.seleccionada = null;
+    await recargar();
+  }
+
+  // --- Eventos generales -------------------------------------------------------------
+  v.querySelector("#f-clase").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const campo = e.target.elements.nombre;
+    try {
+      const c = await api.post(`${base}/clases`, { nombre: campo.value });
+      campo.value = "";
+      estado.seleccionada = c.id;
+      estado.papelera = false;
+      await recargar();
+    } catch (err) { avisoError(err); }
+  });
+  botonPapelera.addEventListener("click", () => {
+    estado.papelera = !estado.papelera;
+    pintarClases();
+    pintarCabecera();
+    cargarEjemplos().catch(avisoError);
+  });
+  v.querySelector("#b-instrucciones").addEventListener("click", async () => {
+    try {
+      if (esDocente) await instruccionesDocente(proyecto);
+      else {
+        const { texto } = await api.get("/api/proyecto/instrucciones");
+        await verInstrucciones(proyecto.nombre, texto);
+      }
+    } catch (e) { avisoError(e); }
+  });
+  v.querySelector("#b-importar").addEventListener("click", () => entradaImportar.click());
+  entradaImportar.addEventListener("change", async () => {
+    const archivo = entradaImportar.files[0];
+    entradaImportar.value = "";
+    if (!archivo) return;
+    const f = new FormData();
+    f.append("archivo", archivo, archivo.name);
+    try {
+      aviso(t("editor.importando"));
+      mostrarResultado(await api.archivos(`${base}/importar`, f));
+      await recargar();
+    } catch (e) { avisoError(e); }
+  });
+
+  await recargar();
+  return v;
+}

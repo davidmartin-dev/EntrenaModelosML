@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from datetime import datetime, timezone
 
-from sqlalchemy import Boolean, DateTime, ForeignKey, Integer, String, UniqueConstraint
+from sqlalchemy import Boolean, DateTime, Float, ForeignKey, Index, Integer, String, UniqueConstraint
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
 
 ROLES = ("admin", "docente")
@@ -64,6 +64,8 @@ class Proyecto(Base):
     creado: Mapped[datetime] = mapped_column(DateTime, default=ahora)
     actualizado: Mapped[datetime] = mapped_column(DateTime, default=ahora, onupdate=ahora)
     ultimo_acceso: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    # Cuota de disco del proyecto en MB. Vacía: se usa la de config.toml.
+    cuota_mb: Mapped[int | None] = mapped_column(Integer, nullable=True)
 
     grupo: Mapped[Grupo | None] = relationship(back_populates="proyectos")
 
@@ -92,3 +94,47 @@ class IntentoAcceso(Base):
     ip: Mapped[str] = mapped_column(String(45), index=True)
     momento: Mapped[datetime] = mapped_column(DateTime, default=ahora, index=True)
     exito: Mapped[bool] = mapped_column(Boolean, default=False)
+
+
+class Clase(Base):
+    """Una etiqueta del proyecto (p. ej. «perro»). Los ejemplos se guardan en
+    datos/<id de la clase>/, así que renombrar no mueve archivos."""
+
+    __tablename__ = "clases"
+    __table_args__ = (UniqueConstraint("proyecto_id", "nombre", name="uq_clases_nombre"),)
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    proyecto_id: Mapped[int] = mapped_column(ForeignKey("proyectos.id", ondelete="CASCADE"), index=True)
+    nombre: Mapped[str] = mapped_column(String(60))
+    orden: Mapped[int] = mapped_column(Integer, default=0)
+    creada: Mapped[datetime] = mapped_column(DateTime, default=ahora)
+
+
+class Muestra(Base):
+    """Un ejemplo de entrenamiento: una imagen, un sonido de 1 s o una frase.
+
+    El archivo está en datos/<clase_id>/<id>.<ext> o, si está en la papelera,
+    en papelera/<id>.<ext>.
+    """
+
+    __tablename__ = "muestras"
+    __table_args__ = (Index("ix_muestras_huella", "proyecto_id", "huella"),
+                      Index("ix_muestras_clase", "clase_id", "en_papelera"))
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    proyecto_id: Mapped[int] = mapped_column(ForeignKey("proyectos.id", ondelete="CASCADE"))
+    clase_id: Mapped[int | None] = mapped_column(ForeignKey("clases.id", ondelete="SET NULL"), nullable=True)
+    # Nombre de la clase cuando se tiró a la papelera, para restaurarla si ya no existe.
+    clase_nombre: Mapped[str] = mapped_column(String(60), default="")
+    extension: Mapped[str] = mapped_column(String(8))
+    huella: Mapped[str] = mapped_column(String(64))
+    bytes: Mapped[int] = mapped_column(Integer, default=0)
+    ancho: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    alto: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    duracion: Mapped[float | None] = mapped_column(Float, nullable=True)
+    texto: Mapped[str | None] = mapped_column(String(1000), nullable=True)
+    origen: Mapped[str] = mapped_column(String(16), default="archivo")
+    nombre_original: Mapped[str] = mapped_column(String(255), default="")
+    en_papelera: Mapped[bool] = mapped_column(Boolean, default=False)
+    papelera_desde: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    creada: Mapped[datetime] = mapped_column(DateTime, default=ahora)

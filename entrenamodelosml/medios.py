@@ -1,0 +1,171 @@
+"""Normalización de los ejemplos que se suben al proyecto.
+
+- Imágenes (Pillow): se giran según la orientación EXIF, se pasan a RGB, se reducen
+  a 512 px como máximo y se guardan en JPEG sin metadatos (se elimina la ubicación
+  GPS y el modelo de cámara). Se genera una miniatura de 160 px.
+- Sonidos (ffmpeg): se convierten a WAV PCM de 16 bits, mono, 16 kHz, y se trocean
+  en fragmentos de 1 segundo, que es lo que usan los modelos de audio.
+- Textos: una frase por línea, sin espacios repetidos y con 1000 caracteres como máximo.
+
+La huella (SHA-256 del resultado normalizado) sirve para detectar duplicados.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import io
+import os
+import subprocess
+import tempfile
+import unicodedata
+import wave
+from dataclasses import dataclass
+
+from PIL import Image, ImageOps, UnidentifiedImageError
+
+LADO_MAX = 512
+LADO_MINIATURA = 160
+CALIDAD_JPEG = 90
+FRECUENCIA = 16_000
+MUESTRAS_POR_FRAGMENTO = FRECUENCIA  # 1 segundo
+FRAGMENTO_MINIMO = FRECUENCIA // 4  # se descartan restos de menos de 0,25 s
+DURACION_MAX_AUDIO = 120  # segundos que se leen de cada archivo
+MAX_TEXTO = 1000
+
+EXT_IMAGEN = {".jpg", ".jpeg", ".png", ".webp", ".gif", ".bmp"}
+EXT_AUDIO = {".wav", ".ogg", ".oga", ".opus", ".webm", ".mp3", ".flac", ".m4a", ".mp4", ".aac"}
+EXT_TEXTO = {".txt", ".csv"}
+EXTENSIONES = {"imagen": EXT_IMAGEN, "audio": EXT_AUDIO, "texto": EXT_TEXTO}
+
+# Protección contra imágenes enormes (bombas de descompresión): 40 megapíxeles.
+Image.MAX_IMAGE_PIXELS = 40_000_000
+
+
+class ErrorMedio(Exception):
+    """El archivo no se puede usar. `motivo` es una clave de /locales (sin el prefijo error.)."""
+
+    def __init__(self, motivo: str):
+        super().__init__(motivo)
+        self.motivo = motivo
+
+
+@dataclass
+class Normalizado:
+    contenido: bytes
+    extension: str
+    huella: str
+    ancho: int | None = None
+    alto: int | None = None
+    duracion: float | None = None
+    texto: str | None = None
+    miniatura: bytes | None = None
+
+
+def huella(datos: bytes) -> str:
+    return hashlib.sha256(datos).hexdigest()
+
+
+def normalizar_imagen(datos: bytes) -> Normalizado:
+    try:
+        with Image.open(io.BytesIO(datos)) as original:
+            original.seek(0)  # primer fotograma de un GIF animado
+            img = ImageOps.exif_transpose(original)
+            if img.mode in ("RGBA", "LA", "P"):
+                img = img.convert("RGBA")
+                fondo = Image.new("RGB", img.size, (255, 255, 255))
+                fondo.paste(img, mask=img.getchannel("A"))
+                img = fondo
+            else:
+                img = img.convert("RGB")
+    except Image.DecompressionBombError:
+        raise ErrorMedio("imagen_demasiado_grande") from None
+    except (UnidentifiedImageError, OSError, ValueError, SyntaxError):
+        raise ErrorMedio("archivo_no_valido") from None
+    img.thumbnail((LADO_MAX, LADO_MAX), Image.Resampling.LANCZOS)
+    salida = io.BytesIO()
+    img.save(salida, "JPEG", quality=CALIDAD_JPEG, optimize=True)
+    contenido = salida.getvalue()
+    mini = img.copy()
+    mini.thumbnail((LADO_MINIATURA, LADO_MINIATURA), Image.Resampling.LANCZOS)
+    salida_mini = io.BytesIO()
+    mini.save(salida_mini, "JPEG", quality=80)
+    return Normalizado(contenido, ".jpg", huella(contenido), ancho=img.width, alto=img.height,
+                       miniatura=salida_mini.getvalue())
+
+
+def _wav(pcm: bytes) -> bytes:
+    salida = io.BytesIO()
+    with wave.open(salida, "wb") as w:
+        w.setnchannels(1)
+        w.setsampwidth(2)
+        w.setframerate(FRECUENCIA)
+        w.writeframes(pcm)
+    return salida.getvalue()
+
+
+def normalizar_audio(datos: bytes, extension: str = "") -> list[Normalizado]:
+    """Devuelve un ejemplo por cada segundo de audio."""
+    # ffmpeg necesita un archivo (algunos formatos, como .m4a, no se pueden leer por tubería).
+    with tempfile.NamedTemporaryFile(suffix=extension or ".bin") as tmp:
+        tmp.write(datos)
+        tmp.flush()
+        try:
+            r = subprocess.run(
+                ["ffmpeg", "-nostdin", "-hide_banner", "-loglevel", "error", "-i", tmp.name,
+                 "-t", str(DURACION_MAX_AUDIO), "-vn", "-ac", "1", "-ar", str(FRECUENCIA),
+                 "-f", "s16le", "-acodec", "pcm_s16le", "pipe:1"],
+                capture_output=True, timeout=120, check=False)
+        except FileNotFoundError:
+            raise ErrorMedio("falta_ffmpeg") from None
+        except subprocess.TimeoutExpired:
+            raise ErrorMedio("archivo_no_valido") from None
+    pcm = r.stdout
+    if r.returncode != 0 or len(pcm) < FRAGMENTO_MINIMO * 2:
+        raise ErrorMedio("archivo_no_valido" if r.returncode != 0 else "audio_demasiado_corto")
+    tam = MUESTRAS_POR_FRAGMENTO * 2
+    fragmentos = []
+    for inicio in range(0, len(pcm), tam):
+        trozo = pcm[inicio:inicio + tam]
+        if len(trozo) < FRAGMENTO_MINIMO * 2:
+            break
+        trozo = trozo.ljust(tam, b"\0")  # el último se completa con silencio
+        contenido = _wav(trozo)
+        fragmentos.append(Normalizado(contenido, ".wav", huella(trozo), duracion=1.0))
+    return fragmentos
+
+
+def limpiar_frase(linea: str) -> str:
+    return " ".join(unicodedata.normalize("NFC", linea).split())[:MAX_TEXTO]
+
+
+def normalizar_frases(texto: str) -> list[Normalizado]:
+    """Una frase por línea. Las líneas vacías se ignoran."""
+    salida = []
+    for linea in texto.replace("\r\n", "\n").split("\n"):
+        frase = limpiar_frase(linea)
+        if not frase:
+            continue
+        contenido = frase.encode("utf-8")
+        salida.append(Normalizado(contenido, ".txt", huella(frase.casefold().encode("utf-8")), texto=frase))
+    return salida
+
+
+def decodificar_texto(datos: bytes) -> str:
+    for codificacion in ("utf-8-sig", "cp1252"):
+        try:
+            return datos.decode(codificacion)
+        except UnicodeDecodeError:
+            continue
+    raise ErrorMedio("archivo_no_valido")
+
+
+def normalizar(tipo: str, nombre: str, datos: bytes) -> list[Normalizado]:
+    """Normaliza un archivo según el tipo de proyecto. Puede devolver varios ejemplos."""
+    extension = os.path.splitext(nombre)[1].lower()
+    if extension not in EXTENSIONES[tipo]:
+        raise ErrorMedio("tipo_de_archivo")
+    if tipo == "imagen":
+        return [normalizar_imagen(datos)]
+    if tipo == "audio":
+        return normalizar_audio(datos, extension)
+    return normalizar_frases(decodificar_texto(datos))

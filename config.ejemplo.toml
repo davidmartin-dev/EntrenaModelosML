@@ -13,6 +13,14 @@ alta_alumnado = true
 # MySQL/MariaDB:        mysql+pymysql://usuario:clave@localhost/entrenamodelosml?charset=utf8mb4
 url = ""
 
+[datos]
+# Espacio máximo de cada proyecto (datos, papelera y modelos). El docente puede cambiarlo por proyecto.
+cuota_proyecto_mb = 500
+# Tamaño máximo de cada archivo subido (los .zip pueden ocupar hasta 20 veces más).
+max_archivo_mb = 25
+# Guardar también el archivo original sin normalizar (ocupa más y conserva metadatos como el GPS).
+guardar_originales = false
+
 [seguridad]
 # true cuando la web se sirve por HTTPS (obligatorio para usar cámara y micrófono).
 cookie_segura = true

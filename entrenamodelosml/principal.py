@@ -13,7 +13,7 @@ from fastapi.staticfiles import StaticFiles
 from . import __version__
 from .config import Config, cargar
 from .db import actualizar_esquema, crear_motor, fabrica_sesiones
-from .rutas import admin, alumnado, grupos, panel, sesion
+from .rutas import admin, alumnado, clases, grupos, panel, sesion
 
 RAIZ = Path(__file__).resolve().parent.parent
 METODOS_SEGUROS = {"GET", "HEAD", "OPTIONS"}
@@ -59,7 +59,7 @@ def crear_app(cfg: Config | None = None, migrar: bool = True) -> FastAPI:
         respuesta.headers.setdefault("Referrer-Policy", "same-origin")
         return respuesta
 
-    for r in (sesion.router, admin.router, grupos.router, alumnado.router, panel.router):
+    for r in (sesion.router, admin.router, grupos.router, alumnado.router, panel.router, clases.router):
         app.include_router(r)
 
     # En la instalación clásica Apache sirve estas carpetas directamente;

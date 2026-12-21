@@ -18,6 +18,9 @@ class Config:
     duracion_sesion_horas: int = 12
     intentos_max: int = 5
     ventana_intentos_minutos: int = 10
+    cuota_proyecto_mb: int = 500
+    max_archivo_mb: int = 25
+    guardar_originales: bool = False
 
     @property
     def url_bd(self) -> str:
@@ -37,6 +40,7 @@ def cargar(ruta: str | os.PathLike | None = None) -> Config:
         g = datos.get("general", {})
         b = datos.get("base_datos", {})
         s = datos.get("seguridad", {})
+        d = datos.get("datos", {})
         if g.get("datos"):
             c.datos = Path(g["datos"])
         c.idioma = g.get("idioma", c.idioma)
@@ -46,6 +50,9 @@ def cargar(ruta: str | os.PathLike | None = None) -> Config:
         c.duracion_sesion_horas = int(s.get("duracion_sesion_horas", c.duracion_sesion_horas))
         c.intentos_max = int(s.get("intentos_max", c.intentos_max))
         c.ventana_intentos_minutos = int(s.get("ventana_intentos_minutos", c.ventana_intentos_minutos))
+        c.cuota_proyecto_mb = int(d.get("cuota_proyecto_mb", c.cuota_proyecto_mb))
+        c.max_archivo_mb = int(d.get("max_archivo_mb", c.max_archivo_mb))
+        c.guardar_originales = bool(d.get("guardar_originales", c.guardar_originales))
     # Las variables de entorno tienen prioridad (útil en Docker).
     c.bd_url = os.environ.get("ENTRENAMODELOSML_BD_URL", c.bd_url)
     if os.environ.get("ENTRENAMODELOSML_DATOS"):

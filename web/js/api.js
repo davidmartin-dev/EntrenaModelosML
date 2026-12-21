@@ -39,7 +39,33 @@ async function llamar(metodo, ruta, cuerpo) {
   return datos;
 }
 
+function errorDeRespuesta(estado, datos) {
+  const detalle = datos?.detail;
+  if (detalle && typeof detalle === "object" && !Array.isArray(detalle) && detalle.error) {
+    return new ErrorApi(estado, detalle.error, detalle);
+  }
+  return new ErrorApi(estado, estado === 413 ? "error.archivo_demasiado_grande" : "error.inesperado", {});
+}
+
+// Envío de archivos (multipart) con progreso. alProgreso recibe un número entre 0 y 1.
+function enviarArchivos(ruta, formulario, alProgreso) {
+  return new Promise((resolver, rechazar) => {
+    const xhr = new XMLHttpRequest();
+    xhr.open("POST", ruta);
+    xhr.setRequestHeader("X-EntrenaModelosML", "1");
+    xhr.responseType = "json";
+    if (alProgreso) xhr.upload.addEventListener("progress", (e) => e.lengthComputable && alProgreso(e.loaded / e.total));
+    xhr.addEventListener("load", () => {
+      if (xhr.status >= 200 && xhr.status < 300) resolver(xhr.response);
+      else rechazar(errorDeRespuesta(xhr.status, xhr.response));
+    });
+    xhr.addEventListener("error", () => rechazar(new ErrorApi(0, "error.sin_conexion", {})));
+    xhr.send(formulario);
+  });
+}
+
 export const api = {
+  archivos: enviarArchivos,
   get: (ruta) => llamar("GET", ruta),
   post: (ruta, cuerpo = {}) => llamar("POST", ruta, cuerpo),
   put: (ruta, cuerpo = {}) => llamar("PUT", ruta, cuerpo),

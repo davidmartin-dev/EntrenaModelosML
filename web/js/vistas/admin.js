@@ -11,7 +11,7 @@ const numero = (n) => Number(n).toLocaleString(document.documentElement.lang);
 function tablaProyectos(proyectos, { conDocente = true, alCambiar } = {}) {
   if (!proyectos.length) return html(`<p class="vacio">${esc(t("docente.sin_proyectos"))}</p>`);
   const filas = proyectos.map((p) => `<tr data-id="${p.id}" class="${p.archivado ? "archivado" : ""}">
-      <td>${esc(p.nombre)}</td>
+      <td><a href="#/proyecto/${p.id}">${esc(p.nombre)}</a></td>
       ${conDocente ? `<td>${esc(p.docente ?? "")}</td>` : ""}
       <td>${esc(p.grupo_nombre ?? "")}</td>
       <td>${esc(t("tipo." + p.tipo))}</td>
