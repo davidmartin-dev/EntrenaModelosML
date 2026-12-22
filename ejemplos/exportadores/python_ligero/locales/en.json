@@ -1,0 +1,9 @@
+{
+  "nombre": "Minimal Python (installable example)",
+  "descripcion": "Just the model and the numpy engine, with a one-line program to try it. It is an example exporter to learn how to install exporters.",
+  "opcion.ejemplo.etiqueta": "Include the example program",
+  "opcion.ejemplo.ayuda": "Adds usar.py, which recognises whatever you pass on the command line.",
+  "usar.cabecera": "Recognises with the «{proyecto}» model whatever you pass: python3 usar.py INPUT",
+  "usar.resultado": "Class",
+  "leeme": "# {proyecto}\n\nModel exported with the «Minimal Python» example exporter.\n\n```\npip install numpy pillow\npython3 usar.py INPUT\n```"
+}

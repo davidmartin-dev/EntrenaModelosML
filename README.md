@@ -1,16 +1,44 @@
 # EntrenaModelosML
 
-Plataforma web libre para que el alumnado entrene modelos de aprendizaje automático (texto, imagen y audio) en un servidor del centro y los use en ESP32, Arduino, TurboWarp y App Inventor.
+Plataforma web libre para que el alumnado enseñe a una máquina a reconocer **textos, imágenes y sonidos**, en un servidor del propio centro, y se lleve sus modelos a **TurboWarp, App Inventor, placas ESP32 y Arduino, Python o una página web**.
 
-Estado: fase 8 (empaquetado: instalador clásico con Apache y systemd, y paquete Docker con Caddy). Instalación: [docs/instalacion.md](docs/instalacion.md). Más documentación: [docs/desarrollo.md](docs/desarrollo.md), [docs/administracion.md](docs/administracion.md), [docs/modulos.md](docs/modulos.md), [docs/exportadores.md](docs/exportadores.md) y [docs/adr](docs/adr).
+![Generar un modelo](docs/img/manual/13-generar-modelo.png)
 
-Licencia: MIT.
+## Qué hace
 
-## Instalación rápida
+- **Datos.** Clases y ejemplos desde archivos, cámara (con ráfaga), micrófono o texto. Incluye papelera, importación y exportación en .zip, y cuotas por proyecto.
+- **Entrenar.** Diez algoritmos: Naive Bayes, regresión logística y red neuronal para texto; MobileNet, k vecinos, MobileNet 96 px y red convolucional para imagen; espectrograma, MFCC y YAMNet para audio. Una cola compartida da a cada entrenamiento su estimación de tiempo, y se puede pausar, reanudar y cancelar.
+- **Medir y probar.** Cada modelo tiene una ficha con aciertos por clase y matriz de confusión. Se prueba con archivos, cámara o micrófono en vivo, o texto mientras se escribe, y se pueden comparar dos modelos.
+- **Llevárselo.** Extensión de TurboWarp, extensión de App Inventor, proyecto de Arduino para ESP32-S3, ESP32-P4 y UNO R4, librería de Python o página HTML única. Todo funciona sin conexión.
+- **Para el centro.** Hay tres roles: administración, docentes y alumnado. El alumnado entra con el nombre y la contraseña del proyecto, sin correo. El docente tiene un panel de seguimiento. La administración instala algoritmos y exportadores como módulos, ajusta los perfiles de recursos, hace copias de seguridad y configura la caducidad de los proyectos (RGPD).
+- **Libre y local.** Licencia MIT. Los datos no salen del servidor. La interfaz está en castellano e inglés, y se pueden añadir más idiomas.
+
+## Instalación
 
 ```bash
 git clone https://github.com/davidmartin-dev/EntrenaModelosML.git && cd EntrenaModelosML
-sudo ./instalacion/instalar.sh                         # Debian/Ubuntu con Apache y systemd
+sudo ./instalacion/instalar.sh                                   # Debian/Ubuntu con Apache y systemd
 # o con Docker:
 cd docker && cp .env.ejemplo .env && docker compose up -d --build
 ```
+
+Requisitos: Ubuntu 24.04 o más nuevo, o Debian 12 o más nuevo, con 8 GB de RAM recomendados. Ver los manuales de [instalación](docs/instalacion.md): [clásica](docs/instalacion-clasica.md) y [Docker](docs/instalacion-docker.md).
+
+## Documentación
+
+| Para | Documento |
+| --- | --- |
+| Docentes | [Manual del docente](docs/manual-docente.md) · [Actividades de aula](docs/actividades/) |
+| Alumnado | [Guía rápida](docs/guia-alumnado.md) |
+| Administración | [Instalación](docs/instalacion.md) · [Panel de administración](docs/administracion.md) |
+| Desarrollo | [Documentación técnica](docs/tecnica/) · [Guía de desarrollo](docs/desarrollo.md) · [Decisiones (ADR)](docs/adr/) |
+
+Todo el índice está en [docs/](docs/README.md).
+
+## Estado
+
+Versión **1.0.0rc1**, candidata a la 1.0, para el piloto en el aula. Ver [CHANGELOG.md](CHANGELOG.md).
+
+## Licencia
+
+[MIT](LICENSE). Los conjuntos de ejemplo de imágenes y sonidos tienen sus propias licencias (CC BY): ver `ejemplos/`.

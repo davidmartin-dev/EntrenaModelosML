@@ -1,0 +1,18 @@
+# Exportador de ejemplo para instalar desde el panel (Administración > Módulos > Instalar).
+# Comprímelo con `python ejemplos/exportadores/empaquetar.py python_ligero` y sube el .zip.
+# Sustituye la descarga «Librería Python 3» por una versión mínima mientras esté habilitado
+# (su «orden» es menor que el del integrado). Para volver al integrado, deshabilítalo en el panel.
+# Ver docs/tecnica/crear-exportador.md.
+id = "python_ligero"
+api = 1
+version = "1.0.0"
+destinos = ["python"]
+tipos = ["texto", "imagen", "audio"]
+extension = "zip"
+orden = 5
+licencia = "MIT"
+
+[[opciones]]
+nombre = "ejemplo"
+tipo = "booleano"
+defecto = true

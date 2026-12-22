@@ -1,0 +1,21 @@
+# Documentación de EntrenaModelosML
+
+## Para usar la plataforma
+
+- [Manual del docente](manual-docente.md): grupos, proyectos, seguimiento y consejos para el aula.
+- [Guía rápida para el alumnado](guia-alumnado.md): para repartir o imprimir.
+- [Actividades de aula](actividades/): tres actividades listas para usar (textos, imágenes y sonidos).
+
+## Para instalarla y administrarla
+
+- [Instalación](instalacion.md): qué paquete elegir, requisitos, apertura fuera del centro (NAT y HTTPS) y problemas frecuentes.
+  - [Instalación clásica](instalacion-clasica.md): Apache y systemd.
+  - [Instalación con Docker](instalacion-docker.md): Caddy y contenedores.
+- [Panel de administración](administracion.md): cuentas, módulos, servidor, caducidad, copias y base de datos.
+
+## Para desarrollarla y ampliarla
+
+- [Documentación técnica](tecnica/): arquitectura, modelo de datos, API, cola y guías para crear algoritmos y exportadores.
+- [Guía de desarrollo](desarrollo.md): arrancar en local, pruebas y detalles de cada parte.
+- [Módulos de algoritmos](modulos.md), [algoritmos integrados](algoritmos.md) y [exportadores](exportadores.md).
+- [Decisiones de arquitectura (ADR)](adr/).

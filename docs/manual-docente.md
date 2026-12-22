@@ -1,0 +1,193 @@
+# Manual del docente
+
+EntrenaModelosML permite que tu alumnado enseñe a un ordenador a reconocer textos, imágenes o sonidos. Lo hace en cuatro pasos:
+
+1. Reunir ejemplos de cada **clase**: «gato» y «perro», «saludo» y «despedida», «sí» y «no»...
+2. **Entrenar** un modelo con ellos.
+3. **Probarlo** con ejemplos nuevos.
+4. **Llevárselo** a TurboWarp, App Inventor, una placa ESP32 o Arduino, Python o una página web.
+
+Todo ocurre en el servidor del centro: las fotos y las voces del alumnado no salen de él.
+
+Este manual explica qué puede hacer el docente. Para el alumnado hay una [guía corta](guia-alumnado.md) que puedes repartir, y en [actividades/](actividades/) tienes tres actividades de aula preparadas.
+
+## Índice
+
+1. [Entrar](#1-entrar)
+2. [Grupos y proyectos](#2-grupos-y-proyectos)
+3. [Lo que hace el alumnado](#3-lo-que-hace-el-alumnado)
+4. [Seguir el trabajo de la clase](#4-seguir-el-trabajo-de-la-clase)
+5. [Consejos para el aula](#5-consejos-para-el-aula)
+6. [Preguntas frecuentes](#6-preguntas-frecuentes)
+
+---
+
+## 1. Entrar
+
+Abre en el navegador la dirección que te dé quien administra la plataforma, por ejemplo `https://aula-ml.local`. En la portada, el alumnado entra en su proyecto. Tú pulsa **Acceso para docentes** abajo y entra con tu usuario y tu contraseña: la cuenta te la crea quien administra la plataforma.
+
+![Portada](img/manual/01-portada.png)
+
+![Acceso para docentes](img/manual/02-acceso-docente.png)
+
+- La primera vez, cambia la contraseña con **Cambiar mi contraseña**.
+- Tras 5 intentos fallidos en 10 minutos, la cuenta se bloquea un rato.
+- El idioma de la interfaz se cambia abajo a la derecha.
+
+## 2. Grupos y proyectos
+
+### Grupos
+
+Un grupo es una clase: «2º ESO B», «Robótica 4º»... Créalo escribiendo su nombre en **Grupos** y pulsando **+**. Al elegir un grupo verás sus proyectos y su **código**.
+
+![Grupos y proyectos](img/manual/03-grupos-y-proyectos.png)
+
+- **El código del grupo** (por ejemplo `3UGJRG`) sirve para que el alumnado cree sus propios proyectos desde la portada (*Crear un proyecto nuevo*). Si se difunde fuera de la clase, genera otro con el botón de las flechas: el anterior deja de valer.
+- Si prefieres crear tú todos los proyectos, no des el código. Quien administra la plataforma puede incluso quitar ese formulario de la portada.
+
+### Proyectos
+
+Cada proyecto tiene un **nombre**, un **tipo** (textos, imágenes o sonidos) y una **contraseña**. El alumnado entra con el nombre y la contraseña, sin cuenta personal ni correo electrónico.
+
+- **Un proyecto por persona** si cada alumno hace el suyo.
+- **Un proyecto por equipo** si trabajan en grupo: todos entran con la misma contraseña a la vez y ven los cambios de los demás.
+
+Para crear un proyecto, rellena **Nuevo proyecto** y pulsa el botón de crear. Las **instrucciones** son opcionales. Se escriben en Markdown (títulos con `##`, listas con `1.` o `-`, **negrita** con `**`) y la pestaña **Vista previa** muestra cómo quedarán. El alumnado las ve en una ventana al entrar y luego con el botón **Instrucciones**.
+
+![Nuevo proyecto con instrucciones](img/manual/04-nuevo-proyecto.png)
+
+Botones de cada proyecto en la lista. Al dejar el ratón encima de un icono aparece su nombre:
+
+| Icono | Qué hace |
+| --- | --- |
+| Carpeta | Abre el proyecto: ves y haces lo mismo que el alumnado |
+| Documento | Ver o escribir las instrucciones |
+| Lápiz | Cambiar el nombre |
+| Llave | Cambiar la contraseña. Cierra las sesiones abiertas: útil si alguien de fuera la conoce |
+| Disco | Cambiar la cuota de espacio de ese proyecto (por defecto, la general del centro) |
+| Caja | Archivar: el proyecto queda de solo lectura y nadie puede entrar. Se puede restaurar |
+| Papelera | Borrar del todo (solo aparece en los proyectos archivados) |
+
+En la lista hay un buscador y se puede elegir cuántos proyectos ver por página.
+
+**Importar un proyecto desde un .zip** (abajo, en el grupo) crea un proyecto con los ejemplos de un .zip: cada carpeta del .zip es una clase. Sirve para repartir un conjunto de datos preparado o para recuperar un proyecto exportado en otro curso. El alumnado y el docente pueden **exportar** un proyecto a .zip desde su página de datos.
+
+## 3. Lo que hace el alumnado
+
+Al abrir un proyecto (icono de la carpeta) ves lo mismo que tu alumnado. Los cuatro pasos están arriba.
+
+### Paso 1: Datos
+
+![Clases y ejemplos de imágenes](img/manual/12-clases-imagen.png)
+
+- **Clases:** se crean a la izquierda, se renombran con el lápiz y se ordenan con las flechas. Hacen falta al menos dos, con dos ejemplos o más cada una.
+- **Ejemplos de imágenes:** se suben archivos, se arrastran a la página o se hacen fotos con la **Cámara**. Con **Ráfaga**, se hacen 4 fotos por segundo mientras se mantiene pulsado.
+
+  ![Cámara](img/manual/12b-camara.png)
+
+- **Ejemplos de sonidos:** archivos o el **Micrófono**. Cada segundo grabado es un ejemplo. Conviene tener una clase «fondo» con silencio y ruido del aula.
+
+  ![Clases y ejemplos de sonidos](img/manual/23-clases-audio.png)
+
+- **Ejemplos de textos:** se escriben o pegan frases, una por línea, o se suben archivos `.txt`.
+
+  ![Clases y ejemplos de textos](img/manual/21-clases-texto.png)
+
+- **Mover y borrar:** se marcan ejemplos y se mueven a otra clase o se mandan a la **Papelera**. Desde la papelera se pueden restaurar o borrar del todo.
+- **Duplicados:** la plataforma descarta los ejemplos repetidos.
+- **Privacidad:** las fotos se guardan sin datos de ubicación ni de cámara.
+- Arriba se ve el **espacio usado** del proyecto y su cuota.
+
+### Paso 2: Generar modelo
+
+![Generar modelo](img/manual/13-generar-modelo.png)
+
+- El alumnado elige un **algoritmo**. Los de *Para empezar* funcionan bien con pocos ejemplos; los *Avanzados* sirven para experimentar o para las placas. Cada uno explica cómo aprende en **¿Cómo aprende?** y en la ventana **Saber más...**
+- **Mostrar opciones avanzadas** enseña más parámetros: épocas, aumentación de datos, ejemplos reservados para validar... **Valores por defecto** los devuelve a lo recomendado.
+- Antes de entrenar se ve cuánto tardará y cuándo empezará, según la cola del servidor.
+- Mientras entrena se ve el progreso. Se puede **pausar**, **reanudar** o **cancelar**. Si el servidor se reinicia, el entrenamiento sigue solo después.
+
+  ![Entrenando](img/manual/14-entrenando.png)
+
+- Cada entrenamiento crea un modelo en **Modelos del proyecto**. Los iconos de cada fila permiten ver su ficha, probarlo, descargarlo, renombrarlo o borrarlo.
+
+  ![Modelos del proyecto](img/manual/15-registro-modelos.png)
+
+- La **ficha** dice qué tal acierta, medido con ejemplos que el modelo no vio al aprender. Muestra también los aciertos por clase y la **matriz de confusión**, que dice qué clases confunde. Es un buen punto de partida para hablar en clase de por qué se equivoca.
+
+  ![Ficha del modelo](img/manual/16-ficha-modelo.png)
+
+### Paso 3: Pruebas
+
+Aquí se comprueba el modelo con ejemplos nuevos: archivos, la cámara (foto a foto o en vivo), el micrófono (un segundo o en continuo) o frases escritas, que también se pueden probar mientras se escribe. Lo que se prueba no se guarda en el proyecto.
+
+![Pruebas con una imagen](img/manual/17-pruebas-imagen.png)
+
+![Pruebas con texto](img/manual/22-pruebas-texto.png)
+
+Con **Comparar con otro modelo** se prueban dos modelos con las mismas entradas, por ejemplo dos algoritmos, o el mismo antes y después de añadir ejemplos.
+
+![Comparar dos modelos](img/manual/18-comparar-modelos.png)
+
+Fíjate en el porcentaje, no solo en la clase ganadora. Si el modelo acierta pero con poca seguridad (por ejemplo, un 44 %), pregunta a la clase por qué: ¿hay entre los ejemplos fotos parecidas a esta, con la misma luz y el mismo encuadre?
+
+### Paso 4: Descargas
+
+El modelo funciona fuera de la plataforma y sin conexión.
+
+![Descargas](img/manual/19-descargas.png)
+
+| Destino | Para qué |
+| --- | --- |
+| TurboWarp | Extensión con bloques («clase reconocida», «confianza»...) y un proyecto de ejemplo |
+| App Inventor | Extensión `.aix` y una app de ejemplo `.aia` para el móvil |
+| ESP32-S3, ESP32-P4, Arduino UNO R4 | Proyecto de Arduino para cargar en la placa (solo los modelos que caben; por ejemplo, MobileNet 96 para imágenes) |
+| Librería Python 3 | Para un programa en el ordenador o en una Raspberry Pi |
+| Página web (HTML) | Una página que se abre con doble clic y prueba el modelo con la cámara, el micrófono o el teclado |
+
+Cada destino tiene un botón **Instrucciones** con los pasos para usarlo. Las descargas llevan un `LEEME.md` con un resumen técnico del modelo.
+
+![Instrucciones de TurboWarp](img/manual/20-instrucciones-turbowarp.png)
+
+## 4. Seguir el trabajo de la clase
+
+**Panel** (arriba) resume tus grupos. Se actualiza solo:
+
+- la cola de entrenamientos de tus proyectos, con pausar, reanudar y cancelar;
+- los proyectos con alumnado conectado ahora y la actividad reciente;
+- los proyectos sin actividad en 14 días y los que más ocupan.
+
+![Panel de seguimiento](img/manual/05-seguimiento.png)
+
+Desde **Mis grupos** puedes abrir cualquier proyecto para ayudar o revisar. Ves los modelos con sus fichas y quién los entrenó (*docente* o *alumnado*).
+
+![Un proyecto abierto por el docente](img/manual/06-proyecto-desde-docente.png)
+
+## 5. Consejos para el aula
+
+- **Empieza por textos.** Se entrena en segundos y se entiende enseguida qué es un ejemplo. Después, imágenes; los sonidos son lo más difícil.
+- **Pocas clases y bien distintas** al principio: 2 o 3. Luego, añadir una clase parecida a otra es un buen experimento.
+- **Variedad antes que cantidad.** Veinte fotos con fondos, luces y ángulos distintos valen más que cien iguales. Lo mismo con voces y frases.
+- **Una clase «nada» o «fondo».** Para la cámara (la mesa vacía) y el micrófono (silencio y ruido del aula), para que el modelo sepa cuándo no hay nada que reconocer.
+- **Probar con lo que no se ha visto.** En *Pruebas*, usa siempre ejemplos nuevos o de otra persona. La ficha ya mide con ejemplos reservados, pero ver el fallo en directo enseña más.
+- **Hablad de los sesgos.** Si todas las fotos de «gato» son de un gato negro, ¿qué pasa con un gato blanco? Si solo una persona graba las órdenes de voz, ¿funciona con otra?
+- **La cola es compartida.** Con 30 proyectos entrenando a la vez, cada uno espera su turno. La estimación de tiempo ya lo tiene en cuenta. Para muchas imágenes, «k vecinos» es casi instantáneo si antes se entrenó con MobileNet.
+- **Privacidad.** Evita fotos de caras del alumnado si no son necesarias. Archiva o borra los proyectos al terminar el curso; la plataforma puede hacerlo sola si quien la administra activa la caducidad.
+
+## 6. Preguntas frecuentes
+
+**El alumnado no recuerda la contraseña del proyecto.** Cámbiala con el icono de la llave y dásela de nuevo.
+
+**La cámara o el micrófono no funcionan.** La dirección debe empezar por `https://`. El navegador pide permiso la primera vez: si se denegó, se cambia en el candado de la barra de direcciones.
+
+**Un entrenamiento lleva mucho «en cola».** Mira la cola en el **Panel**: hay otros proyectos delante. Si no avanza nada, avisa a quien administra el servidor.
+
+**«Para entrenar hacen falta al menos dos clases con 2 ejemplos».** Una clase vacía o con un solo ejemplo no cuenta.
+
+**El modelo acierta mucho en la ficha pero falla en Pruebas.** Suele ser falta de variedad: los ejemplos de prueba son distintos de los de entrenamiento (otra luz, otro fondo, otra voz). Añade ejemplos así y vuelve a entrenar.
+
+**No aparece la descarga para la placa.** Ese algoritmo no cabe en ella. Para las placas ESP32, entrena imágenes con *MobileNet 96 px* o con la *red convolucional pequeña*, y sonidos con el *reconocedor de sonidos (espectrograma)* o la *huella del sonido*. El Arduino UNO R4 solo admite modelos de texto con *cuenta de palabras* o *palabras importantes*.
+
+**«No queda espacio en el proyecto».** Vacía la papelera del proyecto o borra modelos que no uses. También puedes subir su cuota con el icono del disco.
+
+**¿Se puede usar en casa?** Solo si el servidor está abierto a internet. Lo decide el centro (ver [instalacion.md](instalacion.md#abrir-la-plataforma-fuera-del-centro-nat-y-https)).

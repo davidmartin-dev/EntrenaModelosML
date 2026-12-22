@@ -173,6 +173,39 @@ def test_deshabilitar_exportador_y_exportador_desde_zip(app, admin):
     assert admin.patch("/api/admin/exportadores/python", json={"habilitado": True}).json()["habilitado"]
 
 
+def test_ejemplos_instalables_de_la_guia(app, admin, proyecto, tmp_path):
+    """Las guías crear-algoritmo.md y crear-exportador.md: el módulo de ejemplo se descarga con
+    el exportador de ejemplo y el programa descargado reconoce igual que el servidor."""
+    import subprocess
+    import sys
+    p, alumno = proyecto
+    assert _subir(admin, _zip()).status_code == 201
+    cola.procesar_pendientes(app.state.config)
+    assert _modulo(admin, "texto_centroide")["prueba"] == "correcto"
+    ejemplo_exp = Path(__file__).parent.parent / "ejemplos" / "exportadores" / "python_ligero"
+    r = _subir(admin, _zip(ejemplo_exp))
+    assert r.status_code == 201 and r.json()["tipo"] == "exportador", r.text
+    cfg = app.state.config
+    assert exportadores.por_destino(cfg.datos, cfg.exportadores_deshabilitados)["python"][0]["id"] == "python_ligero"
+    t = alumno.post(f"/api/proyectos/{p['id']}/entrenar", json={"modulo_id": "texto_centroide", "parametros": {}})
+    cola.procesar_pendientes(cfg)
+    mid = alumno.get(f"/api/trabajos/{t.json()['id']}").json()["modelo_id"]
+    base = f"/api/proyectos/{p['id']}"
+    destinos = {d["destino"]: d for d in alumno.get(f"{base}/modelos/{mid}/descargas").json()["destinos"]}
+    assert set(destinos) >= {"python", "html", "turbowarp"}
+    r = alumno.get(f"{base}/modelos/{mid}/descargar/python", params={"opciones": "{}", "idioma": "es"})
+    assert r.status_code == 200, r.text
+    descarga = tmp_path / "descarga"
+    with zipfile.ZipFile(io.BytesIO(r.content)) as z:
+        z.extractall(descarga)
+    carpeta = next(descarga.iterdir())
+    assert {f.name for f in carpeta.iterdir()} == {"modelo.json", "motor.py", "LEEME.md", "usar.py"}
+    servidor = alumno.post(f"{base}/probar", data={"modelos": str(mid), "texto": "hasta luego"}).json()
+    clase_servidor = servidor["resultados"][0]["predicciones"][0]["clase"]
+    salida = subprocess.run([sys.executable, "usar.py", "hasta luego"], cwd=carpeta, capture_output=True,
+                            text=True, check=True).stdout
+    assert salida.startswith("Clase: despedidas") and clase_servidor == 1, (salida, servidor)
+
 # --- Ajustes, perfil y estado -----------------------------------------------------------------------
 
 def test_ajustes_y_limite_de_epocas(app, admin, proyecto, nuevo_cliente):

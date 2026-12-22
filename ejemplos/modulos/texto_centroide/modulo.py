@@ -10,7 +10,7 @@ from __future__ import annotations
 import numpy as np
 
 from entrenamodelosml.modulos.api import Algoritmo, leer_texto
-from entrenamodelosml.modulos.comun import entreno, texto
+from entrenamodelosml.modulos.comun import entreno, portable, texto
 
 TEMPERATURA = 10.0  # convierte las similitudes (0 a 1) en probabilidades más marcadas
 
@@ -56,3 +56,13 @@ class Modulo(Algoritmo):
         m = entreno.leer_json(carpeta)
         centroides = np.asarray(m["centroides"], dtype=np.float32)
         return [_probabilidades(centroides, _vector(texto.texto_de(e), m["vocabulario"])) for e in entradas]
+
+    def portable(self, carpeta):
+        """Formato común de los exportadores: es una «bolsa de palabras» normalizada (norma L2)
+        seguida de una capa lineal (centroides × temperatura, sin sesgo) y softmax."""
+        m = entreno.leer_json(carpeta)
+        vocabulario = sorted(m["vocabulario"], key=m["vocabulario"].get)
+        centroides = np.asarray(m["centroides"], dtype=np.float32)
+        rasgos = {"tipo": "bolsa", "vocabulario": vocabulario, "norma_l2": True, "idf": None}
+        cabeza = portable.cabeza_lineal(centroides.T * TEMPERATURA, np.zeros(len(m["clases"]), np.float32))
+        return portable.modelo("texto", "centroide", m["clases"], rasgos, cabeza)

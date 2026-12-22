@@ -1,0 +1,4691 @@
+{
+ "openapi": "3.1.0",
+ "info": {
+  "title": "EntrenaModelosML",
+  "version": "1.0.0rc1"
+ },
+ "paths": {
+  "/api/estado": {
+   "get": {
+    "tags": [
+     "sesión"
+    ],
+    "summary": "Estado",
+    "operationId": "estado_api_estado_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/instalacion/admin": {
+   "post": {
+    "tags": [
+     "sesión"
+    ],
+    "summary": "Crear Primer Admin",
+    "description": "Solo funciona mientras no exista ningún administrador (asistente de primera instalación).",
+    "operationId": "crear_primer_admin_api_instalacion_admin_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/NuevoAdmin"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/sesion/usuario": {
+   "post": {
+    "tags": [
+     "sesión"
+    ],
+    "summary": "Entrar Usuario",
+    "operationId": "entrar_usuario_api_sesion_usuario_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/EntradaUsuario"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/sesion/proyecto": {
+   "post": {
+    "tags": [
+     "sesión"
+    ],
+    "summary": "Entrar Proyecto",
+    "operationId": "entrar_proyecto_api_sesion_proyecto_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/EntradaProyecto"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/sesion": {
+   "get": {
+    "tags": [
+     "sesión"
+    ],
+    "summary": "Quien Soy",
+    "operationId": "quien_soy_api_sesion_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     }
+    }
+   },
+   "delete": {
+    "tags": [
+     "sesión"
+    ],
+    "summary": "Salir",
+    "operationId": "salir_api_sesion_delete",
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     }
+    }
+   }
+  },
+  "/api/sesion/clave": {
+   "put": {
+    "tags": [
+     "sesión"
+    ],
+    "summary": "Cambiar Clave Propia",
+    "operationId": "cambiar_clave_propia_api_sesion_clave_put",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/CambioClavePropia"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/operaciones/{op}": {
+   "get": {
+    "tags": [
+     "sesión"
+    ],
+    "summary": "Progreso Operacion",
+    "description": "Progreso de una importación o exportación en marcha (ver operaciones.py).",
+    "operationId": "progreso_operacion_api_operaciones__op__get",
+    "parameters": [
+     {
+      "name": "op",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Op"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/admin/docentes": {
+   "get": {
+    "tags": [
+     "administración"
+    ],
+    "summary": "Listar Docentes",
+    "description": "Cuentas con el número de grupos y proyectos y el total de recursos de sus proyectos.",
+    "operationId": "listar_docentes_api_admin_docentes_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/SalidaDocente"
+         },
+         "type": "array",
+         "title": "Response Listar Docentes Api Admin Docentes Get"
+        }
+       }
+      }
+     }
+    }
+   },
+   "post": {
+    "tags": [
+     "administración"
+    ],
+    "summary": "Crear Docente",
+    "operationId": "crear_docente_api_admin_docentes_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/NuevoDocente"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/SalidaUsuario"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/admin/docentes/{id_}/proyectos": {
+   "get": {
+    "tags": [
+     "administración"
+    ],
+    "summary": "Proyectos De Docente",
+    "operationId": "proyectos_de_docente_api_admin_docentes__id___proyectos_get",
+    "parameters": [
+     {
+      "name": "id_",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Id "
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/SalidaProyecto"
+         },
+         "title": "Response Proyectos De Docente Api Admin Docentes  Id   Proyectos Get"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/admin/docentes/{id_}": {
+   "patch": {
+    "tags": [
+     "administración"
+    ],
+    "summary": "Cambiar Docente",
+    "operationId": "cambiar_docente_api_admin_docentes__id___patch",
+    "parameters": [
+     {
+      "name": "id_",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Id "
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/CambioDocente"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/SalidaUsuario"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/admin/proyectos": {
+   "get": {
+    "tags": [
+     "administración"
+    ],
+    "summary": "Listar Todos Los Proyectos",
+    "operationId": "listar_todos_los_proyectos_api_admin_proyectos_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/SalidaProyecto"
+         },
+         "type": "array",
+         "title": "Response Listar Todos Los Proyectos Api Admin Proyectos Get"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/grupos": {
+   "get": {
+    "tags": [
+     "grupos y proyectos"
+    ],
+    "summary": "Listar Grupos",
+    "operationId": "listar_grupos_api_grupos_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/SalidaGrupo"
+         },
+         "type": "array",
+         "title": "Response Listar Grupos Api Grupos Get"
+        }
+       }
+      }
+     }
+    }
+   },
+   "post": {
+    "tags": [
+     "grupos y proyectos"
+    ],
+    "summary": "Crear Grupo",
+    "operationId": "crear_grupo_api_grupos_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/NuevoGrupo"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/SalidaGrupo"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/grupos/{id_}": {
+   "patch": {
+    "tags": [
+     "grupos y proyectos"
+    ],
+    "summary": "Cambiar Grupo",
+    "operationId": "cambiar_grupo_api_grupos__id___patch",
+    "parameters": [
+     {
+      "name": "id_",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Id "
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/CambioGrupo"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/SalidaGrupo"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   },
+   "delete": {
+    "tags": [
+     "grupos y proyectos"
+    ],
+    "summary": "Borrar Grupo",
+    "operationId": "borrar_grupo_api_grupos__id___delete",
+    "parameters": [
+     {
+      "name": "id_",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Id "
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/grupos/{id_}/proyectos": {
+   "get": {
+    "tags": [
+     "grupos y proyectos"
+    ],
+    "summary": "Listar Proyectos Grupo",
+    "operationId": "listar_proyectos_grupo_api_grupos__id___proyectos_get",
+    "parameters": [
+     {
+      "name": "id_",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Id "
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/SalidaProyecto"
+         },
+         "title": "Response Listar Proyectos Grupo Api Grupos  Id   Proyectos Get"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   },
+   "post": {
+    "tags": [
+     "grupos y proyectos"
+    ],
+    "summary": "Crear Proyecto Grupo",
+    "operationId": "crear_proyecto_grupo_api_grupos__id___proyectos_post",
+    "parameters": [
+     {
+      "name": "id_",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Id "
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/NuevoProyectoDocente"
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/SalidaProyecto"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/grupos/{id_}/proyectos/importar": {
+   "post": {
+    "tags": [
+     "grupos y proyectos"
+    ],
+    "summary": "Importar Proyecto",
+    "description": "Crea un proyecto nuevo en el grupo a partir de un .zip exportado o con una carpeta por clase.",
+    "operationId": "importar_proyecto_api_grupos__id___proyectos_importar_post",
+    "parameters": [
+     {
+      "name": "id_",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Id "
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "multipart/form-data": {
+       "schema": {
+        "$ref": "#/components/schemas/Body_importar_proyecto_api_grupos__id___proyectos_importar_post"
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/proyectos/{id_}": {
+   "patch": {
+    "tags": [
+     "grupos y proyectos"
+    ],
+    "summary": "Cambiar Proyecto",
+    "operationId": "cambiar_proyecto_api_proyectos__id___patch",
+    "parameters": [
+     {
+      "name": "id_",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Id "
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/CambioProyecto"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/SalidaProyecto"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   },
+   "delete": {
+    "tags": [
+     "grupos y proyectos"
+    ],
+    "summary": "Borrar Proyecto",
+    "description": "Borrado definitivo. Por seguridad, el proyecto debe estar archivado antes.",
+    "operationId": "borrar_proyecto_api_proyectos__id___delete",
+    "parameters": [
+     {
+      "name": "id_",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Id "
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/proyectos/{id_}/instrucciones": {
+   "get": {
+    "tags": [
+     "grupos y proyectos"
+    ],
+    "summary": "Ver Instrucciones",
+    "operationId": "ver_instrucciones_api_proyectos__id___instrucciones_get",
+    "parameters": [
+     {
+      "name": "id_",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Id "
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Instrucciones"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   },
+   "put": {
+    "tags": [
+     "grupos y proyectos"
+    ],
+    "summary": "Editar Instrucciones",
+    "operationId": "editar_instrucciones_api_proyectos__id___instrucciones_put",
+    "parameters": [
+     {
+      "name": "id_",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Id "
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/Instrucciones"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Instrucciones"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/proyectos/alta": {
+   "post": {
+    "tags": [
+     "alumnado"
+    ],
+    "summary": "Alta Proyecto",
+    "operationId": "alta_proyecto_api_proyectos_alta_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/AltaAlumnado"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/proyecto": {
+   "get": {
+    "tags": [
+     "alumnado"
+    ],
+    "summary": "Proyecto Abierto",
+    "operationId": "proyecto_abierto_api_proyecto_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/SalidaProyecto"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/proyecto/instrucciones": {
+   "get": {
+    "tags": [
+     "alumnado"
+    ],
+    "summary": "Instrucciones Proyecto Abierto",
+    "operationId": "instrucciones_proyecto_abierto_api_proyecto_instrucciones_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Instrucciones"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/panel": {
+   "get": {
+    "tags": [
+     "panel"
+    ],
+    "summary": "Panel",
+    "operationId": "panel_api_panel_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/proyectos/{pid}": {
+   "get": {
+    "tags": [
+     "clases y ejemplos"
+    ],
+    "summary": "Ver Proyecto",
+    "operationId": "ver_proyecto_api_proyectos__pid__get",
+    "parameters": [
+     {
+      "name": "pid",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Pid"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/proyectos/{pid}/clases": {
+   "get": {
+    "tags": [
+     "clases y ejemplos"
+    ],
+    "summary": "Listar Clases",
+    "operationId": "listar_clases_api_proyectos__pid__clases_get",
+    "parameters": [
+     {
+      "name": "pid",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Pid"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   },
+   "post": {
+    "tags": [
+     "clases y ejemplos"
+    ],
+    "summary": "Nueva Clase",
+    "operationId": "nueva_clase_api_proyectos__pid__clases_post",
+    "parameters": [
+     {
+      "name": "pid",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Pid"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/NuevaClase"
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/proyectos/{pid}/clases/{cid}": {
+   "patch": {
+    "tags": [
+     "clases y ejemplos"
+    ],
+    "summary": "Renombrar Clase",
+    "operationId": "renombrar_clase_api_proyectos__pid__clases__cid__patch",
+    "parameters": [
+     {
+      "name": "cid",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Cid"
+      }
+     },
+     {
+      "name": "pid",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Pid"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/CambioClase"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   },
+   "delete": {
+    "tags": [
+     "clases y ejemplos"
+    ],
+    "summary": "Borrar Clase",
+    "operationId": "borrar_clase_api_proyectos__pid__clases__cid__delete",
+    "parameters": [
+     {
+      "name": "cid",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Cid"
+      }
+     },
+     {
+      "name": "pid",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Pid"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/proyectos/{pid}/clases/orden": {
+   "put": {
+    "tags": [
+     "clases y ejemplos"
+    ],
+    "summary": "Ordenar Clases",
+    "operationId": "ordenar_clases_api_proyectos__pid__clases_orden_put",
+    "parameters": [
+     {
+      "name": "pid",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Pid"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/OrdenClases"
+       }
+      }
+     }
+    },
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/proyectos/{pid}/clases/{cid}/ejemplos": {
+   "get": {
+    "tags": [
+     "clases y ejemplos"
+    ],
+    "summary": "Ejemplos De Clase",
+    "operationId": "ejemplos_de_clase_api_proyectos__pid__clases__cid__ejemplos_get",
+    "parameters": [
+     {
+      "name": "cid",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Cid"
+      }
+     },
+     {
+      "name": "pid",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Pid"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   },
+   "post": {
+    "tags": [
+     "clases y ejemplos"
+    ],
+    "summary": "Subir Ejemplos",
+    "operationId": "subir_ejemplos_api_proyectos__pid__clases__cid__ejemplos_post",
+    "parameters": [
+     {
+      "name": "cid",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Cid"
+      }
+     },
+     {
+      "name": "pid",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Pid"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "multipart/form-data": {
+       "schema": {
+        "$ref": "#/components/schemas/Body_subir_ejemplos_api_proyectos__pid__clases__cid__ejemplos_post"
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/proyectos/{pid}/clases/{cid}/frases": {
+   "post": {
+    "tags": [
+     "clases y ejemplos"
+    ],
+    "summary": "Anadir Frases",
+    "operationId": "anadir_frases_api_proyectos__pid__clases__cid__frases_post",
+    "parameters": [
+     {
+      "name": "cid",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Cid"
+      }
+     },
+     {
+      "name": "pid",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Pid"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/Frases"
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/proyectos/{pid}/importar": {
+   "post": {
+    "tags": [
+     "clases y ejemplos"
+    ],
+    "summary": "Importar",
+    "description": "Importa un .zip con una carpeta por clase (o un proyecto exportado) en este proyecto.",
+    "operationId": "importar_api_proyectos__pid__importar_post",
+    "parameters": [
+     {
+      "name": "pid",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Pid"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "multipart/form-data": {
+       "schema": {
+        "$ref": "#/components/schemas/Body_importar_api_proyectos__pid__importar_post"
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/proyectos/{pid}/ejemplos/mover": {
+   "post": {
+    "tags": [
+     "clases y ejemplos"
+    ],
+    "summary": "Mover Ejemplos",
+    "operationId": "mover_ejemplos_api_proyectos__pid__ejemplos_mover_post",
+    "parameters": [
+     {
+      "name": "pid",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Pid"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/Mover"
+       }
+      }
+     }
+    },
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/proyectos/{pid}/ejemplos/papelera": {
+   "post": {
+    "tags": [
+     "clases y ejemplos"
+    ],
+    "summary": "A La Papelera",
+    "operationId": "a_la_papelera_api_proyectos__pid__ejemplos_papelera_post",
+    "parameters": [
+     {
+      "name": "pid",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Pid"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/Seleccion"
+       }
+      }
+     }
+    },
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/proyectos/{pid}/ejemplos/{mid}/archivo": {
+   "get": {
+    "tags": [
+     "clases y ejemplos"
+    ],
+    "summary": "Archivo De Ejemplo",
+    "operationId": "archivo_de_ejemplo_api_proyectos__pid__ejemplos__mid__archivo_get",
+    "parameters": [
+     {
+      "name": "mid",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Mid"
+      }
+     },
+     {
+      "name": "pid",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Pid"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/proyectos/{pid}/ejemplos/{mid}/miniatura": {
+   "get": {
+    "tags": [
+     "clases y ejemplos"
+    ],
+    "summary": "Miniatura De Ejemplo",
+    "operationId": "miniatura_de_ejemplo_api_proyectos__pid__ejemplos__mid__miniatura_get",
+    "parameters": [
+     {
+      "name": "mid",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Mid"
+      }
+     },
+     {
+      "name": "pid",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Pid"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/proyectos/{pid}/papelera": {
+   "get": {
+    "tags": [
+     "clases y ejemplos"
+    ],
+    "summary": "Ver Papelera",
+    "operationId": "ver_papelera_api_proyectos__pid__papelera_get",
+    "parameters": [
+     {
+      "name": "pid",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Pid"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   },
+   "delete": {
+    "tags": [
+     "clases y ejemplos"
+    ],
+    "summary": "Vaciar Papelera",
+    "operationId": "vaciar_papelera_api_proyectos__pid__papelera_delete",
+    "parameters": [
+     {
+      "name": "pid",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Pid"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/proyectos/{pid}/papelera/restaurar": {
+   "post": {
+    "tags": [
+     "clases y ejemplos"
+    ],
+    "summary": "Restaurar",
+    "operationId": "restaurar_api_proyectos__pid__papelera_restaurar_post",
+    "parameters": [
+     {
+      "name": "pid",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Pid"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/Seleccion"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/proyectos/{pid}/papelera/borrar": {
+   "post": {
+    "tags": [
+     "clases y ejemplos"
+    ],
+    "summary": "Borrar De La Papelera",
+    "operationId": "borrar_de_la_papelera_api_proyectos__pid__papelera_borrar_post",
+    "parameters": [
+     {
+      "name": "pid",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Pid"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/Seleccion"
+       }
+      }
+     }
+    },
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/proyectos/{pid}/exportar": {
+   "get": {
+    "tags": [
+     "clases y ejemplos"
+    ],
+    "summary": "Exportar",
+    "operationId": "exportar_api_proyectos__pid__exportar_get",
+    "parameters": [
+     {
+      "name": "pid",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Pid"
+      }
+     },
+     {
+      "name": "op",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "default": "",
+       "title": "Op"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/proyectos/{pid}/algoritmos": {
+   "get": {
+    "tags": [
+     "entrenamiento"
+    ],
+    "summary": "Algoritmos",
+    "description": "Módulos habilitados para el tipo del proyecto, con su formulario de parámetros.",
+    "operationId": "algoritmos_api_proyectos__pid__algoritmos_get",
+    "parameters": [
+     {
+      "name": "pid",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Pid"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/modulos/{id_}/saber-mas": {
+   "get": {
+    "tags": [
+     "entrenamiento"
+    ],
+    "summary": "Saber Mas",
+    "description": "Ayuda ampliada de un algoritmo (Markdown), en el idioma pedido con ?idioma=.",
+    "operationId": "saber_mas_api_modulos__id___saber_mas_get",
+    "parameters": [
+     {
+      "name": "id_",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Id "
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/proyectos/{pid}/estimar": {
+   "post": {
+    "tags": [
+     "entrenamiento"
+    ],
+    "summary": "Estimar",
+    "description": "Duración prevista con estos parámetros y cuándo empezaría si se encolara ahora.",
+    "operationId": "estimar_api_proyectos__pid__estimar_post",
+    "parameters": [
+     {
+      "name": "pid",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Pid"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/Peticion"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/proyectos/{pid}/entrenar": {
+   "post": {
+    "tags": [
+     "entrenamiento"
+    ],
+    "summary": "Entrenar",
+    "operationId": "entrenar_api_proyectos__pid__entrenar_post",
+    "parameters": [
+     {
+      "name": "pid",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Pid"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/Peticion"
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/proyectos/{pid}/trabajos": {
+   "get": {
+    "tags": [
+     "entrenamiento"
+    ],
+    "summary": "Trabajos Proyecto",
+    "operationId": "trabajos_proyecto_api_proyectos__pid__trabajos_get",
+    "parameters": [
+     {
+      "name": "pid",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Pid"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/trabajos/{id_}": {
+   "get": {
+    "tags": [
+     "entrenamiento"
+    ],
+    "summary": "Ver Trabajo",
+    "operationId": "ver_trabajo_api_trabajos__id___get",
+    "parameters": [
+     {
+      "name": "id_",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Id "
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/trabajos/{id_}/cancelar": {
+   "post": {
+    "tags": [
+     "entrenamiento"
+    ],
+    "summary": "Cancelar",
+    "operationId": "cancelar_api_trabajos__id___cancelar_post",
+    "parameters": [
+     {
+      "name": "id_",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Id "
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/trabajos/{id_}/pausar": {
+   "post": {
+    "tags": [
+     "entrenamiento"
+    ],
+    "summary": "Pausar",
+    "operationId": "pausar_api_trabajos__id___pausar_post",
+    "parameters": [
+     {
+      "name": "id_",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Id "
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/trabajos/{id_}/reanudar": {
+   "post": {
+    "tags": [
+     "entrenamiento"
+    ],
+    "summary": "Reanudar",
+    "operationId": "reanudar_api_trabajos__id___reanudar_post",
+    "parameters": [
+     {
+      "name": "id_",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Id "
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/cola": {
+   "get": {
+    "tags": [
+     "entrenamiento"
+    ],
+    "summary": "Ver Cola",
+    "description": "Trabajos activos y los terminados en la última hora.",
+    "operationId": "ver_cola_api_cola_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/proyectos/{pid}/modelos": {
+   "get": {
+    "tags": [
+     "entrenamiento"
+    ],
+    "summary": "Listar Modelos",
+    "operationId": "listar_modelos_api_proyectos__pid__modelos_get",
+    "parameters": [
+     {
+      "name": "pid",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Pid"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/proyectos/{pid}/modelos/{mid}": {
+   "get": {
+    "tags": [
+     "entrenamiento"
+    ],
+    "summary": "Ver Modelo",
+    "operationId": "ver_modelo_api_proyectos__pid__modelos__mid__get",
+    "parameters": [
+     {
+      "name": "mid",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Mid"
+      }
+     },
+     {
+      "name": "pid",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Pid"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   },
+   "patch": {
+    "tags": [
+     "entrenamiento"
+    ],
+    "summary": "Cambiar Modelo",
+    "operationId": "cambiar_modelo_api_proyectos__pid__modelos__mid__patch",
+    "parameters": [
+     {
+      "name": "mid",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Mid"
+      }
+     },
+     {
+      "name": "pid",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Pid"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/CambioModelo"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   },
+   "delete": {
+    "tags": [
+     "entrenamiento"
+    ],
+    "summary": "Borrar Modelo",
+    "operationId": "borrar_modelo_api_proyectos__pid__modelos__mid__delete",
+    "parameters": [
+     {
+      "name": "mid",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Mid"
+      }
+     },
+     {
+      "name": "pid",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Pid"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/admin/modulos": {
+   "get": {
+    "tags": [
+     "entrenamiento"
+    ],
+    "summary": "Listar Modulos",
+    "operationId": "listar_modulos_api_admin_modulos_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/admin/modulos/{id_}": {
+   "patch": {
+    "tags": [
+     "entrenamiento"
+    ],
+    "summary": "Cambiar Modulo",
+    "operationId": "cambiar_modulo_api_admin_modulos__id___patch",
+    "parameters": [
+     {
+      "name": "id_",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Id "
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/CambioModulo"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   },
+   "delete": {
+    "tags": [
+     "administración"
+    ],
+    "summary": "Eliminar Modulo",
+    "description": "Elimina un módulo instalado. Los modelos ya entrenados con él se conservan, pero no se\npodrán probar ni descargar hasta que se vuelva a instalar.",
+    "operationId": "eliminar_modulo_api_admin_modulos__id___delete",
+    "parameters": [
+     {
+      "name": "id_",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Id "
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/admin/modulos/{id_}/probar": {
+   "post": {
+    "tags": [
+     "entrenamiento"
+    ],
+    "summary": "Probar Modulo",
+    "operationId": "probar_modulo_api_admin_modulos__id___probar_post",
+    "parameters": [
+     {
+      "name": "id_",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Id "
+      }
+     }
+    ],
+    "responses": {
+     "202": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/proyectos/{pid}/pruebas": {
+   "get": {
+    "tags": [
+     "pruebas"
+    ],
+    "summary": "Modelos Para Probar",
+    "operationId": "modelos_para_probar_api_proyectos__pid__pruebas_get",
+    "parameters": [
+     {
+      "name": "pid",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Pid"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/proyectos/{pid}/probar": {
+   "post": {
+    "tags": [
+     "pruebas"
+    ],
+    "summary": "Probar",
+    "operationId": "probar_api_proyectos__pid__probar_post",
+    "parameters": [
+     {
+      "name": "pid",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Pid"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "multipart/form-data": {
+       "schema": {
+        "$ref": "#/components/schemas/Body_probar_api_proyectos__pid__probar_post"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/proyectos/{pid}/modelos/{mid}/descargas": {
+   "get": {
+    "tags": [
+     "descargas"
+    ],
+    "summary": "Destinos",
+    "operationId": "destinos_api_proyectos__pid__modelos__mid__descargas_get",
+    "parameters": [
+     {
+      "name": "mid",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Mid"
+      }
+     },
+     {
+      "name": "pid",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Pid"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/exportadores/{id_}/instrucciones": {
+   "get": {
+    "tags": [
+     "descargas"
+    ],
+    "summary": "Instrucciones",
+    "operationId": "instrucciones_api_exportadores__id___instrucciones_get",
+    "parameters": [
+     {
+      "name": "id_",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Id "
+      }
+     },
+     {
+      "name": "destino",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "default": "",
+       "title": "Destino"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/proyectos/{pid}/modelos/{mid}/descargar/{destino}": {
+   "get": {
+    "tags": [
+     "descargas"
+    ],
+    "summary": "Descargar",
+    "operationId": "descargar_api_proyectos__pid__modelos__mid__descargar__destino__get",
+    "parameters": [
+     {
+      "name": "mid",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Mid"
+      }
+     },
+     {
+      "name": "destino",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Destino"
+      }
+     },
+     {
+      "name": "pid",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Pid"
+      }
+     },
+     {
+      "name": "opciones",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "default": "{}",
+       "title": "Opciones"
+      }
+     },
+     {
+      "name": "op",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "default": "",
+       "title": "Op"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/admin/tareas/{id_}": {
+   "get": {
+    "tags": [
+     "administración"
+    ],
+    "summary": "Ver Tarea",
+    "operationId": "ver_tarea_api_admin_tareas__id___get",
+    "parameters": [
+     {
+      "name": "id_",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Id "
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/admin/estado": {
+   "get": {
+    "tags": [
+     "administración"
+    ],
+    "summary": "Estado",
+    "operationId": "estado_api_admin_estado_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/admin/ajustes": {
+   "get": {
+    "tags": [
+     "administración"
+    ],
+    "summary": "Ver Ajustes",
+    "operationId": "ver_ajustes_api_admin_ajustes_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     }
+    }
+   },
+   "patch": {
+    "tags": [
+     "administración"
+    ],
+    "summary": "Cambiar Ajustes",
+    "operationId": "cambiar_ajustes_api_admin_ajustes_patch",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "additionalProperties": true,
+        "type": "object",
+        "title": "Cambios"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/admin/paquetes": {
+   "post": {
+    "tags": [
+     "administración"
+    ],
+    "summary": "Instalar Paquete",
+    "description": "Instala un algoritmo o un exportador desde un .zip. Un algoritmo queda deshabilitado\nhasta pasar la prueba, que se encola sola si tiene sus dependencias.",
+    "operationId": "instalar_paquete_api_admin_paquetes_post",
+    "requestBody": {
+     "content": {
+      "multipart/form-data": {
+       "schema": {
+        "$ref": "#/components/schemas/Body_instalar_paquete_api_admin_paquetes_post"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/admin/modulos/{id_}/dependencias": {
+   "get": {
+    "tags": [
+     "administración"
+    ],
+    "summary": "Ver Dependencias",
+    "operationId": "ver_dependencias_api_admin_modulos__id___dependencias_get",
+    "parameters": [
+     {
+      "name": "id_",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Id "
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   },
+   "post": {
+    "tags": [
+     "administración"
+    ],
+    "summary": "Instalar Dependencias",
+    "description": "Instala con pip los paquetes del módulo y, si todo va bien, encola su prueba.",
+    "operationId": "instalar_dependencias_api_admin_modulos__id___dependencias_post",
+    "parameters": [
+     {
+      "name": "id_",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Id "
+      }
+     }
+    ],
+    "responses": {
+     "202": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/admin/exportadores": {
+   "get": {
+    "tags": [
+     "administración"
+    ],
+    "summary": "Listar Exportadores",
+    "operationId": "listar_exportadores_api_admin_exportadores_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/admin/exportadores/{id_}": {
+   "patch": {
+    "tags": [
+     "administración"
+    ],
+    "summary": "Cambiar Exportador",
+    "operationId": "cambiar_exportador_api_admin_exportadores__id___patch",
+    "parameters": [
+     {
+      "name": "id_",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Id "
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/CambioExportador"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   },
+   "delete": {
+    "tags": [
+     "administración"
+    ],
+    "summary": "Eliminar Exportador",
+    "operationId": "eliminar_exportador_api_admin_exportadores__id___delete",
+    "parameters": [
+     {
+      "name": "id_",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Id "
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/admin/modulos/{id_}/uso": {
+   "get": {
+    "tags": [
+     "administración"
+    ],
+    "summary": "Uso Modulo",
+    "description": "Cuántos modelos se han entrenado con el módulo (para avisar antes de eliminarlo).",
+    "operationId": "uso_modulo_api_admin_modulos__id___uso_get",
+    "parameters": [
+     {
+      "name": "id_",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Id "
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/admin/caducidad": {
+   "get": {
+    "tags": [
+     "administración"
+    ],
+    "summary": "Ver Caducidad",
+    "description": "Proyectos que se archivarían y borrarían con estos días (o con los ajustes actuales).",
+    "operationId": "ver_caducidad_api_admin_caducidad_get",
+    "parameters": [
+     {
+      "name": "archivar_dias",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "integer"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Archivar Dias"
+      }
+     },
+     {
+      "name": "borrar_dias",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "integer"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Borrar Dias"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/admin/caducidad/aplicar": {
+   "post": {
+    "tags": [
+     "administración"
+    ],
+    "summary": "Aplicar Caducidad",
+    "operationId": "aplicar_caducidad_api_admin_caducidad_aplicar_post",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/admin/copias": {
+   "get": {
+    "tags": [
+     "administración"
+    ],
+    "summary": "Listar Copias",
+    "operationId": "listar_copias_api_admin_copias_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     }
+    }
+   },
+   "post": {
+    "tags": [
+     "administración"
+    ],
+    "summary": "Crear Copia",
+    "operationId": "crear_copia_api_admin_copias_post",
+    "responses": {
+     "202": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/admin/copias/{nombre}": {
+   "get": {
+    "tags": [
+     "administración"
+    ],
+    "summary": "Descargar Copia",
+    "operationId": "descargar_copia_api_admin_copias__nombre__get",
+    "parameters": [
+     {
+      "name": "nombre",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Nombre"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   },
+   "delete": {
+    "tags": [
+     "administración"
+    ],
+    "summary": "Borrar Copia",
+    "operationId": "borrar_copia_api_admin_copias__nombre__delete",
+    "parameters": [
+     {
+      "name": "nombre",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Nombre"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/admin/bd": {
+   "get": {
+    "tags": [
+     "administración"
+    ],
+    "summary": "Ver Bd",
+    "operationId": "ver_bd_api_admin_bd_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/admin/bd/probar": {
+   "post": {
+    "tags": [
+     "administración"
+    ],
+    "summary": "Probar Bd",
+    "operationId": "probar_bd_api_admin_bd_probar_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/DatosMysql"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/admin/bd/migrar": {
+   "post": {
+    "tags": [
+     "administración"
+    ],
+    "summary": "Migrar Bd",
+    "description": "Copia la base de datos SQLite actual a MySQL/MariaDB. El servidor sigue usando SQLite\nhasta que se cambie config.toml y se reinicie (el panel enseña la línea que hay que poner).",
+    "operationId": "migrar_bd_api_admin_bd_migrar_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/DatosMysql"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "202": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  }
+ },
+ "components": {
+  "schemas": {
+   "AltaAlumnado": {
+    "properties": {
+     "nombre": {
+      "type": "string",
+      "maxLength": 80,
+      "minLength": 2,
+      "title": "Nombre"
+     },
+     "clave": {
+      "type": "string",
+      "maxLength": 200,
+      "minLength": 4,
+      "title": "Clave"
+     },
+     "tipo": {
+      "type": "string",
+      "enum": [
+       "texto",
+       "imagen",
+       "audio"
+      ],
+      "title": "Tipo"
+     },
+     "codigo_grupo": {
+      "type": "string",
+      "maxLength": 16,
+      "minLength": 4,
+      "title": "Codigo Grupo"
+     }
+    },
+    "type": "object",
+    "required": [
+     "nombre",
+     "clave",
+     "tipo",
+     "codigo_grupo"
+    ],
+    "title": "AltaAlumnado"
+   },
+   "Body_importar_api_proyectos__pid__importar_post": {
+    "properties": {
+     "archivo": {
+      "type": "string",
+      "format": "binary",
+      "contentMediaType": "application/octet-stream",
+      "title": "Archivo"
+     },
+     "op": {
+      "type": "string",
+      "title": "Op",
+      "default": ""
+     }
+    },
+    "type": "object",
+    "required": [
+     "archivo"
+    ],
+    "title": "Body_importar_api_proyectos__pid__importar_post"
+   },
+   "Body_importar_proyecto_api_grupos__id___proyectos_importar_post": {
+    "properties": {
+     "archivo": {
+      "type": "string",
+      "format": "binary",
+      "contentMediaType": "application/octet-stream",
+      "title": "Archivo"
+     },
+     "nombre": {
+      "type": "string",
+      "title": "Nombre"
+     },
+     "clave": {
+      "type": "string",
+      "title": "Clave"
+     },
+     "tipo": {
+      "type": "string",
+      "title": "Tipo",
+      "default": ""
+     },
+     "op": {
+      "type": "string",
+      "title": "Op",
+      "default": ""
+     }
+    },
+    "type": "object",
+    "required": [
+     "archivo",
+     "nombre",
+     "clave"
+    ],
+    "title": "Body_importar_proyecto_api_grupos__id___proyectos_importar_post"
+   },
+   "Body_instalar_paquete_api_admin_paquetes_post": {
+    "properties": {
+     "archivo": {
+      "type": "string",
+      "format": "binary",
+      "contentMediaType": "application/octet-stream",
+      "title": "Archivo"
+     },
+     "reemplazar": {
+      "type": "boolean",
+      "title": "Reemplazar",
+      "default": false
+     }
+    },
+    "type": "object",
+    "required": [
+     "archivo"
+    ],
+    "title": "Body_instalar_paquete_api_admin_paquetes_post"
+   },
+   "Body_probar_api_proyectos__pid__probar_post": {
+    "properties": {
+     "modelos": {
+      "type": "string",
+      "title": "Modelos"
+     },
+     "texto": {
+      "type": "string",
+      "title": "Texto",
+      "default": ""
+     },
+     "archivos": {
+      "items": {
+       "type": "string",
+       "format": "binary",
+       "contentMediaType": "application/octet-stream"
+      },
+      "type": "array",
+      "title": "Archivos",
+      "default": []
+     }
+    },
+    "type": "object",
+    "required": [
+     "modelos"
+    ],
+    "title": "Body_probar_api_proyectos__pid__probar_post"
+   },
+   "Body_subir_ejemplos_api_proyectos__pid__clases__cid__ejemplos_post": {
+    "properties": {
+     "archivos": {
+      "items": {
+       "type": "string",
+       "format": "binary",
+       "contentMediaType": "application/octet-stream"
+      },
+      "type": "array",
+      "title": "Archivos"
+     },
+     "origen": {
+      "type": "string",
+      "title": "Origen",
+      "default": "archivo"
+     },
+     "op": {
+      "type": "string",
+      "title": "Op",
+      "default": ""
+     }
+    },
+    "type": "object",
+    "required": [
+     "archivos"
+    ],
+    "title": "Body_subir_ejemplos_api_proyectos__pid__clases__cid__ejemplos_post"
+   },
+   "CambioClase": {
+    "properties": {
+     "nombre": {
+      "type": "string",
+      "maxLength": 60,
+      "minLength": 1,
+      "title": "Nombre"
+     }
+    },
+    "type": "object",
+    "required": [
+     "nombre"
+    ],
+    "title": "CambioClase"
+   },
+   "CambioClavePropia": {
+    "properties": {
+     "actual": {
+      "type": "string",
+      "title": "Actual"
+     },
+     "nueva": {
+      "type": "string",
+      "maxLength": 200,
+      "minLength": 8,
+      "title": "Nueva"
+     }
+    },
+    "type": "object",
+    "required": [
+     "actual",
+     "nueva"
+    ],
+    "title": "CambioClavePropia"
+   },
+   "CambioDocente": {
+    "properties": {
+     "nombre": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 120
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Nombre"
+     },
+     "activo": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Activo"
+     },
+     "rol": {
+      "anyOf": [
+       {
+        "type": "string",
+        "enum": [
+         "admin",
+         "docente"
+        ]
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Rol"
+     },
+     "clave": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 200,
+        "minLength": 8
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Clave"
+     }
+    },
+    "type": "object",
+    "title": "CambioDocente"
+   },
+   "CambioExportador": {
+    "properties": {
+     "habilitado": {
+      "type": "boolean",
+      "title": "Habilitado"
+     }
+    },
+    "type": "object",
+    "required": [
+     "habilitado"
+    ],
+    "title": "CambioExportador"
+   },
+   "CambioGrupo": {
+    "properties": {
+     "nombre": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 120,
+        "minLength": 1
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Nombre"
+     },
+     "activo": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Activo"
+     },
+     "nuevo_codigo": {
+      "type": "boolean",
+      "title": "Nuevo Codigo",
+      "default": false
+     }
+    },
+    "type": "object",
+    "title": "CambioGrupo"
+   },
+   "CambioModelo": {
+    "properties": {
+     "nombre": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 80,
+        "minLength": 1
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Nombre"
+     },
+     "notas": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 5000
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Notas"
+     }
+    },
+    "type": "object",
+    "title": "CambioModelo"
+   },
+   "CambioModulo": {
+    "properties": {
+     "habilitado": {
+      "type": "boolean",
+      "title": "Habilitado"
+     }
+    },
+    "type": "object",
+    "required": [
+     "habilitado"
+    ],
+    "title": "CambioModulo"
+   },
+   "CambioProyecto": {
+    "properties": {
+     "nombre": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 80,
+        "minLength": 2
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Nombre"
+     },
+     "clave": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 200,
+        "minLength": 4
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Clave"
+     },
+     "archivado": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Archivado"
+     },
+     "grupo_id": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Grupo Id"
+     },
+     "cuota_mb": {
+      "anyOf": [
+       {
+        "type": "integer",
+        "maximum": 100000.0,
+        "minimum": 0.0
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Cuota Mb"
+     }
+    },
+    "type": "object",
+    "title": "CambioProyecto"
+   },
+   "DatosMysql": {
+    "properties": {
+     "servidor": {
+      "type": "string",
+      "maxLength": 255,
+      "minLength": 1,
+      "pattern": "^[A-Za-z0-9.\\-_:]+$",
+      "title": "Servidor",
+      "default": "localhost"
+     },
+     "puerto": {
+      "type": "integer",
+      "maximum": 65535.0,
+      "minimum": 1.0,
+      "title": "Puerto",
+      "default": 3306
+     },
+     "base": {
+      "type": "string",
+      "maxLength": 64,
+      "minLength": 1,
+      "pattern": "^[A-Za-z0-9_\\-$]+$",
+      "title": "Base"
+     },
+     "usuario": {
+      "type": "string",
+      "maxLength": 80,
+      "minLength": 1,
+      "title": "Usuario"
+     },
+     "clave": {
+      "type": "string",
+      "maxLength": 200,
+      "title": "Clave",
+      "default": ""
+     }
+    },
+    "type": "object",
+    "required": [
+     "base",
+     "usuario"
+    ],
+    "title": "DatosMysql"
+   },
+   "EntradaProyecto": {
+    "properties": {
+     "nombre": {
+      "type": "string",
+      "maxLength": 80,
+      "minLength": 1,
+      "title": "Nombre"
+     },
+     "clave": {
+      "type": "string",
+      "maxLength": 200,
+      "minLength": 1,
+      "title": "Clave"
+     }
+    },
+    "type": "object",
+    "required": [
+     "nombre",
+     "clave"
+    ],
+    "title": "EntradaProyecto"
+   },
+   "EntradaUsuario": {
+    "properties": {
+     "usuario": {
+      "type": "string",
+      "maxLength": 64,
+      "minLength": 1,
+      "title": "Usuario"
+     },
+     "clave": {
+      "type": "string",
+      "maxLength": 200,
+      "minLength": 1,
+      "title": "Clave"
+     }
+    },
+    "type": "object",
+    "required": [
+     "usuario",
+     "clave"
+    ],
+    "title": "EntradaUsuario"
+   },
+   "Frases": {
+    "properties": {
+     "texto": {
+      "type": "string",
+      "maxLength": 500000,
+      "minLength": 1,
+      "title": "Texto"
+     }
+    },
+    "type": "object",
+    "required": [
+     "texto"
+    ],
+    "title": "Frases"
+   },
+   "HTTPValidationError": {
+    "properties": {
+     "detail": {
+      "items": {
+       "$ref": "#/components/schemas/ValidationError"
+      },
+      "type": "array",
+      "title": "Detail"
+     }
+    },
+    "type": "object",
+    "title": "HTTPValidationError"
+   },
+   "Instrucciones": {
+    "properties": {
+     "texto": {
+      "type": "string",
+      "maxLength": 60000,
+      "title": "Texto",
+      "default": ""
+     }
+    },
+    "type": "object",
+    "title": "Instrucciones"
+   },
+   "Mover": {
+    "properties": {
+     "ids": {
+      "items": {
+       "type": "integer"
+      },
+      "type": "array",
+      "maxItems": 5000,
+      "minItems": 1,
+      "title": "Ids"
+     },
+     "clase_id": {
+      "type": "integer",
+      "title": "Clase Id"
+     }
+    },
+    "type": "object",
+    "required": [
+     "ids",
+     "clase_id"
+    ],
+    "title": "Mover"
+   },
+   "NuevaClase": {
+    "properties": {
+     "nombre": {
+      "type": "string",
+      "maxLength": 60,
+      "minLength": 1,
+      "title": "Nombre"
+     }
+    },
+    "type": "object",
+    "required": [
+     "nombre"
+    ],
+    "title": "NuevaClase"
+   },
+   "NuevoAdmin": {
+    "properties": {
+     "usuario": {
+      "type": "string",
+      "maxLength": 64,
+      "minLength": 3,
+      "pattern": "^[A-Za-z0-9._-]+$",
+      "title": "Usuario"
+     },
+     "nombre": {
+      "type": "string",
+      "maxLength": 120,
+      "title": "Nombre",
+      "default": ""
+     },
+     "clave": {
+      "type": "string",
+      "maxLength": 200,
+      "minLength": 8,
+      "title": "Clave"
+     }
+    },
+    "type": "object",
+    "required": [
+     "usuario",
+     "clave"
+    ],
+    "title": "NuevoAdmin"
+   },
+   "NuevoDocente": {
+    "properties": {
+     "usuario": {
+      "type": "string",
+      "maxLength": 64,
+      "minLength": 3,
+      "pattern": "^[A-Za-z0-9._-]+$",
+      "title": "Usuario"
+     },
+     "nombre": {
+      "type": "string",
+      "maxLength": 120,
+      "title": "Nombre",
+      "default": ""
+     },
+     "clave": {
+      "type": "string",
+      "maxLength": 200,
+      "minLength": 8,
+      "title": "Clave"
+     },
+     "rol": {
+      "type": "string",
+      "enum": [
+       "admin",
+       "docente"
+      ],
+      "title": "Rol",
+      "default": "docente"
+     }
+    },
+    "type": "object",
+    "required": [
+     "usuario",
+     "clave"
+    ],
+    "title": "NuevoDocente"
+   },
+   "NuevoGrupo": {
+    "properties": {
+     "nombre": {
+      "type": "string",
+      "maxLength": 120,
+      "minLength": 1,
+      "title": "Nombre"
+     },
+     "docente_id": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Docente Id"
+     }
+    },
+    "type": "object",
+    "required": [
+     "nombre"
+    ],
+    "title": "NuevoGrupo"
+   },
+   "NuevoProyectoDocente": {
+    "properties": {
+     "nombre": {
+      "type": "string",
+      "maxLength": 80,
+      "minLength": 2,
+      "title": "Nombre"
+     },
+     "clave": {
+      "type": "string",
+      "maxLength": 200,
+      "minLength": 4,
+      "title": "Clave"
+     },
+     "tipo": {
+      "type": "string",
+      "enum": [
+       "texto",
+       "imagen",
+       "audio"
+      ],
+      "title": "Tipo"
+     },
+     "instrucciones": {
+      "type": "string",
+      "maxLength": 60000,
+      "title": "Instrucciones",
+      "default": ""
+     }
+    },
+    "type": "object",
+    "required": [
+     "nombre",
+     "clave",
+     "tipo"
+    ],
+    "title": "NuevoProyectoDocente"
+   },
+   "OrdenClases": {
+    "properties": {
+     "ids": {
+      "items": {
+       "type": "integer"
+      },
+      "type": "array",
+      "maxItems": 50,
+      "title": "Ids"
+     }
+    },
+    "type": "object",
+    "required": [
+     "ids"
+    ],
+    "title": "OrdenClases"
+   },
+   "Peticion": {
+    "properties": {
+     "modulo_id": {
+      "type": "string",
+      "maxLength": 64,
+      "minLength": 1,
+      "title": "Modulo Id"
+     },
+     "parametros": {
+      "additionalProperties": true,
+      "type": "object",
+      "title": "Parametros"
+     }
+    },
+    "type": "object",
+    "required": [
+     "modulo_id"
+    ],
+    "title": "Peticion"
+   },
+   "SalidaDocente": {
+    "properties": {
+     "id": {
+      "type": "integer",
+      "title": "Id"
+     },
+     "usuario": {
+      "type": "string",
+      "title": "Usuario"
+     },
+     "nombre": {
+      "type": "string",
+      "title": "Nombre"
+     },
+     "rol": {
+      "type": "string",
+      "title": "Rol"
+     },
+     "activo": {
+      "type": "boolean",
+      "title": "Activo"
+     },
+     "creado": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Creado"
+     },
+     "num_grupos": {
+      "type": "integer",
+      "title": "Num Grupos",
+      "default": 0
+     },
+     "num_proyectos": {
+      "type": "integer",
+      "title": "Num Proyectos",
+      "default": 0
+     },
+     "recursos": {
+      "$ref": "#/components/schemas/SalidaRecursos",
+      "default": {
+       "textos": 0,
+       "imagenes": 0,
+       "audios": 0,
+       "bytes": 0
+      }
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "usuario",
+     "nombre",
+     "rol",
+     "activo",
+     "creado"
+    ],
+    "title": "SalidaDocente"
+   },
+   "SalidaGrupo": {
+    "properties": {
+     "id": {
+      "type": "integer",
+      "title": "Id"
+     },
+     "nombre": {
+      "type": "string",
+      "title": "Nombre"
+     },
+     "codigo": {
+      "type": "string",
+      "title": "Codigo"
+     },
+     "activo": {
+      "type": "boolean",
+      "title": "Activo"
+     },
+     "docente_id": {
+      "type": "integer",
+      "title": "Docente Id"
+     },
+     "creado": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Creado"
+     },
+     "num_proyectos": {
+      "type": "integer",
+      "title": "Num Proyectos",
+      "default": 0
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "nombre",
+     "codigo",
+     "activo",
+     "docente_id",
+     "creado"
+    ],
+    "title": "SalidaGrupo"
+   },
+   "SalidaProyecto": {
+    "properties": {
+     "id": {
+      "type": "integer",
+      "title": "Id"
+     },
+     "nombre": {
+      "type": "string",
+      "title": "Nombre"
+     },
+     "tipo": {
+      "type": "string",
+      "title": "Tipo"
+     },
+     "grupo_id": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Grupo Id"
+     },
+     "creado_por": {
+      "type": "string",
+      "title": "Creado Por"
+     },
+     "archivado": {
+      "type": "boolean",
+      "title": "Archivado"
+     },
+     "creado": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Creado"
+     },
+     "actualizado": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Actualizado"
+     },
+     "ultimo_acceso": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date-time"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Ultimo Acceso"
+     },
+     "cuota_mb": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Cuota Mb"
+     },
+     "tiene_instrucciones": {
+      "type": "boolean",
+      "title": "Tiene Instrucciones",
+      "default": false
+     },
+     "recursos": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/SalidaRecursos"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "grupo_nombre": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Grupo Nombre"
+     },
+     "docente": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Docente"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "nombre",
+     "tipo",
+     "grupo_id",
+     "creado_por",
+     "archivado",
+     "creado",
+     "actualizado"
+    ],
+    "title": "SalidaProyecto"
+   },
+   "SalidaRecursos": {
+    "properties": {
+     "textos": {
+      "type": "integer",
+      "title": "Textos",
+      "default": 0
+     },
+     "imagenes": {
+      "type": "integer",
+      "title": "Imagenes",
+      "default": 0
+     },
+     "audios": {
+      "type": "integer",
+      "title": "Audios",
+      "default": 0
+     },
+     "bytes": {
+      "type": "integer",
+      "title": "Bytes",
+      "default": 0
+     }
+    },
+    "type": "object",
+    "title": "SalidaRecursos"
+   },
+   "SalidaUsuario": {
+    "properties": {
+     "id": {
+      "type": "integer",
+      "title": "Id"
+     },
+     "usuario": {
+      "type": "string",
+      "title": "Usuario"
+     },
+     "nombre": {
+      "type": "string",
+      "title": "Nombre"
+     },
+     "rol": {
+      "type": "string",
+      "title": "Rol"
+     },
+     "activo": {
+      "type": "boolean",
+      "title": "Activo"
+     },
+     "creado": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Creado"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "usuario",
+     "nombre",
+     "rol",
+     "activo",
+     "creado"
+    ],
+    "title": "SalidaUsuario"
+   },
+   "Seleccion": {
+    "properties": {
+     "ids": {
+      "items": {
+       "type": "integer"
+      },
+      "type": "array",
+      "maxItems": 5000,
+      "minItems": 1,
+      "title": "Ids"
+     }
+    },
+    "type": "object",
+    "required": [
+     "ids"
+    ],
+    "title": "Seleccion"
+   },
+   "ValidationError": {
+    "properties": {
+     "loc": {
+      "items": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "integer"
+        }
+       ]
+      },
+      "type": "array",
+      "title": "Location"
+     },
+     "msg": {
+      "type": "string",
+      "title": "Message"
+     },
+     "type": {
+      "type": "string",
+      "title": "Error Type"
+     },
+     "input": {
+      "title": "Input"
+     },
+     "ctx": {
+      "type": "object",
+      "title": "Context"
+     }
+    },
+    "type": "object",
+    "required": [
+     "loc",
+     "msg",
+     "type"
+    ],
+    "title": "ValidationError"
+   }
+  }
+ }
+}
