@@ -614,6 +614,7 @@
   "servidor.en_cola": "queued",
   "servidor.en_marcha": "running",
   "servidor.encendido": "Up for {dias} days",
+  "servidor.encendido_horas": "Up for {horas} h",
   "servidor.hilos": "{n} threads",
   "servidor.libre": "{libre} free of {total}",
   "servidor.libre_trabajo": "Waiting",

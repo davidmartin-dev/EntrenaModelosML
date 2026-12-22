@@ -12,7 +12,9 @@ mi_algoritmo/
 ```
 
 - Los módulos **integrados** vienen con la plataforma en `entrenamodelosml/modulos/integrados/`. Se habilitan solos.
-- Los módulos **instalados** se copian en `<datos>/modulos/<id>/`. Aparecen en *Administración → Módulos de algoritmos* deshabilitados y sin probar. Hay que pulsar *Probar el módulo* (o ejecutar `entrenamodelosml probar-modulo <id>`) y, si pasa la prueba, habilitarlo. Un módulo instalado con el mismo `id` que uno integrado lo sustituye.
+- Los módulos **instalados** se suben como .zip en *Administración → Módulos* (ver [administracion.md](administracion.md)): se copian en `<datos>/modulos/<id>/`, se prueban solos y, si pasan la prueba, se habilitan. También se puede copiar la carpeta a mano: aparece deshabilitada y sin probar, y hay que pulsar *Probar el módulo* (o `entrenamodelosml probar-modulo <id>`). El panel no admite un `id` de un módulo integrado.
+- `dependencias` son nombres de importación; si el nombre para pip es otro, añade `paquetes_pip = ["scikit-learn"]`. El panel puede instalarlos.
+- Un ejemplo listo para instalar: `ejemplos/modulos/texto_centroide` (`python ejemplos/modulos/empaquetar.py`).
 - Al cambiar la `version` de un módulo hay que volver a probarlo.
 - `entrenamodelosml modulos` lista los módulos y el resultado de su prueba.
 

@@ -123,6 +123,16 @@ Importar o exportar un .zip puede tardar. La web abre una ventana con una barra 
 El panel muestra: proyectos con alumnado conectado, actividad reciente, proyectos sin actividad en 14 días, proyectos que más ocupan y recursos totales. Se actualiza solo cada 30 segundos.
 Arriba aparece la cola de entrenamientos (los de sus proyectos para el docente, todos para el administrador), con pausar, reanudar y cancelar. Se actualiza cada 3 segundos mientras hay trabajos activos.
 
+## Administración (fase 7)
+
+- `rutas/administracion.py`: API del panel (`/api/admin/estado`, `/ajustes`, `/paquetes`, `/exportadores`, `/caducidad`, `/copias`, `/bd`, `/tareas/{id}`). Las operaciones largas (copias, migración) corren en un hilo; la web consulta `/api/admin/tareas/{id}`. El servidor web es un solo proceso, así que las tareas se guardan en memoria.
+- `ajustes.py`: ajustes del panel en la tabla `ajustes` (mandan sobre config.toml; `aplicar()` al arrancar `servir`, `trabajador` y en cada vuelta de las tareas periódicas). Perfiles de recursos y recomendación.
+- `sistema.py`: estado del servidor y latido de los trabajadores (tabla `servicios`).
+- `paquetes.py`: instalar y eliminar módulos y exportadores desde .zip; `pip` en segundo plano.
+- `caducidad.py`, `copias.py` (copias lógicas y migración entre bases de datos) y `periodicas.py` (hilo de `servir`: caducidad cada hora y copia diaria).
+- Web: `web/js/vistas/admin.js` (pestañas) y `admin_paneles.js`.
+- Prueba en navegador: `tests/e2e/recorrido_fase7.mjs` (con MariaDB opcional para la migración).
+
 ## Traducciones
 
 Toda cadena visible usa una clave de `locales/`. En HTML: `data-i18n="clave"` (también `data-i18n-placeholder`, `-title`, `-aria-label`). En JavaScript: `t("clave", {dato})`. La API devuelve errores como `{"detail": {"error": "error.clave"}}`. La prueba `tests/test_locales.py` comprueba que todos los idiomas tienen las mismas claves y que no falta ninguna usada en el código.

@@ -614,6 +614,7 @@
   "servidor.en_cola": "en cola",
   "servidor.en_marcha": "en marcha",
   "servidor.encendido": "Encendido hace {dias} días",
+  "servidor.encendido_horas": "Encendido hace {horas} h",
   "servidor.hilos": "{n} hilos",
   "servidor.libre": "{libre} libres de {total}",
   "servidor.libre_trabajo": "Esperando",

@@ -426,3 +426,4 @@ button.secundario.activo { background: var(--primario); color: var(--superficie)
 .caja-progreso { margin: 0.75rem 0; max-width: 520px; }
 .aviso-en-linea { border-left: 4px solid var(--aviso); padding: 0.4rem 0.6rem; background: color-mix(in srgb, var(--aviso) 12%, transparent); }
 .aviso-aviso { border-left-color: var(--aviso); }
+.rejilla-campos .botones { grid-column: 1 / -1; }

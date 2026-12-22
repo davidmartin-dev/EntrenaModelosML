@@ -302,7 +302,7 @@ export function panelServidor() {
       tarjeta(t("servidor.sistema"), `<p>EntrenaModelosML ${esc(e.version)} · Python ${esc(e.python)}</p>
         <p class="ayuda">${esc(e.sistema)}${e.gpu ? ` · ${esc(e.gpu)}` : ` · ${esc(t("servidor.sin_gpu"))}`}</p>
         <p class="ayuda">${bd}</p>
-        ${e.encendido_segundos ? `<p class="ayuda">${esc(t("servidor.encendido", { dias: numero(e.encendido_segundos / 86400, 1) }))}</p>` : ""}`),
+        ${e.encendido_segundos ? `<p class="ayuda">${esc(e.encendido_segundos < 86400 ? t("servidor.encendido_horas", { horas: numero(e.encendido_segundos / 3600) }) : t("servidor.encendido", { dias: numero(e.encendido_segundos / 86400, 1) }))}</p>` : ""}`),
     ].join("");
     v.querySelector("#servidor-hora").textContent = t("servidor.actualizado", { hora: new Date().toLocaleTimeString(idioma()) });
     const filas = e.trabajadores.map((w) => `<tr><td>${esc(w.nombre)}</td><td>${esc(fechaHora(w.desde))}</td>
