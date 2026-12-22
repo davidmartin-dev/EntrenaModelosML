@@ -1,11 +1,12 @@
-// Vista del administrador: cuentas con sus recursos y todos los proyectos.
+// Vista del administrador, en pestañas: cuentas y proyectos, módulos, servidor, caducidad,
+// copias de seguridad y base de datos.
 import { api } from "../api.js";
 import { estado } from "../app.js";
 import { t } from "../i18n.js";
 import { renombrarProyecto } from "../acciones.js";
 import { botonIcono, enlaceIcono } from "../iconos.js";
 import { instruccionesDocente } from "../instrucciones.js";
-import { repetir } from "../trabajos.js";
+import { panelBaseDatos, panelCaducidad, panelCopias, panelModulos, panelServidor } from "./admin_paneles.js";
 import { alEnviar, aviso, avisoError, dialogo, esc, fechaHora, html, tamano } from "../ui.js";
 
 const numero = (n) => Number(n).toLocaleString(document.documentElement.lang);
@@ -47,9 +48,63 @@ function tablaProyectos(proyectos, { conDocente = true, alCambiar } = {}) {
   return tabla;
 }
 
+const PESTANAS = ["docentes", "modulos", "servidor", "caducidad", "copias", "bd"];
+
 export async function vistaAdmin() {
-  const v = html(`
+  const contenedor = html(`<div>
     <h1 data-i18n="admin.titulo"></h1>
+    <div class="pestanas pestanas-admin" role="tablist" aria-label="${esc(t("admin.titulo"))}">
+      ${PESTANAS.map((p) => `<button type="button" class="pestana" role="tab" id="pestana-${p}" data-pestana="${p}" aria-controls="panel-${p}">${esc(t("admin.pestana." + p))}</button>`).join("")}
+    </div>
+    ${PESTANAS.map((p) => `<div class="panel-pestana" role="tabpanel" id="panel-${p}" aria-labelledby="pestana-${p}" hidden></div>`).join("")}
+  </div>`).firstElementChild;
+  const docentes = await seccionDocentes();
+  contenedor.querySelector("#panel-docentes").append(docentes);
+  contenedor.querySelector("#panel-docentes").recargar = docentes.cargar;
+  const paneles = { modulos: panelModulos, servidor: panelServidor, caducidad: panelCaducidad, copias: panelCopias, bd: panelBaseDatos };
+  const cargados = new Set(["docentes"]);
+  let primera = true;
+
+  async function mostrar(nombre) {
+    if (!PESTANAS.includes(nombre)) nombre = "docentes";
+    sessionStorage.setItem("emml-pestana-admin", nombre);
+    for (const b of contenedor.querySelectorAll("[role=tab]")) {
+      const activa = b.dataset.pestana === nombre;
+      b.classList.toggle("activa", activa);
+      b.setAttribute("aria-selected", String(activa));
+      b.tabIndex = activa ? 0 : -1;
+    }
+    for (const p of contenedor.querySelectorAll("[role=tabpanel]")) p.hidden = p.id !== `panel-${nombre}`;
+    const caja = contenedor.querySelector(`#panel-${nombre}`);
+    if (!cargados.has(nombre)) {
+      cargados.add(nombre);
+      const panel = paneles[nombre]();
+      caja.append(panel);
+      await panel.cargar().catch(avisoError);
+      caja.recargar = panel.cargar;
+    } else if (caja.recargar && !primera) {
+      await caja.recargar().catch(avisoError);
+    }
+  }
+  const pestanas = contenedor.querySelector("[role=tablist]");
+  pestanas.addEventListener("click", (ev) => {
+    const b = ev.target.closest("[data-pestana]");
+    if (b) mostrar(b.dataset.pestana);
+  });
+  // Flechas izquierda y derecha para moverse entre pestañas (patrón de accesibilidad de tablist).
+  pestanas.addEventListener("keydown", (ev) => {
+    if (!["ArrowLeft", "ArrowRight"].includes(ev.key)) return;
+    const i = PESTANAS.indexOf(sessionStorage.getItem("emml-pestana-admin") ?? "docentes");
+    const siguiente = PESTANAS[(i + (ev.key === "ArrowRight" ? 1 : PESTANAS.length - 1)) % PESTANAS.length];
+    mostrar(siguiente).then(() => contenedor.querySelector(`#pestana-${siguiente}`).focus());
+  });
+  await mostrar(sessionStorage.getItem("emml-pestana-admin") ?? "docentes");
+  primera = false;
+  return contenedor;
+}
+
+async function seccionDocentes() {
+  const v = html(`<div>
     <section class="tarjeta">
       <h2 data-i18n="admin.docentes"></h2>
       <div id="tabla-docentes"></div>
@@ -67,12 +122,7 @@ export async function vistaAdmin() {
     <section class="tarjeta">
       <h2 data-i18n="admin.todos_proyectos"></h2>
       <div id="tabla-proyectos"></div>
-    </section>
-    <section class="tarjeta" id="seccion-modulos">
-      <h2 data-i18n="modulos.titulo"></h2>
-      <p class="ayuda" id="modulos-ayuda"></p>
-      <div id="tabla-modulos"></div>
-    </section>`);
+    </section></div>`).firstElementChild;
 
   const cajaDocentes = v.querySelector("#tabla-docentes");
   const cajaProyectos = v.querySelector("#tabla-proyectos");
@@ -145,63 +195,8 @@ export async function vistaAdmin() {
     cajaProyectos.replaceChildren(tablaProyectos(proyectos, { alCambiar: recargar }));
   }
 
-  // Módulos de algoritmos: los integrados vienen con la plataforma; los instalados se copian en la
-  // carpeta de módulos y no se pueden habilitar hasta que pasan la prueba.
-  const cajaModulos = v.querySelector("#tabla-modulos");
-  const ayudaModulos = v.querySelector("#modulos-ayuda");
-  let modulos = [];
-  async function pintarModulos() {
-    const r = await api.get(`/api/admin/modulos?idioma=${document.documentElement.lang}`);
-    modulos = r.modulos;
-    ayudaModulos.textContent = t("modulos.ayuda", { carpeta: r.carpeta });
-    const filas = modulos.map((m) => `<tr data-id="${esc(m.id)}" class="${m.habilitado ? "" : "archivado"}">
-        <td><strong>${esc(m.nombre)}</strong><br><span class="ayuda">${esc(m.id)} · v${esc(m.version)} · ${esc(t(m.integrado ? "modulos.integrado" : "modulos.instalado"))}</span></td>
-        <td>${esc(m.tipos.map((x) => t("tipo." + x)).join(", "))}</td>
-        <td>${esc(t(m.habilitado ? "modulos.habilitado" : "modulos.deshabilitado"))}</td>
-        <td><span class="estado estado-prueba-${esc(m.prueba)}">${esc(t("modulos.prueba_" + m.prueba))}</span>
-          ${m.prueba_mensaje ? `<br><span class="ayuda">${esc(m.prueba_mensaje)}</span>` : ""}
-          ${m.probado ? `<br><span class="ayuda">${esc(fechaHora(m.probado))}</span>` : ""}</td>
-        <td class="num" title="${esc(t("modulos.calibracion_ayuda"))}">×${esc(numero(m.calibracion))}</td>
-        <td class="num">${numero(m.modelos)}</td>
-        <td class="acciones">
-          ${m.prueba === "probando" ? "" : botonIcono("probar", "probar", t("modulos.probar"))}
-          ${botonIcono("habilitar", m.habilitado ? "desactivar" : "activar", t(m.habilitado ? "modulos.deshabilitar" : "modulos.habilitar"), { peligro: m.habilitado })}
-        </td></tr>`).join("");
-    cajaModulos.replaceChildren(html(`<div class="tabla-desplazable"><table class="tabla"><thead><tr>
-      <th>${esc(t("modulos.modulo"))}</th><th>${esc(t("modulos.tipos"))}</th><th>${esc(t("admin.estado"))}</th>
-      <th>${esc(t("modulos.prueba"))}</th><th class="num">${esc(t("modulos.calibracion"))}</th>
-      <th class="num">${esc(t("modulos.modelos"))}</th><th></th></tr></thead><tbody>${filas}</tbody></table></div>`));
-  }
-  cajaModulos.addEventListener("click", async (ev) => {
-    const boton = ev.target.closest("[data-accion]");
-    if (!boton) return;
-    const m = modulos.find((x) => x.id === boton.closest("tr").dataset.id);
-    try {
-      if (boton.dataset.accion === "probar") {
-        await api.post(`/api/admin/modulos/${encodeURIComponent(m.id)}/probar`);
-        aviso(t("modulos.prueba_encolada", { nombre: m.nombre }));
-      } else {
-        await api.patch(`/api/admin/modulos/${encodeURIComponent(m.id)}`, { habilitado: !m.habilitado });
-        aviso(t(m.habilitado ? "modulos.aviso_deshabilitado" : "modulos.aviso_habilitado", { nombre: m.nombre }));
-      }
-      await pintarModulos();
-    } catch (e) { avisoError(e); }
-  });
-  // Mientras haya una prueba en marcha se consulta su resultado.
-  repetir(cajaModulos, 2000, async () => {
-    if (!modulos.some((m) => m.prueba === "probando")) return;
-    const antes = new Map(modulos.map((m) => [m.id, m.prueba]));
-    await pintarModulos();
-    for (const m of modulos) {
-      if (antes.get(m.id) === "probando" && m.prueba !== "probando") {
-        aviso(t(m.prueba === "correcto" ? "modulos.prueba_correcta" : "modulos.prueba_fallida", { nombre: m.nombre }),
-          m.prueba === "correcto" ? "info" : "error");
-      }
-    }
-  });
-
   async function recargar() {
-    await Promise.all([pintarDocentes(), pintarProyectos(), pintarModulos()]);
+    await Promise.all([pintarDocentes(), pintarProyectos()]);
   }
 
   alEnviar(formulario, async (d) => {
@@ -211,6 +206,7 @@ export async function vistaAdmin() {
     await pintarDocentes();
   });
 
+  v.cargar = recargar;
   await recargar().catch(avisoError);
   return v;
 }

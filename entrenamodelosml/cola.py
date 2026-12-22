@@ -365,7 +365,11 @@ def _ejecutar_prueba_modulo(s: Session, cfg: Config, t: Trabajo, fabrica) -> Non
     s.refresh(t)
     _finalizar(s, t, "terminado", "; ".join(informes))
     t.progreso = 1.0
+    primera = fila.probado is None
     fila.prueba, fila.prueba_mensaje, fila.probado = "correcto", t.mensaje, ahora()
+    if primera and not fila.integrado and manifiesto.get("habilitar_al_instalar", True):
+        # Módulo recién instalado desde el panel: queda habilitado al pasar su primera prueba.
+        fila.habilitado = True
 
 
 def ejecutar(cfg: Config, trabajo_id: int) -> None:
@@ -447,7 +451,18 @@ def bucle_trabajador(cfg: Config, nombre: str, parar, sondeo: float = 1.0) -> No
         sincronizar(s, cfg.datos)
         s.commit()
     registro.info("Trabajador %s preparado", nombre)
+    from .sistema import LATIDO, despedir, latir
+    ultimo_latido = 0.0
+
+    def senal(trabajo_id=None):
+        nonlocal ultimo_latido
+        if time.monotonic() - ultimo_latido >= LATIDO:
+            ultimo_latido = time.monotonic()
+            with fabrica() as s:
+                latir(s, nombre, datos={"pid": os.getpid(), "trabajo": trabajo_id})
+
     while not parar.is_set():
+        senal()
         with fabrica() as s:
             recuperar_abandonados(s)
             s.commit()
@@ -461,6 +476,7 @@ def bucle_trabajador(cfg: Config, nombre: str, parar, sondeo: float = 1.0) -> No
         cancelado_en = None
         while hijo.is_alive():
             hijo.join(0.5)
+            senal(t.id)
             with fabrica() as s:
                 estado = s.scalar(select(Trabajo.estado).where(Trabajo.id == t.id))
                 if estado in ESTADOS_EN_MARCHA:  # el supervisor también da señales de vida
@@ -488,6 +504,8 @@ def bucle_trabajador(cfg: Config, nombre: str, parar, sondeo: float = 1.0) -> No
             if tt.estado in ESTADOS_EN_MARCHA:
                 _finalizar(s, tt, "fallido", f"el proceso terminó de forma inesperada (código {hijo.exitcode})")
                 s.commit()
+    with fabrica() as s:
+        despedir(s, nombre)
 
 
 def _proceso_trabajador(cfg: Config, nombre: str, parar) -> None:

@@ -1,0 +1,11 @@
+{
+  "nombre": "Average sentence (installable example)",
+  "descripcion": "Sums up each class as its «average sentence» and picks the one most similar to the new sentence. An example module to learn how to install modules from the panel.",
+  "como_aprende": "Counts the words in each class's sentences and averages them. For a new sentence, it measures which average it is closest to.",
+  "parametro.validacion.etiqueta": "Examples kept for validation",
+  "parametro.validacion.ayuda": "Set aside to measure accuracy with examples the model has not seen.",
+  "parametro.validacion.opcion.0": "None",
+  "parametro.validacion.opcion.20": "20 %",
+  "parametro.validacion.opcion.30": "30 %",
+  "saber_mas": "This module does not ship with the platform: it is an **installable example module**. The administrator uploads it as a .zip in *Administration > Modules*; the platform tests it with sample data and enables it if it passes.\n\n## How it learns\n1. Splits each sentence into words.\n2. For each class it computes the «average sentence»: how often each word appears on average.\n3. For a new sentence it measures the angle between its word vector and each average (cosine similarity). The closest wins.\n"
+}

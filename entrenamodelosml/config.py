@@ -29,6 +29,21 @@ class Config:
     pruebas_inactividad_minutos: float = 10.0
     # Entradas (imágenes, frases o segundos de audio) que se prueban como máximo de una vez.
     pruebas_max_entradas: int = 20
+    # Épocas máximas de cualquier entrenamiento (0 = las que permita cada algoritmo). Lo fija el perfil.
+    max_epocas: int = 0
+    # Perfil de recursos elegido en el panel (pequeno, medio, grande, personalizado) o "" si ninguno.
+    perfil: str = ""
+    # Caducidad de proyectos (0 = desactivada): se archivan tras N días sin uso y se borran
+    # definitivamente tras M días archivados.
+    caducidad_archivar_dias: int = 0
+    caducidad_borrar_dias: int = 0
+    # Copias de seguridad automáticas (datos/copias/).
+    copias_diarias: bool = False
+    copias_hora: int = 3
+    copias_conservar: int = 7
+    exportadores_deshabilitados: list = field(default_factory=list)
+    # Permitir que el panel instale con pip las dependencias de los módulos.
+    modulos_instalar_dependencias: bool = True
 
     @property
     def url_bd(self) -> str:
@@ -67,6 +82,16 @@ def cargar(ruta: str | os.PathLike | None = None) -> Config:
         pr = datos.get("pruebas", {})
         c.pruebas_inactividad_minutos = float(pr.get("inactividad_minutos", c.pruebas_inactividad_minutos))
         c.pruebas_max_entradas = max(1, int(pr.get("max_entradas", c.pruebas_max_entradas)))
+        c.max_epocas = max(0, int(q.get("max_epocas", c.max_epocas)))
+        ca = datos.get("caducidad", {})
+        c.caducidad_archivar_dias = max(0, int(ca.get("archivar_dias", c.caducidad_archivar_dias)))
+        c.caducidad_borrar_dias = max(0, int(ca.get("borrar_dias", c.caducidad_borrar_dias)))
+        co = datos.get("copias", {})
+        c.copias_diarias = bool(co.get("diarias", c.copias_diarias))
+        c.copias_hora = min(23, max(0, int(co.get("hora", c.copias_hora))))
+        c.copias_conservar = max(1, int(co.get("conservar", c.copias_conservar)))
+        mo = datos.get("modulos", {})
+        c.modulos_instalar_dependencias = bool(mo.get("instalar_dependencias", c.modulos_instalar_dependencias))
     # Las variables de entorno tienen prioridad (útil en Docker).
     c.bd_url = os.environ.get("ENTRENAMODELOSML_BD_URL", c.bd_url)
     if os.environ.get("ENTRENAMODELOSML_DATOS"):

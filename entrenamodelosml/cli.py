@@ -7,6 +7,11 @@
   modulos                lista los módulos de algoritmos y el resultado de su prueba
   probar-modulo ID       prueba un módulo con datos sintéticos (lo habilita si la pasa)
   descargar-pesos        descarga las redes preentrenadas que usan los módulos (MobileNet, YAMNet)
+  copia crear            crea una copia de seguridad (base de datos + archivos) en datos/copias/
+  copia listar           lista las copias
+  copia restaurar ZIP    restaura una copia en una instalación vacía (o --forzar para sustituir)
+  migrar-bd URL          copia la base de datos actual a otra vacía (p. ej. MySQL) y la comprueba
+  caducidad              archiva y borra los proyectos caducados (con --revisar solo los enseña)
 """
 
 from __future__ import annotations
@@ -43,6 +48,17 @@ def main(argv: list[str] | None = None) -> int:
     pm = sub.add_parser("probar-modulo")
     pm.add_argument("id")
     sub.add_parser("descargar-pesos")
+    cp = sub.add_parser("copia")
+    cps = cp.add_subparsers(dest="accion", required=True)
+    cps.add_parser("crear")
+    cps.add_parser("listar")
+    cr = cps.add_parser("restaurar")
+    cr.add_argument("zip")
+    cr.add_argument("--forzar", action="store_true", help="borra lo que haya en la base de datos y en datos/")
+    mb = sub.add_parser("migrar-bd")
+    mb.add_argument("url", help="p. ej. mysql+pymysql://usuario:clave@localhost/entrenamodelosml?charset=utf8mb4")
+    cd = sub.add_parser("caducidad")
+    cd.add_argument("--revisar", action="store_true", help="solo enseña qué proyectos se archivarían o borrarían")
     a = ap.parse_args(argv)
     cfg = cargar(a.config)
     cfg.datos.mkdir(parents=True, exist_ok=True)
@@ -67,7 +83,7 @@ def main(argv: list[str] | None = None) -> int:
         import uvicorn
 
         from .principal import crear_app
-        app = crear_app(cfg)
+        app = crear_app(cfg, tareas_periodicas=True)
         procesos = parar = None
         if not a.sin_trabajadores:
             from .cola import lanzar_trabajadores
@@ -79,7 +95,7 @@ def main(argv: list[str] | None = None) -> int:
                 from .cola import parar_trabajadores
                 parar_trabajadores(procesos, parar)
     elif a.orden == "trabajador":
-        return _trabajador(cfg, a.procesos or cfg.trabajadores)
+        return _trabajador(cfg, a.procesos)
     elif a.orden == "modulos":
         actualizar_esquema(cfg.url_bd)
         from .modelos import Modulo
@@ -92,6 +108,31 @@ def main(argv: list[str] | None = None) -> int:
                 print(f"{m.id:24} {m.version:10} {estado:14} prueba: {m.prueba} {m.prueba_mensaje}")
     elif a.orden == "probar-modulo":
         return _probar_modulo(cfg, a.id)
+    elif a.orden == "copia":
+        return _copia(cfg, a)
+    elif a.orden == "migrar-bd":
+        from . import copias
+        actualizar_esquema(cfg.url_bd)
+        try:
+            r = copias.migrar(cfg.url_bd, a.url, avance=lambda h, t, f: print(f"\r{f}: {h}/{t}", end="", flush=True))
+        except Exception as e:
+            print(f"\nNo se ha podido migrar: {e}", file=sys.stderr)
+            return 1
+        print(f"\nCopiadas y comprobadas {r['total']} filas. Pon en [base_datos] de config.toml:\n"
+              f'url = "{a.url}"\ny reinicia el servicio.')
+    elif a.orden == "caducidad":
+        from . import ajustes, caducidad
+        actualizar_esquema(cfg.url_bd)
+        ajustes.cargar_en(cfg)
+        with fabrica_sesiones(crear_motor(cfg.url_bd))() as s:
+            if a.revisar:
+                r = caducidad.revisar(cfg, s)
+                print("Se archivarían:", ", ".join(p.nombre for p in r["archivar"]) or "ninguno")
+                print("Se borrarían:", ", ".join(p.nombre for p in r["borrar"]) or "ninguno")
+            else:
+                r = caducidad.aplicar(cfg, s)
+                print("Archivados:", ", ".join(r["archivados"]) or "ninguno")
+                print("Borrados:", ", ".join(r["borrados"]) or "ninguno")
     elif a.orden == "descargar-pesos":
         from . import pesos
         for nombre, info in pesos.PESOS.items():
@@ -123,11 +164,42 @@ def _esperar_senal() -> None:
 def _trabajador(cfg, procesos: int) -> int:
     from .cola import lanzar_trabajadores, parar_trabajadores
     from .principal import configurar_registro
+    from .ajustes import cargar_en
     configurar_registro(cfg)
     actualizar_esquema(cfg.url_bd)
-    hijos, parar = lanzar_trabajadores(cfg, procesos)
+    cargar_en(cfg)
+    hijos, parar = lanzar_trabajadores(cfg, procesos or cfg.trabajadores)
     _esperar_senal()
     parar_trabajadores(hijos, parar)
+    return 0
+
+
+def _copia(cfg, a) -> int:
+    from . import copias
+    if a.accion == "crear":
+        actualizar_esquema(cfg.url_bd)
+        from . import ajustes
+        ajustes.cargar_en(cfg)
+        ruta = copias.crear(cfg, avance=lambda h, t, f: print(f"\r{f}: {h}/{t}", end="", flush=True))
+        copias.podar(cfg, cfg.copias_conservar)
+        print(f"\nCopia creada: {ruta}")
+    elif a.accion == "listar":
+        for c in copias.listar(cfg):
+            print(f"{c['nombre']:32} {c['tamano'] / 1e6:10.1f} MB  {c['fecha']}{'  (en curso)' if c['en_curso'] else ''}")
+    else:
+        from pathlib import Path
+        ruta = Path(a.zip)
+        if not ruta.is_file():
+            ruta = copias.carpeta(cfg) / a.zip
+        if not ruta.is_file():
+            print("No encuentro esa copia.", file=sys.stderr)
+            return 1
+        try:
+            r = copias.restaurar(cfg, ruta, forzar=a.forzar)
+        except copias.ErrorCopia as e:
+            print(f"No se ha restaurado: {e}", file=sys.stderr)
+            return 1
+        print(f"Restaurada: {sum(r['filas'].values())} filas y {r['archivos']} archivos.")
     return 0
 
 

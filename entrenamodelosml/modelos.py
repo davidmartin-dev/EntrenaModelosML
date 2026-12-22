@@ -61,6 +61,8 @@ class Proyecto(Base):
     grupo_id: Mapped[int | None] = mapped_column(ForeignKey("grupos.id"), nullable=True)
     creado_por: Mapped[str] = mapped_column(String(16), default="docente")
     archivado: Mapped[bool] = mapped_column(Boolean, default=False)
+    # Cuándo se archivó (para la caducidad: se borra a los N días de archivarse).
+    archivado_el: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
     creado: Mapped[datetime] = mapped_column(DateTime, default=ahora)
     actualizado: Mapped[datetime] = mapped_column(DateTime, default=ahora, onupdate=ahora)
     ultimo_acceso: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
@@ -226,3 +228,27 @@ class Modelo(Base):
     notas: Mapped[str] = mapped_column(Text, default="")
     creado_por: Mapped[str] = mapped_column(String(80), default="")
     creado: Mapped[datetime] = mapped_column(DateTime, default=ahora)
+
+
+class Ajuste(Base):
+    """Ajuste que el administrador cambia desde el panel (perfil, cuotas, caducidad, copias...).
+    Tiene prioridad sobre config.toml."""
+
+    __tablename__ = "ajustes"
+
+    clave: Mapped[str] = mapped_column(String(64), primary_key=True)
+    valor: Mapped[dict | list | str | int | float | bool | None] = mapped_column(JSON, nullable=True)
+    cambiado: Mapped[datetime] = mapped_column(DateTime, default=ahora, onupdate=ahora)
+    cambiado_por: Mapped[str] = mapped_column(String(80), default="")
+
+
+class Servicio(Base):
+    """Señal de vida de los procesos de la plataforma (trabajadores), para el estado del servidor."""
+
+    __tablename__ = "servicios"
+
+    nombre: Mapped[str] = mapped_column(String(120), primary_key=True)
+    tipo: Mapped[str] = mapped_column(String(32), default="trabajador")
+    latido: Mapped[datetime] = mapped_column(DateTime, default=ahora)
+    iniciado: Mapped[datetime] = mapped_column(DateTime, default=ahora)
+    datos: Mapped[dict] = mapped_column(JSON, default=dict)

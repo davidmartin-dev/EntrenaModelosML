@@ -22,7 +22,7 @@ from ..errores import ErrorApi, no_encontrado, prohibido
 from ..esquemas import (CambioGrupo, CambioProyecto, Instrucciones, NuevoGrupo, NuevoProyecto, NuevoProyectoDocente,
                         SalidaGrupo, SalidaProyecto)
 from ..informes import salida_proyecto
-from ..modelos import Grupo, Proyecto, Sesion, Usuario
+from ..modelos import Grupo, Proyecto, Sesion, Usuario, ahora
 from ..seguridad import cifrar_clave, normalizar_nombre, nuevo_codigo_grupo
 
 router = APIRouter(prefix="/api", tags=["grupos y proyectos"])
@@ -179,6 +179,8 @@ def cambiar_proyecto(id_: int, datos: CambioProyecto, request: Request, yo: Usua
     if datos.clave is not None:
         p.clave_hash = cifrar_clave(datos.clave)
     if datos.archivado is not None:
+        if datos.archivado != p.archivado:
+            p.archivado_el = ahora() if datos.archivado else None
         p.archivado = datos.archivado
     if datos.grupo_id is not None:
         p.grupo = _grupo_permitido(s, yo, datos.grupo_id)

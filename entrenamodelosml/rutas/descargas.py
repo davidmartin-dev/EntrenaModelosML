@@ -66,7 +66,8 @@ def destinos(mid: int, request: Request, p: Proyecto = Depends(proyecto_accesibl
     del_algoritmo = _destinos_del_algoritmo(s, m)
     idioma = _idioma(request)
     lista = []
-    for destino, (man, _) in exportadores.por_destino(request.app.state.config.datos).items():
+    for destino, (man, _) in exportadores.por_destino(request.app.state.config.datos,
+                                                         request.app.state.config.exportadores_deshabilitados).items():
         if del_algoritmo is not None and destino in del_algoritmo and p.tipo in man["tipos"]:
             lista.append(exportadores.textos_de(man, destino, idioma, p.tipo))
     orden = ["turbowarp", "appinventor", "esp32s3", "esp32p4", "unor4", "python", "html"]
@@ -99,7 +100,7 @@ def descargar(mid: int, destino: str, request: Request, opciones: str = "{}", op
     del_algoritmo = _destinos_del_algoritmo(s, m)
     if del_algoritmo is None:
         raise ErrorApi(409, "descarga_modulo_no_disponible", modelo=m.nombre)
-    elegido = exportadores.por_destino(cfg.datos).get(destino)
+    elegido = exportadores.por_destino(cfg.datos, cfg.exportadores_deshabilitados).get(destino)
     if elegido is None or destino not in del_algoritmo or p.tipo not in elegido[0]["tipos"]:
         raise ErrorApi(404, "descarga_destino_no_valido")
     man, carpeta_exp = elegido

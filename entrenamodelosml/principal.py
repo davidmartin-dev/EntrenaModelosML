@@ -14,7 +14,7 @@ from fastapi.staticfiles import StaticFiles
 from . import __version__
 from .config import Config, cargar
 from .db import actualizar_esquema, crear_motor, fabrica_sesiones
-from .rutas import admin, alumnado, clases, descargas, entrenamiento, grupos, panel, pruebas, sesion
+from .rutas import admin, administracion, alumnado, clases, descargas, entrenamiento, grupos, panel, pruebas, sesion
 
 RAIZ = Path(__file__).resolve().parent.parent
 METODOS_SEGUROS = {"GET", "HEAD", "OPTIONS"}
@@ -37,7 +37,7 @@ def configurar_registro(cfg: Config) -> None:
     raiz.addHandler(consola)
 
 
-def crear_app(cfg: Config | None = None, migrar: bool = True) -> FastAPI:
+def crear_app(cfg: Config | None = None, migrar: bool = True, tareas_periodicas: bool = False) -> FastAPI:
     cfg = cfg or cargar()
     cfg.datos.mkdir(parents=True, exist_ok=True)
     configurar_registro(cfg)
@@ -45,7 +45,13 @@ def crear_app(cfg: Config | None = None, migrar: bool = True) -> FastAPI:
         actualizar_esquema(cfg.url_bd)
     @asynccontextmanager
     async def ciclo(app: FastAPI):
+        periodicas = None
+        if tareas_periodicas:
+            from .periodicas import arrancar
+            periodicas = arrancar(cfg, app.state.fabrica, app.state.motor)
         yield
+        if periodicas is not None:
+            periodicas.set()
         # Al parar el servidor se cierra el proceso de las pruebas (si se llegó a arrancar).
         if getattr(app.state, "predictor", None) is not None:
             app.state.predictor.cerrar()
@@ -61,6 +67,13 @@ def crear_app(cfg: Config | None = None, migrar: bool = True) -> FastAPI:
         with app.state.fabrica() as s:
             sincronizar(s, cfg.datos)
             s.commit()
+    # Los ajustes guardados desde el panel mandan sobre config.toml.
+    from .ajustes import aplicar
+    try:
+        with app.state.fabrica() as s:
+            aplicar(cfg, s)
+    except Exception:  # sin esquema todavía (pruebas con migrar=False)
+        pass
 
     @app.middleware("http")
     async def proteccion_csrf(request: Request, siguiente):
@@ -75,7 +88,7 @@ def crear_app(cfg: Config | None = None, migrar: bool = True) -> FastAPI:
         return respuesta
 
     for r in (sesion.router, admin.router, grupos.router, alumnado.router, panel.router, clases.router,
-              entrenamiento.router, pruebas.router, descargas.router):
+              entrenamiento.router, pruebas.router, descargas.router, administracion.router):
         app.include_router(r)
 
     # En la instalación clásica Apache sirve estas carpetas directamente;

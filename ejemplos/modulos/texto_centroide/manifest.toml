@@ -1,0 +1,28 @@
+# Módulo de ejemplo para instalar desde el panel de administración (Módulos > Instalar).
+# Comprímelo con `python ejemplos/modulos/empaquetar.py texto_centroide` y sube el .zip.
+# Ver docs/modulos.md para escribir los tuyos.
+id = "texto_centroide"
+api = 1
+version = "1.0.0"
+tipos = ["texto"]
+nivel = "principiante"
+orden = 50
+pausable = false
+destinos = []
+dependencias = ["numpy"]
+licencia = "MIT"
+
+[coste]
+fijo = 0.3
+por_ejemplo = 0.0003
+
+[[parametros]]
+nombre = "validacion"
+tipo = "opcion"
+defecto = "20"
+avanzado = true
+opciones = [
+  { valor = "0" },
+  { valor = "20" },
+  { valor = "30" },
+]

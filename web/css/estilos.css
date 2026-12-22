@@ -409,3 +409,20 @@ button.secundario.activo { background: var(--primario); color: var(--superficie)
 .opciones-destino select, .opciones-destino input:not([type=checkbox]) { width: 100%; }
 .opciones-destino .ayuda { font-size: 0.82rem; margin-bottom: 0.3rem; }
 .tarjeta.destino .botonera { margin-top: auto; padding-top: 0.25rem; }
+
+/* Panel de administración (fase 7) */
+.pestanas-admin { flex-wrap: wrap; border-bottom: 1px solid var(--borde); margin-bottom: 1rem; }
+.pestanas-admin .pestana { padding: 0.45rem 1rem; font-size: 0.95rem; }
+.pestanas-admin .pestana.activa { border-bottom: 2px solid var(--primario); }
+.rejilla-estado { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 0.75rem; }
+.dato-estado { border: 1px solid var(--borde); border-radius: var(--radio); padding: 0.75rem; background: var(--superficie); }
+.dato-estado h3 { margin: 0 0 0.5rem; font-size: 0.95rem; color: var(--texto-suave); font-weight: 600; }
+.dato-estado p { margin: 0.25rem 0 0; }
+.dato-estado .cifra { font-size: 1.4rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+.dato-estado .cifra small { font-size: 0.85rem; font-weight: 400; color: var(--texto-suave); }
+.bloque-codigo { font-family: ui-monospace, monospace; font-size: 0.9rem; background: var(--primario-claro); padding: 0.6rem 0.8rem; border-radius: 6px; overflow-x: auto; white-space: pre-wrap; overflow-wrap: anywhere; }
+.fila-formulario { display: flex; flex-wrap: wrap; gap: 0.75rem 1rem; align-items: end; }
+.formulario .botones { display: flex; gap: 0.5rem; justify-content: flex-end; flex-wrap: wrap; }
+.caja-progreso { margin: 0.75rem 0; max-width: 520px; }
+.aviso-en-linea { border-left: 4px solid var(--aviso); padding: 0.4rem 0.6rem; background: color-mix(in srgb, var(--aviso) 12%, transparent); }
+.aviso-aviso { border-left-color: var(--aviso); }

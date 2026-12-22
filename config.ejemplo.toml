@@ -35,6 +35,8 @@ ventana_intentos_minutos = 10
 trabajadores = 2
 # Segundos que se espera a que un entrenamiento cancelado se detenga antes de forzarlo.
 espera_cancelacion = 5
+# Épocas máximas de cualquier entrenamiento (0 = las que permita cada algoritmo).
+max_epocas = 0
 
 [pruebas]
 # La sección de Pruebas usa los modelos en un proceso aparte que los guarda en memoria.
@@ -42,3 +44,22 @@ espera_cancelacion = 5
 inactividad_minutos = 10
 # Entradas que se prueban de una vez como máximo (imágenes, frases o segundos de audio).
 max_entradas = 20
+
+[caducidad]
+# Proyectos sin uso: se archivan tras estos días sin entrar nadie (0 = nunca) y se borran
+# definitivamente tras estos días archivados (0 = nunca). También se cambia desde el panel.
+archivar_dias = 0
+borrar_dias = 0
+
+[copias]
+# Copia de seguridad diaria en datos/copias/ (base de datos y archivos), a esta hora del servidor.
+diarias = false
+hora = 3
+conservar = 7
+
+[modulos]
+# Permitir que el panel de administración instale con pip las dependencias de los módulos.
+instalar_dependencias = true
+
+# Todo lo que se guarda desde el panel de administración (perfil, trabajadores, cuotas,
+# caducidad, copias) tiene prioridad sobre este archivo.

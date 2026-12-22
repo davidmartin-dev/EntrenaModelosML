@@ -192,8 +192,10 @@ def leer_manifiesto(carpeta: Path) -> dict:
 
 def dependencias_que_faltan(manifiesto: dict) -> list[str]:
     """Paquetes de Python (nombre de importación) que pide el módulo y no están instalados."""
+    import importlib
     import importlib.util
 
+    importlib.invalidate_caches()  # por si se acaban de instalar con pip
     return [d for d in manifiesto.get("dependencias", []) if importlib.util.find_spec(d) is None]
 
 
@@ -269,6 +271,23 @@ def info_modulo(s: Session, id_: str) -> tuple[Modulo, dict]:
 
 
 # --- Parámetros y coste ------------------------------------------------------------------
+
+def limitar_epocas(manifiesto: dict, maximo: int) -> dict:
+    """Copia del manifiesto con el parámetro de épocas (coste.parametro_epocas) limitado al máximo
+    del perfil de recursos del servidor. Con maximo 0 no hay límite."""
+    nombre = manifiesto.get("coste", {}).get("parametro_epocas")
+    if not maximo or not nombre:
+        return manifiesto
+    parametros = []
+    for p in manifiesto.get("parametros", []):
+        if p.get("nombre") == nombre and p.get("tipo") in ("entero", "real"):
+            p = dict(p)
+            p["max"] = min(p.get("max", maximo), maximo)
+            p["min"] = min(p.get("min", 1), p["max"])
+            p["defecto"] = min(p["defecto"], p["max"])
+        parametros.append(p)
+    return {**manifiesto, "parametros": parametros}
+
 
 def validar_parametros(manifiesto: dict, valores: dict | None) -> dict:
     """Completa con los valores por defecto y comprueba tipos y límites.

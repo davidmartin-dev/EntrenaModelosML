@@ -22,7 +22,7 @@ from .. import cola
 from ..dependencias import Actual, actual, admin, bd, docente
 from ..errores import ErrorApi, no_autenticado, no_encontrado, prohibido
 from ..modelos import ESTADOS_ACTIVOS, Grupo, Modelo, Modulo, Proyecto, Trabajo, Usuario, ahora
-from ..modulos import info_modulo, sincronizar, texto, textos_de, validar_parametros
+from ..modulos import info_modulo, limitar_epocas, sincronizar, texto, textos_de, validar_parametros
 from .clases import proyecto_accesible, proyecto_editable, puede_ver
 
 router = APIRouter(prefix="/api", tags=["entrenamiento"])
@@ -51,14 +51,14 @@ def _autor(a: Actual) -> str:
     return a.usuario.usuario if a.usuario else "alumnado"
 
 
-def _algoritmo(s: Session, modulo_id: str, tipo: str) -> tuple[Modulo, dict]:
+def _algoritmo(s: Session, modulo_id: str, tipo: str, max_epocas: int = 0) -> tuple[Modulo, dict]:
     try:
         fila, manifiesto = info_modulo(s, modulo_id)
     except KeyError:
         raise ErrorApi(404, "modulo_no_disponible") from None
     if not fila.habilitado or tipo not in manifiesto["tipos"]:
         raise ErrorApi(404, "modulo_no_disponible")
-    return fila, manifiesto
+    return fila, limitar_epocas(manifiesto, max_epocas)
 
 
 def _parametros(manifiesto: dict, valores: dict) -> dict:
@@ -154,6 +154,7 @@ def algoritmos(request: Request, p: Proyecto = Depends(proyecto_accesible), s: S
             continue
         if p.tipo not in m["tipos"]:
             continue
+        m = limitar_epocas(m, request.app.state.config.max_epocas)
         lista.append({"id": fila.id, "version": fila.version, **textos_de(m, idioma), "nivel": m["nivel"],
                       "orden": m["orden"], "pausable": bool(m.get("pausable")), "destinos": m["destinos"]})
     lista.sort(key=lambda x: (x["nivel"] != "principiante", x["orden"], x["nombre"]))
@@ -178,7 +179,7 @@ def saber_mas(id_: str, request: Request, a: Actual = Depends(actual), s: Sessio
 @router.post("/proyectos/{pid}/estimar")
 def estimar(datos: Peticion, request: Request, p: Proyecto = Depends(proyecto_accesible), s: Session = Depends(bd)):
     """Duración prevista con estos parámetros y cuándo empezaría si se encolara ahora."""
-    _, manifiesto = _algoritmo(s, datos.modulo_id, p.tipo)
+    _, manifiesto = _algoritmo(s, datos.modulo_id, p.tipo, request.app.state.config.max_epocas)
     parametros = _parametros(manifiesto, datos.parametros)
     n = _ejemplos_utiles(cola.resumen_datos(s, p.id))
     segundos = cola.coste_bruto(manifiesto, n, parametros) * cola.factor_calibracion(s, datos.modulo_id)
@@ -191,7 +192,7 @@ def estimar(datos: Peticion, request: Request, p: Proyecto = Depends(proyecto_ac
 @router.post("/proyectos/{pid}/entrenar", status_code=201)
 def entrenar(datos: Peticion, request: Request, p: Proyecto = Depends(proyecto_editable), a: Actual = Depends(actual),
              s: Session = Depends(bd)):
-    fila, manifiesto = _algoritmo(s, datos.modulo_id, p.tipo)
+    fila, manifiesto = _algoritmo(s, datos.modulo_id, p.tipo, request.app.state.config.max_epocas)
     parametros = _parametros(manifiesto, datos.parametros)
     resumen = cola.resumen_datos(s, p.id)
     problema = cola.comprobar_datos(resumen)

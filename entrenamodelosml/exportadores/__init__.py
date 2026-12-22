@@ -138,10 +138,13 @@ def disponibles(datos: Path) -> list[tuple[dict, Path]]:
     return sorted(salida, key=lambda x: (x[0]["orden"], x[0]["id"]))
 
 
-def por_destino(datos: Path) -> dict[str, tuple[dict, Path]]:
-    """{destino: (manifiesto, carpeta)}: el primer exportador (por orden) de cada destino."""
+def por_destino(datos: Path, deshabilitados=()) -> dict[str, tuple[dict, Path]]:
+    """{destino: (manifiesto, carpeta)}: el primer exportador (por orden) de cada destino, sin
+    contar los que el administrador ha deshabilitado."""
     salida: dict[str, tuple[dict, Path]] = {}
     for m, c in disponibles(datos):
+        if m["id"] in deshabilitados:
+            continue
         for d in m["destinos"]:
             salida.setdefault(d, (m, c))
     return salida
