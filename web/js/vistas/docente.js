@@ -5,6 +5,7 @@ import { estado } from "../app.js";
 import { t } from "../i18n.js";
 import { renombrarProyecto } from "../acciones.js";
 import { botonIcono, enlaceIcono, icono } from "../iconos.js";
+import { paginar } from "../listado.js";
 import { campoInstrucciones, instruccionesDocente } from "../instrucciones.js";
 import { alEnviar, aviso, avisoError, dialogo, esc, fecha, fechaHora, html, resumenRecursos } from "../ui.js";
 import { OPCIONES_TIPO } from "./inicio.js";
@@ -25,7 +26,7 @@ export async function vistaDocente() {
         <form id="f-grupo" class="formulario en-linea">
           <label class="oculto-visual" for="nuevo-grupo" data-i18n="docente.nombre_grupo"></label>
           <input id="nuevo-grupo" name="nombre" required maxlength="120" data-i18n-placeholder="docente.nuevo_grupo_ejemplo">
-          <button type="submit" data-i18n="comun.anadir"></button>
+          ${botonIcono("anadir", "anadir", t("docente.anadir_grupo"), { tipo: "submit", clase: "principal" })}
         </form>
       </aside>
       <section class="tarjeta" id="detalle-grupo">
@@ -100,7 +101,7 @@ export async function vistaDocente() {
         <div class="ancho-completo" id="hueco-instrucciones">
           <span class="etiqueta-campo" data-i18n="instrucciones.campo"></span>
         </div>
-        <button type="submit" data-i18n="comun.crear"></button>
+        ${botonIcono("crear", "crear", t("docente.crear_proyecto"), { tipo: "submit", clase: "principal" })}
       </form>
       <details class="importar-proyecto">
         <summary>${esc(t("docente.importar_proyecto"))}</summary>
@@ -110,7 +111,7 @@ export async function vistaDocente() {
           <label><span>${esc(t("campo.nombre_proyecto"))}</span><input name="nombre" required minlength="2" maxlength="80"></label>
           <label><span>${esc(t("campo.tipo"))}</span><select name="tipo"><option value="">${esc(t("docente.tipo_del_zip"))}</option>${OPCIONES_TIPO}</select></label>
           <label><span>${esc(t("campo.clave_proyecto"))}</span><input name="clave" required minlength="4" autocomplete="off"></label>
-          <button type="submit">${esc(t("docente.importar"))}</button>
+          ${botonIcono("importar", "importar", t("docente.importar"), { tipo: "submit", clase: "principal" })}
         </form>
       </details>
       <p class="pie-detalle"><button type="button" class="boton-icono peligro" id="b-borrar-grupo" title="${esc(t("docente.borrar_grupo"))}" aria-label="${esc(t("docente.borrar_grupo"))}">${icono("borrar")}</button></p>`);
@@ -168,6 +169,8 @@ export async function vistaDocente() {
       const p = proyectos.find((x) => x.id === Number(fila.dataset.id));
       fila.addEventListener("click", (ev) => accionProyecto(ev, p, g).catch(avisoError));
     }
+    const tablaProyectos = contenido.querySelector("table.tabla");
+    if (tablaProyectos) paginar(tablaProyectos, { clave: "docente-proyectos" });
     detalle.replaceChildren(contenido);
   }
 

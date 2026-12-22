@@ -5,6 +5,7 @@ import { estado } from "../app.js";
 import { t } from "../i18n.js";
 import { renombrarProyecto } from "../acciones.js";
 import { botonIcono, enlaceIcono } from "../iconos.js";
+import { paginar } from "../listado.js";
 import { instruccionesDocente } from "../instrucciones.js";
 import { panelBaseDatos, panelCaducidad, panelCopias, panelModulos, panelServidor } from "./admin_paneles.js";
 import { alEnviar, aviso, avisoError, dialogo, esc, fechaHora, html, tamano } from "../ui.js";
@@ -12,7 +13,7 @@ import { alEnviar, aviso, avisoError, dialogo, esc, fechaHora, html, tamano } fr
 const numero = (n) => Number(n).toLocaleString(document.documentElement.lang);
 
 // Tabla de proyectos con recursos. Se usa en «todos los proyectos» y en el detalle de cada docente.
-function tablaProyectos(proyectos, { conDocente = true, alCambiar } = {}) {
+function tablaProyectos(proyectos, { conDocente = true, alCambiar, clave = "admin-proyectos" } = {}) {
   if (!proyectos.length) return html(`<p class="vacio">${esc(t("docente.sin_proyectos"))}</p>`);
   const filas = proyectos.map((p) => `<tr data-id="${p.id}" class="${p.archivado ? "archivado" : ""}">
       <td><a href="#/proyecto/${p.id}">${esc(p.nombre)}</a></td>
@@ -45,6 +46,7 @@ function tablaProyectos(proyectos, { conDocente = true, alCambiar } = {}) {
       if (await renombrarProyecto(p)) await alCambiar?.();
     });
   }
+  paginar(tabla.querySelector("table"), { clave });
   return tabla;
 }
 
@@ -116,7 +118,7 @@ async function seccionDocentes() {
           <option value="docente" data-i18n="rol.docente"></option>
           <option value="admin" data-i18n="rol.admin"></option></select></label>
         <label><span data-i18n="campo.clave_nueva"></span><input name="clave" required minlength="8" autocomplete="new-password" type="password"></label>
-        <button type="submit" data-i18n="comun.crear"></button>
+        ${botonIcono("crear", "crear", t("admin.crear_cuenta"), { tipo: "submit", clase: "principal" })}
       </form>
     </section>
     <section class="tarjeta">
@@ -131,7 +133,7 @@ async function seccionDocentes() {
 
   async function pintarDetalle(u, celda) {
     const proyectos = await api.get(`/api/admin/docentes/${u.id}/proyectos`);
-    celda.replaceChildren(tablaProyectos(proyectos, { conDocente: false, alCambiar: recargar }));
+    celda.replaceChildren(tablaProyectos(proyectos, { conDocente: false, alCambiar: recargar, clave: "admin-proyectos-docente" }));
   }
 
   async function pintarDocentes() {
@@ -187,6 +189,7 @@ async function seccionDocentes() {
       pendientes.push(pintarDetalle(u, fila.firstElementChild));
     }
     await Promise.all(pendientes);
+    paginar(tabla.querySelector("table"), { clave: "admin-cuentas" });
     cajaDocentes.replaceChildren(tabla);
   }
 

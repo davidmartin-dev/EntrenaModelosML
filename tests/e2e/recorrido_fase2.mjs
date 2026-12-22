@@ -98,7 +98,7 @@ await pagina.waitForFunction(() => document.querySelectorAll(".ejemplo.imagen").
 const casillas = pagina.locator(".ejemplo.imagen input");
 for (let i = 0; i < 3; i++) await casillas.nth(i).check();
 await pagina.locator(".mover-a select").selectOption({ label: "limon" });
-await pagina.getByRole("button", { name: "Mover", exact: true }).click();
+await pagina.getByRole("button", { name: /^Mover los seleccionados/ }).click();
 await pagina.waitForFunction(() => document.querySelectorAll(".ejemplo.imagen").length === 9);
 comprobar(await cuenta("limon") === 9, "mueve 3 fotos seleccionadas a otra clase");
 await pagina.locator(".ejemplo.imagen").first().dragTo(claseEnLista("plátano"));

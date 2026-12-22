@@ -8,8 +8,8 @@ import { aviso, avisoError, dialogo, esc, html, tamano } from "../ui.js";
 import { abrirCamara, abrirMicrofono } from "../captura.js";
 import { renombrarProyecto } from "../acciones.js";
 import { botonIcono } from "../iconos.js";
+import { paginar } from "../listado.js";
 
-const POR_PAGINA = 120;
 const MINIMO_RECOMENDADO = 10;
 const NOMBRES_FONDO = ["fondo", "otros", "otro", "ruido", "nada", "background", "other", "noise", "none"];
 const ACEPTA = {
@@ -23,7 +23,7 @@ const numero = (n) => Number(n).toLocaleString(document.documentElement.lang);
 export async function vistaEditor(proyecto, { esDocente = false } = {}) {
   const base = `/api/proyectos/${proyecto.id}`;
   const tipo = proyecto.tipo;
-  const estado = { clases: [], seleccionada: null, ejemplos: [], marcados: new Set(), pagina: 1, papelera: false, resumen: null };
+  const estado = { clases: [], seleccionada: null, ejemplos: [], marcados: new Set(), papelera: false, resumen: null };
 
   const v = html(`
     <div class="barra-titulo">
@@ -34,8 +34,8 @@ export async function vistaEditor(proyecto, { esDocente = false } = {}) {
       </div>
       <div class="botonera">
         <button class="secundario" id="b-instrucciones">${esc(t("instrucciones.ver"))}</button>
-        <button class="secundario" id="b-importar">${esc(t("editor.importar_zip"))}</button>
-        <button class="secundario" id="b-exportar">${esc(t("editor.exportar_zip"))}</button>
+        ${botonIcono("importar", "importar", t("editor.importar_zip"), { clase: "contorno", extra: 'id="b-importar"' })}
+        ${botonIcono("exportar", "exportar", t("editor.exportar_zip"), { clase: "contorno", extra: 'id="b-exportar"' })}
         <button class="secundario" id="b-papelera"></button>
         <input type="file" id="i-importar" accept=".zip,application/zip" hidden>
       </div>
@@ -49,7 +49,7 @@ export async function vistaEditor(proyecto, { esDocente = false } = {}) {
         <form id="f-clase" class="formulario en-linea">
           <label class="oculto-visual" for="nueva-clase">${esc(t("editor.nueva_clase"))}</label>
           <input id="nueva-clase" name="nombre" required maxlength="60" placeholder="${esc(t("editor.nueva_clase_ejemplo." + tipo))}">
-          <button type="submit">${esc(t("comun.anadir"))}</button>
+          ${botonIcono("anadir", "anadir", t("editor.anadir_clase"), { tipo: "submit", clase: "principal" })}
         </form>
       </aside>
       <section class="tarjeta" id="panel-clase"></section>
@@ -71,7 +71,6 @@ export async function vistaEditor(proyecto, { esDocente = false } = {}) {
 
   async function cargarEjemplos() {
     estado.marcados.clear();
-    estado.pagina = 1;
     if (estado.papelera) estado.ejemplos = await api.get(`${base}/papelera`);
     else if (estado.seleccionada) estado.ejemplos = await api.get(`${base}/clases/${estado.seleccionada}/ejemplos`);
     else estado.ejemplos = [];
@@ -193,7 +192,7 @@ export async function vistaEditor(proyecto, { esDocente = false } = {}) {
       <form class="formulario" id="f-frases">
         <label><span>${esc(t("editor.frases_etiqueta"))}</span>
           <textarea name="texto" rows="4" required placeholder="${esc(t("editor.frases_ejemplo"))}"></textarea></label>
-        <div class="botonera"><button type="submit">${esc(t("editor.anadir_frases"))}</button></div>
+        <div class="botonera">${botonIcono("anadir-frases", "anadir", t("editor.anadir_frases"), { tipo: "submit", clase: "principal" })}</div>
       </form>` : ""}
       <div class="zona-subida" id="zona-subida" tabindex="0">
         <p>${esc(t("editor.arrastra_aqui." + tipo))}</p>
@@ -269,35 +268,40 @@ export async function vistaEditor(proyecto, { esDocente = false } = {}) {
     return `${base}/ejemplos/${m.id}/${miniatura ? "miniatura" : "archivo"}`;
   }
 
+  // Texto en el que busca el listado: la frase, el nombre del archivo, el origen y la clase.
+  function buscable(m) {
+    return [m.texto, m.nombre_original, t("origen_ejemplo." + m.origen), m.id, m.clase_nombre].filter(Boolean).join(" ");
+  }
+
   function tarjetaEjemplo(m) {
     const marcado = estado.marcados.has(m.id);
     const etiqueta = estado.papelera ? `<span class="de-clase">${esc(m.clase_nombre)}</span>` : "";
     if (tipo === "imagen") {
-      return `<li class="ejemplo imagen ${marcado ? "marcado" : ""}" data-id="${m.id}" draggable="${!estado.papelera}">
+      return `<li class="ejemplo imagen ${marcado ? "marcado" : ""}" data-id="${m.id}" data-buscar="${esc(buscable(m))}" draggable="${!estado.papelera}">
         <label><input type="checkbox" ${marcado ? "checked" : ""} aria-label="${esc(t("editor.seleccionar_ejemplo", { n: m.id }))}">
         <img src="${urlArchivo(m, true)}" alt="" loading="lazy" width="${m.ancho ?? 96}" height="${m.alto ?? 96}"></label>${etiqueta}</li>`;
     }
     if (tipo === "audio") {
-      return `<li class="ejemplo sonido ${marcado ? "marcado" : ""}" data-id="${m.id}" draggable="${!estado.papelera}">
+      return `<li class="ejemplo sonido ${marcado ? "marcado" : ""}" data-id="${m.id}" data-buscar="${esc(buscable(m))}" draggable="${!estado.papelera}">
         <label><input type="checkbox" ${marcado ? "checked" : ""} aria-label="${esc(t("editor.seleccionar_ejemplo", { n: m.id }))}"></label>
         <button class="icono reproducir" data-reproducir="${m.id}" aria-label="${esc(t("editor.escuchar"))}">▶</button>
         <span class="nombre-ejemplo">${esc(m.origen === "archivo" || m.origen === "zip" ? m.nombre_original : `${t("origen_ejemplo." + m.origen)} ${m.id}`)}</span>${etiqueta}</li>`;
     }
-    return `<li class="ejemplo frase ${marcado ? "marcado" : ""}" data-id="${m.id}" draggable="${!estado.papelera}">
+    return `<li class="ejemplo frase ${marcado ? "marcado" : ""}" data-id="${m.id}" data-buscar="${esc(buscable(m))}" draggable="${!estado.papelera}">
       <label><input type="checkbox" ${marcado ? "checked" : ""}> <span>${esc(m.texto)}</span></label>${etiqueta}</li>`;
   }
 
+  let listado = null;
   function pintarEjemplos() {
+    listado = null;
     const caja = panel.querySelector("#ejemplos");
-    const visibles = estado.ejemplos.slice(0, estado.pagina * POR_PAGINA);
     if (!estado.ejemplos.length) {
       caja.replaceChildren(html(`<p class="vacio">${esc(t(estado.papelera ? "editor.papelera_vacia" : "editor.sin_ejemplos"))}</p>`));
     } else {
-      const lista = html(`<ul class="ejemplos ejemplos-${tipo}">${visibles.map(tarjetaEjemplo).join("")}</ul>
-        ${estado.ejemplos.length > visibles.length ? `<p class="centrado"><button class="secundario" data-accion="mas">${esc(t("editor.mostrar_mas", { n: numero(estado.ejemplos.length - visibles.length) }))}</button></p>` : ""}`);
-      lista.querySelector("[data-accion=mas]")?.addEventListener("click", () => { estado.pagina++; pintarEjemplos(); });
-      caja.replaceChildren(lista);
+      // Se pintan todos los ejemplos; el listado enseña una página y filtra con la búsqueda.
+      caja.replaceChildren(html(`<ul class="ejemplos ejemplos-${tipo}">${estado.ejemplos.map(tarjetaEjemplo).join("")}</ul>`));
       const ul = caja.querySelector("ul");
+      listado = paginar(ul, { clave: `editor-ejemplos-${tipo}`, alCambiar: () => listado && pintarSeleccion() });
       ul.addEventListener("change", (e) => {
         const li = e.target.closest("li");
         if (!li) return;
@@ -322,6 +326,14 @@ export async function vistaEditor(proyecto, { esDocente = false } = {}) {
     pintarSeleccion();
   }
 
+  function idsCoincidentes() {
+    return listado ? listado.coincidentes().map((li) => Number(li.dataset.id)) : estado.ejemplos.map((m) => m.id);
+  }
+  function todosMarcados() {
+    const ids = idsCoincidentes();
+    return ids.length > 0 && ids.every((id) => estado.marcados.has(id));
+  }
+
   function pintarSeleccion() {
     const barra = panel.querySelector("#barra-seleccion");
     if (!barra) return;
@@ -329,18 +341,25 @@ export async function vistaEditor(proyecto, { esDocente = false } = {}) {
     const opciones = estado.clases.filter((c) => estado.papelera || c.id !== estado.seleccionada)
       .map((c) => `<option value="${c.id}">${esc(c.nombre)}</option>`).join("");
     const contenido = html(`
-      <button class="enlace" data-accion="todos" ${estado.ejemplos.length ? "" : "disabled"}>${esc(t(n && n === estado.ejemplos.length ? "editor.quitar_seleccion" : "editor.seleccionar_todos"))}</button>
+      <button class="enlace" data-accion="todos" ${estado.ejemplos.length ? "" : "disabled"}>${esc(t(todosMarcados() ? "editor.quitar_seleccion" : "editor.seleccionar_todos"))}</button>
       <span class="ayuda">${esc(t("editor.n_seleccionados", { n: numero(n) }))}</span>
       ${estado.papelera ? `
         <button class="secundario" data-accion="restaurar" ${n ? "" : "disabled"}>${esc(t("editor.restaurar"))}</button>
         <button class="peligro" data-accion="borrar-def" ${n ? "" : "disabled"}>${esc(t("editor.borrar_definitivamente"))}</button>` : `
         ${opciones ? `<label class="mover-a"><span>${esc(t("editor.mover_a"))}</span><select ${n ? "" : "disabled"}>${opciones}</select></label>
-        <button class="secundario" data-accion="mover" ${n ? "" : "disabled"}>${esc(t("editor.mover"))}</button>` : ""}
-        <button class="secundario peligro-suave" data-accion="papelera" ${n ? "" : "disabled"}>${esc(t("editor.a_la_papelera"))}</button>`}`);
+        ${botonIcono("mover", "mover", t("editor.mover_seleccion"), { clase: "contorno", extra: n ? "" : "disabled" })}` : ""}
+        ${botonIcono("papelera", "papelera", t("editor.a_la_papelera"), { clase: "contorno peligro-suave", extra: n ? "" : "disabled" })}`}`);
     contenido.querySelector("[data-accion=todos]").addEventListener("click", () => {
-      if (n && n === estado.ejemplos.length) estado.marcados.clear();
-      else estado.ejemplos.forEach((m) => estado.marcados.add(m.id));
-      pintarEjemplos();
+      // «Seleccionar todos» marca los que coinciden con la búsqueda (en todas las páginas).
+      const ids = idsCoincidentes();
+      const todos = todosMarcados();
+      for (const id of ids) if (todos) estado.marcados.delete(id); else estado.marcados.add(id);
+      for (const li of panel.querySelectorAll("#ejemplos li[data-id]")) {
+        const marcado = estado.marcados.has(Number(li.dataset.id));
+        li.classList.toggle("marcado", marcado);
+        li.querySelector("input[type=checkbox]").checked = marcado;
+      }
+      pintarSeleccion();
     });
     const ids = () => [...estado.marcados];
     contenido.querySelector("[data-accion=mover]")?.addEventListener("click", () =>

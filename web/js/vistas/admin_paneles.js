@@ -3,6 +3,7 @@
 import { api } from "../api.js";
 import { t } from "../i18n.js";
 import { botonIcono, enlaceIcono } from "../iconos.js";
+import { paginar } from "../listado.js";
 import { repetir } from "../trabajos.js";
 import { aviso, avisoError, dialogo, esc, fechaHora, html, tamano } from "../ui.js";
 
@@ -95,6 +96,7 @@ export function panelModulos() {
       <th>${esc(t("modulos.modulo"))}</th><th>${esc(t("modulos.tipos"))}</th><th>${esc(t("admin.estado"))}</th>
       <th>${esc(t("modulos.prueba"))}</th><th class="num">${esc(t("modulos.calibracion"))}</th>
       <th class="num">${esc(t("modulos.modelos"))}</th><th></th></tr></thead><tbody>${filas}</tbody></table></div>`));
+    paginar(cajaModulos.querySelector("table"), { clave: "admin-modulos" });
   }
 
   async function pintarExportadores() {
@@ -115,6 +117,7 @@ export function panelModulos() {
     cajaExportadores.replaceChildren(html(`<div class="tabla-desplazable"><table class="tabla"><thead><tr>
       <th>${esc(t("exportadores.exportador"))}</th><th>${esc(t("exportadores.destinos"))}</th>
       <th>${esc(t("modulos.tipos"))}</th><th>${esc(t("admin.estado"))}</th><th></th></tr></thead><tbody>${filas}</tbody></table></div>`));
+    paginar(cajaExportadores.querySelector("table"), { clave: "admin-exportadores" });
   }
 
   // Instalación de dependencias con pip: se consulta su estado hasta que termina.
@@ -481,6 +484,7 @@ export function panelCopias() {
     caja.replaceChildren(r.copias.length ? html(`<div class="tabla-desplazable"><table class="tabla"><thead><tr>
       <th>${esc(t("copias.copia"))}</th><th>${esc(t("copias.fecha"))}</th><th class="num">${esc(t("recursos.espacio"))}</th><th></th>
       </tr></thead><tbody>${filas}</tbody></table></div>`) : html(`<p class="vacio">${esc(t("copias.ninguna"))}</p>`));
+    if (r.copias.length) paginar(caja.querySelector("table"), { clave: "admin-copias" });
   }
 
   caja.addEventListener("click", async (ev) => {

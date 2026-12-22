@@ -1,5 +1,6 @@
 // Punto de entrada: carga el idioma, comprueba la sesión y muestra la vista.
 import { api } from "./api.js";
+import { olvidarPreferencias } from "./listado.js";
 import { cargarIdioma, t } from "./i18n.js";
 import { avisoError } from "./ui.js";
 import { vistaInicio, vistaInstalacion, vistaAccesoDocente } from "./vistas/inicio.js";
@@ -16,6 +17,7 @@ export async function recargarSesion() {
 
 export async function salir() {
   await api.delete("/api/sesion");
+  olvidarPreferencias();
   estado.sesion = { tipo: null };
   location.hash = "#/";
   mostrar();

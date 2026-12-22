@@ -39,6 +39,18 @@ const TRAZOS = {
   probar_modelo: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/>',
   // Flecha hacia una bandeja: descargar un modelo (paso «Descargas»)
   descargar: '<path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/>',
+  // Signo más: añadir
+  anadir: '<path d="M12 5v14M5 12h14"/>',
+  // Hoja con signo más: crear
+  crear: '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M12 11v7M8.5 14.5h7"/>',
+  // Flecha que sale de una bandeja: importar (subir un .zip)
+  importar: '<path d="M12 15V3M7 8l5-5 5 5"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/>',
+  // Caja con flecha hacia fuera: exportar
+  exportar: '<path d="M21 14v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5"/><path d="M15 3h6v6M21 3l-9 9"/>',
+  // Flecha hacia una carpeta: mover a otra clase
+  mover: '<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M8 13.5h8M13 10.5l3 3-3 3"/>',
+  // Papelera con flecha hacia dentro: enviar a la papelera (se puede recuperar)
+  papelera: '<path d="M4 7h16M6 7l1 13a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1l1-13M9 7V4h6v3"/><path d="M12 10v7M9.5 14.5 12 17l2.5-2.5"/>',
   // Ficha con gráfico de barras: ver la ficha de un modelo
   ficha: '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M8 17v-4M12 17V8M16 17v-6"/>',
 };
@@ -48,8 +60,8 @@ export function icono(nombre) {
 }
 
 // Botón de acción con icono. «titulo» es el texto ya traducido.
-export function botonIcono(accion, nombreIcono, titulo, { peligro = false, extra = "" } = {}) {
-  return `<button type="button" class="boton-icono${peligro ? " peligro" : ""}" data-accion="${esc(accion)}" title="${esc(titulo)}" aria-label="${esc(titulo)}" ${extra}>${icono(nombreIcono)}</button>`;
+export function botonIcono(accion, nombreIcono, titulo, { peligro = false, extra = "", tipo = "button", clase = "" } = {}) {
+  return `<button type="${tipo}" class="boton-icono${peligro ? " peligro" : ""}${clase ? " " + clase : ""}" data-accion="${esc(accion)}" title="${esc(titulo)}" aria-label="${esc(titulo)}" ${extra}>${icono(nombreIcono)}</button>`;
 }
 
 // Enlace con icono (para navegar, p. ej. abrir el editor de un proyecto).

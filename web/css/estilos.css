@@ -427,3 +427,31 @@ button.secundario.activo { background: var(--primario); color: var(--superficie)
 .aviso-en-linea { border-left: 4px solid var(--aviso); padding: 0.4rem 0.6rem; background: color-mix(in srgb, var(--aviso) 12%, transparent); }
 .aviso-aviso { border-left-color: var(--aviso); }
 .rejilla-campos .botones { grid-column: 1 / -1; }
+
+/* Botones con icono en formularios y barras (Añadir, Crear, Importar, Mover, A la papelera) */
+[hidden] { display: none !important; }
+.boton-icono.principal { width: 2.6rem; height: 2.45rem; background: var(--primario); border-color: var(--primario); color: #fff; }
+.boton-icono.principal:hover:not(:disabled) { background: var(--primario-oscuro); color: #fff; }
+.boton-icono.contorno { width: 2.4rem; height: 2.4rem; border-color: var(--primario); }
+.boton-icono.contorno.peligro-suave { color: var(--peligro); border-color: color-mix(in srgb, var(--peligro) 55%, transparent); }
+.boton-icono.contorno.peligro-suave:hover:not(:disabled) { background: color-mix(in srgb, var(--peligro) 10%, transparent); color: var(--peligro); border-color: var(--peligro); }
+.rejilla-campos > .boton-icono.principal { justify-self: start; }
+
+/* Listados con búsqueda y paginación (web/js/listado.js) */
+.listado-barra { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.5rem 1rem; margin: 0.5rem 0; }
+.listado-buscar input { width: min(320px, 70vw); }
+.listado-tamano { display: flex; align-items: center; gap: 0.4rem; color: var(--texto-suave); font-size: 0.9rem; }
+.listado-tamano select { padding: 0.3rem 0.5rem; }
+.listado-nav { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.5rem; margin: 0.6rem 0 0.25rem; }
+.listado-resumen { color: var(--texto-suave); font-size: 0.9rem; }
+.listado-paginas { display: flex; flex-wrap: wrap; gap: 0.25rem; align-items: center; }
+.listado-paginas .pagina { min-width: 2rem; height: 2rem; padding: 0 0.45rem; background: transparent; color: var(--primario); border: 1px solid var(--borde); font-weight: 500; }
+.listado-paginas .pagina:hover:not(:disabled) { background: var(--primario-claro); border-color: var(--primario); }
+.listado-paginas .pagina.actual { background: var(--primario); border-color: var(--primario); color: #fff; }
+.listado-paginas .pagina:disabled { opacity: 0.35; cursor: default; }
+.listado-paginas .puntos { color: var(--texto-suave); padding: 0 0.2rem; }
+/* Bandas sutiles y realce de la fila bajo el cursor */
+table.listado > tbody > tr.banda > td { background: color-mix(in srgb, var(--primario-claro) 40%, transparent); }
+table.listado > tbody > tr:not(.fila-detalle):hover > td { background: var(--primario-claro); }
+ul.listado:not(.ejemplos-imagen) > li.banda { background: color-mix(in srgb, var(--primario-claro) 40%, transparent); }
+ul.listado > li:hover { background: var(--primario-claro); }

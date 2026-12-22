@@ -3,6 +3,7 @@
 import { api } from "../api.js";
 import { idioma, t } from "../i18n.js";
 import { botonIcono } from "../iconos.js";
+import { paginar } from "../listado.js";
 import { cuerpoInstrucciones } from "../instrucciones.js";
 import { elegirModeloParaDescargar } from "./descargas.js";
 import { elegirModeloParaProbar } from "./pruebas.js";
@@ -289,6 +290,7 @@ export async function vistaModelo(proyecto) {
             ${editable ? botonIcono("renombrar", "renombrar", t("modelo.renombrar")) + botonIcono("borrar", "borrar", t("modelo.borrar"), { peligro: true }) : ""}</td>
         </tr>`).join("")}</tbody></table></div>`
         : `<p class="vacio">${esc(t("modelo.sin_modelos"))}</p>`}`;
+    if (ms.length) paginar(cajaModelos.querySelector("table"), { clave: "modelos" });
   }
 
   function pintarHistorial() {
@@ -300,6 +302,7 @@ export async function vistaModelo(proyecto) {
         <td>${etiquetaEstado(tr.estado)}${tr.estado === "fallido" ? `<br><span class="ayuda">${esc(tr.mensaje)}</span>` : ""}</td>
         <td class="num">${tr.segundos ? esc(duracion(tr.segundos, { aproximada: false })) : "—"}</td><td>${esc(tr.creado_por)}</td>
       </tr>`).join("")}</tbody></table>` : `<p class="vacio">${esc(t("modelo.sin_historial"))}</p>`;
+    if (h.length) paginar(cajaHistorial.querySelector("table"), { clave: "entrenamientos" });
   }
 
   async function cargarInfo() {

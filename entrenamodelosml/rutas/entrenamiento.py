@@ -28,7 +28,7 @@ from .clases import proyecto_accesible, proyecto_editable, puede_ver
 router = APIRouter(prefix="/api", tags=["entrenamiento"])
 registro = logging.getLogger("entrenamodelosml.entrenamiento")
 
-HISTORIAL = 10
+HISTORIAL = 500  # la web pagina el historial
 
 
 class Peticion(BaseModel):
