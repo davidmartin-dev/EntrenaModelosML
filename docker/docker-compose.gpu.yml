@@ -1,0 +1,12 @@
+# GPU NVIDIA: se añade a docker-compose.yml. Hace falta el controlador de NVIDIA y
+# NVIDIA Container Toolkit en el servidor (nvidia-smi debe funcionar).
+#   EMML_VARIANTE=gpu docker compose -f docker-compose.yml -f docker-compose.gpu.yml up -d --build
+services:
+  trabajadores:
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]

@@ -1,0 +1,28 @@
+# Servidor web de EntrenaModelosML (API). Apache le pasa las peticiones de /api/.
+# Generado por instalar.sh; se vuelve a generar al actualizar.
+[Unit]
+Description=EntrenaModelosML - servidor web
+After=network-online.target mariadb.service mysql.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=@USUARIO@
+Group=@USUARIO@
+Environment=ENTRENAMODELOSML_CONFIG=@CONF@
+Environment=HOME=@DATOS@
+WorkingDirectory=@DATOS@
+# Los trabajadores van en su propio servicio (entrenamodelosml-trabajador).
+ExecStart=@APP@/venv/bin/entrenamodelosml servir --host 127.0.0.1 --puerto @PUERTO@ --sin-trabajadores
+Restart=on-failure
+RestartSec=5
+# Endurecimiento: el servicio solo escribe en sus datos y en su entorno de Python (el panel
+# puede instalar ahí las dependencias de los módulos).
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ProtectHome=true
+ReadWritePaths=@DATOS@ @APP@/venv
+
+[Install]
+WantedBy=multi-user.target

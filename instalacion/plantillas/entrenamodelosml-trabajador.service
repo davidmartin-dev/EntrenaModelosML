@@ -1,0 +1,30 @@
+# Trabajadores de la cola de entrenamiento de EntrenaModelosML.
+# El número de procesos sale de config.toml o del panel (se aplica al reiniciar este servicio).
+[Unit]
+Description=EntrenaModelosML - trabajadores de la cola de entrenamiento
+After=network-online.target mariadb.service mysql.service entrenamodelosml-web.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=@USUARIO@
+Group=@USUARIO@
+Environment=ENTRENAMODELOSML_CONFIG=@CONF@
+Environment=HOME=@DATOS@
+WorkingDirectory=@DATOS@
+ExecStart=@APP@/venv/bin/entrenamodelosml trabajador
+Restart=on-failure
+RestartSec=5
+# Da tiempo a que los entrenamientos en marcha guarden su punto de control al parar.
+TimeoutStopSec=30
+KillMode=mixed
+# Los entrenamientos ceden la CPU a la web para que siga respondiendo.
+Nice=5
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ProtectHome=true
+ReadWritePaths=@DATOS@ @APP@/venv
+
+[Install]
+WantedBy=multi-user.target

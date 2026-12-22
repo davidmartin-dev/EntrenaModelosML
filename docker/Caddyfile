@@ -1,0 +1,33 @@
+# Caddy: HTTPS y proxy hacia la API de EntrenaModelosML.
+# EMML_DOMINIO: nombre con el que se entra (localhost, aula-ml.local, 192.168.1.50, ml.micentro.es...).
+# EMML_TLS: «internal» = certificado propio de Caddy (red del centro; el navegador pide aceptarlo)
+#           o un correo para pedir un certificado de Let's Encrypt (dominio público con 80 y 443 abiertos).
+{
+	admin off
+}
+
+{$EMML_DOMINIO:localhost} {
+	tls {$EMML_TLS:internal}
+	encode gzip
+	request_body {
+		max_size 1GB
+	}
+	header {
+		X-Content-Type-Options nosniff
+		Referrer-Policy same-origin
+		Permissions-Policy "camera=(self), microphone=(self)"
+		-Server
+	}
+	# Entrenar, importar o exportar puede tardar: 10 minutos.
+	reverse_proxy api:8000 {
+		transport http {
+			read_timeout 600s
+			write_timeout 600s
+		}
+	}
+}
+
+# Entrar por HTTP con la IP también lleva a HTTPS.
+http:// {
+	redir https://{host}{uri} 308
+}

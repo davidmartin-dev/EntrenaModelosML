@@ -139,9 +139,36 @@ def gpu() -> str:
         return ""
 
 
+def _limite_cgroup() -> int | None:
+    """Límite de memoria del contenedor (Docker --memory, systemd MemoryMax), si lo hay."""
+    for ruta in ("/sys/fs/cgroup/memory.max", "/sys/fs/cgroup/memory/memory.limit_in_bytes"):
+        try:
+            valor = Path(ruta).read_text().strip()
+        except OSError:
+            continue
+        if valor.isdigit() and int(valor) < 1 << 60:
+            return int(valor)
+    return None
+
+
+def _hilos() -> int:
+    """Hilos que puede usar este proceso: los del equipo o los que deja el contenedor (--cpus)."""
+    hilos = len(os.sched_getaffinity(0)) if hasattr(os, "sched_getaffinity") else (os.cpu_count() or 1)
+    try:
+        cuota, periodo = Path("/sys/fs/cgroup/cpu.max").read_text().split()
+        if cuota != "max":
+            hilos = min(hilos, max(1, round(int(cuota) / int(periodo))))
+    except (OSError, ValueError):
+        pass
+    return max(1, hilos)
+
+
 def recursos() -> dict:
-    mem = _meminfo()
-    return {"hilos": os.cpu_count() or 1, "ram": mem.get("MemTotal", 0), "gpu": gpu()}
+    ram = _meminfo().get("MemTotal", 0)
+    limite = _limite_cgroup()
+    if limite and (not ram or limite < ram):
+        ram = limite
+    return {"hilos": _hilos(), "ram": ram, "gpu": gpu()}
 
 
 def recomendacion(r: dict | None = None) -> dict:

@@ -12,3 +12,4 @@ datos/
 node_modules/
 capturas/
 muestras/
+tests/instalacion/systemctl3.py

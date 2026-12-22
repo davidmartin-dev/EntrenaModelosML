@@ -1,0 +1,13 @@
+.git
+venv
+datos
+tests
+fase0
+capturas
+muestras
+node_modules
+**/__pycache__
+**/*.pyc
+*.egg-info
+config.toml
+docker/.env

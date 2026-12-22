@@ -98,4 +98,6 @@ def cargar(ruta: str | os.PathLike | None = None) -> Config:
         c.datos = Path(os.environ["ENTRENAMODELOSML_DATOS"])
     if os.environ.get("ENTRENAMODELOSML_COOKIE_SEGURA"):
         c.cookie_segura = os.environ["ENTRENAMODELOSML_COOKIE_SEGURA"].lower() in ("1", "true", "si", "sí")
+    if os.environ.get("ENTRENAMODELOSML_TRABAJADORES", "").isdigit():
+        c.trabajadores = max(1, int(os.environ["ENTRENAMODELOSML_TRABAJADORES"]))
     return c

@@ -1,7 +1,9 @@
 """Órdenes de administración: `entrenamodelosml <orden>`.
 
   bd-actualizar          aplica las migraciones pendientes
-  crear-admin USUARIO    crea un administrador (pide la contraseña)
+  crear-admin USUARIO    crea un administrador (pide la contraseña o la lee de
+                         ENTRENAMODELOSML_CLAVE_ADMIN, para los instaladores)
+  recursos               muestra los recursos del servidor y el perfil recomendado (JSON)
   servir                 arranca el servidor web y, salvo --sin-trabajadores, los trabajadores
   trabajador             arranca solo los trabajadores de la cola (servicio aparte)
   modulos                lista los módulos de algoritmos y el resultado de su prueba
@@ -18,6 +20,7 @@ from __future__ import annotations
 
 import argparse
 import getpass
+import os
 import sys
 
 from sqlalchemy import select
@@ -36,6 +39,8 @@ def main(argv: list[str] | None = None) -> int:
     ca = sub.add_parser("crear-admin")
     ca.add_argument("usuario")
     ca.add_argument("--nombre", default="")
+    ca.add_argument("--si-no-existe", action="store_true", help="no falla si el usuario ya existe")
+    sub.add_parser("recursos")
     sv = sub.add_parser("servir")
     sv.add_argument("--host", default="127.0.0.1")
     sv.add_argument("--puerto", type=int, default=8000)
@@ -68,17 +73,28 @@ def main(argv: list[str] | None = None) -> int:
         print("Base de datos actualizada.")
     elif a.orden == "crear-admin":
         actualizar_esquema(cfg.url_bd)
-        clave = getpass.getpass("Contraseña (mínimo 8 caracteres): ")
-        if len(clave) < 8 or clave != getpass.getpass("Repite la contraseña: "):
-            print("Las contraseñas no coinciden o son demasiado cortas.", file=sys.stderr)
-            return 1
         with fabrica_sesiones(crear_motor(cfg.url_bd))() as s:
             if s.scalar(select(Usuario).where(Usuario.usuario == a.usuario.lower())):
                 print("Ese usuario ya existe.", file=sys.stderr)
+                return 0 if a.si_no_existe else 1
+        clave = os.environ.get("ENTRENAMODELOSML_CLAVE_ADMIN")
+        if clave is None:
+            clave = getpass.getpass("Contraseña (mínimo 8 caracteres): ")
+            if clave != getpass.getpass("Repite la contraseña: "):
+                print("Las contraseñas no coinciden.", file=sys.stderr)
                 return 1
+        if len(clave) < 8:
+            print("La contraseña debe tener al menos 8 caracteres.", file=sys.stderr)
+            return 1
+        with fabrica_sesiones(crear_motor(cfg.url_bd))() as s:
             s.add(Usuario(usuario=a.usuario.lower(), nombre=a.nombre, clave_hash=cifrar_clave(clave), rol="admin"))
             s.commit()
         print(f"Administrador {a.usuario} creado.")
+    elif a.orden == "recursos":
+        import json
+        from .ajustes import recomendacion, recursos
+        r = recursos()
+        print(json.dumps({**r, "ram_gb": round(r["ram"] / 1024 ** 3, 1), "recomendacion": recomendacion(r)}, ensure_ascii=False))
     elif a.orden == "servir":
         import uvicorn
 
@@ -89,7 +105,10 @@ def main(argv: list[str] | None = None) -> int:
             from .cola import lanzar_trabajadores
             procesos, parar = lanzar_trabajadores(cfg, a.trabajadores or cfg.trabajadores)
         try:
-            uvicorn.run(app, host=a.host, port=a.puerto, proxy_headers=True)
+            # Proxies de los que se aceptan X-Forwarded-For/-Proto: Apache en el mismo equipo o, en
+            # Docker, Caddy en la red interna (ENTRENAMODELOSML_PROXIES="*").
+            uvicorn.run(app, host=a.host, port=a.puerto, proxy_headers=True,
+                        forwarded_allow_ips=os.environ.get("ENTRENAMODELOSML_PROXIES", "127.0.0.1"))
         finally:
             if procesos:
                 from .cola import parar_trabajadores

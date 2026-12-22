@@ -1,0 +1,89 @@
+# EntrenaModelosML con Docker.
+#
+#   cd docker && cp .env.ejemplo .env      (y ajústalo)
+#   docker compose up -d --build                         SQLite
+#   docker compose --profile mysql up -d --build         con MariaDB (pon EMML_BD_URL en .env)
+#   docker compose -f docker-compose.yml -f docker-compose.gpu.yml up -d --build    GPU NVIDIA
+#
+# Servicios: api (web y API), trabajadores (cola de entrenamiento), caddy (HTTPS) y mysql (opcional).
+# Volúmenes: datos (proyectos, modelos, copias, SQLite), config (config.toml), caddy (certificados)
+# y mysql (base de datos MariaDB).
+name: entrenamodelosml
+
+x-comun: &comun
+  image: ${EMML_IMAGEN:-entrenamodelosml}:${EMML_VARIANTE:-cpu}
+  build:
+    context: ..
+    dockerfile: docker/Dockerfile
+    args:
+      VARIANTE: ${EMML_VARIANTE:-cpu}
+  restart: unless-stopped
+  environment:
+    ENTRENAMODELOSML_BD_URL: ${EMML_BD_URL:-}
+    ENTRENAMODELOSML_TRABAJADORES: ${EMML_TRABAJADORES:-}
+    ENTRENAMODELOSML_COOKIE_SEGURA: "si"
+    # Caddy está en la red interna: se acepta su X-Forwarded-Proto. El puerto 8000 no se publica.
+    ENTRENAMODELOSML_PROXIES: "*"
+    EMML_ADMIN: ${EMML_ADMIN:-}
+    EMML_CLAVE_ADMIN: ${EMML_CLAVE_ADMIN:-}
+    TZ: ${TZ:-Europe/Madrid}
+  volumes:
+    - datos:/datos
+    - config:/config
+
+services:
+  api:
+    <<: *comun
+    command: ["web"]
+
+  trabajadores:
+    <<: *comun
+    command: ["trabajador"]
+    # Da tiempo a que los entrenamientos en marcha guarden su punto de control al parar.
+    stop_grace_period: 30s
+    healthcheck:
+      disable: true
+    depends_on:
+      api:
+        condition: service_healthy
+
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    ports:
+      - "${EMML_PUERTO_HTTP:-80}:80"
+      - "${EMML_PUERTO_HTTPS:-443}:443"
+    environment:
+      EMML_DOMINIO: ${EMML_DOMINIO:-localhost}
+      EMML_TLS: ${EMML_TLS:-internal}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy:/data
+    depends_on:
+      - api
+
+  mysql:
+    image: mariadb:11.8
+    profiles: ["mysql"]
+    restart: unless-stopped
+    environment:
+      MARIADB_DATABASE: entrenamodelosml
+      MARIADB_USER: entrenamodelosml
+      MARIADB_PASSWORD: ${EMML_MYSQL_CLAVE:-cambia-esta-clave-de-mysql}
+      MARIADB_ROOT_PASSWORD: ${EMML_MYSQL_CLAVE_ROOT:-cambia-esta-clave-de-root}
+      MARIADB_CHARACTER_SET_SERVER: utf8mb4
+      MARIADB_COLLATION_SERVER: utf8mb4_unicode_ci
+    command: ["--character-set-server=utf8mb4", "--collation-server=utf8mb4_unicode_ci", "--max-allowed-packet=256M"]
+    volumes:
+      - mysql:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  datos:
+  config:
+  caddy:
+  mysql:
