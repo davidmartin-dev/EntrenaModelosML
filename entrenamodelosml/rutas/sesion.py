@@ -9,7 +9,8 @@ from fastapi import APIRouter, Depends, Request, Response
 from sqlalchemy import delete, func, select
 from sqlalchemy.orm import Session
 
-from .. import __version__
+from .. import __version__, paquetes
+from ..ejemplos import FACTOR_ZIP
 from ..dependencias import COOKIE, Actual, actual, bd, docente, ip_cliente
 from ..errores import ErrorApi
 from ..esquemas import CambioClavePropia, EntradaProyecto, EntradaUsuario, NuevoAdmin, SalidaUsuario
@@ -43,7 +44,8 @@ def estado(request: Request, s: Session = Depends(bd)):
     cfg = request.app.state.config
     hay_admin = s.scalar(select(func.count()).select_from(Usuario).where(Usuario.rol == "admin")) > 0
     return {"version": __version__, "instalado": hay_admin, "alta_alumnado": cfg.alta_alumnado,
-            "idioma": cfg.idioma}
+            "idioma": cfg.idioma, "max_archivo": cfg.max_archivo_mb * 1024 * 1024,
+            "max_zip": cfg.max_archivo_mb * 1024 * 1024 * FACTOR_ZIP, "max_paquete": paquetes.MAX_BYTES}
 
 
 @router.post("/instalacion/admin", status_code=201)

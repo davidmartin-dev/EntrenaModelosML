@@ -3,7 +3,7 @@
 import { api } from "../api.js";
 import { t } from "../i18n.js";
 import { Grabadora } from "../sonido.js";
-import { aviso, avisoError, esc, html } from "../ui.js";
+import { aviso, avisoError, esc, formatosAdmitidos, html } from "../ui.js";
 
 const MAX_RESULTADOS = 30;
 const ESPERA_ESCRITURA = 400;   // ms sin teclear antes de probar el texto
@@ -100,6 +100,7 @@ export async function vistaPruebas(proyecto) {
         <select id="p-modelo-2"></select></label>
       ${tipo === "texto" ? entradaTexto : entradaArchivos}
       <input type="file" id="p-archivos" multiple accept="${esc(info.extensiones.join(","))}" hidden>
+      ${tipo === "texto" ? "" : formatosAdmitidos(info.extensiones, info.max_archivo)}
       <p class="ayuda">${esc(t("pruebas.no_se_guarda", { max: info.max_entradas }))}</p>
     </div>`;
 

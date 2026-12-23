@@ -4,7 +4,7 @@ import { api } from "../api.js";
 import { descargarConProgreso, subirConProgreso } from "../progreso.js";
 import { t } from "../i18n.js";
 import { instruccionesDocente, verInstrucciones } from "../instrucciones.js";
-import { aviso, avisoError, dialogo, esc, html, tamano } from "../ui.js";
+import { aviso, avisoError, dialogo, esc, formatosAdmitidos, html, tamano } from "../ui.js";
 import { abrirCamara, abrirMicrofono } from "../captura.js";
 import { renombrarProyecto } from "../acciones.js";
 import { botonIcono } from "../iconos.js";
@@ -200,6 +200,7 @@ export async function vistaEditor(proyecto, { esDocente = false } = {}) {
           <button class="secundario" data-accion="elegir">${esc(t("editor.elegir_archivos"))}</button>
           ${fuentes[tipo]}
         </div>
+        ${formatosAdmitidos(estado.resumen.extensiones, estado.resumen.max_archivo, estado.resumen.max_zip)}
         <input type="file" id="i-archivos" multiple accept="${ACEPTA[tipo]}" hidden>
         <progress id="progreso" max="1" value="0" hidden></progress>
       </div>

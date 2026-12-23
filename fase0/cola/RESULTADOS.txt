@@ -1,9 +1,0 @@
-Factor de calibración tras 6 trabajos: 1.41 (real 1.4)
-30 proyectos encolados con 3 trabajadores; fin previsto de la cola: 23.2 s
-Cola completada en 21.9 s
-Pausado al 10% y reanudado: terminado
-Cancelado en cola: cancelado
-Cancelado en ejecución: cancelado
-Módulo desobediente: cancelado (cancelación forzada)
-Error medio de duración estimada: 0%
-Error medio de hora de inicio: 0.13 s sobre una cola de 21.9 s

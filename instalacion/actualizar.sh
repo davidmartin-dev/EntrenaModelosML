@@ -43,7 +43,7 @@ paso "2/4 Parando los servicios y copiando el programa"
 arrancar_al_fallar
 parar_servicios
 # El venv no se toca (tiene también las dependencias de los módulos instalados desde el panel).
-rsync -a --delete --exclude .git --exclude venv --exclude datos --exclude tests --exclude fase0 \
+rsync -a --delete --exclude .git --exclude venv --exclude datos --exclude tests \
   --exclude '__pycache__' --exclude '*.pyc' --exclude node_modules --filter 'P venv/' "$ORIGEN"/ "$APP"/
 chown -R root:root "$APP"; chown -R "$USUARIO:$USUARIO" "$APP/venv"
 bien "Programa copiado en $APP"

@@ -643,6 +643,8 @@
   "servidor.trabajadores_ayuda": "Vivos / configurados.",
   "servidor.trabajo": "Trabajo",
   "servidor.ultimo_latido": "Última señal",
+  "subida.formatos": "Formatos admitidos: {lista}. Máximo {max} por archivo.",
+  "subida.formatos_zip": "También un .zip con una carpeta por clase (máximo {max}).",
   "tareas.fase.archivos": "Copiando los archivos",
   "tareas.fase.base_datos": "Copiando la base de datos",
   "tareas.fase.comprobando": "Comprobando",

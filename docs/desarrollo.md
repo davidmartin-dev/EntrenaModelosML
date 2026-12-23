@@ -14,7 +14,6 @@
 | `web/` | Interfaz: HTML, CSS y JavaScript nativo (módulos ES), sin frameworks ni compilación |
 | `locales/` | Diccionarios clave-valor de la interfaz y de los errores de la API (`es.json`, `en.json`...) |
 | `tests/` | Pruebas de la API (pytest) y recorrido en navegador (`tests/e2e`, Playwright) |
-| `fase0/` | Pruebas de concepto de la fase 0 |
 | `docs/adr/` | Registro de decisiones de arquitectura |
 
 ## Arrancar en local

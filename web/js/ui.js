@@ -88,6 +88,13 @@ export function tamano(bytes) {
   return `${n.toLocaleString(document.documentElement.lang, { maximumFractionDigits: i ? 1 : 0 })} ${unidades[i]}`;
 }
 
+// Línea de ayuda con los formatos que acepta un panel de subida: «Formatos admitidos: .jpg, .png… Máximo 20 MB por archivo.»
+export function formatosAdmitidos(extensiones, maxArchivo, maxZip = null) {
+  let texto = t("subida.formatos", { lista: extensiones.join(", "), max: tamano(maxArchivo) });
+  if (maxZip) texto += " " + t("subida.formatos_zip", { max: tamano(maxZip) });
+  return `<p class="ayuda formatos">${esc(texto)}</p>`;
+}
+
 // Resumen de recursos de un proyecto o docente: «12 img · 3 aud · 1,2 MB»
 export function resumenRecursos(r) {
   if (!r) return "";

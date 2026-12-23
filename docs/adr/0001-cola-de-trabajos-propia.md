@@ -12,7 +12,7 @@ Tabla `trabajos` en la base de datos de la aplicación (SQLite o MySQL) y proces
 ## Consecuencias
 - Sin servicios extra que instalar. Funciona igual en SQLite y MySQL.
 - La pausa solo existe en algoritmos por épocas (redes neuronales).
-- Prototipo: `fase0/cola`. Resultado: 30 proyectos, error de estimación de inicio de 0,13 s sobre 22 s de cola; pausa, reanudación y cancelación forzada correctas.
+- Prototipo: `fase0/cola` (rama `fase0-pruebas-concepto`). Resultado: 30 proyectos, error de estimación de inicio de 0,13 s sobre 22 s de cola; pausa, reanudación y cancelación forzada correctas.
 
 ## Implementación (fase 3)
 - `entrenamodelosml/cola.py`. Tablas `trabajos`, `calibraciones`, `modulos` y `modelos` (migración 0004).

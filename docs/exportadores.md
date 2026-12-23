@@ -135,7 +135,7 @@ paquete esp32), una tabla con los ajustes del menú *Herramientas*, los comandos
 problemas habituales (particiones, PSRAM, puerto, monitor serie, Chip Variant del P4).
 
 Las pruebas de desarrollo sí compilan con arduino-cli todas las combinaciones (ver
-`fase0/compilacion/` y las pruebas de paridad en C++ de `tests/test_exportadores.py`).
+`fase0/compilacion/` en la rama `fase0-pruebas-concepto` y las pruebas de paridad en C++ de `tests/test_exportadores.py`).
 
 ## TurboWarp
 

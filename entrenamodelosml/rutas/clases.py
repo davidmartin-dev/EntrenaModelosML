@@ -18,6 +18,7 @@ from sqlalchemy.orm import Session
 from starlette.background import BackgroundTask
 
 from .. import ejemplos as ej
+from .. import medios
 from ..operaciones import Avance
 from ..dependencias import Actual, actual, bd
 from ..informes import salida_proyecto
@@ -131,7 +132,8 @@ def listar_clases(request: Request, p: Proyecto = Depends(proyecto_accesible), s
     cfg = _cfg(request)
     return {"clases": [_salida_clase(c, cuentas.get(c.id, 0)) for c in clases],
             "en_papelera": en_papelera, "ocupado": ej.bytes_ocupados(s, p.id), "cuota": ej.cuota_bytes(cfg, p),
-            "max_archivo": cfg.max_archivo_mb * 1024 * 1024, "tipo": p.tipo, "editable": not p.archivado}
+            "max_archivo": cfg.max_archivo_mb * 1024 * 1024, "max_zip": cfg.max_archivo_mb * 1024 * 1024 * ej.FACTOR_ZIP,
+            "extensiones": sorted(medios.EXTENSIONES[p.tipo]), "tipo": p.tipo, "editable": not p.archivado}
 
 
 @router.post("/clases", status_code=201)

@@ -181,7 +181,7 @@ install -d -o "$USUARIO" -g "$USUARIO" -m 750 "$DATOS"
 install -d -o root -g "$USUARIO" -m 750 "$CONF_DIR"
 install -d -o root -g root -m 755 "$APP"
 # Programa: se copia todo menos lo que solo sirve para desarrollar.
-rsync -a --delete --exclude .git --exclude venv --exclude datos --exclude tests --exclude fase0 \
+rsync -a --delete --exclude .git --exclude venv --exclude datos --exclude tests \
   --exclude '__pycache__' --exclude '*.pyc' --exclude node_modules "$ORIGEN"/ "$APP"/ --filter 'P venv/'
 chown -R root:root "$APP"
 bien "Programa copiado en $APP"

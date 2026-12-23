@@ -66,7 +66,7 @@ def modelos_para_probar(request: Request, p: Proyecto = Depends(proyecto_accesib
     modelos = s.scalars(select(Modelo).where(Modelo.proyecto_id == p.id).order_by(Modelo.id.desc())).all()
     return {"modelos": [_salida(m, nombres, _ruta_modulo(s, m.modulo_id) is not None) for m in modelos],
             "max_entradas": cfg.pruebas_max_entradas, "max_modelos": MAX_MODELOS,
-            "extensiones": sorted(medios.EXTENSIONES[p.tipo])}
+            "extensiones": sorted(medios.EXTENSIONES[p.tipo]), "max_archivo": cfg.max_archivo_mb * 1024 * 1024}
 
 
 def _ids(texto: str) -> list[int]:

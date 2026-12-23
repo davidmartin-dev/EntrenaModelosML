@@ -29,7 +29,7 @@ def tokenizar(texto: str) -> list[str]:
 
 
 def a_lineal(vectorizador, pesos, sesgos, idf=None, norma_l2=False) -> dict:
-    """Forma lineal común (ver fase0/texto_clasico): vocabulario ordenado, pesos por clase y sesgos."""
+    """Forma lineal común (prototipo de la fase 0, rama `fase0-pruebas-concepto`): vocabulario ordenado, pesos por clase y sesgos."""
     vocab = sorted(vectorizador.vocabulary_, key=vectorizador.vocabulary_.get)
     pesos, sesgos = np.asarray(pesos, dtype=np.float64), np.asarray(sesgos, dtype=np.float64)
     if pesos.shape[0] == 1:  # dos clases en sklearn (regresión logística): una sola fila

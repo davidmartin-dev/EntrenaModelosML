@@ -643,6 +643,8 @@
   "servidor.trabajadores_ayuda": "Alive / configured.",
   "servidor.trabajo": "Job",
   "servidor.ultimo_latido": "Last signal",
+  "subida.formatos": "Supported formats: {lista}. Up to {max} per file.",
+  "subida.formatos_zip": "Also a .zip with one folder per class (up to {max}).",
   "tareas.fase.archivos": "Copying files",
   "tareas.fase.base_datos": "Copying the database",
   "tareas.fase.comprobando": "Checking",

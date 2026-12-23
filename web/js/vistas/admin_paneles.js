@@ -5,7 +5,8 @@ import { t } from "../i18n.js";
 import { botonIcono, enlaceIcono } from "../iconos.js";
 import { paginar } from "../listado.js";
 import { repetir } from "../trabajos.js";
-import { aviso, avisoError, dialogo, esc, fechaHora, html, tamano } from "../ui.js";
+import { estado } from "../app.js";
+import { aviso, avisoError, dialogo, esc, fechaHora, formatosAdmitidos, html, tamano } from "../ui.js";
 
 const numero = (n, decimales = 0) => Number(n).toLocaleString(document.documentElement.lang, { maximumFractionDigits: decimales });
 const porcentaje = (x) => `${numero(x * 100)} %`;
@@ -44,6 +45,7 @@ export function panelModulos() {
     <section class="tarjeta">
       <h2 data-i18n="paquetes.titulo"></h2>
       <p class="ayuda" data-i18n="paquetes.ayuda"></p>
+      ${formatosAdmitidos([".zip"], estado.servidor.max_paquete)}
       <form id="f-paquete" class="formulario fila-formulario">
         <label><span data-i18n="paquetes.archivo"></span><input type="file" name="archivo" accept=".zip,application/zip" required></label>
         <label class="casilla"><input type="checkbox" name="reemplazar"><span data-i18n="paquetes.reemplazar"></span></label>

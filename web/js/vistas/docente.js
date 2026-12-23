@@ -7,7 +7,7 @@ import { renombrarProyecto } from "../acciones.js";
 import { botonIcono, enlaceIcono, icono } from "../iconos.js";
 import { paginar } from "../listado.js";
 import { campoInstrucciones, instruccionesDocente } from "../instrucciones.js";
-import { alEnviar, aviso, avisoError, dialogo, esc, fecha, fechaHora, html, resumenRecursos } from "../ui.js";
+import { alEnviar, aviso, avisoError, dialogo, esc, fecha, fechaHora, formatosAdmitidos, html, resumenRecursos } from "../ui.js";
 import { OPCIONES_TIPO } from "./inicio.js";
 
 let grupoSeleccionado = null;
@@ -106,6 +106,7 @@ export async function vistaDocente() {
       <details class="importar-proyecto">
         <summary>${esc(t("docente.importar_proyecto"))}</summary>
         <p class="ayuda">${esc(t("docente.importar_ayuda"))}</p>
+        ${formatosAdmitidos([".zip"], estado.servidor.max_zip)}
         <form id="f-importar" class="formulario rejilla-campos">
           <label><span>${esc(t("docente.archivo_zip"))}</span><input type="file" name="archivo" accept=".zip,application/zip" required></label>
           <label><span>${esc(t("campo.nombre_proyecto"))}</span><input name="nombre" required minlength="2" maxlength="80"></label>
