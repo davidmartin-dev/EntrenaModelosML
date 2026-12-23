@@ -33,7 +33,7 @@ def test_docente_desactivado_pierde_la_sesion(admin, docente):
 
 def test_grupo_y_proyecto_del_docente(admin, docente, nuevo_cliente):
     g = docente.post("/api/grupos", json={"nombre": "1º ESO A"}).json()
-    assert len(g["codigo"]) == 6
+    assert len(g["codigo"]) == 8
     p = docente.post(f"/api/grupos/{g['id']}/proyectos",
                      json={"nombre": "Frutas  Ana", "clave": "clave1234", "tipo": "imagen"})
     assert p.status_code == 201

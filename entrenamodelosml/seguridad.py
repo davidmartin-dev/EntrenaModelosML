@@ -40,7 +40,7 @@ def huella(token: str) -> str:
     return hashlib.sha256(token.encode()).hexdigest()
 
 
-def nuevo_codigo_grupo(longitud: int = 6) -> str:
+def nuevo_codigo_grupo(longitud: int = 8) -> str:
     return "".join(secrets.choice(ALFABETO_CODIGO) for _ in range(longitud))
 
 
