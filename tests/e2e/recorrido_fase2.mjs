@@ -37,7 +37,7 @@ await api(prep, "DELETE", "/api/sesion");
 await api(prep, "POST", "/api/sesion/usuario", { usuario: "ana", clave: "clave-ana" });
 const g = await api(prep, "POST", "/api/grupos", { nombre: "1º ESO A" });
 for (const [nombre, tipo] of [["Frutas", "imagen"], ["Sonidos", "audio"], ["Saludos", "texto"]]) {
-  await api(prep, "POST", `/api/grupos/${g.id}/proyectos`, { nombre, clave: "1234", tipo,
+  await api(prep, "POST", `/api/grupos/${g.id}/proyectos`, { nombre, clave: "clave1234", tipo,
     instrucciones: tipo === "imagen" ? "## Reto\n\nCrea las clases **fresa**, **plátano** y **limón**." : "" });
 }
 await prep.close();
@@ -46,7 +46,7 @@ async function entrarProyecto(nombre) {
   await pagina.goto(url);
   const f = pagina.locator("#f-entrar");
   await f.getByLabel("Nombre del proyecto").fill(nombre);
-  await f.getByLabel("Contraseña").fill("1234");
+  await f.getByLabel("Contraseña").fill("clave1234");
   await f.getByRole("button", { name: "Entrar" }).click();
   await pagina.getByRole("heading", { name: "Clases" }).waitFor();
 }

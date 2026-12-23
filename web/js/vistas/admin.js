@@ -36,7 +36,7 @@ function tablaProyectos(proyectos, { conDocente = true, alCambiar, clave = "admi
       <th>${esc(t("admin.grupo"))}</th><th>${esc(t("campo.tipo_corto"))}</th>
       <th class="num">${esc(t("recursos.textos"))}</th><th class="num">${esc(t("recursos.imagenes"))}</th>
       <th class="num">${esc(t("recursos.audios"))}</th><th class="num">${esc(t("recursos.espacio"))}</th>
-      <th>${esc(t("panel.ultimo_acceso"))}</th><th></th>
+      <th>${esc(t("panel.ultimo_acceso"))}</th><th class="acciones"></th>
     </tr></thead><tbody>${filas}</tbody></table></div>`);
   for (const fila of tabla.querySelectorAll("tbody tr")) {
     const p = proyectos.find((x) => x.id === Number(fila.dataset.id));
@@ -161,7 +161,7 @@ async function seccionDocentes() {
       <th class="num">${esc(t("admin.proyectos"))}</th>
       <th class="num">${esc(t("recursos.textos"))}</th><th class="num">${esc(t("recursos.imagenes"))}</th>
       <th class="num">${esc(t("recursos.audios"))}</th><th class="num">${esc(t("recursos.espacio"))}</th>
-      <th></th></tr></thead><tbody>${filas}</tbody></table></div>`);
+      <th class="acciones"></th></tr></thead><tbody>${filas}</tbody></table></div>`);
     const pendientes = [];
     for (const fila of tabla.querySelectorAll("tbody tr[data-id]")) {
       const u = docentes.find((x) => x.id === Number(fila.dataset.id));

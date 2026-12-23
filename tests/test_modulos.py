@@ -40,7 +40,7 @@ def test_catalogo_completo_y_manifiestos_validos(tmp_path):
 def test_algoritmos_por_tipo(app, admin, docente):
     g = docente.post("/api/grupos", json={"nombre": "G"}).json()
     for tipo, esperados in CATALOGO.items():
-        p = docente.post(f"/api/grupos/{g['id']}/proyectos", json={"nombre": f"P {tipo}", "clave": "1234", "tipo": tipo}).json()
+        p = docente.post(f"/api/grupos/{g['id']}/proyectos", json={"nombre": f"P {tipo}", "clave": "clave1234", "tipo": tipo}).json()
         ids = [a["id"] for a in docente.get(f"/api/proyectos/{p['id']}/algoritmos").json()["algoritmos"]]
         disponibles = [m for m in esperados
                        if not dependencias_que_faltan(leer_manifiesto(carpetas_de_modulos(app.state.config.datos)[m][0]))]
@@ -77,7 +77,7 @@ def proyecto_imagen(docente, nuevo_cliente):
     from test_ejemplos import png
 
     g = docente.post("/api/grupos", json={"nombre": "Grupo"}).json()
-    p = docente.post(f"/api/grupos/{g['id']}/proyectos", json={"nombre": "Colores", "clave": "1234", "tipo": "imagen"}).json()
+    p = docente.post(f"/api/grupos/{g['id']}/proyectos", json={"nombre": "Colores", "clave": "clave1234", "tipo": "imagen"}).json()
     base = f"/api/proyectos/{p['id']}"
     for nombre, color in (("rojo", (220, 30, 30)), ("azul", (30, 40, 220))):
         c = docente.post(f"{base}/clases", json={"nombre": nombre}).json()
@@ -116,7 +116,7 @@ def test_red_de_texto_se_pausa_y_sigue_desde_su_epoca(app, docente, nuevo_client
     from test_cola import FRASES
 
     g = docente.post("/api/grupos", json={"nombre": "G"}).json()
-    p = docente.post(f"/api/grupos/{g['id']}/proyectos", json={"nombre": "Frases", "clave": "1234", "tipo": "texto"}).json()
+    p = docente.post(f"/api/grupos/{g['id']}/proyectos", json={"nombre": "Frases", "clave": "clave1234", "tipo": "texto"}).json()
     base = f"/api/proyectos/{p['id']}"
     for nombre, texto in FRASES.items():
         c = docente.post(f"{base}/clases", json={"nombre": nombre}).json()
@@ -142,7 +142,7 @@ def test_modelo_de_texto_predice(app, docente):
     from entrenamodelosml.modulos import cargar_algoritmo
 
     g = docente.post("/api/grupos", json={"nombre": "G"}).json()
-    p = docente.post(f"/api/grupos/{g['id']}/proyectos", json={"nombre": "Frases", "clave": "1234", "tipo": "texto"}).json()
+    p = docente.post(f"/api/grupos/{g['id']}/proyectos", json={"nombre": "Frases", "clave": "clave1234", "tipo": "texto"}).json()
     base = f"/api/proyectos/{p['id']}"
     for nombre, texto in FRASES.items():
         c = docente.post(f"{base}/clases", json={"nombre": nombre}).json()
@@ -179,7 +179,7 @@ def test_textos_en_locales_y_no_en_el_manifiesto(tmp_path):
 
 def test_textos_por_idioma_y_saber_mas(app, docente, nuevo_cliente):
     g = docente.post("/api/grupos", json={"nombre": "G"}).json()
-    p = docente.post(f"/api/grupos/{g['id']}/proyectos", json={"nombre": "Textos", "clave": "1234", "tipo": "texto"}).json()
+    p = docente.post(f"/api/grupos/{g['id']}/proyectos", json={"nombre": "Textos", "clave": "clave1234", "tipo": "texto"}).json()
     es = {a["id"]: a for a in docente.get(f"/api/proyectos/{p['id']}/algoritmos").json()["algoritmos"]}
     en = {a["id"]: a for a in docente.get(f"/api/proyectos/{p['id']}/algoritmos?idioma=en").json()["algoritmos"]}
     assert es["texto_naive_bayes"]["nombre"].startswith("Cuenta de palabras")

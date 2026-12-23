@@ -89,7 +89,7 @@ export async function vistaDocente() {
         <thead><tr>
           <th>${esc(t("campo.nombre_proyecto"))}</th><th>${esc(t("campo.tipo"))}</th>
           <th>${esc(t("docente.creado_por"))}</th><th>${esc(t("docente.fecha"))}</th>
-          <th>${esc(t("panel.ultimo_acceso"))}</th><th>${esc(t("recursos.titulo"))}</th><th></th>
+          <th>${esc(t("panel.ultimo_acceso"))}</th><th>${esc(t("recursos.titulo"))}</th><th class="acciones"></th>
         </tr></thead>
         <tbody>${filas}</tbody>
       </table></div>` : `<p class="vacio">${esc(t("docente.sin_proyectos"))}</p>`}
@@ -97,7 +97,7 @@ export async function vistaDocente() {
       <form id="f-proyecto" class="formulario rejilla-campos">
         <label><span data-i18n="campo.nombre_proyecto"></span><input name="nombre" required minlength="2" maxlength="80"></label>
         <label><span data-i18n="campo.tipo"></span><select name="tipo">${OPCIONES_TIPO}</select></label>
-        <label><span data-i18n="campo.clave_proyecto"></span><input name="clave" required minlength="4" autocomplete="off"></label>
+        <label><span data-i18n="campo.clave_proyecto"></span><input name="clave" required minlength="8" autocomplete="off"></label>
         <div class="ancho-completo" id="hueco-instrucciones">
           <span class="etiqueta-campo" data-i18n="instrucciones.campo"></span>
         </div>
@@ -110,7 +110,7 @@ export async function vistaDocente() {
           <label><span>${esc(t("docente.archivo_zip"))}</span><input type="file" name="archivo" accept=".zip,application/zip" required></label>
           <label><span>${esc(t("campo.nombre_proyecto"))}</span><input name="nombre" required minlength="2" maxlength="80"></label>
           <label><span>${esc(t("campo.tipo"))}</span><select name="tipo"><option value="">${esc(t("docente.tipo_del_zip"))}</option>${OPCIONES_TIPO}</select></label>
-          <label><span>${esc(t("campo.clave_proyecto"))}</span><input name="clave" required minlength="4" autocomplete="off"></label>
+          <label><span>${esc(t("campo.clave_proyecto"))}</span><input name="clave" required minlength="8" autocomplete="off"></label>
           ${botonIcono("importar", "importar", t("docente.importar"), { tipo: "submit", clase: "principal" })}
         </form>
       </details>
@@ -193,7 +193,7 @@ export async function vistaDocente() {
       aviso(t("docente.cuota_cambiada"));
     } else if (accion === "clave") {
       const d = await dialogo({ titulo: t("docente.cambiar_clave_de", { nombre: p.nombre }),
-        cuerpo: `<label class="formulario"><span>${esc(t("campo.clave_nueva"))}</span><input name="clave" minlength="4" required autocomplete="off"></label>` });
+        cuerpo: `<label class="formulario"><span>${esc(t("campo.clave_nueva"))}</span><input name="clave" minlength="8" required autocomplete="off"></label>` });
       if (!d || d.clave.length < 4) return;
       await api.patch(`/api/proyectos/${p.id}`, { clave: d.clave });
       aviso(t("docente.clave_cambiada"));

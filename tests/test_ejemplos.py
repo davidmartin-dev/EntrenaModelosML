@@ -43,9 +43,9 @@ def proyecto(docente, nuevo_cliente):
     g = docente.post("/api/grupos", json={"nombre": "Grupo"}).json()
 
     def crear(tipo="imagen", nombre="Proyecto"):
-        p = docente.post(f"/api/grupos/{g['id']}/proyectos", json={"nombre": nombre, "clave": "1234", "tipo": tipo}).json()
+        p = docente.post(f"/api/grupos/{g['id']}/proyectos", json={"nombre": nombre, "clave": "clave1234", "tipo": tipo}).json()
         alumno = nuevo_cliente()
-        assert alumno.post("/api/sesion/proyecto", json={"nombre": nombre, "clave": "1234"}).status_code == 200
+        assert alumno.post("/api/sesion/proyecto", json={"nombre": nombre, "clave": "clave1234"}).status_code == 200
         return p, alumno
     crear.grupo = g
     return crear
@@ -183,7 +183,7 @@ def test_exportar_e_importar_como_proyecto_nuevo(app, docente, proyecto):
     assert cabecera["tipo"] == "texto" and [x["nombre"] for x in cabecera["clases"]] == ["saludo", "vacía"]
 
     g = proyecto.grupo
-    r = docente.post(f"/api/grupos/{g['id']}/proyectos/importar", data={"nombre": "Copia", "clave": "abcd"},
+    r = docente.post(f"/api/grupos/{g['id']}/proyectos/importar", data={"nombre": "Copia", "clave": "claveabcd"},
                      files={"archivo": ("original.zip", r.content)})
     assert r.status_code == 201, r.text
     nuevo = r.json()

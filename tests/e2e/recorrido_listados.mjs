@@ -27,7 +27,7 @@ for (let i = 1; i <= 23; i++) {
 const g = await api("POST", "/api/grupos", { nombre: "2º ESO B" });
 let proyecto;
 for (let i = 1; i <= 13; i++) {
-  const p = await api("POST", `/api/grupos/${g.id}/proyectos`, { nombre: `Proyecto ${String(i).padStart(2, "0")}`, clave: "1234", tipo: "texto" });
+  const p = await api("POST", `/api/grupos/${g.id}/proyectos`, { nombre: `Proyecto ${String(i).padStart(2, "0")}`, clave: "clave1234", tipo: "texto" });
   if (i === 1) proyecto = p;
 }
 const c1 = await api("POST", `/api/proyectos/${proyecto.id}/clases`, { nombre: "animales" });

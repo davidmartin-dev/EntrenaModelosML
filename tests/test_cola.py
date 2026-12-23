@@ -33,9 +33,9 @@ def proyecto_texto(docente, nuevo_cliente):
 
     def crear(nombre="Frases", clases=FRASES):
         p = docente.post(f"/api/grupos/{g['id']}/proyectos",
-                         json={"nombre": nombre, "clave": "1234", "tipo": "texto"}).json()
+                         json={"nombre": nombre, "clave": "clave1234", "tipo": "texto"}).json()
         alumno = nuevo_cliente()
-        assert alumno.post("/api/sesion/proyecto", json={"nombre": nombre, "clave": "1234"}).status_code == 200
+        assert alumno.post("/api/sesion/proyecto", json={"nombre": nombre, "clave": "clave1234"}).status_code == 200
         for nombre_clase, texto in clases.items():
             c = alumno.post(f"/api/proyectos/{p['id']}/clases", json={"nombre": nombre_clase}).json()
             assert alumno.post(f"/api/proyectos/{p['id']}/clases/{c['id']}/frases", json={"texto": texto}).status_code == 201

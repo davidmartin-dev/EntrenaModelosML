@@ -56,9 +56,13 @@ class CambioGrupo(BaseModel):
     nuevo_codigo: bool = False
 
 
+# Contraseña de los proyectos nuevos o al cambiarla. Las que ya existen siguen valiendo para entrar.
+MIN_CLAVE_PROYECTO = 8
+
+
 class NuevoProyecto(BaseModel):
     nombre: str = Field(min_length=2, max_length=80)
-    clave: str = Field(min_length=4, max_length=200)
+    clave: str = Field(min_length=MIN_CLAVE_PROYECTO, max_length=200)
     tipo: TipoProyecto
 
 
@@ -76,7 +80,7 @@ class AltaAlumnado(NuevoProyecto):
 
 class CambioProyecto(BaseModel):
     nombre: str | None = Field(default=None, min_length=2, max_length=80)
-    clave: str | None = Field(default=None, min_length=4, max_length=200)
+    clave: str | None = Field(default=None, min_length=MIN_CLAVE_PROYECTO, max_length=200)
     archivado: bool | None = None
     grupo_id: int | None = None
     cuota_mb: int | None = Field(default=None, ge=0, le=100_000)

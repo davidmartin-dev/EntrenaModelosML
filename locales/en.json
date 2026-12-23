@@ -75,7 +75,7 @@
   "campo.clave": "Password",
   "campo.clave_actual": "Current password",
   "campo.clave_nueva": "New password",
-  "campo.clave_proyecto": "Project password (at least 4 characters)",
+  "campo.clave_proyecto": "Project password (at least 8 characters)",
   "campo.codigo_grupo": "Group code",
   "campo.codigo_grupo_ejemplo": "Your teacher gives it to you, e.g. K7M2QX",
   "campo.nombre": "Name",

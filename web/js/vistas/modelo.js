@@ -279,7 +279,7 @@ export async function vistaModelo(proyecto) {
       ${ms.length ? `<div class="tabla-desplazable"><table class="tabla"><thead><tr>
         <th>${esc(t("modelo.nombre"))}</th><th>${esc(t("modelo.creado"))}</th><th>${esc(t("modelo.algoritmo"))}</th>
         <th class="num">${esc(t("modelo.exactitud"))}</th><th class="num">${esc(t("modelo.ejemplos"))}</th>
-        <th class="num">${esc(t("modelo.tamano"))}</th><th></th></tr></thead><tbody>
+        <th class="num">${esc(t("modelo.tamano"))}</th><th class="acciones"></th></tr></thead><tbody>
         ${ms.map((m) => `<tr data-id="${m.id}">
           <td><strong>${esc(m.nombre)}</strong>${m.notas ? `<br><span class="ayuda">${esc(m.notas.slice(0, 80))}</span>` : ""}</td>
           <td>${esc(fechaHora(m.creado))}</td><td>${esc(m.modulo_nombre)}</td>
@@ -295,13 +295,13 @@ export async function vistaModelo(proyecto) {
 
   function pintarHistorial() {
     const h = estado.historial;
-    cajaHistorial.innerHTML = h.length ? `<table class="tabla compacta"><thead><tr><th>${esc(t("modelo.creado"))}</th>
+    cajaHistorial.innerHTML = h.length ? `<div class="tabla-desplazable"><table class="tabla compacta"><thead><tr><th>${esc(t("modelo.creado"))}</th>
       <th>${esc(t("modelo.algoritmo"))}</th><th>${esc(t("admin.estado"))}</th><th class="num">${esc(t("modelo.duracion"))}</th>
       <th>${esc(t("modelo.creado_por"))}</th></tr></thead><tbody>${h.map((tr) => `<tr>
         <td>${esc(fechaHora(tr.creado))}</td><td>${esc(tr.modulo_nombre)}</td>
         <td>${etiquetaEstado(tr.estado)}${tr.estado === "fallido" ? `<br><span class="ayuda">${esc(tr.mensaje)}</span>` : ""}</td>
         <td class="num">${tr.segundos ? esc(duracion(tr.segundos, { aproximada: false })) : "—"}</td><td>${esc(tr.creado_por)}</td>
-      </tr>`).join("")}</tbody></table>` : `<p class="vacio">${esc(t("modelo.sin_historial"))}</p>`;
+      </tr>`).join("")}</tbody></table></div>` : `<p class="vacio">${esc(t("modelo.sin_historial"))}</p>`;
     if (h.length) paginar(cajaHistorial.querySelector("table"), { clave: "entrenamientos" });
   }
 

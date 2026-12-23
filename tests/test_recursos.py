@@ -8,7 +8,7 @@ def _grupo(c, nombre="1º ESO A"):
 
 
 def _proyecto(c, g, nombre, **extra):
-    r = c.post(f"/api/grupos/{g['id']}/proyectos", json={"nombre": nombre, "clave": "1234", "tipo": "imagen", **extra})
+    r = c.post(f"/api/grupos/{g['id']}/proyectos", json={"nombre": nombre, "clave": "clave1234", "tipo": "imagen", **extra})
     assert r.status_code == 201, r.text
     return r.json()
 
@@ -33,7 +33,7 @@ def test_instrucciones_al_crear_editar_y_ver_como_alumno(app, docente, nuevo_cli
     assert docente.get(f"/api/proyectos/{p['id']}/instrucciones").json()["texto"] == "Nuevo texto"
 
     alumno = nuevo_cliente()
-    assert alumno.post("/api/sesion/proyecto", json={"nombre": "gatos", "clave": "1234"}).status_code == 200
+    assert alumno.post("/api/sesion/proyecto", json={"nombre": "gatos", "clave": "clave1234"}).status_code == 200
     assert alumno.get("/api/proyecto/instrucciones").json()["texto"] == "Nuevo texto"
     assert alumno.get("/api/proyecto").json()["tiene_instrucciones"] is True
     # El alumnado no puede editarlas.
@@ -47,7 +47,7 @@ def test_instrucciones_al_crear_editar_y_ver_como_alumno(app, docente, nuevo_cli
 def test_instrucciones_limitadas_a_60000_caracteres(docente):
     g = _grupo(docente)
     r = docente.post(f"/api/grupos/{g['id']}/proyectos",
-                     json={"nombre": "Largo", "clave": "1234", "tipo": "texto", "instrucciones": "a" * (MAX_INSTRUCCIONES + 1)})
+                     json={"nombre": "Largo", "clave": "clave1234", "tipo": "texto", "instrucciones": "a" * (MAX_INSTRUCCIONES + 1)})
     assert r.status_code == 422
     p = _proyecto(docente, g, "Justo", instrucciones="ñ" * MAX_INSTRUCCIONES)
     assert docente.put(f"/api/proyectos/{p['id']}/instrucciones", json={"texto": "b" * (MAX_INSTRUCCIONES + 1)}).status_code == 422
@@ -101,7 +101,7 @@ def test_panel_segun_rol(app, admin, docente, nuevo_cliente):
     _proyecto(docente, g, "Dormido")
     _poner_datos(app, p["id"], {"si/1.jpg": b"x" * 1000})
     alumno = nuevo_cliente()
-    alumno.post("/api/sesion/proyecto", json={"nombre": "activo", "clave": "1234"})
+    alumno.post("/api/sesion/proyecto", json={"nombre": "activo", "clave": "clave1234"})
     nuevo_cliente().post("/api/sesion/usuario", json={"usuario": "nadie", "clave": "mal"})
 
     d = docente.get("/api/panel").json()

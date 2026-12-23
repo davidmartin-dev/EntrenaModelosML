@@ -79,7 +79,7 @@ export function panelModulos() {
         <td><strong>${esc(m.nombre)}</strong><br><span class="ayuda">${esc(m.id)} · v${esc(m.version)} · ${esc(t(m.integrado ? "modulos.integrado" : "modulos.instalado"))}</span></td>
         <td>${esc((m.tipos ?? []).map((x) => t("tipo." + x)).join(", "))}</td>
         <td>${esc(t(m.habilitado ? "modulos.habilitado" : "modulos.deshabilitado"))}</td>
-        <td><span class="estado estado-prueba-${esc(m.prueba)}">${esc(t("modulos.prueba_" + m.prueba))}</span>
+        <td class="envolver"><span class="estado estado-prueba-${esc(m.prueba)}">${esc(t("modulos.prueba_" + m.prueba))}</span>
           ${m.prueba_mensaje ? `<br><span class="ayuda">${esc(m.prueba_mensaje)}</span>` : ""}
           ${m.probado ? `<br><span class="ayuda">${esc(fechaHora(m.probado))}</span>` : ""}
           ${instalandoDeps.has(m.id) ? `<br><span class="ayuda">${esc(t("paquetes.instalando_dependencias"))}</span>` : ""}</td>
@@ -95,7 +95,7 @@ export function panelModulos() {
     cajaModulos.replaceChildren(html(`<div class="tabla-desplazable"><table class="tabla"><thead><tr>
       <th>${esc(t("modulos.modulo"))}</th><th>${esc(t("modulos.tipos"))}</th><th>${esc(t("admin.estado"))}</th>
       <th>${esc(t("modulos.prueba"))}</th><th class="num">${esc(t("modulos.calibracion"))}</th>
-      <th class="num">${esc(t("modulos.modelos"))}</th><th></th></tr></thead><tbody>${filas}</tbody></table></div>`));
+      <th class="num">${esc(t("modulos.modelos"))}</th><th class="acciones"></th></tr></thead><tbody>${filas}</tbody></table></div>`));
     paginar(cajaModulos.querySelector("table"), { clave: "admin-modulos" });
   }
 
@@ -106,7 +106,7 @@ export function panelModulos() {
     const filas = exportadores.map((x) => `<tr data-id="${esc(x.id)}" class="${x.habilitado && !x.error ? "" : "archivado"}">
         <td><strong>${esc(x.nombre)}</strong><br><span class="ayuda">${esc(x.id)}${x.version ? ` · v${esc(x.version)}` : ""} · ${esc(t(x.integrado ? "modulos.integrado" : "modulos.instalado"))}${x.sustituye_integrado ? ` · ${esc(t("exportadores.sustituye"))}` : ""}</span>
           ${x.error ? `<br><span class="ayuda texto-peligro">${esc(x.error)}</span>` : ""}</td>
-        <td>${esc(x.destinos.map((d) => t("destino." + d)).join(", "))}</td>
+        <td class="envolver">${esc(x.destinos.map((d) => t("destino." + d)).join(", "))}</td>
         <td>${esc(x.tipos.map((d) => t("tipo." + d)).join(", "))}</td>
         <td>${esc(t(x.habilitado ? "modulos.habilitado" : "modulos.deshabilitado"))}
           ${x.atiende.length ? `<br><span class="ayuda">${esc(t("exportadores.atiende", { destinos: x.atiende.map((d) => t("destino." + d)).join(", ") }))}</span>` : ""}</td>
@@ -116,7 +116,7 @@ export function panelModulos() {
         </td></tr>`).join("");
     cajaExportadores.replaceChildren(html(`<div class="tabla-desplazable"><table class="tabla"><thead><tr>
       <th>${esc(t("exportadores.exportador"))}</th><th>${esc(t("exportadores.destinos"))}</th>
-      <th>${esc(t("modulos.tipos"))}</th><th>${esc(t("admin.estado"))}</th><th></th></tr></thead><tbody>${filas}</tbody></table></div>`));
+      <th>${esc(t("modulos.tipos"))}</th><th>${esc(t("admin.estado"))}</th><th class="acciones"></th></tr></thead><tbody>${filas}</tbody></table></div>`));
     paginar(cajaExportadores.querySelector("table"), { clave: "admin-exportadores" });
   }
 
@@ -482,7 +482,7 @@ export function panelCopias() {
         ${enlaceIcono(`/api/admin/copias/${encodeURIComponent(c.nombre)}`, "descargar", t("copias.descargar"))}
         ${botonIcono("borrar", "borrar", t("copias.borrar"), { peligro: true })}`}</td></tr>`).join("");
     caja.replaceChildren(r.copias.length ? html(`<div class="tabla-desplazable"><table class="tabla"><thead><tr>
-      <th>${esc(t("copias.copia"))}</th><th>${esc(t("copias.fecha"))}</th><th class="num">${esc(t("recursos.espacio"))}</th><th></th>
+      <th>${esc(t("copias.copia"))}</th><th>${esc(t("copias.fecha"))}</th><th class="num">${esc(t("recursos.espacio"))}</th><th class="acciones"></th>
       </tr></thead><tbody>${filas}</tbody></table></div>`) : html(`<p class="vacio">${esc(t("copias.ninguna"))}</p>`));
     if (r.copias.length) paginar(caja.querySelector("table"), { clave: "admin-copias" });
   }

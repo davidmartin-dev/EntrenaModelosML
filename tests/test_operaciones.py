@@ -26,7 +26,7 @@ def test_consultar_progreso(app, docente, nuevo_cliente):
 def test_importar_y_exportar_informan_del_progreso(app, docente):
     cfg = app.state.config
     g = docente.post("/api/grupos", json={"nombre": "G"}).json()
-    p = docente.post(f"/api/grupos/{g['id']}/proyectos", json={"nombre": "Colores", "clave": "1234", "tipo": "imagen"}).json()
+    p = docente.post(f"/api/grupos/{g['id']}/proyectos", json={"nombre": "Colores", "clave": "clave1234", "tipo": "imagen"}).json()
     llamadas = []
     contenido = zip_de({f"rojo/{i}.png": png((200, 10 * i, 0), (40, 30)) for i in range(5)})
     with app.state.fabrica() as s:

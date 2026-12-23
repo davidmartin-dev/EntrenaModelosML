@@ -50,7 +50,7 @@ const instrucciones = {
 };
 const proyectos = {};
 for (const [tipo, nombre, zip] of [["texto", "Asistente 2B", "texto_asistente"], ["imagen", "Flores 2B", "imagen_flores"], ["audio", "Órdenes 2B", "audio_ordenes"]]) {
-  const p = await d("POST", `/api/grupos/${g.id}/proyectos`, { nombre, clave: "girasol", tipo, instrucciones: instrucciones[tipo] });
+  const p = await d("POST", `/api/grupos/${g.id}/proyectos`, { nombre, clave: "girasol-2b", tipo, instrucciones: instrucciones[tipo] });
   await d("POST", `/api/proyectos/${p.id}/importar`, undefined,
     { multipart: { archivo: { name: `${zip}.zip`, mimeType: "application/zip", buffer: fs.readFileSync(`${conjuntos}/${zip}.zip`) } } });
   proyectos[tipo] = p;
@@ -90,7 +90,7 @@ await foto(pd, "03-grupos-y-proyectos", { completa: true });
 const fp = pd.locator("#f-proyecto").first();
 await fp.getByLabel("Nombre del proyecto").fill("Frutas 2B");
 await fp.getByLabel("¿Qué quieres reconocer?").selectOption("imagen");
-await fp.getByLabel("Contraseña del proyecto").fill("fresa");
+await fp.getByLabel("Contraseña del proyecto").fill("fresas-2b");
 await fp.getByLabel(/Instrucciones para el alumnado/).fill(instrucciones.imagen);
 await fp.getByRole("button", { name: "Vista previa" }).click();
 await fp.locator(".vista-previa").waitFor();
@@ -104,7 +104,7 @@ const pa = await nuevaPagina();
 await pa.goto(url);
 const fe = pa.locator("#f-entrar");
 await fe.getByLabel("Nombre del proyecto").fill("flores 2b");
-await fe.getByLabel("Contraseña").fill("girasol");
+await fe.getByLabel("Contraseña").fill("girasol-2b");
 await foto(pa, "10-entrar-proyecto");
 await fe.getByRole("button", { name: "Entrar" }).click();
 await pa.getByRole("heading", { name: /Instrucciones/ }).waitFor();
@@ -153,7 +153,7 @@ await pa.keyboard.press("Escape");
 // --- Alumnado: proyecto de texto y de audio -----------------------------------------------------------
 const pt = await nuevaPagina();
 const t = api(pt);
-await t("POST", "/api/sesion/proyecto", { nombre: "Asistente 2B", clave: "girasol" });
+await t("POST", "/api/sesion/proyecto", { nombre: "Asistente 2B", clave: "girasol-2b" });
 await pt.goto(`${url}/#/proyecto`);
 await pt.keyboard.press("Escape").catch(() => {});
 await pt.getByRole("heading", { name: "Clases" }).waitFor();
@@ -166,7 +166,7 @@ await pt.locator("#b-probar-texto").click();
 await pt.locator(".veredicto").first().waitFor();
 await foto(pt, "22-pruebas-texto", { completa: true });
 const pau = await nuevaPagina();
-await api(pau)("POST", "/api/sesion/proyecto", { nombre: "Órdenes 2B", clave: "girasol" });
+await api(pau)("POST", "/api/sesion/proyecto", { nombre: "Órdenes 2B", clave: "girasol-2b" });
 await pau.goto(`${url}/#/proyecto`);
 await pau.getByRole("heading", { name: "Clases" }).waitFor();
 await pau.keyboard.press("Escape");

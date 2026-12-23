@@ -30,7 +30,7 @@ const estado = await api("GET", "/api/admin/estado");
 bien(`servidor: ${estado.base_datos.motor}, ${estado.hilos} hilos, Python ${estado.python}`);
 
 const g = await api("POST", "/api/grupos", { nombre: "Prueba de instalación" });
-const p = await api("POST", `/api/grupos/${g.id}/proyectos`, { nombre: "Flores instalación", clave: "1234", tipo: "imagen" });
+const p = await api("POST", `/api/grupos/${g.id}/proyectos`, { nombre: "Flores instalación", clave: "clave1234", tipo: "imagen" });
 await api("POST", `/api/proyectos/${p.id}/importar`, undefined, { multipart: { archivo: { name: "flores.zip", mimeType: "application/zip", buffer: fs.readFileSync(zip) } } });
 bien("proyecto creado e importadas las fotos");
 
@@ -38,7 +38,7 @@ await pagina.goto(`${url}/#/salir`).catch(() => {});
 await ctx.clearCookies();
 await pagina.goto(url);
 await pagina.locator("#f-entrar").getByLabel("Nombre del proyecto").fill("flores instalación");
-await pagina.locator("#f-entrar").getByLabel("Contraseña").fill("1234");
+await pagina.locator("#f-entrar").getByLabel("Contraseña").fill("clave1234");
 await pagina.locator("#f-entrar").getByRole("button", { name: "Entrar" }).click();
 await pagina.getByRole("heading", { name: "Clases" }).waitFor();
 bien("el alumnado entra en el proyecto");

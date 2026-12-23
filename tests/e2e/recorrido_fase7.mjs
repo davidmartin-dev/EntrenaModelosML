@@ -25,7 +25,7 @@ const api = async (metodo, ruta, cuerpo) => {
 };
 await api("POST", "/api/instalacion/admin", { usuario: "admin", nombre: "Admin", clave: "clave-admin" });
 const g = await api("POST", "/api/grupos", { nombre: "1º ESO A" });
-const p = await api("POST", `/api/grupos/${g.id}/proyectos`, { nombre: "Saludos", clave: "1234", tipo: "texto" });
+const p = await api("POST", `/api/grupos/${g.id}/proyectos`, { nombre: "Saludos", clave: "clave1234", tipo: "texto" });
 for (const [nombre, frases] of [["hola", "hola\nbuenos días\nbuenas tardes\nhola qué tal\nhey hola\nbuenas noches"],
   ["adios", "adiós\nhasta luego\nnos vemos\nhasta mañana\nchao adiós\nhasta pronto"]]) {
   const c = await api("POST", `/api/proyectos/${p.id}/clases`, { nombre });

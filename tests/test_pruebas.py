@@ -14,7 +14,7 @@ from test_ejemplos import png, sonido
 
 def _proyecto(docente, tipo, nombre="P"):
     g = docente.post("/api/grupos", json={"nombre": f"G {nombre}"}).json()
-    return docente.post(f"/api/grupos/{g['id']}/proyectos", json={"nombre": nombre, "clave": "1234", "tipo": tipo}).json()
+    return docente.post(f"/api/grupos/{g['id']}/proyectos", json={"nombre": nombre, "clave": "clave1234", "tipo": tipo}).json()
 
 
 def _entrenar(app, cliente, base, modulo, parametros=None):
@@ -63,7 +63,7 @@ def test_probar_texto_escrito_y_comparar_dos_modelos(docente, texto):
 def test_probar_archivo_de_texto_y_alumnado(app, nuevo_cliente, texto):
     p, base, nb, _ = texto
     alumno = nuevo_cliente()
-    assert alumno.post("/api/sesion/proyecto", json={"nombre": p["nombre"], "clave": "1234"}).status_code == 200
+    assert alumno.post("/api/sesion/proyecto", json={"nombre": p["nombre"], "clave": "clave1234"}).status_code == 200
     archivos = [("archivos", ("frases.txt", "adiós\nhola qué tal\n".encode(), "text/plain")),
                 ("archivos", ("foto.png", png(), "image/png"))]
     r = alumno.post(f"{base}/probar", data={"modelos": str(nb["id"])}, files=archivos).json()

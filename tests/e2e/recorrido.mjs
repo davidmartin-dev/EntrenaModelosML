@@ -54,7 +54,7 @@ comprobar(/^[A-Z2-9]{6}$/.test(codigo), `la docente crea un grupo con código ${
 const fProyecto = pagina.locator("#f-proyecto");
 await fProyecto.getByLabel("Nombre del proyecto").fill("Frutas de Ana");
 await fProyecto.getByLabel("¿Qué quieres reconocer?").selectOption("imagen");
-await fProyecto.getByLabel("Contraseña del proyecto").fill("fresa");
+await fProyecto.getByLabel("Contraseña del proyecto").fill("fresa-ana");
 await fProyecto.getByLabel(/Instrucciones para el alumnado/).fill(
   "## Reto\n\nEnseña al modelo a distinguir **fresas**, **plátanos** y *limones*.\n\n1. Haz 20 fotos de cada fruta.\n2. Usa fondos distintos.\n\n- [ ] Clases creadas\n- [ ] Modelo entrenado\n\n> Pista: más variedad es mejor que más fotos iguales.");
 await fProyecto.getByRole("button", { name: "Vista previa" }).click();
@@ -75,7 +75,7 @@ await fEntrar.getByLabel("Contraseña").fill("mal");
 await fEntrar.getByRole("button", { name: "Entrar" }).click();
 await pagina.getByText("Nombre o contraseña incorrectos.").waitFor();
 comprobar(true, "clave incorrecta rechazada con mensaje traducido");
-await fEntrar.getByLabel("Contraseña").fill("fresa");
+await fEntrar.getByLabel("Contraseña").fill("fresa-ana");
 await fEntrar.getByRole("button", { name: "Entrar" }).click();
 await pagina.getByRole("heading", { name: "Instrucciones: Frutas de Ana" }).waitFor();
 await pagina.locator("#dialogo .markdown :is(h2, h3)", { hasText: "Reto" }).waitFor();

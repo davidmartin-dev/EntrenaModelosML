@@ -75,7 +75,7 @@
   "campo.clave": "Contraseña",
   "campo.clave_actual": "Contraseña actual",
   "campo.clave_nueva": "Contraseña nueva",
-  "campo.clave_proyecto": "Contraseña del proyecto (mínimo 4 caracteres)",
+  "campo.clave_proyecto": "Contraseña del proyecto (mínimo 8 caracteres)",
   "campo.codigo_grupo": "Código del grupo",
   "campo.codigo_grupo_ejemplo": "Te lo da tu docente, p. ej. K7M2QX",
   "campo.nombre": "Nombre",

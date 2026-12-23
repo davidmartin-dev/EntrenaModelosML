@@ -21,14 +21,14 @@ const api = async (metodo, ruta, cuerpo) => {
 };
 await api("POST", "/api/instalacion/admin", { usuario: "admin", nombre: "Admin", clave: "clave-admin" });
 const g = await api("POST", "/api/grupos", { nombre: "1º ESO A" });
-await api("POST", `/api/grupos/${g.id}/proyectos`, { nombre: "Flores", clave: "1234", tipo: "imagen" });
+await api("POST", `/api/grupos/${g.id}/proyectos`, { nombre: "Flores", clave: "clave1234", tipo: "imagen" });
 
 const pagina = await (await navegador.newContext({ locale: "es-ES", viewport: { width: 1280, height: 860 }, acceptDownloads: true })).newPage();
 pagina.on("pageerror", (e) => errores.push(e.message));
 pagina.on("console", (m) => m.type() === "error" && errores.push(m.text()));
 await pagina.goto(url);
 await pagina.locator("#f-entrar").getByLabel("Nombre del proyecto").fill("flores");
-await pagina.locator("#f-entrar").getByLabel("Contraseña").fill("1234");
+await pagina.locator("#f-entrar").getByLabel("Contraseña").fill("clave1234");
 await pagina.locator("#f-entrar").getByRole("button", { name: "Entrar" }).click();
 await pagina.getByRole("heading", { name: "Clases" }).waitFor();
 

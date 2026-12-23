@@ -63,7 +63,7 @@ export function vistaInicio() {
           <label><span data-i18n="campo.tipo"></span>
             <select name="tipo">${OPCIONES_TIPO}</select></label>
           <label><span data-i18n="campo.clave_proyecto"></span>
-            <input name="clave" type="password" required minlength="4" autocomplete="new-password"></label>
+            <input name="clave" type="password" required minlength="8" autocomplete="new-password"></label>
           <button type="submit" data-i18n="inicio.crear"></button>
         </form>
       </section>

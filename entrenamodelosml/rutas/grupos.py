@@ -19,7 +19,7 @@ from ..operaciones import Avance
 from ..almacen import borrar_carpeta_proyecto, guardar_instrucciones, leer_instrucciones
 from ..dependencias import bd, docente
 from ..errores import ErrorApi, no_encontrado, prohibido
-from ..esquemas import (CambioGrupo, CambioProyecto, Instrucciones, NuevoGrupo, NuevoProyecto, NuevoProyectoDocente,
+from ..esquemas import (MIN_CLAVE_PROYECTO, CambioGrupo, CambioProyecto, Instrucciones, NuevoGrupo, NuevoProyecto, NuevoProyectoDocente,
                         SalidaGrupo, SalidaProyecto)
 from ..informes import salida_proyecto
 from ..modelos import Grupo, Proyecto, Sesion, Usuario, ahora
@@ -150,7 +150,8 @@ def importar_proyecto(id_: int, request: Request, archivo: UploadFile = File(...
         datos = NuevoProyectoDocente(nombre=nombre, clave=clave, tipo=tipo,
                                      instrucciones=str(cabecera.get("instrucciones", ""))[:60_000])
     except ValidationError:
-        raise ErrorApi(422, "datos_no_validos", campo="tipo" if not tipo else "nombre") from None
+        campo = "tipo" if not tipo else ("clave" if len(clave) < MIN_CLAVE_PROYECTO else "nombre")
+        raise ErrorApi(422, "datos_no_validos", campo=campo) from None
     p = crear_proyecto(s, datos, g, "docente")
     guardar_instrucciones(cfg.datos, p.id, datos.instrucciones)
     for c in cabecera.get("clases", []) if isinstance(cabecera.get("clases"), list) else []:

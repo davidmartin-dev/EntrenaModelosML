@@ -35,7 +35,7 @@ def test_grupo_y_proyecto_del_docente(admin, docente, nuevo_cliente):
     g = docente.post("/api/grupos", json={"nombre": "1º ESO A"}).json()
     assert len(g["codigo"]) == 6
     p = docente.post(f"/api/grupos/{g['id']}/proyectos",
-                     json={"nombre": "Frutas  Ana", "clave": "1234", "tipo": "imagen"})
+                     json={"nombre": "Frutas  Ana", "clave": "clave1234", "tipo": "imagen"})
     assert p.status_code == 201
     assert p.json()["nombre"] == "Frutas Ana"
     # El administrador lo ve todo; otro docente no.
@@ -50,10 +50,10 @@ def test_grupo_y_proyecto_del_docente(admin, docente, nuevo_cliente):
 
 def test_alumno_entra_con_nombre_sin_tildes_ni_mayusculas(docente, nuevo_cliente):
     g = docente.post("/api/grupos", json={"nombre": "2º"}).json()
-    docente.post(f"/api/grupos/{g['id']}/proyectos", json={"nombre": "Canción Feliz", "clave": "abcd", "tipo": "audio"})
+    docente.post(f"/api/grupos/{g['id']}/proyectos", json={"nombre": "Canción Feliz", "clave": "claveabcd", "tipo": "audio"})
     alumno = nuevo_cliente()
     assert alumno.post("/api/sesion/proyecto", json={"nombre": "cancion  feliz", "clave": "mal"}).status_code == 401
-    r = alumno.post("/api/sesion/proyecto", json={"nombre": "cancion  feliz", "clave": "abcd"})
+    r = alumno.post("/api/sesion/proyecto", json={"nombre": "cancion  feliz", "clave": "claveabcd"})
     assert r.status_code == 200
     assert alumno.get("/api/proyecto").json()["tipo"] == "audio"
     # El alumnado no puede usar la API de docentes.
@@ -62,11 +62,11 @@ def test_alumno_entra_con_nombre_sin_tildes_ni_mayusculas(docente, nuevo_cliente
 
 def test_limite_de_intentos(docente, nuevo_cliente):
     g = docente.post("/api/grupos", json={"nombre": "3º"}).json()
-    docente.post(f"/api/grupos/{g['id']}/proyectos", json={"nombre": "Robot", "clave": "abcd", "tipo": "texto"})
+    docente.post(f"/api/grupos/{g['id']}/proyectos", json={"nombre": "Robot", "clave": "claveabcd", "tipo": "texto"})
     alumno = nuevo_cliente()
     for _ in range(5):
         assert alumno.post("/api/sesion/proyecto", json={"nombre": "robot", "clave": "x"}).status_code == 401
-    r = alumno.post("/api/sesion/proyecto", json={"nombre": "robot", "clave": "abcd"})
+    r = alumno.post("/api/sesion/proyecto", json={"nombre": "robot", "clave": "claveabcd"})
     assert r.status_code == 429
     assert r.json()["detail"]["error"] == "error.demasiados_intentos"
 
@@ -74,7 +74,7 @@ def test_limite_de_intentos(docente, nuevo_cliente):
 def test_alta_de_alumnado_con_codigo(docente, nuevo_cliente):
     g = docente.post("/api/grupos", json={"nombre": "4º"}).json()
     alumno = nuevo_cliente()
-    datos = {"nombre": "Mis perros", "clave": "guau", "tipo": "imagen"}
+    datos = {"nombre": "Mis perros", "clave": "claveguau", "tipo": "imagen"}
     assert alumno.post("/api/proyectos/alta", json={**datos, "codigo_grupo": "ZZZZZZ"}).status_code == 404
     r = alumno.post("/api/proyectos/alta", json={**datos, "codigo_grupo": g["codigo"].lower()})
     assert r.status_code == 201
@@ -87,9 +87,9 @@ def test_alta_de_alumnado_con_codigo(docente, nuevo_cliente):
 
 def test_archivar_cierra_sesiones_y_borrar_exige_archivado(docente, nuevo_cliente):
     g = docente.post("/api/grupos", json={"nombre": "5º"}).json()
-    p = docente.post(f"/api/grupos/{g['id']}/proyectos", json={"nombre": "Gatos", "clave": "miau", "tipo": "imagen"}).json()
+    p = docente.post(f"/api/grupos/{g['id']}/proyectos", json={"nombre": "Gatos", "clave": "clavemiau", "tipo": "imagen"}).json()
     alumno = nuevo_cliente()
-    alumno.post("/api/sesion/proyecto", json={"nombre": "gatos", "clave": "miau"})
+    alumno.post("/api/sesion/proyecto", json={"nombre": "gatos", "clave": "clavemiau"})
     assert docente.delete(f"/api/proyectos/{p['id']}").json()["detail"]["error"] == "error.archivar_antes_de_borrar"
     docente.patch(f"/api/proyectos/{p['id']}", json={"archivado": True})
     assert alumno.get("/api/proyecto").status_code == 401
@@ -112,11 +112,11 @@ def test_cerrar_sesion(docente):
 
 def test_docente_renombra_proyecto(docente, nuevo_cliente):
     g = docente.post("/api/grupos", json={"nombre": "G"}).json()
-    p = docente.post(f"/api/grupos/{g['id']}/proyectos", json={"nombre": "Viejo", "clave": "1234", "tipo": "texto"}).json()
-    docente.post(f"/api/grupos/{g['id']}/proyectos", json={"nombre": "Otro", "clave": "1234", "tipo": "texto"})
+    p = docente.post(f"/api/grupos/{g['id']}/proyectos", json={"nombre": "Viejo", "clave": "clave1234", "tipo": "texto"}).json()
+    docente.post(f"/api/grupos/{g['id']}/proyectos", json={"nombre": "Otro", "clave": "clave1234", "tipo": "texto"})
     assert docente.patch(f"/api/proyectos/{p['id']}", json={"nombre": "otro"}).status_code == 409
     r = docente.patch(f"/api/proyectos/{p['id']}", json={"nombre": "Nuevo  nombre"})
     assert r.status_code == 200 and r.json()["nombre"] == "Nuevo nombre"
     alumno = nuevo_cliente()
-    assert alumno.post("/api/sesion/proyecto", json={"nombre": "viejo", "clave": "1234"}).status_code == 401
-    assert alumno.post("/api/sesion/proyecto", json={"nombre": "nuevo nombre", "clave": "1234"}).status_code == 200
+    assert alumno.post("/api/sesion/proyecto", json={"nombre": "viejo", "clave": "clave1234"}).status_code == 401
+    assert alumno.post("/api/sesion/proyecto", json={"nombre": "nuevo nombre", "clave": "clave1234"}).status_code == 200

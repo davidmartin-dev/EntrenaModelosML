@@ -51,9 +51,9 @@ def _modulo(admin, id_):
 @pytest.fixture
 def proyecto(docente, nuevo_cliente):
     g = docente.post("/api/grupos", json={"nombre": "Grupo"}).json()
-    p = docente.post(f"/api/grupos/{g['id']}/proyectos", json={"nombre": "Frases", "clave": "1234", "tipo": "texto"}).json()
+    p = docente.post(f"/api/grupos/{g['id']}/proyectos", json={"nombre": "Frases", "clave": "clave1234", "tipo": "texto"}).json()
     alumno = nuevo_cliente()
-    assert alumno.post("/api/sesion/proyecto", json={"nombre": "Frases", "clave": "1234"}).status_code == 200
+    assert alumno.post("/api/sesion/proyecto", json={"nombre": "Frases", "clave": "clave1234"}).status_code == 200
     for nombre, texto in FRASES.items():
         c = alumno.post(f"/api/proyectos/{p['id']}/clases", json={"nombre": nombre}).json()
         alumno.post(f"/api/proyectos/{p['id']}/clases/{c['id']}/frases", json={"texto": texto})

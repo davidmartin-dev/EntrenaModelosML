@@ -42,7 +42,7 @@ await api(prep, "POST", "/api/sesion/usuario", { usuario: "ana", clave: "clave-a
 const g = await api(prep, "POST", "/api/grupos", { nombre: "1º ESO A" });
 const proyectos = {};
 for (const nombre of ["Chatbot", "Chatbot 2"]) {
-  const p = await api(prep, "POST", `/api/grupos/${g.id}/proyectos`, { nombre, clave: "1234", tipo: "texto" });
+  const p = await api(prep, "POST", `/api/grupos/${g.id}/proyectos`, { nombre, clave: "clave1234", tipo: "texto" });
   for (const [clase, texto] of Object.entries(FRASES)) {
     const c = await api(prep, "POST", `/api/proyectos/${p.id}/clases`, { nombre: clase });
     await api(prep, "POST", `/api/proyectos/${p.id}/clases/${c.id}/frases`, { texto });
@@ -54,7 +54,7 @@ for (const nombre of ["Chatbot", "Chatbot 2"]) {
 await pagina.goto(url);
 const f = pagina.locator("#f-entrar");
 await f.getByLabel("Nombre del proyecto").fill("chatbot");
-await f.getByLabel("Contraseña").fill("1234");
+await f.getByLabel("Contraseña").fill("clave1234");
 await f.getByRole("button", { name: "Entrar" }).click();
 await pagina.getByRole("heading", { name: "Clases" }).waitFor();
 await pagina.getByRole("link", { name: /2\. Generar modelo/ }).click();

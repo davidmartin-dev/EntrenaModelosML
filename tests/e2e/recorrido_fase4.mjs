@@ -14,12 +14,12 @@ const api = async (metodo, ruta, cuerpo, extra = {}) => {
 };
 await api("POST", "/api/instalacion/admin", { usuario: "admin", nombre: "Admin", clave: "clave-admin" });
 const g = await api("POST", "/api/grupos", { nombre: "1º ESO A" });
-const p = await api("POST", `/api/grupos/${g.id}/proyectos`, { nombre: "Flores", clave: "1234", tipo: "imagen" });
+const p = await api("POST", `/api/grupos/${g.id}/proyectos`, { nombre: "Flores", clave: "clave1234", tipo: "imagen" });
 const fs = await import("node:fs");
 await api("POST", `/api/proyectos/${p.id}/importar`, undefined, { multipart: { archivo: { name: "flores.zip", mimeType: "application/zip", buffer: fs.readFileSync(zip) } } });
 await pagina.goto(url);
 await pagina.locator("#f-entrar").getByLabel("Nombre del proyecto").fill("flores");
-await pagina.locator("#f-entrar").getByLabel("Contraseña").fill("1234");
+await pagina.locator("#f-entrar").getByLabel("Contraseña").fill("clave1234");
 await pagina.locator("#f-entrar").getByRole("button", { name: "Entrar" }).click();
 await pagina.getByRole("heading", { name: "Clases" }).waitFor();
 await pagina.goto(`${url}/#/proyecto/modelo`);

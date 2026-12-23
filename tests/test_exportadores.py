@@ -208,7 +208,7 @@ def test_errores_al_descargar(app, nuevo_cliente, docente, texto):
     assert docente.get(f"{base}/modelos/999/descargas").status_code == 404
     # El alumnado del proyecto también puede descargar.
     alumno = nuevo_cliente()
-    assert alumno.post("/api/sesion/proyecto", json={"nombre": p["nombre"], "clave": "1234"}).status_code == 200
+    assert alumno.post("/api/sesion/proyecto", json={"nombre": p["nombre"], "clave": "clave1234"}).status_code == 200
     assert alumno.get(f"{base}/modelos/{nb['id']}/descargar/python").status_code == 200
     # Sin el módulo instalado no se puede exportar.
     with app.state.fabrica() as s:
