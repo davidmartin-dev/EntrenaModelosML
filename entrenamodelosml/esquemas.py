@@ -10,7 +10,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from .almacen import MAX_INSTRUCCIONES
 
 TipoProyecto = Literal["texto", "imagen", "audio", "numeros"]
-Rol = Literal["admin", "docente"]
+Rol = Literal["admin", "director", "docente"]
 EstiloBase = Literal["sistema", "claro", "oscuro"]
 EstiloColor = Literal["monocromo", "color"]
 
@@ -33,6 +33,7 @@ class NuevoAdmin(BaseModel):
 
 class NuevoDocente(NuevoAdmin):
     rol: Rol = "docente"
+    centro_id: int | None = None  # solo el administrador; si falta, su centro
 
 
 class CambioDocente(BaseModel):
@@ -40,6 +41,30 @@ class CambioDocente(BaseModel):
     activo: bool | None = None
     rol: Rol | None = None
     clave: str | None = Field(default=None, min_length=8, max_length=200)
+    centro_id: int | None = None  # solo el administrador
+
+
+class NuevoCentro(BaseModel):
+    nombre: str = Field(min_length=2, max_length=120)
+
+
+class CambioCentro(BaseModel):
+    nombre: str | None = Field(default=None, min_length=2, max_length=120)
+    activo: bool | None = None
+
+
+class AjustesCentro(BaseModel):
+    """Ajustes propios de un centro. None quita el ajuste del centro (vale el de la instalación).
+    Las cuotas solo las cambia el administrador; la caducidad, también el director."""
+    model_config = ConfigDict(extra="forbid")
+    cuota_centro_mb: int | None = Field(default=None, ge=0, le=100_000_000)
+    cuota_proyecto_mb: int | None = Field(default=None, ge=10, le=1_000_000)
+    caducidad_archivar_dias: int | None = Field(default=None, ge=0, le=3650)
+    caducidad_borrar_dias: int | None = Field(default=None, ge=0, le=3650)
+
+
+class Habilitar(BaseModel):
+    habilitado: bool
 
 
 class CambioPerfil(BaseModel):
@@ -103,6 +128,7 @@ class SalidaUsuario(BaseModel):
     rol: str
     activo: bool
     creado: datetime
+    centro_id: int | None = None
     idioma: str | None = None
     estilo_base: str | None = None
     estilo_color: str | None = None
@@ -115,6 +141,7 @@ class SalidaGrupo(BaseModel):
     codigo: str
     activo: bool
     docente_id: int
+    centro_id: int
     creado: datetime
     num_proyectos: int = 0
 
@@ -127,6 +154,7 @@ class SalidaRecursos(BaseModel):
 
 
 class SalidaDocente(SalidaUsuario):
+    centro_nombre: str | None = None
     num_grupos: int = 0
     num_proyectos: int = 0
     recursos: SalidaRecursos = SalidaRecursos()
@@ -138,6 +166,7 @@ class SalidaProyecto(BaseModel):
     nombre: str
     tipo: str
     grupo_id: int | None
+    centro_id: int | None = None
     creado_por: str
     archivado: bool
     creado: datetime
@@ -149,5 +178,6 @@ class SalidaProyecto(BaseModel):
     recursos: SalidaRecursos | None = None
     grupo_nombre: str | None = None
     docente: str | None = None
+    centro_nombre: str | None = None
     # Preferencias del docente del grupo: el alumnado las usa si no ha elegido otras en su navegador.
     preferencias: dict[str, str | None] | None = None

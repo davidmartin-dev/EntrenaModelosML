@@ -51,6 +51,10 @@ const TRAZOS = {
   mover: '<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M8 13.5h8M13 10.5l3 3-3 3"/>',
   // Papelera con flecha hacia dentro: enviar a la papelera (se puede recuperar)
   papelera: '<path d="M4 7h16M6 7l1 13a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1l1-13M9 7V4h6v3"/><path d="M12 10v7M9.5 14.5 12 17l2.5-2.5"/>',
+  // Persona con estrella: cambiar el rol o el centro de una cuenta
+  rol: '<circle cx="9" cy="8" r="4"/><path d="M2 21v-1a6 6 0 0 1 6-6h2"/><path d="M17.5 13.5l1.2 2.4 2.6.4-1.9 1.8.5 2.6-2.4-1.2-2.4 1.2.5-2.6-1.9-1.8 2.6-.4z"/>',
+  // Edificio: gestionar un centro
+  centro: '<path d="M3 21h18M5 21V8l7-5 7 5v13"/><path d="M9 21v-5h6v5M9 11h.01M15 11h.01"/>',
   // Ficha con gráfico de barras: ver la ficha de un modelo
   ficha: '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M8 17v-4M12 17V8M16 17v-6"/>',
 };

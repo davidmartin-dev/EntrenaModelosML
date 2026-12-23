@@ -10,6 +10,11 @@ Una copia es un .zip en `datos/copias/` con:
   preentrenadas, temporales, registros) ni las copias anteriores.
 
 La misma copia lógica de tablas sirve para migrar de SQLite a MySQL: `migrar()`.
+
+Una **copia de un centro** (ADR 0015) tiene el mismo formato, pero solo con las filas y los archivos
+de ese centro (más los módulos y exportadores instalados) y se guarda en `datos/copias/centros/<id>/`.
+Se restaura con el mismo `restaurar()` en una instalación vacía; luego se crea un administrador con
+`entrenamodelosml crear-admin`.
 """
 
 from __future__ import annotations
@@ -41,8 +46,9 @@ class ErrorCopia(Exception):
     pass
 
 
-def carpeta(cfg: Config) -> Path:
-    return Path(cfg.datos) / "copias"
+def carpeta(cfg: Config, centro_id: int | None = None) -> Path:
+    base = Path(cfg.datos) / "copias"
+    return base if centro_id is None else base / "centros" / str(int(centro_id))
 
 
 def tablas() -> list:
@@ -79,13 +85,47 @@ def _desde_json(columna, v):
     return v
 
 
-def filas(motor: Engine, tabla):
+def filas(motor: Engine, tabla, donde=None):
     """Recorre las filas de una tabla por lotes (sin cargarlas todas en memoria)."""
     clave = list(tabla.primary_key.columns)
+    q = select(tabla).order_by(*clave)
+    if donde is not None:
+        q = q.where(donde)
     with motor.connect() as c:
-        resultado = c.execution_options(stream_results=True).execute(select(tabla).order_by(*clave))
+        resultado = c.execution_options(stream_results=True).execute(q)
         for fila in resultado.mappings():
             yield dict(fila)
+
+
+# Tablas que no van en la copia de un centro: son de la instalación o se regeneran.
+SIN_COPIA_DE_CENTRO = ("sesiones", "intentos_acceso", "ajustes", "servicios")
+
+
+def _filtro_centro(tabla, centro_id: int, motor: Engine):
+    """(condición, transformar) de las filas de un centro en una tabla, o None si no se copia."""
+    from .modelos import Grupo, Proyecto, Usuario
+
+    if tabla.name in SIN_COPIA_DE_CENTRO:
+        return None
+    del_centro = select(Proyecto.id).where(Proyecto.centro_id == centro_id)
+    if tabla.name == "centros":
+        return tabla.c.id == centro_id, None
+    if tabla.name == "usuarios":
+        # Las cuentas del centro y, si un administrador tiene grupos en él, su cuenta como docente y
+        # sin contraseña (hay que darle una nueva): la copia nunca lleva claves de administradores.
+        duenyos = select(Grupo.docente_id).where(Grupo.centro_id == centro_id)
+        condicion = ((Usuario.centro_id == centro_id) & (Usuario.rol != "admin")) | Usuario.id.in_(duenyos)
+
+        def sin_admin(fila):
+            if fila.get("rol") == "admin":
+                fila = {**fila, "rol": "docente", "clave_hash": "", "centro_id": centro_id}
+            return fila
+        return condicion, sin_admin
+    if "centro_id" in tabla.c:
+        return tabla.c.centro_id == centro_id, None
+    if "proyecto_id" in tabla.c:
+        return tabla.c.proyecto_id.in_(del_centro), None
+    return True, None  # módulos y calibración: de la instalación, hacen falta para restaurar
 
 
 def contar(motor: Engine, tabla) -> int:
@@ -118,7 +158,8 @@ def _vacia(motor: Engine) -> bool:
 
 # --- Crear y restaurar copias ------------------------------------------------------------------
 
-def _archivos(cfg: Config):
+def _archivos(cfg: Config, proyectos: set[int] | None = None):
+    """Archivos que van en la copia. Con `proyectos`, solo los de esos proyectos (copia de un centro)."""
     base = Path(cfg.datos)
     for nombre in CARPETAS_DATOS:
         raiz = base / nombre
@@ -128,19 +169,32 @@ def _archivos(cfg: Config):
             relativa = f.relative_to(base)
             if nombre == "proyectos" and len(relativa.parts) > 2 and relativa.parts[2] in EXCLUIR:
                 continue
+            if nombre == "proyectos" and proyectos is not None and (
+                    len(relativa.parts) < 2 or not relativa.parts[1].isdigit()
+                    or int(relativa.parts[1]) not in proyectos):
+                continue
             if f.is_file() and "__pycache__" not in relativa.parts:
                 yield f, relativa
 
 
-def crear(cfg: Config, motor: Engine | None = None, avance=None, nombre: str | None = None) -> Path:
-    """Crea una copia y devuelve su ruta. `avance(hechos, total, fase)` informa del progreso."""
+def crear(cfg: Config, motor: Engine | None = None, avance=None, nombre: str | None = None,
+          centro_id: int | None = None) -> Path:
+    """Crea una copia (de toda la instalación o de un centro) y devuelve su ruta.
+    `avance(hechos, total, fase)` informa del progreso."""
     motor = motor or crear_motor(cfg.url_bd)
-    destino = carpeta(cfg)
+    destino = carpeta(cfg, centro_id)
     destino.mkdir(parents=True, exist_ok=True)
     nombre = nombre or f"{PREFIJO}{ahora().strftime('%Y%m%d-%H%M%S')}.zip"
     parcial = destino / (nombre + ".parcial")
-    lista = tablas()
-    archivos = list(_archivos(cfg))
+    filtros = {}
+    proyectos = None
+    if centro_id is not None:
+        from .modelos import Proyecto
+        filtros = {t.name: _filtro_centro(t, centro_id, motor) for t in tablas()}
+        with motor.connect() as c:
+            proyectos = set(c.execute(select(Proyecto.id).where(Proyecto.centro_id == centro_id)).scalars())
+    lista = [t for t in tablas() if centro_id is None or filtros[t.name] is not None]
+    archivos = list(_archivos(cfg, proyectos))
     total = len(lista) + len(archivos)
     hechos = 0
     resumen = {}
@@ -148,8 +202,11 @@ def crear(cfg: Config, motor: Engine | None = None, avance=None, nombre: str | N
         with zipfile.ZipFile(parcial, "w", zipfile.ZIP_DEFLATED, compresslevel=1) as z:
             for t in lista:
                 n = 0
+                donde, transformar = filtros.get(t.name) or (None, None)
                 with z.open(f"bd/{t.name}.jsonl", "w") as f:
-                    for fila in filas(motor, t):
+                    for fila in filas(motor, t, None if donde is True else donde):
+                        if transformar:
+                            fila = transformar(fila)
                         f.write(json.dumps({k: _serializable(v) for k, v in fila.items()},
                                            ensure_ascii=False).encode("utf-8") + b"\n")
                         n += 1
@@ -164,7 +221,8 @@ def crear(cfg: Config, motor: Engine | None = None, avance=None, nombre: str | N
                     avance(hechos, total, "archivos")
             z.writestr("copia.json", json.dumps({
                 "version": __version__, "revision": revision(motor), "fecha": ahora().isoformat(),
-                "motor": motor.url.get_backend_name(), "filas": resumen, "archivos": len(archivos)},
+                "motor": motor.url.get_backend_name(), "filas": resumen, "archivos": len(archivos),
+                "centro": centro_id},
                 ensure_ascii=False, indent=1))
         parcial.rename(destino / nombre)
     except BaseException:
@@ -174,9 +232,9 @@ def crear(cfg: Config, motor: Engine | None = None, avance=None, nombre: str | N
     return destino / nombre
 
 
-def listar(cfg: Config) -> list[dict]:
+def listar(cfg: Config, centro_id: int | None = None) -> list[dict]:
     salida = []
-    base = carpeta(cfg)
+    base = carpeta(cfg, centro_id)
     if not base.is_dir():
         return salida
     for f in sorted(base.iterdir(), reverse=True):
@@ -188,19 +246,19 @@ def listar(cfg: Config) -> list[dict]:
     return salida
 
 
-def ruta_valida(cfg: Config, nombre: str) -> Path | None:
+def ruta_valida(cfg: Config, nombre: str, centro_id: int | None = None) -> Path | None:
     if "/" in nombre or "\\" in nombre or not nombre.startswith(PREFIJO) or not nombre.endswith(".zip"):
         return None
-    ruta = carpeta(cfg) / nombre
+    ruta = carpeta(cfg, centro_id) / nombre
     return ruta if ruta.is_file() else None
 
 
-def podar(cfg: Config, conservar: int) -> list[str]:
+def podar(cfg: Config, conservar: int, centro_id: int | None = None) -> list[str]:
     """Borra las copias más antiguas y deja las `conservar` más recientes."""
-    copias = [c for c in listar(cfg) if not c["en_curso"]]
+    copias = [c for c in listar(cfg, centro_id) if not c["en_curso"]]
     borradas = []
     for c in copias[conservar:]:
-        (carpeta(cfg) / c["nombre"]).unlink(missing_ok=True)
+        (carpeta(cfg, centro_id) / c["nombre"]).unlink(missing_ok=True)
         borradas.append(c["nombre"])
     return borradas
 

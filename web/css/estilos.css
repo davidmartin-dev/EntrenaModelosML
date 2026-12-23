@@ -601,3 +601,8 @@ ul.listado > li:hover { background: var(--primario-claro); }
 :root[data-color="color"] main[data-paso="pruebas"] { --acento: var(--paso-pruebas); --primario-claro: var(--paso-pruebas-fondo); }
 :root[data-color="color"] main[data-paso="descargas"] { --acento: var(--paso-descargas); --primario-claro: var(--paso-descargas-fondo); }
 :root[data-color="color"] main[data-paso] .tarjeta, :root[data-color="color"] main[data-paso] .tarjeta.destino { --acento: inherit; }
+
+/* Centros (2.0, fase 6): uso del disco del centro en la tabla de centros. */
+.celda-medidor { min-width: 10rem; }
+.celda-medidor .medidor { height: 8px; margin-bottom: 0.2rem; }
+.selector-centro { display: flex; align-items: center; gap: 0.5rem; }

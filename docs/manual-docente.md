@@ -168,6 +168,26 @@ Desde **Mis grupos** puedes abrir cualquier proyecto para ayudar o revisar. Ves 
 
 ![Un proyecto abierto por el docente](img/manual/06-proyecto-desde-docente.png)
 
+### Si eres director o directora del centro
+
+Cuando el servidor da servicio a varios centros, cada centro tiene una cuenta de dirección. Con ella
+ves además **Mi centro** en el menú:
+
+- **Cuentas y proyectos**: das de alta a los docentes del centro, les restableces la contraseña o
+  desactivas su cuenta, y ves todos los proyectos del centro.
+- **Módulos y exportadores**: puedes deshabilitar en tu centro algoritmos o descargas que no
+  queréis usar (por ejemplo, los experimentales). Instalarlos o quitarlos es cosa de quien
+  administra el servidor.
+- **Caducidad y cuotas**: cuántos días sin uso esperan los proyectos antes de archivarse y
+  borrarse, y cuánto espacio usa el centro.
+- **Copias del centro**: una copia con los datos del centro para descargarla y guardarla.
+
+El **Panel** y **Mis grupos** te enseñan todo el centro. Nadie de otro centro ve nada del tuyo, ni
+tú del suyo. El alumnado entra igual que siempre; dos centros pueden tener proyectos con el mismo
+nombre.
+
+![Mi centro, vista de la dirección](img/manual/07-mi-centro.png)
+
 ## 5. Consejos para el aula
 
 - **Empieza por textos.** Se entrena en segundos y se entiende enseguida qué es un ejemplo. Después, imágenes; los sonidos son lo más difícil.

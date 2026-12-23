@@ -23,7 +23,8 @@ from sqlalchemy.orm import Session
 
 from .. import ajustes, caducidad, copias, exportadores, paquetes, sistema
 from .. import modulos as mods
-from ..dependencias import admin, bd
+from .. import permisos
+from ..dependencias import admin, bd, gestor
 from ..errores import ErrorApi, no_encontrado
 from ..modelos import ESTADOS_ACTIVOS, Modelo, Modulo, Trabajo, Usuario
 from . import entrenamiento
@@ -47,8 +48,9 @@ def _hay_tarea(tipo: str) -> bool:
         return any(t["tipo"] == tipo and t["estado"] == "en_curso" for t in _tareas.values())
 
 
-def lanzar_tarea(tipo: str, funcion, autor: str) -> str:
-    """Ejecuta funcion(avance) en un hilo. avance(hechos, total, fase) actualiza el progreso."""
+def lanzar_tarea(tipo: str, funcion, autor: str, centro_id: int | None = None) -> str:
+    """Ejecuta funcion(avance) en un hilo. avance(hechos, total, fase) actualiza el progreso.
+    Las tareas de un centro (`centro_id`) también las ve su director."""
     if _hay_tarea(tipo):
         raise ErrorApi(409, "tarea_en_curso")
     id_ = secrets.token_hex(8)
@@ -57,7 +59,8 @@ def lanzar_tarea(tipo: str, funcion, autor: str) -> str:
         for k in [k for k, t in _tareas.items() if t["estado"] != "en_curso"][:-20]:
             del _tareas[k]
         _tareas[id_] = {"id": id_, "tipo": tipo, "estado": "en_curso", "hechos": 0, "total": 0,
-                        "fase": "", "resultado": None, "error": "", "autor": autor}
+                        "fase": "", "resultado": None, "error": "", "autor": autor,
+                        "centro_id": centro_id}
 
     def avance(hechos, total, fase=""):
         with _cerrojo:
@@ -78,10 +81,10 @@ def lanzar_tarea(tipo: str, funcion, autor: str) -> str:
 
 
 @router.get("/tareas/{id_}")
-def ver_tarea(id_: str, _: Usuario = Depends(admin)):
+def ver_tarea(id_: str, yo: Usuario = Depends(gestor)):
     with _cerrojo:
         t = _tareas.get(id_)
-        if t is None:
+        if t is None or not (permisos.es_admin(yo) or (t["centro_id"] is not None and t["centro_id"] == yo.centro_id)):
             raise no_encontrado()
         return dict(t)
 
@@ -349,8 +352,9 @@ def uso_modulo(id_: str, _: Usuario = Depends(admin), s: Session = Depends(bd)):
 
 # --- Caducidad de proyectos --------------------------------------------------------------------
 
-def _resumen_proyecto(p) -> dict:
+def resumen_proyecto(p) -> dict:
     return {"id": p.id, "nombre": p.nombre, "grupo": p.grupo.nombre if p.grupo else "",
+            "centro": p.centro.nombre if p.centro else "",
             "ultimo_acceso": p.ultimo_acceso, "creado": p.creado, "archivado_el": p.archivado_el}
 
 
@@ -362,8 +366,8 @@ def ver_caducidad(request: Request, archivar_dias: int | None = None, borrar_dia
         if v is not None and not 0 <= v <= 3650:
             raise ErrorApi(422, "ajuste_no_valido", ajuste="caducidad")
     r = caducidad.revisar(_cfg(request), s, archivar_dias=archivar_dias, borrar_dias=borrar_dias)
-    return {"archivar": [_resumen_proyecto(p) for p in r["archivar"]],
-            "borrar": [_resumen_proyecto(p) for p in r["borrar"]]}
+    return {"archivar": [resumen_proyecto(p) for p in r["archivar"]],
+            "borrar": [resumen_proyecto(p) for p in r["borrar"]]}
 
 
 @router.post("/caducidad/aplicar")

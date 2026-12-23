@@ -1,11 +1,60 @@
 # Panel de administración
 
-Lo ven solo las cuentas con rol de administrador, en *Administración*. Está en pestañas.
+Lo ven solo las cuentas con rol de administrador, en *Administración*. Está en pestañas. La
+dirección de cada centro tiene su propia vista, *Mi centro* (ver más abajo).
 
 ## Cuentas y proyectos
 
-Docentes y administradores con sus recursos (textos, imágenes, audios, espacio), alta de cuentas,
-restablecer contraseñas, activar y desactivar, y la lista de todos los proyectos del centro.
+Docentes, directores y administradores con sus recursos (textos, imágenes, audios, espacio), alta de
+cuentas, restablecer contraseñas, activar y desactivar, y la lista de todos los proyectos. Con más de
+un centro aparecen la columna *Centro* y, al crear una cuenta, el selector de centro. El botón
+*Cambiar el rol o el centro* nombra directores o mueve una cuenta a otro centro (solo si no tiene
+grupos).
+
+## Centros
+
+Una instalación puede dar servicio a varios centros educativos (ADR 0015). Cada centro tiene sus
+cuentas, grupos y proyectos y no ve nada de los demás. Al instalar hay un solo centro, el «Centro
+por defecto» (cámbiale el nombre), y todo funciona como en la 1.0: mientras haya un solo centro no
+aparece ningún selector.
+
+- **Crear, renombrar, activar o desactivar y borrar** centros. Desactivar un centro impide entrar a
+  sus docentes, a su dirección y a su alumnado, sin borrar nada. Solo se borra un centro vacío.
+- **Cuotas** (icono del disco): espacio total del centro (0 = sin límite) y cuota por defecto de sus
+  proyectos (vacía = la del servidor). Al llenarse el espacio del centro, los ejemplos nuevos se
+  rechazan con el aviso «Se ha llenado el espacio del centro».
+- **Gestionar** (icono del edificio) abre la vista del centro, la misma que ve su dirección.
+- En el **Panel**, el selector *Centro* enseña toda la instalación o un centro.
+
+### Qué es de cada centro y qué de toda la instalación
+
+| De toda la instalación (administración) | De cada centro |
+| --- | --- |
+| Instalar y quitar módulos y exportadores, y sus dependencias | Habilitarlos o deshabilitarlos en el centro (dirección) |
+| Trabajadores, perfil de recursos, épocas máximas | Cuotas del centro (las fija la administración) |
+| Caducidad por defecto | Caducidad propia del centro (dirección) |
+| Copias diarias de todo, restaurar, migrar la base de datos | Copias del centro, para descargarlas (dirección) |
+
+## Mi centro (dirección)
+
+Las cuentas con rol *Director/a* ven *Mi centro* en el menú, con cuatro pestañas:
+
+- **Cuentas y proyectos**: los docentes del centro (crear, restablecer la contraseña, activar y
+  desactivar) y todos los proyectos del centro. La dirección no nombra administradores ni otros
+  directores.
+- **Módulos y exportadores**: los que la administración tiene habilitados en el servidor. Los que
+  se deshabilitan aquí desaparecen del paso *Generar modelo* o del paso *Descargas* en los
+  proyectos del centro. Lo que la administración no tiene habilitado no se puede habilitar aquí.
+- **Caducidad y cuotas**: días propios para archivar y borrar los proyectos sin uso (si no, valen
+  los del servidor), con la lista de proyectos afectados; y el espacio usado frente a la cuota.
+- **Copias del centro**: una copia solo con las cuentas, grupos, proyectos, ejemplos y modelos del
+  centro. Se conservan las 5 últimas. Se restaura con el mismo comando que las demás copias, en una
+  instalación vacía (por ejemplo, para llevar el centro a su propio servidor); después se crea un
+  administrador con `entrenamodelosml crear-admin`. No lleva contraseñas de administradores.
+
+El **Panel** de la dirección resume su centro: cuentas, grupos, proyectos, espacio usado y la cola
+de entrenamientos de sus proyectos. La dirección también ve y gestiona los grupos y proyectos de
+todos los docentes de su centro.
 
 ## Módulos
 
@@ -68,6 +117,8 @@ definitivamente tras M días archivados. 0 desactiva cada paso; viene desactivad
 proyectos afecta* enseña la lista antes de guardar. Se revisa cada hora mientras el servidor está
 en marcha; *Aplicar ahora* lo hace en el momento. Los proyectos con un entrenamiento en marcha o en
 cola no se tocan. Desde la consola: `entrenamodelosml caducidad --revisar` y `entrenamodelosml caducidad`.
+Los días de esta pestaña son los del servidor: los centros que fijan los suyos en *Mi centro* usan
+los suyos.
 
 ## Copias de seguridad
 

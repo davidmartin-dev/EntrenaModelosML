@@ -10,6 +10,7 @@ import { vistaDocente } from "./vistas/docente.js";
 import { vistaAdmin } from "./vistas/admin.js";
 import { vistaProyecto, vistaProyectoDocente } from "./vistas/proyecto.js";
 import { vistaPanel } from "./vistas/panel.js";
+import { vistaCentro } from "./vistas/centro.js";
 
 export const estado = { servidor: null, sesion: { tipo: null }, preferencias: {} };
 
@@ -33,6 +34,7 @@ function menu() {
   if (s.tipo === "usuario") {
     enlaces.push(["#/panel", "menu.panel"]);
     enlaces.push(["#/docente", "menu.mis_grupos"]);
+    if (s.usuario.rol === "director") enlaces.push(["#/centro", "menu.mi_centro"]);
     if (s.usuario.rol === "admin") enlaces.push(["#/admin", "menu.administracion"]);
   } else if (s.tipo === "proyecto") {
     enlaces.push(["#/proyecto", "menu.mi_proyecto"]);
@@ -99,6 +101,8 @@ export async function mostrar() {
   let vista;
   if (!estado.servidor.instalado) vista = vistaInstalacion;
   else if (s.tipo === "usuario" && ruta === "#/admin" && s.usuario.rol === "admin") vista = vistaAdmin;
+  else if (s.tipo === "usuario" && ruta === "#/centro" && s.usuario.rol === "director") vista = () => vistaCentro(s.usuario.centro_id);
+  else if (s.tipo === "usuario" && /^#\/centro\/\d+$/.test(ruta) && s.usuario.rol === "admin") vista = () => vistaCentro(Number(ruta.split("/")[2]));
   else if (s.tipo === "usuario" && ruta === "#/panel") vista = vistaPanel;
   else if (s.tipo === "usuario" && /^#\/proyecto\/\d+(\/(modelo|pruebas|descargas))?$/.test(ruta)) {
     const [, , id, seccion] = ruta.split("/");

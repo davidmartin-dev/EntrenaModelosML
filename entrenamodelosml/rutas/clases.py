@@ -22,8 +22,9 @@ from .. import medios
 from ..operaciones import Avance
 from ..dependencias import Actual, actual, bd
 from ..informes import salida_proyecto
-from ..errores import ErrorApi, no_autenticado, no_encontrado, prohibido
-from ..modelos import Clase, Muestra, Proyecto, Usuario
+from .. import permisos
+from ..errores import ErrorApi, no_autenticado, no_encontrado
+from ..modelos import Clase, Muestra, Proyecto
 
 router = APIRouter(prefix="/api/proyectos/{pid}", tags=["clases y ejemplos"])
 registro = logging.getLogger("entrenamodelosml.datos")
@@ -60,23 +61,13 @@ class Mover(Seleccion):
 
 # --- Permisos ----------------------------------------------------------------------------
 
-def puede_ver(a: Actual, p: Proyecto) -> bool:
-    if a.proyecto is not None:
-        return a.proyecto.id == p.id
-    u: Usuario | None = a.usuario
-    if u is None:
-        return False
-    return u.rol == "admin" or (p.grupo is not None and p.grupo.docente_id == u.id)
-
-
 def proyecto_accesible(pid: int, a: Actual = Depends(actual), s: Session = Depends(bd)) -> Proyecto:
     if a.proyecto is None and a.usuario is None:
         raise no_autenticado()
     p = s.get(Proyecto, pid)
     if p is None:
         raise no_encontrado()
-    if not puede_ver(a, p):
-        raise prohibido()
+    permisos.proyecto_visible(a, p)
     return p
 
 

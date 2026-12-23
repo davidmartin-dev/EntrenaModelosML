@@ -1,5 +1,6 @@
-// Vista del administrador, en pestañas: cuentas y proyectos, módulos, servidor, caducidad,
-// copias de seguridad y base de datos.
+// Vista del administrador, en pestañas: cuentas y proyectos, centros, módulos, servidor, caducidad,
+// copias de seguridad y base de datos. La sección de cuentas también la usa el director para su
+// centro (vistas/centro.js).
 import { api } from "../api.js";
 import { estado } from "../app.js";
 import { t } from "../i18n.js";
@@ -8,15 +9,17 @@ import { botonIcono, enlaceIcono } from "../iconos.js";
 import { paginar } from "../listado.js";
 import { instruccionesDocente } from "../instrucciones.js";
 import { panelBaseDatos, panelCaducidad, panelCopias, panelModulos, panelServidor } from "./admin_paneles.js";
+import { panelCentros } from "./centro.js";
 import { alEnviar, aviso, avisoError, dialogo, esc, fechaHora, html, tamano } from "../ui.js";
 
 const numero = (n) => Number(n).toLocaleString(document.documentElement.lang);
 
 // Tabla de proyectos con recursos. Se usa en «todos los proyectos» y en el detalle de cada docente.
-function tablaProyectos(proyectos, { conDocente = true, alCambiar, clave = "admin-proyectos" } = {}) {
+export function tablaProyectos(proyectos, { conDocente = true, conCentro = false, alCambiar, clave = "admin-proyectos" } = {}) {
   if (!proyectos.length) return html(`<p class="vacio">${esc(t("docente.sin_proyectos"))}</p>`);
   const filas = proyectos.map((p) => `<tr data-id="${p.id}" class="${p.archivado ? "archivado" : ""}">
       <td><a href="#/proyecto/${p.id}">${esc(p.nombre)}</a></td>
+      ${conCentro ? `<td>${esc(p.centro_nombre ?? "")}</td>` : ""}
       ${conDocente ? `<td>${esc(p.docente ?? "")}</td>` : ""}
       <td>${esc(p.grupo_nombre ?? "")}</td>
       <td>${esc(t("tipo." + p.tipo))}</td>
@@ -32,7 +35,7 @@ function tablaProyectos(proyectos, { conDocente = true, alCambiar, clave = "admi
       </td>
     </tr>`).join("");
   const tabla = html(`<div class="tabla-desplazable"><table class="tabla"><thead><tr>
-      <th>${esc(t("campo.nombre_proyecto"))}</th>${conDocente ? `<th>${esc(t("rol.docente"))}</th>` : ""}
+      <th>${esc(t("campo.nombre_proyecto"))}</th>${conCentro ? `<th>${esc(t("centros.centro"))}</th>` : ""}${conDocente ? `<th>${esc(t("rol.docente"))}</th>` : ""}
       <th>${esc(t("admin.grupo"))}</th><th>${esc(t("campo.tipo_corto"))}</th>
       <th class="num">${esc(t("recursos.textos"))}</th><th class="num">${esc(t("recursos.imagenes"))}</th>
       <th class="num">${esc(t("recursos.audios"))}</th><th class="num">${esc(t("recursos.espacio"))}</th>
@@ -50,7 +53,7 @@ function tablaProyectos(proyectos, { conDocente = true, alCambiar, clave = "admi
   return tabla;
 }
 
-const PESTANAS = ["docentes", "modulos", "servidor", "caducidad", "copias", "bd"];
+const PESTANAS = ["docentes", "centros", "modulos", "servidor", "caducidad", "copias", "bd"];
 
 export async function vistaAdmin() {
   const contenedor = html(`<div>
@@ -63,7 +66,7 @@ export async function vistaAdmin() {
   const docentes = await seccionDocentes();
   contenedor.querySelector("#panel-docentes").append(docentes);
   contenedor.querySelector("#panel-docentes").recargar = docentes.cargar;
-  const paneles = { modulos: panelModulos, servidor: panelServidor, caducidad: panelCaducidad, copias: panelCopias, bd: panelBaseDatos };
+  const paneles = { centros: panelCentros, modulos: panelModulos, servidor: panelServidor, caducidad: panelCaducidad, copias: panelCopias, bd: panelBaseDatos };
   const cargados = new Set(["docentes"]);
   let primera = true;
 
@@ -78,6 +81,14 @@ export async function vistaAdmin() {
     }
     for (const p of contenedor.querySelectorAll("[role=tabpanel]")) p.hidden = p.id !== `panel-${nombre}`;
     const caja = contenedor.querySelector(`#panel-${nombre}`);
+    if (nombre === "docentes" && !primera) {
+      // Si ha cambiado el número de centros se rehace entera (el selector de centro depende de él).
+      const n = (await api.get("/api/centros")).length;
+      if (n !== caja.firstElementChild?.numCentros) {
+        caja.replaceChildren(await seccionDocentes());
+        return;
+      }
+    }
     if (!cargados.has(nombre)) {
       cargados.add(nombre);
       const panel = paneles[nombre]();
@@ -105,24 +116,33 @@ export async function vistaAdmin() {
   return contenedor;
 }
 
-async function seccionDocentes() {
+// Cuentas y proyectos. Sin opciones, los de toda la instalación (administrador). Con `centroId`,
+// los de ese centro: el director solo crea docentes en él; el administrador ve también el selector
+// de rol completo.
+export async function seccionDocentes({ centroId = null } = {}) {
+  const esAdmin = estado.sesion.usuario.rol === "admin";
+  const centros = esAdmin ? await api.get("/api/centros") : [];
+  const varios = centros.length > 1 && centroId === null;
+  const consulta = centroId !== null ? `?centro_id=${centroId}` : "";
+  const opcionesRol = esAdmin ? ["docente", "director", "admin"] : ["docente"];
   const v = html(`<div>
     <section class="tarjeta">
-      <h2 data-i18n="admin.docentes"></h2>
+      <h2 data-i18n="${centroId !== null ? "centros.cuentas" : "admin.docentes"}"></h2>
       <div id="tabla-docentes"></div>
       <h3 data-i18n="admin.nuevo_docente"></h3>
       <form id="f-docente" class="formulario rejilla-campos">
         <label><span data-i18n="campo.usuario"></span><input name="usuario" required minlength="3" pattern="[A-Za-z0-9._\\-]+" autocomplete="off"></label>
         <label><span data-i18n="campo.nombre"></span><input name="nombre" maxlength="120"></label>
-        <label><span data-i18n="campo.rol"></span><select name="rol">
-          <option value="docente" data-i18n="rol.docente"></option>
-          <option value="admin" data-i18n="rol.admin"></option></select></label>
+        ${opcionesRol.length > 1 ? `<label><span data-i18n="campo.rol"></span><select name="rol">
+          ${opcionesRol.map((r) => `<option value="${r}" data-i18n="rol.${r}"></option>`).join("")}</select></label>` : ""}
+        ${varios ? `<label><span data-i18n="centros.centro"></span><select name="centro_id">
+          ${centros.map((c) => `<option value="${c.id}" ${c.id === estado.sesion.usuario.centro_id ? "selected" : ""}>${esc(c.nombre)}</option>`).join("")}</select></label>` : ""}
         <label><span data-i18n="campo.clave_nueva"></span><input name="clave" required minlength="8" autocomplete="new-password" type="password"></label>
         ${botonIcono("crear", "crear", t("admin.crear_cuenta"), { tipo: "submit", clase: "principal" })}
       </form>
     </section>
     <section class="tarjeta">
-      <h2 data-i18n="admin.todos_proyectos"></h2>
+      <h2 data-i18n="${centroId !== null ? "centros.proyectos" : "admin.todos_proyectos"}"></h2>
       <div id="tabla-proyectos"></div>
     </section></div>`).firstElementChild;
 
@@ -137,10 +157,11 @@ async function seccionDocentes() {
   }
 
   async function pintarDocentes() {
-    const docentes = await api.get("/api/admin/docentes");
+    const docentes = await api.get(`/api/admin/docentes${consulta}`);
     const filas = docentes.map((u) => `
       <tr data-id="${u.id}" class="${u.activo ? "" : "archivado"}">
         <td>${esc(u.usuario)}</td><td>${esc(u.nombre)}</td><td>${esc(t("rol." + u.rol))}</td>
+        ${varios ? `<td>${esc(u.centro_nombre ?? "")}</td>` : ""}
         <td>${esc(t(u.activo ? "admin.activo" : "admin.inactivo"))}</td>
         <td class="num">${numero(u.num_grupos)}</td>
         <td class="num">${numero(u.num_proyectos)}</td>
@@ -150,13 +171,15 @@ async function seccionDocentes() {
         <td class="num">${esc(tamano(u.recursos.bytes))}</td>
         <td class="acciones">
           ${u.num_proyectos ? botonIcono("detalle", abiertos.has(u.id) ? "ocultar" : "ver", t(abiertos.has(u.id) ? "admin.ocultar_proyectos" : "admin.ver_proyectos"), { extra: `aria-expanded="${abiertos.has(u.id)}"` }) : ""}
+          ${esAdmin && u.id !== estado.sesion.usuario.id ? botonIcono("rol", "rol", t("centros.cambiar_rol")) : ""}
           ${botonIcono("clave", "clave", t("admin.restablecer_clave"))}
           ${u.id === estado.sesion.usuario.id ? "" : botonIcono("activo", u.activo ? "desactivar" : "activar", t(u.activo ? "admin.desactivar" : "admin.activar"), { peligro: u.activo })}
         </td>
       </tr>
-      ${abiertos.has(u.id) ? `<tr class="fila-detalle" data-detalle="${u.id}"><td colspan="11"></td></tr>` : ""}`).join("");
+      ${abiertos.has(u.id) ? `<tr class="fila-detalle" data-detalle="${u.id}"><td colspan="${varios ? 12 : 11}"></td></tr>` : ""}`).join("");
     const tabla = html(`<div class="tabla-desplazable"><table class="tabla"><thead><tr>
       <th>${esc(t("campo.usuario"))}</th><th>${esc(t("campo.nombre"))}</th><th>${esc(t("campo.rol"))}</th>
+      ${varios ? `<th>${esc(t("centros.centro"))}</th>` : ""}
       <th>${esc(t("admin.estado"))}</th><th class="num">${esc(t("docente.grupos"))}</th>
       <th class="num">${esc(t("admin.proyectos"))}</th>
       <th class="num">${esc(t("recursos.textos"))}</th><th class="num">${esc(t("recursos.imagenes"))}</th>
@@ -173,6 +196,19 @@ async function seccionDocentes() {
           } else if (accion === "activo") {
             await api.patch(`/api/admin/docentes/${u.id}`, { activo: !u.activo });
             aviso(t(u.activo ? "admin.cuenta_desactivada" : "admin.cuenta_activada", { usuario: u.usuario }));
+          } else if (accion === "rol") {
+            const lista = centros.length ? centros : await api.get("/api/centros");
+            const d = await dialogo({ titulo: t("centros.cambiar_rol_de", { usuario: u.usuario }),
+              cuerpo: `<div class="formulario"><label><span>${esc(t("campo.rol"))}</span><select name="rol">
+                ${["docente", "director", "admin"].map((r) => `<option value="${r}" ${r === u.rol ? "selected" : ""}>${esc(t("rol." + r))}</option>`).join("")}</select></label>
+                ${lista.length > 1 ? `<label><span>${esc(t("centros.centro"))}</span><select name="centro_id">
+                ${lista.map((c) => `<option value="${c.id}" ${c.id === u.centro_id ? "selected" : ""}>${esc(c.nombre)}</option>`).join("")}</select></label>
+                <p class="ayuda">${esc(t("centros.cambiar_centro_ayuda"))}</p>` : ""}</div>` });
+            if (!d) return;
+            const cambio = { rol: d.rol };
+            if (d.centro_id && Number(d.centro_id) !== u.centro_id) cambio.centro_id = Number(d.centro_id);
+            await api.patch(`/api/admin/docentes/${u.id}`, cambio);
+            aviso(t("centros.rol_cambiado", { usuario: u.usuario }));
           } else if (accion === "clave") {
             const d = await dialogo({ titulo: t("admin.restablecer_clave_de", { usuario: u.usuario }),
               cuerpo: `<label class="formulario"><span>${esc(t("campo.clave_nueva"))}</span><input name="clave" type="password" minlength="8" required autocomplete="new-password"></label>` });
@@ -194,8 +230,8 @@ async function seccionDocentes() {
   }
 
   async function pintarProyectos() {
-    const proyectos = await api.get("/api/admin/proyectos");
-    cajaProyectos.replaceChildren(tablaProyectos(proyectos, { alCambiar: recargar }));
+    const proyectos = await api.get(`/api/admin/proyectos${consulta}`);
+    cajaProyectos.replaceChildren(tablaProyectos(proyectos, { alCambiar: recargar, conCentro: varios }));
   }
 
   async function recargar() {
@@ -203,6 +239,8 @@ async function seccionDocentes() {
   }
 
   alEnviar(formulario, async (d) => {
+    if (d.centro_id) d.centro_id = Number(d.centro_id);
+    else if (centroId !== null) d.centro_id = centroId;
     await api.post("/api/admin/docentes", d);
     aviso(t("admin.docente_creado", { usuario: d.usuario }));
     formulario.reset();
@@ -210,6 +248,7 @@ async function seccionDocentes() {
   });
 
   v.cargar = recargar;
+  v.numCentros = centros.length;
   await recargar().catch(avisoError);
   return v;
 }

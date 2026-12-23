@@ -150,7 +150,10 @@ def bytes_ocupados(s: Session, proyecto_id: int) -> int:
 
 
 def cuota_bytes(cfg: Config, p: Proyecto) -> int:
-    return (p.cuota_mb or cfg.cuota_proyecto_mb) * 1024 * 1024
+    """La del proyecto, si no la de su centro, si no la de la instalación."""
+    from .centros import cuota_proyecto_mb
+
+    return cuota_proyecto_mb(cfg, p) * 1024 * 1024
 
 
 # --- Alta de ejemplos --------------------------------------------------------------------
@@ -163,6 +166,10 @@ class _Alta:
         self.resultado = Resultado()
         self.ocupado = bytes_ocupados(s, p.id)
         self.cuota = cuota_bytes(cfg, p)
+        # Cuota total del centro (0 = sin límite): lo que ocupan todos sus proyectos.
+        from . import centros
+        self.cuota_centro = centros.cuota_centro_mb(p.centro) * centros.MB
+        self.ocupado_centro = centros.ocupado(s, p.centro_id) if self.cuota_centro else 0
         self.huellas = set(s.scalars(select(Muestra.huella).where(Muestra.proyecto_id == p.id)))
         self.max_archivo = cfg.max_archivo_mb * 1024 * 1024
 
@@ -218,6 +225,9 @@ class _Alta:
         if self.ocupado + tam > self.cuota:
             self.resultado.rechazar(nombre or (n.texto or "")[:40], "cuota_superada")
             return
+        if self.cuota_centro and self.ocupado_centro + tam > self.cuota_centro:
+            self.resultado.rechazar(nombre or (n.texto or "")[:40], "cuota_centro_superada")
+            return
         m = Muestra(proyecto_id=self.p.id, clase_id=clase.id, extension=n.extension, huella=n.huella, bytes=tam,
                     ancho=n.ancho, alto=n.alto, duracion=n.duracion, texto=n.texto, origen=self.origen,
                     nombre_original=os.path.basename(nombre)[:255], clase_nombre=clase.nombre)
@@ -231,6 +241,7 @@ class _Alta:
             _escribir(carpeta_proyecto(self.cfg.datos, self.p.id) / "originales" / f"{m.id}{ext}", original)
         self.huellas.add(n.huella)
         self.ocupado += tam
+        self.ocupado_centro += tam
         self.resultado.anadidas += 1
 
 

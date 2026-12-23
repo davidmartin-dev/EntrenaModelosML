@@ -1,7 +1,7 @@
 """Grupos (clases) y proyectos gestionados por los docentes.
 
-Un docente ve y gestiona solo sus grupos y los proyectos de esos grupos.
-El administrador ve y gestiona todos.
+Un docente ve y gestiona solo sus grupos y los proyectos de esos grupos; el director, los de su
+centro; el administrador, todos (ver permisos.py).
 """
 
 from __future__ import annotations
@@ -18,8 +18,9 @@ from .. import ejemplos as ej
 from .. import medios
 from ..operaciones import Avance
 from ..almacen import borrar_carpeta_proyecto, guardar_instrucciones, leer_instrucciones
-from ..dependencias import bd, docente
-from ..errores import ErrorApi, no_encontrado, prohibido
+from .. import permisos
+from ..dependencias import Actual, bd, docente
+from ..errores import ErrorApi, no_encontrado
 from ..esquemas import (MIN_CLAVE_PROYECTO, CambioGrupo, CambioProyecto, Instrucciones, NuevoGrupo, NuevoProyecto, NuevoProyectoDocente,
                         SalidaGrupo, SalidaProyecto)
 from ..informes import salida_proyecto
@@ -34,8 +35,7 @@ def _grupo_permitido(s: Session, yo: Usuario, id_: int) -> Grupo:
     g = s.get(Grupo, id_)
     if g is None:
         raise no_encontrado()
-    if yo.rol != "admin" and g.docente_id != yo.id:
-        raise prohibido()
+    permisos.grupo_gestionable(yo, g)
     return g
 
 
@@ -43,8 +43,7 @@ def _proyecto_permitido(s: Session, yo: Usuario, id_: int) -> Proyecto:
     p = s.get(Proyecto, id_)
     if p is None:
         raise no_encontrado()
-    if yo.rol != "admin" and (p.grupo is None or p.grupo.docente_id != yo.id):
-        raise prohibido()
+    permisos.proyecto_visible(Actual(usuario=yo), p)
     return p
 
 
@@ -60,9 +59,10 @@ def _codigo_libre(s: Session) -> str:
             return c
 
 
-def crear_proyecto(s: Session, datos: NuevoProyecto, grupo: Grupo | None, creado_por: str) -> Proyecto:
+def crear_proyecto(s: Session, datos: NuevoProyecto, grupo: Grupo, creado_por: str) -> Proyecto:
     p = Proyecto(nombre=" ".join(datos.nombre.split()), nombre_normalizado=normalizar_nombre(datos.nombre),
-                 clave_hash=cifrar_clave(datos.clave), tipo=datos.tipo, grupo=grupo, creado_por=creado_por)
+                 clave_hash=cifrar_clave(datos.clave), tipo=datos.tipo, grupo=grupo, centro_id=grupo.centro_id,
+                 creado_por=creado_por)
     s.add(p)
     try:
         s.flush()
@@ -73,22 +73,22 @@ def crear_proyecto(s: Session, datos: NuevoProyecto, grupo: Grupo | None, creado
 
 @router.get("/grupos", response_model=list[SalidaGrupo])
 def listar_grupos(yo: Usuario = Depends(docente), s: Session = Depends(bd)):
-    q = select(Grupo).order_by(Grupo.nombre)
-    if yo.rol != "admin":
-        q = q.where(Grupo.docente_id == yo.id)
+    q = permisos.filtrar_grupos(select(Grupo).order_by(Grupo.nombre), yo)
     return [_salida_grupo(s, g) for g in s.scalars(q)]
 
 
 @router.post("/grupos", response_model=SalidaGrupo, status_code=201)
 def crear_grupo(datos: NuevoGrupo, yo: Usuario = Depends(docente), s: Session = Depends(bd)):
-    docente_id = yo.id
+    duenyo = yo
     if datos.docente_id is not None and datos.docente_id != yo.id:
-        if yo.rol != "admin":
-            raise prohibido()
-        if s.get(Usuario, datos.docente_id) is None:
+        permisos.gestiona_cuentas(yo)  # el administrador o el director crean grupos para otros
+        duenyo = s.get(Usuario, datos.docente_id)
+        if duenyo is None:
             raise no_encontrado()
-        docente_id = datos.docente_id
-    g = Grupo(nombre=datos.nombre, docente_id=docente_id, codigo=_codigo_libre(s))
+        permisos.cuenta_visible(yo, duenyo)
+    if duenyo.centro_id is None:
+        raise ErrorApi(409, "cuenta_sin_centro")
+    g = Grupo(nombre=datos.nombre, docente_id=duenyo.id, centro_id=duenyo.centro_id, codigo=_codigo_libre(s))
     s.add(g)
     s.flush()
     registro.info("%s crea el grupo %s", yo.usuario, g.nombre)
@@ -188,7 +188,10 @@ def cambiar_proyecto(id_: int, datos: CambioProyecto, request: Request, yo: Usua
             p.archivado_el = ahora() if datos.archivado else None
         p.archivado = datos.archivado
     if datos.grupo_id is not None:
-        p.grupo = _grupo_permitido(s, yo, datos.grupo_id)
+        g = _grupo_permitido(s, yo, datos.grupo_id)
+        if g.centro_id != p.centro_id:  # solo el administrador llega aquí con otro centro
+            raise ErrorApi(409, "otro_centro")
+        p.grupo = g
     if datos.cuota_mb is not None:
         p.cuota_mb = datos.cuota_mb or None  # 0 vuelve a la cuota general
     if datos.clave is not None or datos.archivado:

@@ -9,7 +9,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from ..almacen import leer_instrucciones
-from ..dependencias import bd, ip_cliente, proyecto_actual
+from ..dependencias import bd, centro_activo, ip_cliente, proyecto_actual
 from ..errores import ErrorApi
 from ..esquemas import AltaAlumnado, Instrucciones, SalidaProyecto
 from ..informes import salida_proyecto
@@ -32,6 +32,8 @@ def alta_proyecto(datos: AltaAlumnado, request: Request, respuesta: Response, s:
     if bloqueado(s, identidad, ip_cliente(request), cfg.intentos_max * 4, cfg.ventana_intentos_minutos):
         raise ErrorApi(429, "demasiados_intentos", minutos=cfg.ventana_intentos_minutos)
     g = s.scalar(select(Grupo).where(Grupo.codigo == codigo, Grupo.activo.is_(True)))
+    if g is not None and not centro_activo(g.centro):
+        g = None
     registrar_intento(s, identidad, ip_cliente(request), g is not None)
     if g is None:
         s.commit()

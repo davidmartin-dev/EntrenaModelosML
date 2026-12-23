@@ -9,7 +9,7 @@ from fastapi import Depends, Request
 from sqlalchemy.orm import Session
 
 from .errores import no_autenticado, prohibido
-from .modelos import Proyecto, Sesion, Usuario, ahora
+from .modelos import Centro, Proyecto, Sesion, Usuario, ahora
 from .seguridad import huella
 
 COOKIE = "emml_sesion"
@@ -47,9 +47,15 @@ def actual(request: Request, s: Session = Depends(bd)) -> Actual:
         return Actual()
     if reg.usuario_id:
         u = s.get(Usuario, reg.usuario_id)
-        return Actual(usuario=u if u and u.activo else None)
+        valido = u is not None and u.activo and (u.rol == "admin" or centro_activo(u.centro))
+        return Actual(usuario=u if valido else None)
     p = s.get(Proyecto, reg.proyecto_id) if reg.proyecto_id else None
-    return Actual(proyecto=p if p and not p.archivado else None)
+    return Actual(proyecto=p if p and not p.archivado and centro_activo(p.centro) else None)
+
+
+def centro_activo(c: Centro | None) -> bool:
+    """Un centro desactivado no deja entrar a sus cuentas ni a su alumnado (ADR 0015)."""
+    return c is not None and c.activo
 
 
 def docente(a: Actual = Depends(actual)) -> Usuario:
@@ -60,6 +66,13 @@ def docente(a: Actual = Depends(actual)) -> Usuario:
 
 def admin(u: Usuario = Depends(docente)) -> Usuario:
     if u.rol != "admin":
+        raise prohibido()
+    return u
+
+
+def gestor(u: Usuario = Depends(docente)) -> Usuario:
+    """Administrador o director (lo que se limite a su centro lo dicen las rutas con permisos.py)."""
+    if u.rol not in ("admin", "director"):
         raise prohibido()
     return u
 

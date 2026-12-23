@@ -1,7 +1,5 @@
-"""Panel de seguimiento: resumen adaptado al rol (administrador o docente).
-
-La cola de entrenamientos se añadirá a este panel en la fase 3.
-"""
+"""Panel de seguimiento: resumen adaptado al rol. El administrador ve toda la instalación (o un
+centro con ?centro_id=), el director su centro y el docente sus grupos."""
 
 from __future__ import annotations
 
@@ -12,9 +10,11 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from ..almacen import Recursos, disco, recursos_proyecto
+from .. import centros, permisos
 from ..dependencias import bd, docente
+from ..errores import no_encontrado
 from ..informes import salida_proyecto
-from ..modelos import Grupo, IntentoAcceso, Proyecto, Sesion, Usuario, ahora
+from ..modelos import Centro, Grupo, IntentoAcceso, Proyecto, Sesion, Usuario, ahora
 
 router = APIRouter(prefix="/api", tags=["panel"])
 
@@ -23,16 +23,23 @@ LIMITE_LISTAS = 8
 
 
 @router.get("/panel")
-def panel(request: Request, yo: Usuario = Depends(docente), s: Session = Depends(bd)):
+def panel(request: Request, centro_id: int | None = None, yo: Usuario = Depends(docente),
+          s: Session = Depends(bd)):
     datos = request.app.state.config.datos
-    es_admin = yo.rol == "admin"
+    es_admin = permisos.es_admin(yo)
     momento = ahora()
 
-    q_grupos = select(Grupo)
-    q_proyectos = select(Proyecto)
-    if not es_admin:
-        q_grupos = q_grupos.where(Grupo.docente_id == yo.id)
-        q_proyectos = q_proyectos.join(Grupo).where(Grupo.docente_id == yo.id)
+    q_grupos = permisos.filtrar_grupos(select(Grupo), yo)
+    q_proyectos = permisos.filtrar_proyectos(select(Proyecto), yo)
+    centro = None
+    if es_admin and centro_id is not None:
+        centro = s.get(Centro, centro_id)
+        if centro is None:
+            raise no_encontrado()
+        q_grupos = q_grupos.where(Grupo.centro_id == centro_id)
+        q_proyectos = q_proyectos.where(Proyecto.centro_id == centro_id)
+    elif permisos.es_director(yo):
+        centro = yo.centro
     grupos = s.scalars(q_grupos).all()
     proyectos = s.scalars(q_proyectos).all()
     ids = [p.id for p in proyectos]
@@ -72,7 +79,20 @@ def panel(request: Request, yo: Usuario = Depends(docente), s: Session = Depends
         "mas_pesados": lista([p for p in mas_pesados if recursos[p.id].bytes > 0]),
     }
 
-    if es_admin:
+    if centro is not None:
+        # Panel de un centro (director, o administrador que lo elige): sus cuentas y su cuota.
+        cuentas = select(func.count()).select_from(Usuario).where(Usuario.centro_id == centro.id,
+                                                                  Usuario.rol != "admin", Usuario.activo)
+        resultado.update({
+            "centro": {"id": centro.id, "nombre": centro.nombre,
+                       "cuota_centro_mb": centros.cuota_centro_mb(centro),
+                       "ocupado": centros.ocupado(s, centro.id)},
+            "docentes": s.scalar(cuentas),
+            "docentes_con_sesion": s.scalar(
+                select(func.count(func.distinct(Sesion.usuario_id))).join(Usuario, Usuario.id == Sesion.usuario_id)
+                .where(Usuario.centro_id == centro.id, Usuario.rol != "admin", Sesion.expira > momento)),
+        })
+    elif es_admin:
         hace_un_dia = momento - timedelta(days=1)
         fallidos = s.execute(select(IntentoAcceso.identidad, func.count())
                              .where(IntentoAcceso.exito.is_(False), IntentoAcceso.momento > hace_un_dia)

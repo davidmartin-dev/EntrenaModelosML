@@ -2,6 +2,20 @@
 
 ## 2.0 (en desarrollo)
 
+### Fase 6: varios centros y rol «director»
+
+- Una instalación puede dar servicio a **varios centros** (ADR 0015). Cada centro tiene sus cuentas, grupos y proyectos y no ve nada de los demás: lo de otro centro responde 404, como si no existiera. Con un solo centro todo sigue como en la 1.0.
+- Nuevo rol **Director/a**: gestiona los docentes de su centro, ve su panel y todos sus grupos y proyectos, habilita o deshabilita en su centro los módulos y exportadores que la administración tiene habilitados, fija la caducidad del centro y hace copias del centro para descargarlas. No instala ni quita módulos o exportadores.
+- Administración: pestaña **Centros** (crear, renombrar, activar o desactivar, borrar si está vacío, cuotas), columna y selector de centro en las cuentas, *Cambiar el rol o el centro*, y selector de centro en el Panel.
+- **Cuotas por centro**: espacio total del centro y cuota por defecto de sus proyectos.
+- **Caducidad por centro**: cada centro puede fijar sus días; si no, valen los del servidor.
+- **Copias de un centro**: solo sus filas y archivos (más los módulos instalados); se restauran con `copia restaurar` en una instalación vacía. No llevan contraseñas de administradores.
+- El nombre de un proyecto es único dentro de su centro: dos centros pueden tener «Robots». Al entrar vale el proyecto cuya contraseña coincide.
+- Un centro desactivado no deja entrar a nadie de él (también corta las sesiones abiertas).
+- Toda la lógica de permisos en `permisos.py`; `tests/test_multicentro.py` recorre todas las rutas de la API con dos centros (y falla si aparece una ruta sin clasificar).
+- Migración 0008: tabla `centros` y `centro_id` en cuentas, grupos y proyectos; lo existente pasa al «Centro por defecto».
+- Arreglo: faltaba el nombre del destino «MicroPython» en los listados.
+
 ### Fase 1: tipo de datos «Números»
 
 - Proyectos de tipo «Números (sensores)»: cada ejemplo es una fila de números. Se escriben o pegan (coma, punto y coma, tabulador o espacios; con punto y coma, coma decimal), se suben en .csv o en un .zip con una carpeta por clase. La primera fila fija el número de columnas; si el CSV trae cabecera, da nombre a las columnas, que se pueden renombrar después.
