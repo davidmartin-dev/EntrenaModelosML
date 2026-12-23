@@ -1,0 +1,22 @@
+{
+  "nombre": "Pegada do son (MFCC + árbores)",
+  "descripcion": "Resume cada son en 78 números (o seu timbre medio e como cambia) e decide con moitas árbores de decisión que votan. Rápido e sen redes neuronais; bo para sons moi distintos entre si.",
+  "como_aprende": "Cada árbore fai preguntas do tipo «é este número maior que…?» ata chegar a unha clase. Cada árbore ve unha parte distinta dos exemplos e ao final votan todas.",
+  "parametro.clasificador.etiqueta": "Clasificador",
+  "parametro.clasificador.opcion.bosque": "Bosque aleatorio",
+  "parametro.clasificador.opcion.svm": "Máquina de vectores de soporte (SVM)",
+  "parametro.arboles.etiqueta": "Árbores do bosque",
+  "parametro.arboles.ayuda": "Máis árbores: máis estable pero máis grande na placa.",
+  "parametro.profundidad.etiqueta": "Preguntas por árbore como máximo",
+  "parametro.aumentacion.etiqueta": "Aumentación de datos",
+  "parametro.aumentacion.ayuda": "Crea variantes de cada exemplo (adiantado ou atrasado, máis forte ou máis feble, con algo de ruído) para que o modelo non dependa de detalles. Tarda máis a primeira vez.",
+  "parametro.aumentacion.opcion.0": "Sen variantes",
+  "parametro.aumentacion.opcion.2": "2 variantes por exemplo",
+  "parametro.aumentacion.opcion.4": "4 variantes por exemplo",
+  "parametro.validacion.etiqueta": "Exemplos reservados para validar",
+  "parametro.validacion.ayuda": "Apártanse para medir os acertos con exemplos que o modelo non viu. Con moi poucos exemplos por clase non se aparta ningún.",
+  "parametro.validacion.opcion.0": "Ningún",
+  "parametro.validacion.opcion.20": "20 %",
+  "parametro.validacion.opcion.30": "30 %",
+  "saber_mas": "Resume cada son en **78 números** que describen o seu timbre e como cambia, e decide cun **bosque** de árbores de decisión que votan (ou cunha SVM). Non usa redes neuronais: adestra en segundos e é doado de explicar.\n\n## Como aprende\n1. En cada anaquiño do son calcúlanse os coeficientes **MFCC**: 13 números que describen o timbre (o que distingue un «a» dun «i», ou unha frauta dun tambor). Resúmense coa súa media e canto varían en todo o segundo, e coa súa media en 4 tramos seguidos, para saber algo de como cambia o son: 13 × 6 = 78 números.\n2. **Bosque aleatorio**: cada árbore fai preguntas do tipo «o número 5 é maior que 2,3?» ata chegar a unha clase. Cada árbore ve unha parte distinta dos exemplos e ao final votan todas.\n3. **SVM**: busca a fronteira que separa mellor as clases deixando a maior marxe posible.\n\n## Cando usalo\n- Sons moi distintos entre si (palmas, asubío, campá) e poucos exemplos.\n- Para palabras parecidas adoita acertar menos que o recoñecedor con espectrograma, porque resume o segundo enteiro e perde a orde dos sons.\n\n## Clasificador\n- **Bosque aleatorio** (proposto): robusto e pódese levar ás placas.\n- **SVM**: ás veces acerta máis con poucas clases moi separadas.\n\n## Árbores do bosque (avanzado)\nMáis árbores dan un resultado máis estable, pero o modelo ocupa máis na placa. Entre 30 e 100 vai ben; por riba de 100 case nunca mellora.\n\n## Preguntas por árbore como máximo (avanzado)\nA profundidade de cada árbore. **8** (proposto) é un equilibrio. Máis profunda aprende detalles dos teus exemplos (e pode memorizalos); menos profunda é máis prudente e máis pequena.\n\n## Aumentación de datos\nCrea variantes de cada son: adiantado ou atrasado ata 0,1 s, máis forte ou máis feble e cun pouco de ruído. Así o modelo non depende do momento exacto en que comeza o son nin do volume.\n- **2 variantes** é un bo termo medio; **4** axuda con poucos exemplos (menos de 20 por clase).\n- A primeira vez tarda máis; despois as variantes quedan gardadas e readestrar é rápido.\n\n## Exemplos reservados para validar (avanzado)\nAntes de adestrar apártase un 20 % dos exemplos de cada clase (ou o 30 %, ou ningún). O modelo non os ve, e ao final úsanse para medir os acertos da ficha: é a mellor pista de como funcionará con cousas novas.\n- **20 %** é o normal. **30 %** dá unha medida máis fiable se tes moitos exemplos.\n- **Ningún** usa todos os exemplos para aprender, pero os acertos mídense cos mesmos exemplos que viu e saen demasiado optimistas (a ficha avísao).\n- As clases con menos de 5 exemplos non apartan ningún.\n"
+}

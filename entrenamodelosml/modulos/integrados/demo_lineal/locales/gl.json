@@ -1,0 +1,16 @@
+{
+  "nombre": "Clasificador lineal sinxelo (módulo de proba)",
+  "descripcion": "Aprende unha puntuación por clase a partir de trazos moi simples: palabras nos textos, cores e formas pequenas nas imaxes e a enerxía de cada banda de frecuencia nos sons. É rápido pero pouco preciso: úsao para probar a plataforma.",
+  "como_aprende": "En cada época mira todos os exemplos, calcula canto se equivoca e axusta un pouco os pesos de cada trazo para equivocarse menos. Con máis épocas aprende máis, ata que deixa de mellorar.",
+  "parametro.epocas.etiqueta": "Épocas",
+  "parametro.epocas.ayuda": "Cantas veces repasa todos os exemplos.",
+  "parametro.tasa.etiqueta": "Taxa de aprendizaxe",
+  "parametro.tasa.ayuda": "Tamaño de cada axuste. Moi alta: salta sen aprender; moi baixa: aprende amodo.",
+  "parametro.validacion.etiqueta": "Exemplos reservados para validar",
+  "parametro.validacion.opcion.0": "Ningún",
+  "parametro.validacion.opcion.20": "20 %",
+  "parametro.validacion.opcion.30": "30 %",
+  "parametro.espera_ms.etiqueta": "Espera por época (ms)",
+  "parametro.espera_ms.ayuda": "Ralentiza o adestramento para ver na clase como funciona a cola, a pausa e a cancelación.",
+  "saber_mas": "Un módulo de demostración para comprobar que a plataforma funciona e para ensinar na clase como vai a cola de adestramentos. Non está pensado para proxectos reais: acerta pouco.\n\n## Como aprende\nCalcula trazos moi simples (palabras nos textos, cores e formas pequenas nas imaxes, enerxía por bandas nos sons) e axusta unha puntuación por clase con descenso de gradiente: en cada época mira canto se equivoca e corrixe un pouco os pesos.\n\n## Épocas\nUnha época é un repaso completo de todos os exemplos. Con poucas épocas o modelo queda curto; con demasiadas, apenas mellora, tarda máis e pode comezar a **memorizar** os exemplos en vez de aprender o xeral.\n- Comeza co valor proposto (40).\n- Se os acertos da ficha son baixos e o adestramento foi moi rápido, proba co dobre.\n- Se duplicar as épocas non mellora os acertos, volve ao valor anterior: o problema está nos datos.\n\n## Taxa de aprendizaxe (avanzado)\nÉ o tamaño de cada pequeno axuste que fai a rede ao equivocarse. O valor proposto (0,5) funciona case sempre.\n- **Moi alta** (por exemplo, 10 veces máis): os acertos soben e baixan sen parar ou quedan atascados.\n- **Moi baixa** (10 veces menos): aprende moi amodo e necesita moitas máis épocas.\n- Cámbiaa de 10 en 10 (0,01 → 0,001 → 0,0001), non de pouco en pouco.\n\n## Espera por época (avanzado)\nEngade unha pausa artificial en cada época para que o adestramento dure o suficiente e se poidan probar na clase a pausa, a retomada, a cancelación e a estimación de tempo.\n\n## Exemplos reservados para validar (avanzado)\nAntes de adestrar apártase un 20 % dos exemplos de cada clase (ou o 30 %, ou ningún). O modelo non os ve, e ao final úsanse para medir os acertos da ficha: é a mellor pista de como funcionará con cousas novas.\n- **20 %** é o normal. **30 %** dá unha medida máis fiable se tes moitos exemplos.\n- **Ningún** usa todos os exemplos para aprender, pero os acertos mídense cos mesmos exemplos que viu e saen demasiado optimistas (a ficha avísao).\n- As clases con menos de 5 exemplos non apartan ningún.\n"
+}

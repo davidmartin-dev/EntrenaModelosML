@@ -1,0 +1,22 @@
+{
+  "nombre": "Empremta del so (MFCC + arbres)",
+  "descripcion": "Resumeix cada so en 78 nombres (el seu timbre mitjà i com canvia) i decideix amb molts arbres de decisió que voten. Ràpid i sense xarxes neuronals; bo per a sons molt diferents entre si.",
+  "como_aprende": "Cada arbre fa preguntes del tipus «és aquest nombre més gran que…?» fins a arribar a una classe. Cada arbre veu una part diferent dels exemples i al final voten tots.",
+  "parametro.clasificador.etiqueta": "Classificador",
+  "parametro.clasificador.opcion.bosque": "Bosc aleatori",
+  "parametro.clasificador.opcion.svm": "Màquina de vectors de suport (SVM)",
+  "parametro.arboles.etiqueta": "Arbres del bosc",
+  "parametro.arboles.ayuda": "Més arbres: més estable però més gran a la placa.",
+  "parametro.profundidad.etiqueta": "Preguntes per arbre com a màxim",
+  "parametro.aumentacion.etiqueta": "Augment de dades",
+  "parametro.aumentacion.ayuda": "Crea variants de cada exemple (avançat o endarrerit, més fort o més fluix, amb una mica de soroll) perquè el model no depengui de detalls. Triga més la primera vegada.",
+  "parametro.aumentacion.opcion.0": "Sense variants",
+  "parametro.aumentacion.opcion.2": "2 variants per exemple",
+  "parametro.aumentacion.opcion.4": "4 variants per exemple",
+  "parametro.validacion.etiqueta": "Exemples reservats per validar",
+  "parametro.validacion.ayuda": "S'aparten per mesurar els encerts amb exemples que el model no ha vist. Amb molt pocs exemples per classe no se n'aparta cap.",
+  "parametro.validacion.opcion.0": "Cap",
+  "parametro.validacion.opcion.20": "20 %",
+  "parametro.validacion.opcion.30": "30 %",
+  "saber_mas": "Resumeix cada so en **78 nombres** que en descriuen el timbre i com canvia, i decideix amb un **bosc** d'arbres de decisió que voten (o amb una SVM). No fa servir xarxes neuronals: entrena en segons i és fàcil d'explicar.\n\n## Com aprèn\n1. En cada trosset del so es calculen els coeficients **MFCC**: 13 nombres que descriuen el timbre (el que distingeix una «a» d'una «i», o una flauta d'un tambor). Es resumeixen amb la seva mitjana i quant varien en tot el segon, i amb la seva mitjana en 4 trams seguits, per saber alguna cosa de com canvia el so: 13 × 6 = 78 nombres.\n2. **Bosc aleatori**: cada arbre fa preguntes del tipus «el nombre 5 és més gran que 2,3?» fins a arribar a una classe. Cada arbre veu una part diferent dels exemples i al final voten tots.\n3. **SVM**: busca la frontera que separa millor les classes deixant el marge més gran possible.\n\n## Quan fer-lo servir\n- Sons molt diferents entre si (picades de mans, xiulet, campana) i pocs exemples.\n- Per a paraules semblants sol encertar menys que el reconeixedor amb espectrograma, perquè resumeix el segon sencer i perd l'ordre dels sons.\n\n## Classificador\n- **Bosc aleatori** (proposat): robust i es pot portar a les plaques.\n- **SVM**: de vegades encerta més amb poques classes molt separades.\n\n## Arbres del bosc (avançat)\nMés arbres donen un resultat més estable, però el model ocupa més a la placa. Entre 30 i 100 va bé; per sobre de 100 gairebé mai no millora.\n\n## Preguntes per arbre com a màxim (avançat)\nLa profunditat de cada arbre. **8** (proposat) és un equilibri. Més profund aprèn detalls dels teus exemples (i els pot memoritzar); menys profund és més prudent i més petit.\n\n## Augment de dades\nCrea variants de cada so: avançat o endarrerit fins a 0,1 s, més fort o més fluix i amb una mica de soroll. Així el model no depèn del moment exacte en què comença el so ni del volum.\n- **2 variants** és un bon terme mitjà; **4** ajuda amb pocs exemples (menys de 20 per classe).\n- La primera vegada triga més; després les variants queden desades i tornar a entrenar és ràpid.\n\n## Exemples reservats per validar (avançat)\nAbans d'entrenar s'aparta un 20 % dels exemples de cada classe (o el 30 %, o cap). El model no els veu, i al final es fan servir per mesurar els encerts de la fitxa: és la millor pista de com funcionarà amb coses noves.\n- **20 %** és el normal. **30 %** dona una mesura més fiable si tens molts exemples.\n- **Cap** fa servir tots els exemples per aprendre, però els encerts es mesuren amb els mateixos exemples que ha vist i surten massa optimistes (la fitxa ho avisa).\n- Les classes amb menys de 5 exemples no n'aparten cap.\n"
+}

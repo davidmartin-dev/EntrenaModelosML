@@ -30,6 +30,8 @@ LOCALES = Path(__file__).resolve().parents[2] / "locales"
 @lru_cache(maxsize=1)
 def _idiomas() -> tuple[dict[str, str], ...]:
     return tuple(idiomas_interfaz(LOCALES))
+
+
 registro = logging.getLogger("entrenamodelosml.acceso")
 
 

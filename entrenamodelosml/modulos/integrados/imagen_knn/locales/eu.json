@@ -1,0 +1,17 @@
+{
+  "nombre": "Adibideen antzekoa (k auzokide)",
+  "descripcion": "Ez du entrenatzen: argazki bakoitza nolakoa den gordetzen du eta, berri baten aurrean, antzekoenak bilatzen ditu eta zein klasetakoak diren begiratzen du. Berehalakoa lehenago MobileNet-ekin entrenatu baduzu. Eredua argazki kopuruarekin hazten da.",
+  "como_aprende": "Argazki bakoitza 1280 zenbaki bihurtzen da oinarri-sarearekin. Argazki berri baterako, zenbaki antzekoenak dituzten k adibideak bilatzen dira eta haien artean gehien errepikatzen den klaseak irabazten du.",
+  "parametro.vecinos.etiqueta": "Kontsultatzen diren auzokideak (k)",
+  "parametro.vecinos.ayuda": "1ekin antzekoena den adibideak agintzen du; gehiagorekin, hainbatek bozkatzen dute eta gutxiago huts egiten du adibide arraro baten ondorioz.",
+  "parametro.vecinos.opcion.1": "1",
+  "parametro.vecinos.opcion.3": "3",
+  "parametro.vecinos.opcion.5": "5",
+  "parametro.vecinos.opcion.9": "9",
+  "parametro.validacion.etiqueta": "Balidatzeko gordetako adibideak",
+  "parametro.validacion.ayuda": "Ereduak ikusi ez dituen adibideekin asmatzeak neurtzeko gordetzen dira. Klaseko adibide oso gutxirekin, ez da bat ere gordetzen.",
+  "parametro.validacion.opcion.0": "Bat ere ez",
+  "parametro.validacion.opcion.20": "% 20",
+  "parametro.validacion.opcion.30": "% 30",
+  "saber_mas": "Ez du ohiko zentzuan entrenatzen: argazki bakoitza nolakoa den **gordetzen** du eta, berri baten aurrean, antzekoenak bilatzen ditu eta zein klasetakoak diren begiratzen du. Makina batentzat «antzekoa» zer den ikasgelan azaltzeko modu ona da.\n\n## Nola dabilen\n1. Argazki bakoitza 1280 zenbakitan laburtzen da MobileNet ezagutzailearen oinarri-sare berarekin (harekin entrenatu baduzu jada, ez da berriro kalkulatu behar eta berehalakoa da).\n2. Argazki berri baterako, haren zenbakiak gordetako adibide bakoitzarenen antzekoak zenbateraino diren kalkulatzen da.\n3. Antzekoenak diren **k** adibideak hartzen dira eta haien artean gehien errepikatzen den klaseak irabazten du.\n\n## Noiz erabili\n- MobileNet-ekin alderatzeko Probak atalean eta «gogoratzea» «ikastearen» aldean nola dabilen ikusteko.\n- Eredua hazi egiten da argazki bakoitzarekin, denak gordetzen dituelako: argazki askorekin handia bihurtzen da. **TurboWarp**-era bakarrik eraman daiteke.\n\n## Kontsultatzen diren auzokideak (k)\n- **1**: antzekoena den adibideak agintzen du. Oso sentikorra gaizki sailkatutako edo argazki arraro baten aurrean.\n- **3** (proposatua) edo **5**: hainbatek bozkatzen dute eta adibide arraro batek ez du bakarrik erabakitzen.\n- **9**: egonkorragoa, baina argazki gutxiko klaseekin klase handiek bozketa gehiago irabazten dituzte.\nErabili zenbaki bakoiti bat bi klaseren arteko berdinketak saihesteko.\n\n## Balidatzeko gordetako adibideak (aurreratua)\nEntrenatu aurretik, klase bakoitzeko adibideen % 20 gordetzen da (edo % 30, edo bat ere ez). Ereduak ez ditu ikusten, eta amaieran fitxako asmatzeak neurtzeko erabiltzen dira: gauza berriekin nola funtzionatuko duen jakiteko arrastorik onena da.\n- **% 20** da ohikoa. **% 30**ek neurketa fidagarriagoa ematen du adibide asko badituzu.\n- **Bat ere ez** aukerak adibide guztiak erabiltzen ditu ikasteko, baina asmatzeak ikusi dituen adibide berberekin neurtzen dira eta baikorregiak ateratzen dira (fitxak ohartarazten du).\n- 5 adibide baino gutxiago dituzten klaseek ez dute bat ere gordetzen.\n"
+}

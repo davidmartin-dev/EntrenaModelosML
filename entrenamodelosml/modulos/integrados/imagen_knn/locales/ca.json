@@ -1,0 +1,17 @@
+{
+  "nombre": "Semblant als exemples (k veïns)",
+  "descripcion": "No entrena: desa com és cada foto i, davant d'una de nova, busca les més semblants i mira de quina classe són. Instantani si ja vas entrenar abans amb MobileNet. El model creix amb el nombre de fotos.",
+  "como_aprende": "Cada foto es converteix en 1280 nombres amb la xarxa base. Per a una foto nova es busquen els k exemples amb els nombres més semblants i guanya la classe que més es repeteix entre ells.",
+  "parametro.vecinos.etiqueta": "Veïns que es consulten (k)",
+  "parametro.vecinos.ayuda": "Amb 1 mana l'exemple més semblant; amb més, en voten diversos i s'equivoca menys per un exemple estrany.",
+  "parametro.vecinos.opcion.1": "1",
+  "parametro.vecinos.opcion.3": "3",
+  "parametro.vecinos.opcion.5": "5",
+  "parametro.vecinos.opcion.9": "9",
+  "parametro.validacion.etiqueta": "Exemples reservats per validar",
+  "parametro.validacion.ayuda": "S'aparten per mesurar els encerts amb exemples que el model no ha vist. Amb molt pocs exemples per classe no se n'aparta cap.",
+  "parametro.validacion.opcion.0": "Cap",
+  "parametro.validacion.opcion.20": "20 %",
+  "parametro.validacion.opcion.30": "30 %",
+  "saber_mas": "No entrena en el sentit habitual: **desa** com és cada foto i, davant d'una de nova, busca les fotos més semblants i mira de quina classe són. És una bona manera d'explicar a classe què vol dir «semblant» per a una màquina.\n\n## Com funciona\n1. Cada foto es resumeix en 1280 nombres amb la mateixa xarxa base que el reconeixedor MobileNet (si ja hi has entrenat, no cal tornar-los a calcular i és instantani).\n2. Per a una foto nova es calcula com s'assemblen els seus nombres als de cada exemple desat.\n3. S'agafen els **k** exemples més semblants i guanya la classe que més es repeteix entre ells.\n\n## Quan fer-lo servir\n- Per comparar amb MobileNet a la secció de Proves i veure com funciona «recordar» davant d'«aprendre».\n- El model creix amb cada foto, perquè les desa totes: amb moltes fotos es fa gran. Només es pot portar a **TurboWarp**.\n\n## Veïns que es consulten (k)\n- **1**: mana l'exemple més semblant. Molt sensible a una foto mal classificada o estranya.\n- **3** (proposat) o **5**: en voten diversos i un exemple estrany no decideix sol.\n- **9**: més estable, però amb classes de poques fotos les classes grans guanyen més votacions.\nFes servir un nombre senar per evitar empats entre dues classes.\n\n## Exemples reservats per validar (avançat)\nAbans d'entrenar s'aparta un 20 % dels exemples de cada classe (o el 30 %, o cap). El model no els veu, i al final es fan servir per mesurar els encerts de la fitxa: és la millor pista de com funcionarà amb coses noves.\n- **20 %** és el normal. **30 %** dona una mesura més fiable si tens molts exemples.\n- **Cap** fa servir tots els exemples per aprendre, però els encerts es mesuren amb els mateixos exemples que ha vist i surten massa optimistes (la fitxa ho avisa).\n- Les classes amb menys de 5 exemples no n'aparten cap.\n"
+}

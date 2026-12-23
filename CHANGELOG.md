@@ -1,5 +1,16 @@
 # Cambios
 
+## Mejoras para la 1.0 (23 de diciembre de 2026)
+
+- Interfaz, algoritmos y exportadores en catalán, euskera y gallego (traducción con IA, con aviso). La lista de idiomas sale de los archivos de `locales/`; si falta un texto, se usa el castellano.
+- Estilos elegibles en el pie: tema (como el sistema, claro u oscuro) y colores (monocromo o en color, con tonos pastel en paneles, iconos, enlaces y en cada paso del proyecto).
+- «Mi perfil» del docente: idioma y estilo por defecto para sus sesiones y para el alumnado de sus grupos. Lo elegido en el pie de un navegador tiene prioridad.
+- Pie con «Acerca de», «Términos de uso y privacidad», enlace a GitHub y copyright.
+- Contraseñas de proyecto de al menos 8 caracteres y códigos de grupo nuevos de 8 caracteres. Las contraseñas y códigos que ya existen siguen valiendo.
+- Los paneles de subida indican los formatos admitidos y el tamaño máximo.
+- Las tablas se desplazan en horizontal en pantallas estrechas y mantienen visibles las acciones.
+- Se retira la carpeta `fase0` (las pruebas de concepto siguen en la rama `fase0-pruebas-concepto`).
+
 ## 1.0.0rc1 — candidata para el piloto (22 de diciembre de 2026)
 
 Primera versión completa, para probarla en el aula antes de publicar la 1.0.

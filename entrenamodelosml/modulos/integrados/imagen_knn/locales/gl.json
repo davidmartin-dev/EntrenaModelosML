@@ -1,0 +1,17 @@
+{
+  "nombre": "Parecido aos exemplos (k veciños)",
+  "descripcion": "Non adestra: garda como é cada foto e, ante unha nova, busca as máis parecidas e mira de que clase son. Instantáneo se xa adestraches antes con MobileNet. O modelo crece co número de fotos.",
+  "como_aprende": "Cada foto convértese en 1280 números coa rede base. Para unha foto nova búscanse os k exemplos cos números máis parecidos e gaña a clase que máis se repite entre eles.",
+  "parametro.vecinos.etiqueta": "Veciños que se consultan (k)",
+  "parametro.vecinos.ayuda": "Con 1 manda o exemplo máis parecido; con máis, votan varios e equivócase menos por un exemplo raro.",
+  "parametro.vecinos.opcion.1": "1",
+  "parametro.vecinos.opcion.3": "3",
+  "parametro.vecinos.opcion.5": "5",
+  "parametro.vecinos.opcion.9": "9",
+  "parametro.validacion.etiqueta": "Exemplos reservados para validar",
+  "parametro.validacion.ayuda": "Apártanse para medir os acertos con exemplos que o modelo non viu. Con moi poucos exemplos por clase non se aparta ningún.",
+  "parametro.validacion.opcion.0": "Ningún",
+  "parametro.validacion.opcion.20": "20 %",
+  "parametro.validacion.opcion.30": "30 %",
+  "saber_mas": "Non adestra no sentido habitual: **garda** como é cada foto e, ante unha nova, busca as fotos máis parecidas e mira de que clase son. É unha boa forma de explicar na clase que significa «parecido» para unha máquina.\n\n## Como funciona\n1. Cada foto resúmese en 1280 números coa mesma rede base que o recoñecedor MobileNet (se xa adestraches con el, non hai que volver calculalos e é instantáneo).\n2. Para unha foto nova calcúlase o parecidos que son os seus números aos de cada exemplo gardado.\n3. Cóllense os **k** exemplos máis parecidos e gaña a clase que máis se repite entre eles.\n\n## Cando usalo\n- Para comparar con MobileNet na sección de Probas e ver que tal funciona «lembrar» fronte a «aprender».\n- O modelo crece con cada foto, porque as garda todas: con moitas fotos vólvese grande. Só se pode levar a **TurboWarp**.\n\n## Veciños que se consultan (k)\n- **1**: manda o exemplo máis parecido. Moi sensible a unha foto mal clasificada ou rara.\n- **3** (proposto) ou **5**: votan varios e un exemplo raro non decide só.\n- **9**: máis estable, pero con clases de poucas fotos as clases grandes gañan máis votacións.\nUsa un número impar para evitar empates entre dúas clases.\n\n## Exemplos reservados para validar (avanzado)\nAntes de adestrar apártase un 20 % dos exemplos de cada clase (ou o 30 %, ou ningún). O modelo non os ve, e ao final úsanse para medir os acertos da ficha: é a mellor pista de como funcionará con cousas novas.\n- **20 %** é o normal. **30 %** dá unha medida máis fiable se tes moitos exemplos.\n- **Ningún** usa todos os exemplos para aprender, pero os acertos mídense cos mesmos exemplos que viu e saen demasiado optimistas (a ficha avísao).\n- As clases con menos de 5 exemplos non apartan ningún.\n"
+}

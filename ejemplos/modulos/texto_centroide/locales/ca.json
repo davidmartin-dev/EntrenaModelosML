@@ -1,0 +1,11 @@
+{
+  "nombre": "Frase mitjana (exemple instal·lable)",
+  "descripcion": "Resumeix cada classe en la seva «frase mitjana» i tria la que s'assembla més a la frase nova. És un mòdul d'exemple per aprendre a instal·lar mòduls des del tauler.",
+  "como_aprende": "Compta les paraules de les frases de cada classe i en fa la mitjana. Davant d'una frase nova, mesura a quina mitjana s'assembla més.",
+  "parametro.validacion.etiqueta": "Exemples reservats per validar",
+  "parametro.validacion.ayuda": "S'aparten per mesurar els encerts amb exemples que el model no ha vist.",
+  "parametro.validacion.opcion.0": "Cap",
+  "parametro.validacion.opcion.20": "20 %",
+  "parametro.validacion.opcion.30": "30 %",
+  "saber_mas": "Aquest mòdul no ve amb la plataforma: és un **exemple de mòdul instal·lable**. L'administrador el puja com a .zip a *Administració > Mòduls*, la plataforma el prova amb dades d'exemple i, si passa la prova, l'habilita.\n\n## Com aprèn\n1. Separa cada frase en paraules.\n2. Per a cada classe calcula la «frase mitjana»: quantes vegades surt de mitjana cada paraula.\n3. Davant d'una frase nova, mesura l'angle entre el seu vector de paraules i cada frase mitjana (similitud del cosinus). Guanya la més semblant.\n\n## Quan fer-lo servir\nPer comparar a *Proves* amb **Recompte de paraules (Naive Bayes)**: solen encertar de manera semblant, però aquest no aprèn quines paraules són més típiques de cada classe.\n"
+}

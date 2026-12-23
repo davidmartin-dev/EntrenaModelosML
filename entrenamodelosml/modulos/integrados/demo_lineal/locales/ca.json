@@ -1,0 +1,16 @@
+{
+  "nombre": "Classificador lineal senzill (mòdul de prova)",
+  "descripcion": "Aprèn una puntuació per classe a partir de trets molt simples: paraules als textos, colors i formes petites a les imatges i l'energia de cada banda de freqüència als sons. És ràpid però poc precís: fes-lo servir per provar la plataforma.",
+  "como_aprende": "A cada època mira tots els exemples, calcula quant s'equivoca i ajusta una mica els pesos de cada tret per equivocar-se menys. Amb més èpoques aprèn més, fins que deixa de millorar.",
+  "parametro.epocas.etiqueta": "Èpoques",
+  "parametro.epocas.ayuda": "Quantes vegades repassa tots els exemples.",
+  "parametro.tasa.etiqueta": "Taxa d'aprenentatge",
+  "parametro.tasa.ayuda": "Mida de cada ajust. Molt alta: salta sense aprendre; molt baixa: aprèn a poc a poc.",
+  "parametro.validacion.etiqueta": "Exemples reservats per validar",
+  "parametro.validacion.opcion.0": "Cap",
+  "parametro.validacion.opcion.20": "20 %",
+  "parametro.validacion.opcion.30": "30 %",
+  "parametro.espera_ms.etiqueta": "Espera per època (ms)",
+  "parametro.espera_ms.ayuda": "Alenteix l'entrenament per veure a classe com funcionen la cua, la pausa i la cancel·lació.",
+  "saber_mas": "Un mòdul de demostració per comprovar que la plataforma funciona i per ensenyar a classe com va la cua d'entrenaments. No està pensat per a projectes reals: encerta poc.\n\n## Com aprèn\nCalcula trets molt simples (paraules als textos, colors i formes petites a les imatges, energia per bandes als sons) i ajusta una puntuació per classe amb descens del gradient: a cada època mira quant s'equivoca i corregeix una mica els pesos.\n\n## Èpoques\nUna època és un repàs complet de tots els exemples. Amb poques èpoques el model es queda curt; amb massa, gairebé no millora, triga més i pot començar a **memoritzar** els exemples en lloc d'aprendre'n el que és general.\n- Comença amb el valor proposat (40).\n- Si els encerts de la fitxa són baixos i l'entrenament va ser molt ràpid, prova amb el doble.\n- Si duplicar les èpoques no millora els encerts, torna al valor anterior: el problema és a les dades.\n\n## Taxa d'aprenentatge (avançat)\nÉs la mida de cada petit ajust que fa la xarxa quan s'equivoca. El valor proposat (0,5) funciona gairebé sempre.\n- **Molt alta** (per exemple, 10 vegades més): els encerts pugen i baixen sense parar o s'encallen.\n- **Molt baixa** (10 vegades menys): aprèn molt a poc a poc i necessita moltes més èpoques.\n- Canvia-la de 10 en 10 (0,01 → 0,001 → 0,0001), no de mica en mica.\n\n## Espera per època (avançat)\nAfegeix una pausa artificial a cada època perquè l'entrenament duri prou i es puguin provar a classe la pausa, la represa, la cancel·lació i l'estimació de temps.\n\n## Exemples reservats per validar (avançat)\nAbans d'entrenar s'aparta un 20 % dels exemples de cada classe (o el 30 %, o cap). El model no els veu, i al final es fan servir per mesurar els encerts de la fitxa: és la millor pista de com funcionarà amb coses noves.\n- **20 %** és el normal. **30 %** dona una mesura més fiable si tens molts exemples.\n- **Cap** fa servir tots els exemples per aprendre, però els encerts es mesuren amb els mateixos exemples que ha vist i surten massa optimistes (la fitxa ho avisa).\n- Les classes amb menys de 5 exemples no n'aparten cap.\n"
+}

@@ -1,0 +1,11 @@
+{
+  "nombre": "Batez besteko esaldia (adibide instalagarria)",
+  "descripcion": "Klase bakoitza bere «batez besteko esaldian» laburtzen du eta esaldi berriaren antzekoena aukeratzen du. Paneletik moduluak instalatzen ikasteko adibide-modulu bat da.",
+  "como_aprende": "Klase bakoitzeko esaldien hitzak zenbatzen ditu eta batez bestekoa egiten du. Esaldi berri baten aurrean, zein batez bestekoren antzekoagoa den neurtzen du.",
+  "parametro.validacion.etiqueta": "Balidatzeko gordetako adibideak",
+  "parametro.validacion.ayuda": "Ereduak ikusi ez dituen adibideekin asmatzeak neurtzeko gordetzen dira.",
+  "parametro.validacion.opcion.0": "Bat ere ez",
+  "parametro.validacion.opcion.20": "% 20",
+  "parametro.validacion.opcion.30": "% 30",
+  "saber_mas": "Modulu hau ez dator plataformarekin: **modulu instalagarri baten adibidea** da. Administratzaileak .zip gisa igotzen du *Administrazioa > Moduluak* atalean, plataformak adibide-datuekin probatzen du eta, proba gainditzen badu, gaitu egiten du.\n\n## Nola ikasten du\n1. Esaldi bakoitza hitzetan banatzen du.\n2. Klase bakoitzerako «batez besteko esaldia» kalkulatzen du: hitz bakoitza batez beste zenbat aldiz agertzen den.\n3. Esaldi berri baten aurrean, bere hitz-bektorearen eta batez besteko esaldi bakoitzaren arteko angelua neurtzen du (kosinu-antzekotasuna). Antzekoenak irabazten du.\n\n## Noiz erabili\n*Probak* atalean **Hitz-zenbaketa (Naive Bayes)** algoritmoarekin alderatzeko: antzera asmatzen dute normalean, baina honek ez du ikasten zein hitz diren ohikoagoak klase bakoitzean.\n"
+}

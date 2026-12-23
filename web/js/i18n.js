@@ -17,8 +17,9 @@ export function definirIdiomas(codigos) {
 export async function cargarIdioma(pedido) {
   const elegido = IDIOMAS.includes(pedido) ? pedido : IDIOMAS.includes(pedido?.slice(0, 2)) ? pedido.slice(0, 2) : "es";
   if (elegido === idiomaActual && Object.keys(textos).length) return;
-  const respuesta = await fetch(`/locales/${elegido}.json`);
-  textos = await respuesta.json();
+  // Si a un idioma le falta algún texto, se usa el castellano.
+  const leer = async (i) => (await fetch(`/locales/${i}.json`)).json();
+  textos = elegido === "es" ? await leer("es") : { ...(await leer("es")), ...(await leer(elegido)) };
   idiomaActual = elegido;
   document.documentElement.lang = idiomaActual;
   traducir(document);

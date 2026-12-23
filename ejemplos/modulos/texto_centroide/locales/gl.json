@@ -1,0 +1,11 @@
+{
+  "nombre": "Frase media (exemplo instalable)",
+  "descripcion": "Resume cada clase na súa «frase media» e escolle a que máis se parece á frase nova. É un módulo de exemplo para aprender a instalar módulos desde o panel.",
+  "como_aprende": "Conta as palabras das frases de cada clase e fai a media. Ante unha frase nova, mide a que media se parece máis.",
+  "parametro.validacion.etiqueta": "Exemplos reservados para validar",
+  "parametro.validacion.ayuda": "Apártanse para medir os acertos con exemplos que o modelo non viu.",
+  "parametro.validacion.opcion.0": "Ningún",
+  "parametro.validacion.opcion.20": "20 %",
+  "parametro.validacion.opcion.30": "30 %",
+  "saber_mas": "Este módulo non vén coa plataforma: é un **exemplo de módulo instalable**. O administrador súbeo como .zip en *Administración > Módulos*, a plataforma próbao con datos de exemplo e, se pasa a proba, habilítao.\n\n## Como aprende\n1. Separa cada frase en palabras.\n2. Para cada clase calcula a «frase media»: cantas veces sae de media cada palabra.\n3. Ante unha frase nova, mide o ángulo entre o seu vector de palabras e cada frase media (semellanza do coseno). Gaña a máis parecida.\n\n## Cando usalo\nPara comparar en *Probas* con **Conta de palabras (Naive Bayes)**: adoitan acertar parecido, pero este non aprende que palabras son máis típicas de cada clase.\n"
+}

@@ -1,0 +1,19 @@
+{
+  "nombre": "Rede neuronal de palabras",
+  "descripcion": "Unha rede neuronal pequena que aprende un significado para cada palabra. Necesita máis frases (unhas 20 por clase) e tarda máis, pero recoñece mellor palabras parecidas.",
+  "como_aprende": "Cada palabra comeza cuns números ao chou. En cada época a rede vainos movendo para que as palabras dunha mesma clase queden preto. A frase é a media das súas palabras.",
+  "parametro.epocas.etiqueta": "Épocas",
+  "parametro.epocas.ayuda": "Cantas veces repasa todas as frases.",
+  "parametro.dimension.etiqueta": "Tamaño do vector de cada palabra",
+  "parametro.dimension.opcion.8": "8 (máis pequeno)",
+  "parametro.dimension.opcion.16": "16",
+  "parametro.dimension.opcion.32": "32 (máis capacidade)",
+  "parametro.max_vocabulario.etiqueta": "Palabras como máximo",
+  "parametro.tasa.etiqueta": "Taxa de aprendizaxe",
+  "parametro.validacion.etiqueta": "Exemplos reservados para validar",
+  "parametro.validacion.ayuda": "Apártanse para medir os acertos con exemplos que o modelo non viu. Con moi poucos exemplos por clase non se aparta ningún.",
+  "parametro.validacion.opcion.0": "Ningún",
+  "parametro.validacion.opcion.20": "20 %",
+  "parametro.validacion.opcion.30": "30 %",
+  "saber_mas": "Unha rede neuronal pequena que aprende un **significado** (unha lista de números, chamada *embedding*) para cada palabra. As palabras que se usan nas mesmas clases acaban con números parecidos, así que recoñece mellor sinónimos e variantes que os modelos de palabras soltas.\n\n## Como aprende\n1. Cada palabra do vocabulario comeza cuns números ao chou.\n2. A frase represéntase coa **media** dos números das súas palabras (como moito, as 20 primeiras).\n3. Unha última capa converte esa media en porcentaxes por clase.\n4. En cada época a rede compara o que di coa clase correcta e move un pouco todos os números para equivocarse menos.\n\n## Cando usalo\n- Cando xa tes bastantes frases (20 ou máis por clase) e as outras opcións quedan curtas.\n- Tarda máis en adestrar e os resultados cambian un pouco dun adestramento a outro, porque comeza ao chou. Pódese **pausar** e seguir máis tarde.\n\n## Épocas\nUnha época é un repaso completo de todos os exemplos. Con poucas épocas o modelo queda curto; con demasiadas, apenas mellora, tarda máis e pode comezar a **memorizar** os exemplos en vez de aprender o xeral.\n- Comeza co valor proposto (60).\n- Se os acertos da ficha son baixos e o adestramento foi moi rápido, proba co dobre.\n- Se duplicar as épocas non mellora os acertos, volve ao valor anterior: o problema está nos datos.\n\n## Tamaño do vector de cada palabra (avanzado)\nCantos números describen cada palabra. **16** (proposto) vai ben para proxectos de clase. **32** pode captar máis matices con moitas frases; **8** fai un modelo máis pequeno para as placas.\n\n## Palabras como máximo (avanzado)\nAs palabras menos frecuentes trátanse todas como «palabra descoñecida». Con 1000 entran todas en case calquera proxecto de clase.\n\n## Taxa de aprendizaxe (avanzado)\nÉ o tamaño de cada pequeno axuste que fai a rede ao equivocarse. O valor proposto (0,01) funciona case sempre.\n- **Moi alta** (por exemplo, 10 veces máis): os acertos soben e baixan sen parar ou quedan atascados.\n- **Moi baixa** (10 veces menos): aprende moi amodo e necesita moitas máis épocas.\n- Cámbiaa de 10 en 10 (0,01 → 0,001 → 0,0001), non de pouco en pouco.\n\n## Exemplos reservados para validar (avanzado)\nAntes de adestrar apártase un 20 % dos exemplos de cada clase (ou o 30 %, ou ningún). O modelo non os ve, e ao final úsanse para medir os acertos da ficha: é a mellor pista de como funcionará con cousas novas.\n- **20 %** é o normal. **30 %** dá unha medida máis fiable se tes moitos exemplos.\n- **Ningún** usa todos os exemplos para aprender, pero os acertos mídense cos mesmos exemplos que viu e saen demasiado optimistas (a ficha avísao).\n- As clases con menos de 5 exemplos non apartan ningún.\n"
+}

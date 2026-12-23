@@ -1,0 +1,10 @@
+{
+  "nombre": "Python minimoa (adibide instalagarria)",
+  "descripcion": "Eredua eta numpy motorra bakarrik, probatzeko lerro bakarreko programa batekin. Esportatzaileak instalatzen ikasteko adibide-esportatzaile bat da.",
+  "saber_mas": "Esportatzaile hau ez dator plataformarekin: **esportatzaile instalagarri baten adibidea** da.\n\n## Zer deskargatzen duzu\n- `modelo.json`: eredua formatu komunean.\n- `motor.py`: kalkuluak egiten dituen motorra (numpy bakarrik behar du).\n- `usar.py` (markatzen baduzu): pasatzen diozuna ezagutzen du.\n\n## Nola probatu\n```\npip install numpy pillow\npython3 usar.py \"esaldi bat\"   # edo argazki baten edo .wav baten bidea\n```",
+  "opcion.ejemplo.etiqueta": "Sartu adibide-programa",
+  "opcion.ejemplo.ayuda": "usar.py gehitzen du, komando-lerroan pasatzen diozuna ezagutzen duena.",
+  "usar.cabecera": "«{proyecto}» proiektuaren ereduarekin ezagutzen du pasatzen diozuna: python3 usar.py SARRERA",
+  "usar.resultado": "Klasea",
+  "leeme": "# {proyecto}\n\n«Python minimoa» adibide-esportatzailearekin esportatutako eredua.\n\n```\npip install numpy pillow\npython3 usar.py SARRERA\n```"
+}
