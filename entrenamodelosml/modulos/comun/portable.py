@@ -28,7 +28,7 @@ LIMITE_F32 = 1_000_000  # redes con más pesos se guardan en float16 (la mitad d
 
 def tabla(a, tipo: str = "f32") -> dict:
     """Matriz numpy → {"tipo", "forma", "b64"} (little-endian)."""
-    dtype = {"f32": "<f4", "f16": "<f2", "i32": "<i4", "i16": "<i2", "u8": "u1"}[tipo]
+    dtype = {"f32": "<f4", "f16": "<f2", "i32": "<i4", "i16": "<i2", "i8": "i1", "u8": "u1"}[tipo]
     a = np.ascontiguousarray(np.asarray(a).astype(dtype))
     return {"tipo": tipo, "forma": list(a.shape), "b64": base64.b64encode(a.tobytes()).decode("ascii")}
 

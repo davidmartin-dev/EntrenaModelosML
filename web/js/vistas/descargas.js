@@ -50,11 +50,16 @@ function valoresOpciones(tarjeta, d) {
   return valores;
 }
 
+function etiquetaExperimental(d) {
+  return d.experimental ? ` <span class="etiqueta etiqueta-experimental" title="${esc(t("experimental.ayuda"))}">${esc(t("experimental.etiqueta"))}</span>` : "";
+}
+
 function tarjetaDestino(d) {
   const opciones = d.opciones.map((o) => campoOpcion(d, o)).filter(Boolean).join("");
   return `<article class="tarjeta destino" data-destino="${esc(d.destino)}">
-    <h3>${esc(d.nombre)} <span class="etiqueta">.${esc(d.extension)}</span></h3>
+    <h3>${esc(d.nombre)} <span class="etiqueta">.${esc(d.extension)}</span>${etiquetaExperimental(d)}</h3>
     <p>${esc(d.descripcion)}</p>
+    ${d.experimental ? `<p class="texto-aviso">${esc(t("experimental.aviso_destino"))}</p>` : ""}
     ${opciones ? `<form class="opciones-destino">${opciones}</form>` : ""}
     <div class="botonera">
       <button type="button" data-accion="descargar">${esc(t("descargas.descargar"))}</button>

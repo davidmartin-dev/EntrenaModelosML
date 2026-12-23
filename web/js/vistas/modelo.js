@@ -213,8 +213,9 @@ export async function vistaModelo(proyecto) {
         <fieldset class="opciones-algoritmo"><legend class="etiqueta-campo">${esc(t("modelo.algoritmo"))}</legend>
           ${algoritmos.map((x) => `<label class="opcion-algoritmo${x.id === a.id ? " elegida" : ""}">
             <input type="radio" name="__algoritmo" value="${esc(x.id)}" ${x.id === a.id ? "checked" : ""}>
-            <span><strong>${esc(x.nombre)}</strong> <span class="etiqueta etiqueta-nivel">${esc(t("nivel." + x.nivel))}</span>
+            <span><strong>${esc(x.nombre)}</strong> <span class="etiqueta etiqueta-nivel">${esc(t("nivel." + x.nivel))}</span>${x.experimental ? ` <span class="etiqueta etiqueta-experimental" title="${esc(t("experimental.ayuda"))}">${esc(t("experimental.etiqueta"))}</span>` : ""}
             <span class="ayuda">${esc(x.descripcion)}</span>
+            ${x.experimental && x.id === a.id ? `<span class="texto-aviso">${esc(t("experimental.aviso_algoritmo"))}</span>` : ""}
             ${x.como_aprende && x.id === a.id ? `<details class="como-aprende"><summary>${esc(t("modelo.como_aprende"))}</summary>
               <p>${esc(x.como_aprende)}${x.tiene_saber_mas ? ` <a href="#" class="saber-mas" data-saber-mas="${esc(x.id)}">${esc(t("modelo.saber_mas"))}</a>` : ""}</p></details>` : ""}</span></label>`).join("")}
         </fieldset>

@@ -1,0 +1,19 @@
+{
+  "nombre": "Entén frases (model multilingüe)",
+  "descripcion": "Fa servir un model que ja sap quines frases signifiquen el mateix en 50 idiomes. Reconeix frases amb paraules que no eren als exemples. Experimental.",
+  "como_aprende": "Cada frase es converteix en una llista de nombres que resumeix el seu significat (frases semblants donen nombres semblants). Després aprèn quins nombres corresponen a cada classe.",
+  "parametro.dimensiones.etiqueta": "Nombres per frase",
+  "parametro.dimensiones.ayuda": "Més nombres entenen una mica millor les frases, però les descàrregues ocupen més: uns 4 MB amb 64, 8 MB amb 128.",
+  "parametro.dimensiones.opcion.32": "32",
+  "parametro.dimensiones.opcion.64": "64",
+  "parametro.dimensiones.opcion.128": "128",
+  "parametro.dimensiones.opcion.256": "256",
+  "parametro.regularizacion.etiqueta": "Regularització",
+  "parametro.regularizacion.ayuda": "Més alta: el model es refia menys de cada exemple (útil amb pocs exemples).",
+  "parametro.validacion.etiqueta": "Exemples reservats per validar",
+  "parametro.validacion.ayuda": "S'aparten per mesurar els encerts amb exemples que el model no ha vist.",
+  "parametro.validacion.opcion.0": "Cap",
+  "parametro.validacion.opcion.20": "20 %",
+  "parametro.validacion.opcion.30": "30 %",
+  "saber_mas": "**Mòdul experimental**: no ve amb la plataforma. L'administrador l'instal·la des d'*Administració > Mòduls* amb el .zip de les publicacions del repositori.\n\n## Com aprèn\n1. Trosseja la frase en subparaules, com els grans models de llenguatge.\n2. Cada subparaula té una llista de nombres apresa per endavant amb milions de parells de frases que signifiquen el mateix, en 50 idiomes. La mitjana de les llistes resumeix el significat de la frase.\n3. Una **regressió logística** aprèn quines llistes corresponen a cada classe.\n\nPer això entén frases amb paraules que no eren als exemples: si ensenyes «adéu» i «fins demà», reconeix també «ens veiem després».\n\n## Què cal\n- La primera vegada descarrega el model de frases (433 MB, llicència Apache 2.0) de Hugging Face.\n- No necessita PyTorch ni targeta gràfica.\n\n## Descàrregues\nTurboWarp, App Inventor, biblioteca de Python i pàgina HTML. No serveix per a plaques."
+}

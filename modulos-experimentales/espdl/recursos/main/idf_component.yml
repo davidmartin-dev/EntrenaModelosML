@@ -1,0 +1,5 @@
+# {{componentes.cabecera}}
+dependencies:
+  idf: ">=5.4"
+  espressif/esp-dl: "^3.1.0"
+{{=componentes}}

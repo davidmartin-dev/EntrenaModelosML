@@ -27,7 +27,9 @@ from .api import VERSION_API, Algoritmo
 
 CARPETA_INTEGRADOS = Path(__file__).parent / "integrados"
 TIPOS = {"texto", "imagen", "audio", "numeros"}
-DESTINOS = {"turbowarp", "appinventor", "esp32s3", "esp32p4", "unor4", "micropython", "python", "html"}
+# esp32s3_espdl y esp32p4_espdl: proyectos de ESP-IDF con ESP-DL (exportador experimental «espdl»).
+DESTINOS = {"turbowarp", "appinventor", "esp32s3", "esp32p4", "unor4", "micropython", "python", "html",
+            "esp32s3_espdl", "esp32p4_espdl"}
 TIPOS_PARAMETRO = {"entero", "real", "opcion", "booleano"}
 NIVELES = {"principiante", "avanzado"}
 RE_ID = re.compile(r"^[a-z][a-z0-9_]{1,63}$")
@@ -152,6 +154,8 @@ def leer_manifiesto(carpeta: Path) -> dict:
         problemas.append(f"«nivel» debe ser uno de {sorted(NIVELES)}")
     if not isinstance(m.get("pausable", False), bool):
         problemas.append("«pausable» debe ser true o false")
+    if not isinstance(m.get("experimental", False), bool):
+        problemas.append("«experimental» debe ser true o false")
     destinos = m.get("destinos", [])
     if not isinstance(destinos, list) or not set(destinos) <= DESTINOS:
         problemas.append(f"«destinos» debe ser una lista con valores de {sorted(DESTINOS)}")
@@ -181,6 +185,7 @@ def leer_manifiesto(carpeta: Path) -> dict:
         raise ErrorManifiesto(problemas)
     m.setdefault("nivel", "principiante")
     m.setdefault("pausable", False)
+    m.setdefault("experimental", False)
     m.setdefault("destinos", [])
     m.setdefault("coste", {})
     m.setdefault("parametros", [])

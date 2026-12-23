@@ -33,7 +33,7 @@ guarda en la carpeta del modelo (`portable.json`) la primera vez que se descarga
  "tflite": {"archivo": "modelo_int8.tflite", "rasgos": {...}}}
 ```
 
-Las matrices son `{"tipo": "f32"|"f16"|"i32"|"i16"|"u8", "forma": [...], "b64": "..."}` (little-endian).
+Las matrices son `{"tipo": "f32"|"f16"|"i32"|"i16"|"i8"|"u8", "forma": [...], "b64": "..."}` (little-endian).
 Con más de un millón de pesos (YAMNet) se guardan en `f16`.
 
 **Rasgos** (de la entrada al vector que recibe la red o la cabeza):
@@ -45,6 +45,13 @@ Con más de un millón de pesos (YAMNet) se guardan en `f16`.
 - `log_mel`: `ventana`, `salto`, `fft`, `bandas`, `fmin`, `fmax`, `eps` y, si la red lo espera, `media` y `desviacion`.
 - `mfcc`: lo mismo + `coeficientes` y `segmentos` (media, desviación y medias por tramos: 78 valores).
 - `yamnet`: parches log-mel de YAMNet con su matriz mel.
+- `frases` (2.0, módulo experimental «Entiende frases»): `vocabulario` (subpalabras WordPiece; las
+  que siguen a otra empiezan por `##`), `desconocida` (número de `[UNK]`), `max_caracteres` (100),
+  `dimension`, `vectores` (`i8`, una fila por subpalabra) y `escalas` (`f32`, una por fila). El texto
+  se trocea como el `BertTokenizer` sin mayúsculas (minúsculas, sin tildes, la puntuación y los
+  caracteres chinos o japoneses van aparte), cada palabra se parte en el trozo más largo del
+  vocabulario y, si no se puede, cuenta como `[UNK]`. El vector de la frase es la media de
+  `vectores[i] · escalas[i]` de sus subpalabras, normalizada a longitud 1 (ceros si no hay ninguna).
 - `vector` (2.0, proyectos de números): `dimension`, `columnas` (nombres), `media` y `escala`. La entrada es una fila de números (lista, texto «1.5,2,3» o «1,5;2;3», o un .csv de una línea); se normaliza como `(x - media) / escala`.
 
 Al tokenizar el texto se pasa a minúsculas, las vocales con tilde, la ü, la ñ y la ç pasan a su letra
@@ -106,7 +113,11 @@ class Exportador(Base):
         return ruta
 ```
 
-- `e.carpeta_modelo`: carpeta del modelo (para leer `modelo_int8.tflite`).
+- `e.carpeta_modelo`: carpeta del modelo (para leer `modelo_int8.tflite` o `calibracion.npz`).
+- Claves opcionales del manifiesto (2.0): `experimental = true` (etiqueta y aviso en la web),
+  `dependencias` (módulos de Python; sin ellos el exportador no atiende sus destinos),
+  `paquetes_pip`, `pip_indice`, `pip_ignorar_version_python` y `espacio_dependencias_mb` (para el
+  botón «Instalar dependencias» del panel). Ver ADR 0014.
 - `ErrorExportacion("mensaje")` se muestra al usuario tal cual (p. ej. «el modelo no cabe en la placa»).
 - `motor("motor.js")` devuelve el código del motor de un lenguaje (`exportadores/motor/`).
 
@@ -268,3 +279,26 @@ hace lo mismo con los cuatro algoritmos de números y añade Java (con `EMML_JSO
 | Java (App Inventor) | ≤ 3,7e-7 (YAMNet 1,3e-3) |
 | C++ en float (texto, red de texto, MFCC + bosque/SVM, CNN) | ≤ 1,5e-7 |
 | C++ + TensorFlow Lite int8 (rasgos) | rasgos ≤ 2,5e-5; int8 frente a float: misma clase en el 100 % |
+
+## ESP-DL (2.0, experimental)
+
+No viene con la plataforma: se instala con el `.zip` de `modulos-experimentales/espdl` (ADR 0014) y
+sus dependencias (PyTorch sin CUDA, esp-ppq, onnx, onnxruntime: ~1,2 GB) desde el panel.
+
+- Destinos `esp32s3_espdl` y `esp32p4_espdl`, solo para redes de imagen completas (`cabeza: ninguna`):
+  «CNN de imagen» y «MobileNet 96», que guardan `calibracion.npz` al entrenar.
+- `cuantizar.py` (proceso aparte): red portable → ONNX (opset 13, NCHW) → comprobación con
+  onnxruntime → `esp_ppq.api.espdl_quantize_onnx` (8 bits con igualación de capas, o 16 bits; si a
+  8 bits coincide menos del 90 %, las convoluciones en profundidad pasan a 16 bits) →
+  `informe.json` con la coincidencia de clases frente al motor en las imágenes de calibración. El
+  resultado se guarda en `<modelo>/espdl/<chip>_<bits>/` con una huella del modelo.
+- El `.zip` es un proyecto de ESP-IDF (≥ 5.4): `main/app_main.cpp`, `main/modelo.h`,
+  `main/modelo/modelo.espdl` (en la flash con `target_add_aligned_binary_data`),
+  `main/idf_component.yml` (`espressif/esp-dl`, y `espressif/esp32-camera` con cámara),
+  `sdkconfig.defaults[.chip]`, `partitions.csv`, `enviar.py`, `modelo.onnx` y el LEEME.
+- La consola va por USB Serial/JTAG en la XIAO ESP32S3 y la ESP32-S3-EYE, y por la UART0 en las
+  demás; el programa instala el controlador para leer bytes sin conversiones de fin de línea.
+- Comprobado: compila con ESP-IDF 5.5.2 (S3 con cámara, P4 por puerto serie). Sin probar en placa.
+
+Pruebas: `tests/test_experimentales.py` (las de cuantizar se saltan sin `torch` y `esp_ppq`).
+

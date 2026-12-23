@@ -96,6 +96,17 @@ def leer_manifiesto(carpeta: Path) -> dict:
         problemas.append(f"«tipos» debe ser una lista con valores de {sorted(TIPOS)}")
     if not isinstance(m.get("extension"), str) or not RE_EXTENSION.match(m["extension"]):
         problemas.append("«extension» debe ser la extensión del archivo que se descarga (zip, js, html...)")
+    if not isinstance(m.get("experimental", False), bool):
+        problemas.append("«experimental» debe ser true o false")
+    for clave in ("dependencias", "paquetes_pip"):
+        if not isinstance(m.get(clave, []), list):
+            problemas.append(f"«{clave}» debe ser una lista")
+    m.setdefault("dependencias", [])
+    if "pip_ignorar_version_python" in m and not isinstance(m["pip_ignorar_version_python"], bool):
+        problemas.append("«pip_ignorar_version_python» debe ser true o false")
+    espacio = m.get("espacio_dependencias_mb")
+    if espacio is not None and (not isinstance(espacio, int) or isinstance(espacio, bool) or espacio <= 0):
+        problemas.append("«espacio_dependencias_mb» debe ser un número entero de megas")
     m["textos"] = leer_textos(carpeta, problemas)
     for d in m["destinos"]:
         if not texto(m, f"destino.{d}.nombre") and not texto(m, "nombre"):
@@ -142,9 +153,11 @@ def por_destino(datos: Path, deshabilitados=()) -> dict[str, tuple[dict, Path]]:
     """{destino: (manifiesto, carpeta)}: el primer exportador (por orden) de cada destino, sin
     contar los que el administrador ha deshabilitado."""
     salida: dict[str, tuple[dict, Path]] = {}
+    from ..modulos import dependencias_que_faltan
+
     for m, c in disponibles(datos):
-        if m["id"] in deshabilitados:
-            continue
+        if m["id"] in deshabilitados or dependencias_que_faltan(m):
+            continue    # deshabilitado, o le faltan paquetes de Python (se instalan desde el panel)
         for d in m["destinos"]:
             salida.setdefault(d, (m, c))
     return salida
@@ -171,6 +184,7 @@ def textos_de(m: dict, destino: str, idioma: str = IDIOMA_BASE, tipo: str | None
             "nombre": texto(m, f"destino.{destino}.nombre", idioma) or texto(m, "nombre", idioma, m["id"]),
             "descripcion": texto(m, f"destino.{destino}.descripcion", idioma) or texto(m, "descripcion", idioma),
             "tiene_instrucciones": bool(instrucciones(m, destino, idioma)),
+            "experimental": bool(m.get("experimental")),
             "opciones": [opcion(o) for o in m["opciones"] if _vale(o, destino, tipo)]}
 
 

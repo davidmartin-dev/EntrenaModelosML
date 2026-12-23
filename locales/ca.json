@@ -736,5 +736,14 @@
   "trabajo.prueba_modulo": "Prova de mòdul",
   "trabajo.reanudar": "Reprendre",
   "trabajo.seguir": "Continuar entrenant",
-  "trabajo.terminado_en": "Acabat en {tiempo}"
+  "trabajo.terminado_en": "Acabat en {tiempo}",
+  "experimental.etiqueta": "Experimental",
+  "experimental.ayuda": "Mòdul experimental: s'instal·la a part i pot fallar o canviar.",
+  "experimental.aviso_algoritmo": "Algorisme experimental: pot trigar més, fallar o canviar en una altra versió.",
+  "experimental.aviso_destino": "Descàrrega experimental: pot no funcionar en totes les plaques o equips.",
+  "exportadores.faltan": "Falten els paquets de Python: {paquetes}. Instal·la'ls amb el botó de dependències.",
+  "paquetes.confirmar_dependencias_exportador": "S'instal·laran amb pip aquests paquets per a l'exportador «{nombre}». Pot trigar bastants minuts.",
+  "paquetes.espacio": "Atenció: ocuparan uns {tamano} al disc del servidor.",
+  "destino.esp32s3_espdl": "ESP32-S3 (ESP-DL)",
+  "destino.esp32p4_espdl": "ESP32-P4 (ESP-DL)"
 }

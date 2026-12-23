@@ -11,6 +11,15 @@
 - Conjunto de ejemplo `ejemplos/numeros_movimiento` (acelerómetro simulado, 4 clases × 40 filas).
 - Migración 0007 (`proyectos.columnas`).
 
+### Fase 5: módulos experimentales
+
+- Módulos y exportadores marcados como **experimentales** (`experimental = true`): no vienen con la plataforma, se instalan con su .zip desde *Administración > Módulos* y la web los marca con una etiqueta y un aviso (panel, elección de algoritmo y descargas). Código en `modulos-experimentales/` y .zip con `python modulos-experimentales/empaquetar.py` (ADR 0014).
+- Los exportadores pueden declarar dependencias de Python: sin ellas no aparecen sus destinos y el panel ofrece «Instalar dependencias», con la orden de pip y el espacio en disco que ocuparán.
+- **«Entiende frases»** (texto): un modelo multilingüe de vectores de frases (Apache 2.0, 433 MB que se descargan la primera vez) y regresión logística. Entiende frases parecidas a las de los ejemplos aunque cambien las palabras o el idioma. Se descarga para TurboWarp, App Inventor, Python y HTML con los mismos porcentajes que el servidor (unos 5 MB con 64 dimensiones).
+- **ESP-DL** (imagen): destinos «ESP32-S3 con ESP-DL» y «ESP32-P4 con ESP-DL» para la CNN de imagen y MobileNet 96. Descarga un proyecto de ESP-IDF con la red cuantizada a 8 o 16 bits por esp-ppq (necesita PyTorch en el servidor) y un programa que reconoce imágenes del puerto serie (`enviar.py`) o de la cámara. Compilado con ESP-IDF 5.5; sin probar en placa.
+- La CNN de imagen y MobileNet 96 (versión 1.1.0) guardan unas imágenes del entrenamiento para calibrar la cuantización.
+- Extensión de App Inventor recompilada (motor con «frases»).
+
 ### Fase 4: MicroPython
 
 - Nuevo destino «MicroPython» para ESP32 y Raspberry Pi Pico: el modelo como un módulo de Python puro (`predecir(...)`), un `main.py` de ejemplo y un LEEME con los pasos en Thonny (ADR 0013).

@@ -2,12 +2,12 @@
 # Los embeddings van en caché; al terminar se convierte la red entera y se mide su exactitud en int8.
 id = "imagen_mobilenet96"
 api = 1
-version = "1.0.0"
+version = "1.1.0"
 tipos = ["imagen"]
 nivel = "avanzado"
 orden = 3
 pausable = true
-destinos = ["esp32s3", "esp32p4", "turbowarp", "appinventor", "python", "html"]
+destinos = ["esp32s3", "esp32p4", "turbowarp", "appinventor", "python", "html", "esp32s3_espdl", "esp32p4_espdl"]
 dependencias = ["numpy", "tensorflow", "ai_edge_litert"]
 licencia = "MIT (pesos de MobileNetV2: Apache 2.0)"
 

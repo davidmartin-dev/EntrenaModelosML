@@ -358,6 +358,7 @@ h1 .boton-icono, h2 .boton-icono { margin-left: 0.25rem; }
 .opcion-algoritmo input { margin-top: 0.3rem; }
 .opcion-algoritmo .ayuda { display: block; }
 .etiqueta-nivel { font-size: 0.75rem; padding: 0.05rem 0.5rem; font-weight: 500; }
+.etiqueta-experimental { font-size: 0.75rem; padding: 0.05rem 0.5rem; font-weight: 600; background: color-mix(in srgb, var(--aviso) 15%, var(--superficie)); color: var(--aviso); border: 1px dashed var(--aviso); }
 .casilla { display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap; }
 .casilla .ayuda { flex-basis: 100%; }
 .campos-parametros { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 0.75rem; }

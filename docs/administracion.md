@@ -19,7 +19,8 @@ restablecer contraseñas, activar y desactivar, y la lista de todos los proyecto
   solo (salvo `habilitar_al_instalar = false`); si falla, queda deshabilitado con el motivo.
 - Si le faltan paquetes de Python, la fila ofrece instalarlos con `pip` en el entorno del servidor
   (el mismo de los trabajadores) y después lo prueba. Solo se aceptan nombres de paquete con
-  versión (`scikit-learn>=1.3`), nunca opciones de pip. Se puede desactivar con
+  versión (`scikit-learn>=1.3`); de opciones de pip, solo el índice de PyTorch sin CUDA
+  (`pip_indice`) e `--ignore-requires-python` (`pip_ignorar_version_python`). Se puede desactivar con
   `[modulos] instalar_dependencias = false`. El manifiesto puede indicar `paquetes_pip` cuando el
   nombre para pip no coincide con el de importación (`dependencias = ["sklearn"]`,
   `paquetes_pip = ["scikit-learn"]`).
@@ -27,7 +28,13 @@ restablecer contraseñas, activar y desactivar, y la lista de todos los proyecto
   instalados) borra su carpeta; los modelos ya entrenados se conservan, pero no se pueden probar
   ni descargar hasta reinstalarlo.
 - **Exportadores**: se pueden deshabilitar (el destino lo atiende otro exportador o desaparece de
-  *Descargas*) y eliminar los instalados.
+  *Descargas*) y eliminar los instalados. Si a uno le faltan paquetes de Python, sus destinos no
+  aparecen hasta instalarlos con el botón de su fila (el diálogo dice cuánto disco ocuparán).
+- **Módulos experimentales** (2.0): «Entiende frases» y ESP-DL no vienen con la plataforma. Descarga
+  su .zip de las *releases* del repositorio (o créalo con `python modulos-experimentales/empaquetar.py`)
+  y súbelo aquí. Llevan la etiqueta «Experimental» en el panel, al elegir algoritmo y en las
+  descargas. ESP-DL necesita PyTorch (versión sin CUDA, unos 1,2 GB); «Entiende frases» descarga su
+  modelo de frases (433 MB) la primera vez que se usa. Ver `modulos-experimentales/README.md`.
 - El módulo de ejemplo `ejemplos/modulos/texto_centroide` se empaqueta con
   `python ejemplos/modulos/empaquetar.py` y sirve para probar todo esto.
 

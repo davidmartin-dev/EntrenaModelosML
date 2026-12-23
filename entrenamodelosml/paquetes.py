@@ -37,6 +37,10 @@ MAX_ARCHIVOS = 2000
 RE_PIP = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]*(\[[A-Za-z0-9,._-]+\])?([<>=!~]=?[A-Za-z0-9.*+!-]+(,[<>=!~]=?[A-Za-z0-9.*+!-]+)*)?$")
 
 
+# Índices de paquetes además de PyPI que un manifiesto puede pedir con «pip_indice» (solo estos).
+INDICES_PIP = {"https://download.pytorch.org/whl/cpu"}   # PyTorch sin CUDA: ~200 MB en vez de 2-4 GB
+
+
 class ErrorPaquete(Exception):
     def __init__(self, clave: str, **datos):
         super().__init__(clave)
@@ -165,12 +169,31 @@ def paquetes_pip(manifiesto: dict) -> list[str]:
     return list(lista)
 
 
+def opciones_pip(manifiesto: dict) -> list[str]:
+    """Opciones de pip que pide el manifiesto, solo de una lista cerrada:
+
+    - «pip_indice»: índice extra de paquetes (uno de INDICES_PIP).
+    - «pip_ignorar_version_python = true»: instalar aunque el paquete diga que no admite la versión
+      de Python del servidor (esp-ppq 1.3 dice «<3.13» pero funciona en 3.13).
+    """
+    opciones = []
+    indice = manifiesto.get("pip_indice")
+    if indice is not None:
+        if indice not in INDICES_PIP:
+            raise ErrorPaquete("paquete_pip_no_valido", paquetes=str(indice))
+        opciones += ["--extra-index-url", indice]
+    if manifiesto.get("pip_ignorar_version_python") is True:
+        opciones.append("--ignore-requires-python")
+    return opciones
+
+
 def estado_pip(id_: str) -> dict | None:
     with _cerrojo:
         return dict(_pip_en_curso[id_]) if id_ in _pip_en_curso else None
 
 
-def instalar_dependencias(cfg: Config, id_: str, paquetes: list[str], al_terminar=None) -> None:
+def instalar_dependencias(cfg: Config, id_: str, paquetes: list[str], al_terminar=None,
+                          opciones: list[str] | None = None) -> None:
     """Ejecuta pip en segundo plano (en el entorno del servidor, que es el de los trabajadores en la
     instalación clásica y en Docker). El resultado queda en estado_pip(id_) y en el registro."""
     with _cerrojo:
@@ -179,7 +202,8 @@ def instalar_dependencias(cfg: Config, id_: str, paquetes: list[str], al_termina
         _pip_en_curso[id_] = {"estado": "instalando", "paquetes": paquetes, "salida": ""}
 
     def trabajo():
-        orden = [sys.executable, "-m", "pip", "install", "--disable-pip-version-check", "--no-input", *paquetes]
+        orden = [sys.executable, "-m", "pip", "install", "--disable-pip-version-check", "--no-input",
+                 *(opciones or []), *paquetes]
         try:
             r = subprocess.run(orden, capture_output=True, text=True, timeout=1800)
             ok, salida = r.returncode == 0, (r.stdout + r.stderr)[-4000:]

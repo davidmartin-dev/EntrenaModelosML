@@ -1,0 +1,19 @@
+{
+  "nombre": "Entiende frases (modelo multilingüe)",
+  "descripcion": "Usa un modelo que ya sabe qué frases significan lo mismo en 50 idiomas. Reconoce frases con palabras que no estaban en los ejemplos. Experimental.",
+  "como_aprende": "Cada frase se convierte en una lista de números que resume su significado (frases parecidas dan números parecidos). Luego aprende qué números corresponden a cada clase.",
+  "parametro.dimensiones.etiqueta": "Números por frase",
+  "parametro.dimensiones.ayuda": "Más números entienden algo mejor las frases, pero las descargas ocupan más: unos 4 MB con 64, 8 MB con 128.",
+  "parametro.dimensiones.opcion.32": "32",
+  "parametro.dimensiones.opcion.64": "64",
+  "parametro.dimensiones.opcion.128": "128",
+  "parametro.dimensiones.opcion.256": "256",
+  "parametro.regularizacion.etiqueta": "Regularización",
+  "parametro.regularizacion.ayuda": "Más alta: el modelo se fía menos de cada ejemplo (útil con pocos ejemplos).",
+  "parametro.validacion.etiqueta": "Ejemplos reservados para validar",
+  "parametro.validacion.ayuda": "Se apartan para medir los aciertos con ejemplos que el modelo no ha visto.",
+  "parametro.validacion.opcion.0": "Ninguno",
+  "parametro.validacion.opcion.20": "20 %",
+  "parametro.validacion.opcion.30": "30 %",
+  "saber_mas": "**Módulo experimental**: no viene con la plataforma. El administrador lo instala desde *Administración > Módulos* con el .zip de las publicaciones del repositorio.\n\n## Cómo aprende\n1. Trocea la frase en subpalabras («despedidas» → «desp», «##edi», «##das»), como los grandes modelos de lenguaje.\n2. Cada subpalabra tiene una lista de números aprendida de antemano con millones de pares de frases que significan lo mismo, en 50 idiomas. La media de las listas resume el significado de la frase.\n3. Una **regresión logística** aprende qué listas corresponden a cada clase.\n\nPor eso entiende frases con palabras que no estaban en los ejemplos: si enseñas «adiós» y «hasta mañana», reconoce también «nos vemos luego». Y puede mezclar idiomas.\n\n## Qué hace falta\n- La primera vez descarga el modelo de frases (433 MB, licencia Apache 2.0) de Hugging Face. Si el servidor no tiene Internet, se puede copiar a mano (lo explica el manual técnico).\n- No necesita PyTorch ni tarjeta gráfica.\n\n## Descargas\nTurboWarp, App Inventor, librería de Python y página HTML. No sirve para placas: la tabla de subpalabras ocupa unos 4 MB.\n\n## Cuándo usarlo\nCuando hay pocos ejemplos o las frases cambian mucho de palabras. Compáralo en *Pruebas* con **Cuenta de palabras (Naive Bayes)**."
+}

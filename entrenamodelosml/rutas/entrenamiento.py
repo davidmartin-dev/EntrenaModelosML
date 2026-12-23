@@ -126,11 +126,22 @@ def _trabajo_permitido(s: Session, a: Actual, id_: int) -> Trabajo:
     return t
 
 
-def salida_modelo(m: Modelo, nombres: dict[str, dict]) -> dict:
+def _destinos_con_exportador(request: Request, destinos) -> list[str]:
+    """Solo los destinos que algún exportador instalado y habilitado atiende (p. ej. ESP-DL solo si
+    el administrador ha instalado ese exportador experimental)."""
+    from .. import exportadores
+
+    cfg = request.app.state.config
+    hay = exportadores.por_destino(cfg.datos, cfg.exportadores_deshabilitados)
+    return [d for d in destinos or [] if d in hay]
+
+
+def salida_modelo(m: Modelo, nombres: dict[str, dict], request: Request | None = None) -> dict:
     return {"id": m.id, "nombre": m.nombre, "modulo_id": m.modulo_id,
             "modulo_nombre": nombres.get(m.modulo_id, {}).get("nombre", m.modulo_id),
             "modulo_version": m.modulo_version, "parametros": m.parametros, "clases": m.clases,
-            "metricas": m.metricas, "destinos": m.destinos, "bytes": m.bytes, "duracion": m.duracion,
+            "metricas": m.metricas,
+            "destinos": _destinos_con_exportador(request, m.destinos) if request is not None else m.destinos, "bytes": m.bytes, "duracion": m.duracion,
             "notas": m.notas, "creado_por": m.creado_por, "creado": m.creado, "trabajo_id": m.trabajo_id}
 
 
@@ -156,8 +167,10 @@ def algoritmos(request: Request, p: Proyecto = Depends(proyecto_accesible), s: S
             continue
         m = limitar_epocas(m, request.app.state.config.max_epocas)
         lista.append({"id": fila.id, "version": fila.version, **textos_de(m, idioma), "nivel": m["nivel"],
-                      "orden": m["orden"], "pausable": bool(m.get("pausable")), "destinos": m["destinos"]})
-    lista.sort(key=lambda x: (x["nivel"] != "principiante", x["orden"], x["nombre"]))
+                      "orden": m["orden"], "pausable": bool(m.get("pausable")),
+                      "destinos": _destinos_con_exportador(request, m["destinos"]),
+                      "experimental": bool(m.get("experimental"))})
+    lista.sort(key=lambda x: (x["experimental"], x["nivel"] != "principiante", x["orden"], x["nombre"]))
     resumen = cola.resumen_datos(s, p.id)
     return {"algoritmos": lista, "clases": resumen, "problema": cola.comprobar_datos(resumen),
             "minimo_por_clase": cola.MINIMO_EJEMPLOS_CLASE}
@@ -281,13 +294,13 @@ def ver_cola(request: Request, yo: Usuario = Depends(docente), s: Session = Depe
 @router.get("/proyectos/{pid}/modelos")
 def listar_modelos(request: Request, p: Proyecto = Depends(proyecto_accesible), s: Session = Depends(bd)):
     nombres = _nombres_modulos(s, _idioma(request))
-    return [salida_modelo(m, nombres) for m in
+    return [salida_modelo(m, nombres, request) for m in
             s.scalars(select(Modelo).where(Modelo.proyecto_id == p.id).order_by(Modelo.id.desc()))]
 
 
 @router.get("/proyectos/{pid}/modelos/{mid}")
 def ver_modelo(mid: int, request: Request, p: Proyecto = Depends(proyecto_accesible), s: Session = Depends(bd)):
-    return salida_modelo(_modelo(s, p, mid), _nombres_modulos(s, _idioma(request)))
+    return salida_modelo(_modelo(s, p, mid), _nombres_modulos(s, _idioma(request)), request)
 
 
 @router.patch("/proyectos/{pid}/modelos/{mid}")
@@ -298,7 +311,7 @@ def cambiar_modelo(mid: int, datos: CambioModelo, request: Request, p: Proyecto 
         m.nombre = " ".join(datos.nombre.split())
     if datos.notas is not None:
         m.notas = datos.notas
-    return salida_modelo(m, _nombres_modulos(s, _idioma(request)))
+    return salida_modelo(m, _nombres_modulos(s, _idioma(request)), request)
 
 
 @router.delete("/proyectos/{pid}/modelos/{mid}", status_code=204)
@@ -319,10 +332,11 @@ def _salida_modulo(s: Session, fila: Modulo, activos: dict[str, int], idioma: st
         _, m = info_modulo(s, fila.id)
         extra = {"nombre": texto(m, "nombre", idioma, fila.id), "descripcion": texto(m, "descripcion", idioma), "tipos": m["tipos"],
                  "nivel": m["nivel"], "pausable": bool(m.get("pausable")), "destinos": m["destinos"],
-                 "autor": m.get("autor", ""), "licencia": m.get("licencia", "")}
+                 "autor": m.get("autor", ""), "licencia": m.get("licencia", ""),
+                 "experimental": bool(m.get("experimental"))}
     except KeyError:
         extra = {"nombre": fila.id, "descripcion": "", "tipos": [], "nivel": "", "pausable": False, "destinos": [],
-                 "autor": "", "licencia": ""}
+                 "autor": "", "licencia": "", "experimental": False}
     calib = cola.factor_calibracion(s, fila.id)
     return {"id": fila.id, "version": fila.version, "integrado": fila.integrado, "habilitado": fila.habilitado,
             "prueba": fila.prueba, "prueba_mensaje": fila.prueba_mensaje, "probado": fila.probado,

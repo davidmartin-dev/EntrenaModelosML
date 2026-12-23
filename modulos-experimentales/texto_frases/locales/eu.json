@@ -1,0 +1,19 @@
+{
+  "nombre": "Esaldiak ulertzen ditu (eredu eleaniztuna)",
+  "descripcion": "50 hizkuntzatan zein esaldik esan nahi duten gauza bera dakien eredu bat erabiltzen du. Adibideetan ez zeuden hitzak dituzten esaldiak ezagutzen ditu. Esperimentala.",
+  "como_aprende": "Esaldi bakoitza bere esanahia laburtzen duen zenbaki-zerrenda bihurtzen da (antzeko esaldiek antzeko zenbakiak ematen dituzte). Gero, klase bakoitzari zein zenbaki dagozkion ikasten du.",
+  "parametro.dimensiones.etiqueta": "Zenbakiak esaldiko",
+  "parametro.dimensiones.ayuda": "Zenbaki gehiagorekin esaldiak pixka bat hobeto ulertzen dira, baina deskargak handiagoak dira: 4 MB inguru 64rekin, 8 MB 128rekin.",
+  "parametro.dimensiones.opcion.32": "32",
+  "parametro.dimensiones.opcion.64": "64",
+  "parametro.dimensiones.opcion.128": "128",
+  "parametro.dimensiones.opcion.256": "256",
+  "parametro.regularizacion.etiqueta": "Erregularizazioa",
+  "parametro.regularizacion.ayuda": "Altuagoa: ereduak gutxiago fidatzen da adibide bakoitzaz (erabilgarria adibide gutxirekin).",
+  "parametro.validacion.etiqueta": "Balioztatzeko gordetako adibideak",
+  "parametro.validacion.ayuda": "Ereduak ikusi ez dituen adibideekin asmatzeak neurtzeko gordetzen dira.",
+  "parametro.validacion.opcion.0": "Bat ere ez",
+  "parametro.validacion.opcion.20": "20 %",
+  "parametro.validacion.opcion.30": "30 %",
+  "saber_mas": "**Modulu esperimentala**: ez dator plataformarekin. Administratzaileak *Administrazioa > Moduluak* ataletik instalatzen du, biltegiko argitalpenetako .zip-arekin.\n\n## Nola ikasten du\n1. Esaldia azpihitzetan zatitzen du, hizkuntza-eredu handiek bezala.\n2. Azpihitz bakoitzak aurretik ikasitako zenbaki-zerrenda bat du, 50 hizkuntzatan esanahi bera duten milioika esaldi-bikoterekin. Zerrenden batezbestekoak esaldiaren esanahia laburtzen du.\n3. **Erregresio logistiko** batek klase bakoitzari zein zerrenda dagozkion ikasten du.\n\nHorregatik ulertzen ditu adibideetan ez zeuden hitzak dituzten esaldiak.\n\n## Zer behar du\n- Lehen aldian esaldi-eredua deskargatzen du (433 MB, Apache 2.0 lizentzia) Hugging Face-tik.\n- Ez du PyTorch ez txartel grafikorik behar.\n\n## Deskargak\nTurboWarp, App Inventor, Python liburutegia eta HTML orria. Ez du plaketarako balio."
+}

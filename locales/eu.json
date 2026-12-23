@@ -736,5 +736,14 @@
   "trabajo.prueba_modulo": "Moduluaren proba",
   "trabajo.reanudar": "Berrabiarazi",
   "trabajo.seguir": "Jarraitu entrenatzen",
-  "trabajo.terminado_en": "{tiempo}-an amaitua"
+  "trabajo.terminado_en": "{tiempo}-an amaitua",
+  "experimental.etiqueta": "Esperimentala",
+  "experimental.ayuda": "Modulu esperimentala: bereiz instalatzen da eta huts egin edo aldatu daiteke.",
+  "experimental.aviso_algoritmo": "Algoritmo esperimentala: gehiago iraun dezake, huts egin edo beste bertsio batean aldatu.",
+  "experimental.aviso_destino": "Deskarga esperimentala: baliteke plaka edo ordenagailu guztietan ez ibiltzea.",
+  "exportadores.faltan": "Python pakete hauek falta dira: {paquetes}. Instalatu mendekotasunen botoiarekin.",
+  "paquetes.confirmar_dependencias_exportador": "Pakete hauek pip bidez instalatuko dira «{nombre}» esportatzailerako. Hainbat minutu iraun dezake.",
+  "paquetes.espacio": "Kontuz: zerbitzariaren diskoan {tamano} inguru hartuko dituzte.",
+  "destino.esp32s3_espdl": "ESP32-S3 (ESP-DL)",
+  "destino.esp32p4_espdl": "ESP32-P4 (ESP-DL)"
 }

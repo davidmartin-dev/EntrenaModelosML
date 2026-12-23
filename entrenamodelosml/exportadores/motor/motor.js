@@ -45,6 +45,7 @@ var EntrenaModelosML = (function () {
     else if (d.tipo === "i32") { a = new Int32Array(n); for (let i = 0; i < n; i++) a[i] = vista.getInt32(4 * i, true); }
     else if (d.tipo === "i16") { a = new Int32Array(n); for (let i = 0; i < n; i++) a[i] = vista.getInt16(2 * i, true); }
     else if (d.tipo === "u8") { a = Int32Array.from(bytes); }
+    else if (d.tipo === "i8") { a = Int32Array.from(new Int8Array(bytes.buffer, bytes.byteOffset, bytes.byteLength)); }
     else throw new Error("tipo de tabla desconocido: " + d.tipo);
     a.forma = d.forma;
     return a;
@@ -66,6 +67,69 @@ var EntrenaModelosML = (function () {
     }
     if (actual) tokens.push(actual);
     return tokens;
+  }
+
+  // --- Frases (2.0): subpalabras como BERT multilingüe y media de vectores --------------
+
+  const CONTROL = /[\p{Cc}\p{Cf}\p{Cn}\p{Co}]/u, ESPACIO = /\s/u, PUNTUACION = /\p{P}/u, MARCA = /\p{Mn}/gu;
+  const esCJK = (c) => (c >= 0x4E00 && c <= 0x9FFF) || (c >= 0x3400 && c <= 0x4DBF) || (c >= 0x20000 && c <= 0x2A6DF) ||
+    (c >= 0x2A700 && c <= 0x2B73F) || (c >= 0x2B740 && c <= 0x2B81F) || (c >= 0x2B820 && c <= 0x2CEAF) ||
+    (c >= 0xF900 && c <= 0xFAFF) || (c >= 0x2F800 && c <= 0x2FA1F);
+  const esPuntuacion = (ch) => { const c = ch.codePointAt(0); return (c >= 33 && c <= 126 && !/[A-Za-z0-9]/.test(ch)) || PUNTUACION.test(ch); };
+
+  function palabrasBert(texto) {
+    let limpio = "";
+    for (const ch of String(texto)) {
+      const c = ch.codePointAt(0);
+      if (c === 0 || c === 0xFFFD || (CONTROL.test(ch) && ch !== "\t" && ch !== "\n" && ch !== "\r")) continue;
+      if (ESPACIO.test(ch)) limpio += " ";
+      else if (esCJK(c)) limpio += " " + ch + " ";
+      else limpio += ch;
+    }
+    const t = limpio.normalize("NFD").replace(MARCA, "").toLowerCase();
+    const palabras = [];
+    let actual = "";
+    for (const ch of t) {
+      if (ESPACIO.test(ch) || esPuntuacion(ch)) {
+        if (actual) { palabras.push(actual); actual = ""; }
+        if (!ESPACIO.test(ch)) palabras.push(ch);
+      } else actual += ch;
+    }
+    if (actual) palabras.push(actual);
+    return palabras;
+  }
+
+  function subpalabras(texto, indice, desconocida, maxCaracteres = 100) {
+    const ids = [];
+    for (const palabra of palabrasBert(texto)) {
+      const letras = Array.from(palabra);
+      if (letras.length > maxCaracteres) { ids.push(desconocida); continue; }
+      let trozos = [], inicio = 0;
+      while (inicio < letras.length) {
+        let fin = letras.length, hallado;
+        while (inicio < fin) {
+          const trozo = (inicio === 0 ? "" : "##") + letras.slice(inicio, fin).join("");
+          if (indice.has(trozo)) { hallado = indice.get(trozo); break; }
+          fin--;
+        }
+        if (hallado === undefined) { trozos = [desconocida]; break; }
+        trozos.push(hallado);
+        inicio = fin;
+      }
+      ids.push(...trozos);
+    }
+    return ids;
+  }
+
+  function vectorFrase(texto, r) {
+    const ids = subpalabras(texto, r._indice, r.desconocida, r.max_caracteres || 100);
+    const d = r.dimension, x = new Float64Array(d);
+    for (const i of ids) { const e = r._escalas[i]; for (let k = 0; k < d; k++) x[k] += r._vectores[i * d + k] * e; }
+    if (ids.length) for (let k = 0; k < d; k++) x[k] /= ids.length;
+    let n = 0; for (let k = 0; k < d; k++) n += x[k] * x[k];
+    n = Math.sqrt(n);
+    if (n > 0) for (let k = 0; k < d; k++) x[k] /= n;
+    return x;
   }
 
   // --- Imagen (igual que ImageOps.fit de Pillow con BICUBIC) --------------------------------
@@ -527,6 +591,7 @@ var EntrenaModelosML = (function () {
       const r = this.rasgos;
       if (r.tipo === "bolsa") { r._indice = new Map(r.vocabulario.map((w, i) => [w, i])); r._idf = tabla(r.idf); }
       if (r.tipo === "secuencia") r._indice = new Map(Object.entries(r.vocabulario));
+      if (r.tipo === "frases") { r._indice = new Map(r.vocabulario.map((w, i) => [w, i])); r._vectores = tabla(r.vectores); r._escalas = tabla(r.escalas); }
       if (r.tipo === "yamnet") r._mel = tabla(r.mel);
       if (r.tipo === "vector") { r._media = tabla(r.media); r._escala = tabla(r.escala); }
     }
@@ -553,6 +618,7 @@ var EntrenaModelosML = (function () {
           }
           return cuenta;
         }
+        case "frases": return vectorFrase(entrada, r);
         case "secuencia": {
           const ids = tokenizar(entrada).map((t) => (r._indice.has(t) ? r._indice.get(t) : r.desconocida)).slice(0, r.largo);
           while (ids.length < r.largo) ids.push(r.relleno);
@@ -652,6 +718,6 @@ var EntrenaModelosML = (function () {
     }
   }
 
-  return { Modelo, tokenizar, prepararImagen, logMel, leerNumeros, VERSION_FORMATO };
+  return { Modelo, tokenizar, subpalabras, prepararImagen, logMel, leerNumeros, VERSION_FORMATO };
 })();
 if (typeof module !== "undefined" && module.exports) module.exports = EntrenaModelosML;

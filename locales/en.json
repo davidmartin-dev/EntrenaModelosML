@@ -736,5 +736,14 @@
   "trabajo.prueba_modulo": "Module test",
   "trabajo.reanudar": "Resume",
   "trabajo.seguir": "Keep training",
-  "trabajo.terminado_en": "Finished in {tiempo}"
+  "trabajo.terminado_en": "Finished in {tiempo}",
+  "experimental.etiqueta": "Experimental",
+  "experimental.ayuda": "Experimental module: installed separately; it may fail or change.",
+  "experimental.aviso_algoritmo": "Experimental algorithm: it may take longer, fail or change in another version.",
+  "experimental.aviso_destino": "Experimental download: it may not work on every board or computer.",
+  "exportadores.faltan": "Missing Python packages: {paquetes}. Install them with the dependencies button.",
+  "paquetes.confirmar_dependencias_exportador": "These packages will be installed with pip for the exporter «{nombre}». It may take quite a few minutes.",
+  "paquetes.espacio": "Warning: they will take about {tamano} of the server's disk.",
+  "destino.esp32s3_espdl": "ESP32-S3 (ESP-DL)",
+  "destino.esp32p4_espdl": "ESP32-P4 (ESP-DL)"
 }

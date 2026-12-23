@@ -736,5 +736,14 @@
   "trabajo.prueba_modulo": "Proba de módulo",
   "trabajo.reanudar": "Retomar",
   "trabajo.seguir": "Seguir adestrando",
-  "trabajo.terminado_en": "Rematado en {tiempo}"
+  "trabajo.terminado_en": "Rematado en {tiempo}",
+  "experimental.etiqueta": "Experimental",
+  "experimental.ayuda": "Módulo experimental: instálase á parte e pode fallar ou cambiar.",
+  "experimental.aviso_algoritmo": "Algoritmo experimental: pode tardar máis, fallar ou cambiar noutra versión.",
+  "experimental.aviso_destino": "Descarga experimental: pode non funcionar en todas as placas ou equipos.",
+  "exportadores.faltan": "Faltan os paquetes de Python: {paquetes}. Instálaos co botón de dependencias.",
+  "paquetes.confirmar_dependencias_exportador": "Instalaranse con pip estes paquetes para o exportador «{nombre}». Pode tardar bastantes minutos.",
+  "paquetes.espacio": "Atención: ocuparán uns {tamano} no disco do servidor.",
+  "destino.esp32s3_espdl": "ESP32-S3 (ESP-DL)",
+  "destino.esp32p4_espdl": "ESP32-P4 (ESP-DL)"
 }

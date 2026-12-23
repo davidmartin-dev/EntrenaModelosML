@@ -70,7 +70,8 @@ def destinos(mid: int, request: Request, p: Proyecto = Depends(proyecto_accesibl
                                                          request.app.state.config.exportadores_deshabilitados).items():
         if del_algoritmo is not None and destino in del_algoritmo and p.tipo in man["tipos"]:
             lista.append(exportadores.textos_de(man, destino, idioma, p.tipo))
-    orden = ["turbowarp", "appinventor", "esp32s3", "esp32p4", "unor4", "micropython", "python", "html"]
+    orden = ["turbowarp", "appinventor", "esp32s3", "esp32p4", "unor4", "micropython", "python", "html",
+             "esp32s3_espdl", "esp32p4_espdl"]
     lista.sort(key=lambda d: orden.index(d["destino"]) if d["destino"] in orden else len(orden))
     return {"modelo_id": m.id, "disponible": del_algoritmo is not None, "destinos": lista}
 

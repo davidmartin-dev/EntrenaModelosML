@@ -1,0 +1,19 @@
+{
+  "nombre": "Entende frases (modelo multilingüe)",
+  "descripcion": "Usa un modelo que xa sabe que frases significan o mesmo en 50 idiomas. Recoñece frases con palabras que non estaban nos exemplos. Experimental.",
+  "como_aprende": "Cada frase convértese nunha lista de números que resume o seu significado (frases parecidas dan números parecidos). Despois aprende que números corresponden a cada clase.",
+  "parametro.dimensiones.etiqueta": "Números por frase",
+  "parametro.dimensiones.ayuda": "Máis números entenden algo mellor as frases, pero as descargas ocupan máis: uns 4 MB con 64, 8 MB con 128.",
+  "parametro.dimensiones.opcion.32": "32",
+  "parametro.dimensiones.opcion.64": "64",
+  "parametro.dimensiones.opcion.128": "128",
+  "parametro.dimensiones.opcion.256": "256",
+  "parametro.regularizacion.etiqueta": "Regularización",
+  "parametro.regularizacion.ayuda": "Máis alta: o modelo fíase menos de cada exemplo (útil con poucos exemplos).",
+  "parametro.validacion.etiqueta": "Exemplos reservados para validar",
+  "parametro.validacion.ayuda": "Apártanse para medir os acertos con exemplos que o modelo non viu.",
+  "parametro.validacion.opcion.0": "Ningún",
+  "parametro.validacion.opcion.20": "20 %",
+  "parametro.validacion.opcion.30": "30 %",
+  "saber_mas": "**Módulo experimental**: non vén coa plataforma. O administrador instálao desde *Administración > Módulos* co .zip das publicacións do repositorio.\n\n## Como aprende\n1. Trocea a frase en subpalabras, como os grandes modelos de linguaxe.\n2. Cada subpalabra ten unha lista de números aprendida de antemán con millóns de pares de frases que significan o mesmo, en 50 idiomas. A media das listas resume o significado da frase.\n3. Unha **regresión loxística** aprende que listas corresponden a cada clase.\n\nPor iso entende frases con palabras que non estaban nos exemplos: se ensinas «adeus» e «ata mañá», recoñece tamén «vémonos logo».\n\n## Que fai falta\n- A primeira vez descarga o modelo de frases (433 MB, licenza Apache 2.0) de Hugging Face.\n- Non necesita PyTorch nin tarxeta gráfica.\n\n## Descargas\nTurboWarp, App Inventor, biblioteca de Python e páxina HTML. Non serve para placas."
+}
