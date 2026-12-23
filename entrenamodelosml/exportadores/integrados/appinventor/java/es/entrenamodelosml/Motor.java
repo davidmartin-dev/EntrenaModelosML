@@ -625,6 +625,7 @@ public class Motor {
   private Tabla idf, mel, w, b, memoria, etiquetas, media, escala, vectores, coef, sesgo, probA, probB;
   private int[] clasesVistas, nVectores;
   private List<Tabla[]> arboles;
+  private Tabla vMedia, vEscala;
   private float[][] banco;
 
   public Motor(String json) throws JSONException {
@@ -652,6 +653,9 @@ public class Motor {
       }
     } else if (tipoRasgos.equals("yamnet")) {
       mel = tabla(rasgos.getJSONObject("mel"));
+    } else if (tipoRasgos.equals("vector")) {
+      vMedia = tabla(rasgos.getJSONObject("media"));
+      vEscala = tabla(rasgos.getJSONObject("escala"));
     }
     JSONObject red = objeto(d, "red");
     if (red != null) {
@@ -710,6 +714,42 @@ public class Motor {
     }
   }
 
+  /** Cuántos números lleva cada fila (0 si no es un modelo de números). */
+  public int dimension() {
+    return tipoRasgos.equals("vector") ? rasgos.optInt("dimension") : 0;
+  }
+
+  /** Nombres de las columnas de un modelo de números (vacío si no lo es). */
+  public String[] columnas() throws JSONException {
+    if (!tipoRasgos.equals("vector")) return new String[0];
+    JSONArray c = rasgos.getJSONArray("columnas");
+    String[] s = new String[c.length()];
+    for (int k = 0; k < s.length; k++) s[k] = c.getString(k);
+    return s;
+  }
+
+  /**
+   * Fila de números en texto, como la plataforma: «1.5,2,3» (comas o espacios) o, con punto y coma
+   * o tabuladores, coma decimal: «1,5;2;3».
+   */
+  public static float[] leerNumeros(String texto) {
+    String t = texto.trim().split("\\r?\\n")[0].trim();
+    String[] celdas;
+    if (t.indexOf(';') >= 0 || t.indexOf('\t') >= 0) {
+      celdas = t.replace('\t', ';').split(";", -1);
+      for (int k = 0; k < celdas.length; k++) celdas[k] = celdas[k].replace(',', '.');
+    } else {
+      celdas = t.indexOf(',') >= 0 ? t.split(",", -1) : t.split("\\s+");
+    }
+    float[] v = new float[celdas.length];
+    for (int k = 0; k < celdas.length; k++) {
+      double d = Double.parseDouble(celdas[k].trim());
+      if (Double.isNaN(d) || Double.isInfinite(d)) throw new NumberFormatException(celdas[k]);
+      v[k] = (float) d;
+    }
+    return v;
+  }
+
   /** Lado de las imágenes que espera el modelo (0 si no es de imágenes). */
   public int lado() {
     return tipoRasgos.equals("imagen") ? rasgos.optInt("lado") : 0;
@@ -717,7 +757,8 @@ public class Motor {
 
   /**
    * Probabilidad de cada clase. entrada: String (texto), Imagen o float[] lado×lado×c ya preparada
-   * (imagen), o float[] con 1 s de sonido a 16 kHz (audio).
+   * (imagen), float[] con 1 s de sonido a 16 kHz (audio), o una fila de números (float[], double[],
+   * una lista de números o un texto «1.5, 2, 3»).
    */
   public double[] probabilidades(Object entrada) throws JSONException {
     int nc = clases.length;
@@ -768,6 +809,25 @@ public class Motor {
         for (int k = 0; k < s.length; k++) suma[k] += s[k] / parches.size();
       }
       x = suma;
+    } else if (tipoRasgos.equals("vector")) {
+      float[] v;
+      if (entrada instanceof String) v = leerNumeros((String) entrada);
+      else if (entrada instanceof double[]) {
+        double[] dd = (double[]) entrada;
+        v = new float[dd.length];
+        for (int k = 0; k < dd.length; k++) v[k] = (float) dd[k];
+      } else if (entrada instanceof List) {
+        List<?> l = (List<?>) entrada;
+        v = new float[l.size()];
+        for (int k = 0; k < v.length; k++) {
+          Object o = l.get(k);
+          v[k] = o instanceof Number ? ((Number) o).floatValue() : (float) Double.parseDouble(o.toString().trim().replace(',', '.'));
+        }
+      } else v = (float[]) entrada;
+      int dim = rasgos.getInt("dimension");
+      if (v.length != dim) throw new JSONException("la fila debe tener " + dim + " números");
+      x = new float[dim];
+      for (int k = 0; k < dim; k++) x[k] = (v[k] - vMedia.f[k]) / vEscala.f[k];
     } else {
       throw new JSONException("rasgos desconocidos: " + tipoRasgos);
     }
@@ -790,6 +850,33 @@ public class Motor {
         }
       }
       p = softmax(z);
+    } else if (tipoCabeza.equals("knn") && "euclidea".equals(cabeza.optString("metrica"))) {
+      int N = memoria.forma[0], D = memoria.forma[1];
+      final double[] dist = new double[N];
+      Integer[] orden = new Integer[N];
+      for (int j = 0; j < N; j++) {
+        double s = 0;
+        for (int i = 0; i < D; i++) {
+          double e = (double) memoria.f[j * D + i] - (double) x[i];
+          s += e * e;
+        }
+        dist[j] = Math.sqrt(s);
+        orden[j] = j;
+      }
+      Arrays.sort(orden, new java.util.Comparator<Integer>() {
+        @Override
+        public int compare(Integer a1, Integer a2) {
+          return dist[a1] != dist[a2] ? Double.compare(dist[a1], dist[a2]) : a1 - a2;
+        }
+      });
+      int k = Math.min(cabeza.getInt("k"), N);
+      double total = 0;
+      for (int j = 0; j < k; j++) {
+        double v = 1.0 / (dist[orden[j]] + 1e-6);
+        p[etiquetas.i[orden[j]]] += v;
+        total += v;
+      }
+      for (int c = 0; c < nc; c++) p[c] /= total;
     } else if (tipoCabeza.equals("knn")) {
       int N = memoria.forma[0], D = memoria.forma[1];
       double norma = 0;

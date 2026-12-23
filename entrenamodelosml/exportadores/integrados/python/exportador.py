@@ -13,7 +13,8 @@ class Exportador(Base):
         t, nombre, tipo = e.t, e.nombre_archivo, e.modelo["tipo"]
         clases = e.modelo["clases"]
         ruta = e.salida / f"{nombre}_python.zip"
-        variables = {"nombre": nombre, "proyecto": e.nombre, "clases": ", ".join(clases)}
+        variables = {"nombre": nombre, "proyecto": e.nombre, "clases": ", ".join(clases),
+                     "columnas": ", ".join(e.modelo["rasgos"].get("columnas") or [])}
         archivos = {
             f"{nombre}/__init__.py": self._plantilla("init.py", t, variables),
             f"{nombre}/motor.py": motor("motor.py"),

@@ -1,7 +1,7 @@
 {
  "nombre": "Pàgina web (HTML)",
  "descripcion": "Una sola pàgina que funciona sense connexió i sense instal·lar res: obre-la amb doble clic i prova el model amb la càmera, el micròfon o el teclat.",
- "saber_mas": "Baixes un únic fitxer .html amb tot a dins: el model, el programa que el fa servir i la pàgina. No necessita internet ni servidor.\n\n## Com fer-la servir\n1. Obre el fitxer amb doble clic (Chrome, Edge, Firefox o Safari).\n2. Segons el tipus de projecte:\n   - **Text**: escriu i el resultat canvia mentre escrius.\n   - **Imatges**: encén la càmera i prem «Fer foto» o «En directe», o tria o arrossega una foto.\n   - **Sons**: prem «Gravar 1 segon» o «Escoltar sense parar», o tria o arrossega un so.\n3. Les barres mostren la confiança de cada classe. La més alta és la que reconeix.\n\n## Compartir-la\n- La pots enviar per correu, pujar-la a una aula virtual o copiar-la en una memòria USB.\n- Per fer servir la càmera o el micròfon des d'una web publicada, l'adreça ha de començar per https://. Oberta des del mateix ordinador funciona sense més.\n- El navegador demana permís la primera vegada que fas servir la càmera o el micròfon.\n\n## Per als curiosos\nEl codi és a la vista: prem Ctrl+U per veure'l. Dona els mateixos resultats que la secció de Proves de la plataforma.",
+ "saber_mas": "Baixes un únic fitxer .html amb tot a dins: el model, el programa que el fa servir i la pàgina. No necessita internet ni servidor.\n\n## Com fer-la servir\n1. Obre el fitxer amb doble clic (Chrome, Edge, Firefox o Safari).\n2. Segons el tipus de projecte:\n   - **Text**: escriu i el resultat canvia mentre escrius.\n   - **Imatges**: encén la càmera i prem «Fer foto» o «En directe», o tria o arrossega una foto.\n   - **Sons**: prem «Gravar 1 segon» o «Escoltar sense parar», o tria o arrossega un so.\n   - **Nombres**: escriu un nombre a cada columna o enganxa la fila sencera, o tria o arrossega un .csv per reconèixer totes les seves files.\n3. Les barres mostren la confiança de cada classe. La més alta és la que reconeix.\n\n## Compartir-la\n- La pots enviar per correu, pujar-la a una aula virtual o copiar-la en una memòria USB.\n- Per fer servir la càmera o el micròfon des d'una web publicada, l'adreça ha de començar per https://. Oberta des del mateix ordinador funciona sense més.\n- El navegador demana permís la primera vegada que fas servir la càmera o el micròfon.\n\n## Per als curiosos\nEl codi és a la vista: prem Ctrl+U per veure'l. Dona els mateixos resultats que la secció de Proves de la plataforma.",
  "titulo": "{proyecto}",
  "subtitulo": "Model entrenat amb EntrenaModelosML. Classes: {clases}.",
  "entrada": "Prova el model",
@@ -25,5 +25,15 @@
  "camara_error": "No es pot fer servir la càmera. Comprova que el navegador hi té permís.",
  "microfono_error": "No es pot fer servir el micròfon. Comprova que el navegador hi té permís.",
  "archivo_error": "No es pot llegir aquest fitxer.",
- "pie": "Fet amb EntrenaModelosML. Funciona sense connexió: res no surt d'aquest ordinador."
+ "pie": "Fet amb EntrenaModelosML. Funciona sense connexió: res no surt d'aquest ordinador.",
+ "numeros_ayuda": "Escriu un nombre a cada columna: el resultat canvia mentre escrius.",
+ "numeros_pegar": "O enganxa la fila sencera (separada per comes, o per punt i coma amb coma decimal):",
+ "elegir_csv": "Tria un CSV…",
+ "arrastra_csv": "O arrossega aquí un .csv: es reconeix cada fila.",
+ "fila": "Fila",
+ "clase": "Classe",
+ "confianza": "Confiança",
+ "fila_error": "No és una fila de nombres vàlida.",
+ "fila_columnas": "La fila ha de tenir {n} nombres.",
+ "filas_malas": "Files que no s'han pogut llegir: {n}."
 }

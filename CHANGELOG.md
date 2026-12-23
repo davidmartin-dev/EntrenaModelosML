@@ -11,6 +11,15 @@
 - Conjunto de ejemplo `ejemplos/numeros_movimiento` (acelerómetro simulado, 4 clases × 40 filas).
 - Migración 0007 (`proyectos.columnas`).
 
+### Fase 2: «Números» en los exportadores
+
+- Los cuatro algoritmos de números se descargan para TurboWarp, App Inventor, ESP32-S3, ESP32-P4, Arduino UNO R4, Python y la página HTML.
+- Motores de JavaScript, Java y C++ con rasgos `vector` y k vecinos euclídeo: dan los mismos porcentajes que el servidor (diferencia < 1e-5).
+- TurboWarp: bloques «reconocer la lista», «clase de los números», «reconocer los números» y «columnas del modelo».
+- App Inventor: bloque `ReconocerNumeros` y propiedad `Columnas`. La extensión se ha recompilado y ahora hay una `.aix` por idioma (también gallego, euskera y catalán).
+- Placas: filas por el monitor serie o desde un .csv con `enviar.py`, o la entrada «Los sensores de la placa» con `leerSensores()` y un ejemplo de acelerómetro.
+- Python (`ejemplo.py filas.csv`) y página HTML (una casilla por columna, fila pegada o .csv).
+
 ## 1.0.0 (23 de diciembre de 2026)
 
 Primera versión definitiva. Reúne la candidata 1.0.0rc1 y estas mejoras:

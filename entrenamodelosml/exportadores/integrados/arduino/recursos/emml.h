@@ -4,6 +4,8 @@
 //   emml::clasificarTexto(frase, prob)      texto en UTF-8
 //   emml::clasificarImagen(pixeles, prob)   EMML_LADO x EMML_LADO píxeles (RGB o gris) de 0 a 255
 //   emml::clasificarAudio(muestras, prob)   1 s de sonido: 16000 muestras de 16 bits
+//   emml::clasificarNumeros(valores, prob)  EMML_RASGOS números (columnas en EMML_COLUMNAS)
+//   emml::leerNumeros(linea, valores)       texto «1.5, 2, 3» (o «1,5; 2; 3») -> números
 //
 // Todas rellenan prob[EMML_CLASES] (de 0 a 1) y devuelven el número de la clase más probable;
 // su nombre es EMML_NOMBRES[n]. El modelo y sus datos están en modelo.h.
@@ -52,6 +54,25 @@ static void cabeza(const float* x, float* prob) {
   }
   for (int c = 0; c < EMML_CLASES; c++) prob[c] = 0;
   for (int c = 0; c < EMML_BOS_COLUMNAS; c++) prob[EMML_VISTAS[c]] = parcial[c] / EMML_BOS_ARBOLES;
+#elif EMML_CABEZA_KNN
+  // Los k ejemplos más cercanos (distancia euclídea); vota cada uno con peso 1 / (distancia + 1e-6).
+  static double dk[EMML_KNN_K];
+  static int jk[EMML_KNN_K];
+  int nk = 0;
+  for (int j = 0; j < EMML_KNN_N; j++) {
+    const float* m = EMML_KNN_MEMORIA + (size_t)j * EMML_RASGOS;
+    double s = 0;
+    for (int i = 0; i < EMML_RASGOS; i++) { double e = (double)m[i] - (double)x[i]; s += e * e; }
+    double d = sqrt(s);
+    if (nk == EMML_KNN_K && d >= dk[nk - 1]) continue;
+    int p = nk < EMML_KNN_K ? nk++ : nk - 1;
+    while (p > 0 && dk[p - 1] > d) { dk[p] = dk[p - 1]; jk[p] = jk[p - 1]; p--; }
+    dk[p] = d;
+    jk[p] = j;
+  }
+  double pk[EMML_CLASES] = {0}, total = 0;
+  for (int k = 0; k < nk; k++) { double v = 1.0 / (dk[k] + 1e-6); pk[EMML_KNN_ETIQUETAS[jk[k]]] += v; total += v; }
+  for (int c = 0; c < EMML_CLASES; c++) prob[c] = (float)(pk[c] / total);
 #elif EMML_CABEZA_SVM
   const int n = EMML_SVM_COLUMNAS;
   static double z[EMML_RASGOS];
@@ -158,6 +179,44 @@ inline int clasificarTexto(const char* frase, float* prob) {
 inline int clasificarImagen(const uint8_t* pixeles, float* prob) {
   static float x[EMML_RASGOS];
   for (int i = 0; i < EMML_RASGOS; i++) x[i] = pixeles[i] * EMML_ESCALA + EMML_DESPLAZAMIENTO;
+  return calcular(x, prob);
+}
+#endif
+
+// ------------------------------------------------ números
+#if EMML_RASGOS_VECTOR
+// Lee una fila de números como la plataforma: separados por comas, espacios o tabuladores;
+// con punto y coma (o tabuladores), la coma es decimal. Devuelve cuántos ha leído (-1 si algo
+// no es un número o hay más de EMML_RASGOS).
+inline int leerNumeros(const char* linea, float* valores) {
+  char celda[48];
+  bool coma_decimal = strchr(linea, ';') || strchr(linea, '\t');
+  bool por_comas = !coma_decimal && strchr(linea, ',');
+  int n = 0;
+  const char* p = linea;
+  while (true) {
+    while (*p == ' ' || (!por_comas && !coma_decimal && *p == '\t')) p++;
+    if (!*p) break;
+    int largo = 0;
+    while (*p && !(coma_decimal ? (*p == ';' || *p == '\t') : por_comas ? *p == ',' : (*p == ' ' || *p == '\t'))) {
+      if (largo < (int)sizeof(celda) - 1) celda[largo++] = (coma_decimal && *p == ',') ? '.' : *p;
+      p++;
+    }
+    while (largo && celda[largo - 1] == ' ') largo--;
+    celda[largo] = 0;
+    char* fin;
+    double v = strtod(celda, &fin);
+    if (!largo || *fin || !isfinite(v) || n >= EMML_RASGOS) return -1;
+    valores[n++] = (float)v;
+    if (*p) p++;
+    else break;
+  }
+  return n;
+}
+
+inline int clasificarNumeros(const float* valores, float* prob) {
+  static float x[EMML_RASGOS];
+  for (int i = 0; i < EMML_RASGOS; i++) x[i] = (valores[i] - EMML_VEC_MEDIA[i]) / EMML_VEC_ESCALA[i];
   return calcular(x, prob);
 }
 #endif

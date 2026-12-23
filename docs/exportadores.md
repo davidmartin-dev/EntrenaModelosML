@@ -75,7 +75,7 @@ id = "arduino"
 api = 1
 version = "1.0.0"
 destinos = ["esp32s3", "esp32p4", "unor4"]
-tipos = ["texto", "imagen", "audio"]
+tipos = ["texto", "imagen", "audio", "numeros"]
 extension = "zip"
 orden = 30
 formatos = ["rasgos:bolsa", "cabeza:lineal", "red", ...]   # vacío: admite cualquier modelo
@@ -114,14 +114,17 @@ class Exportador(Base):
 
 El sketch lleva `modelo.h` (generado: macros, tablas en flash y, si hay red en float, una función
 `red()` con las capas en orden), `emml_nucleo.h` (tokenizador, log-mel, MFCC, capas, árboles, SVM),
-`emml.h` (`clasificarTexto/Imagen/Audio`) y, para las redes int8, `emml_tflite.h` (librería
+`emml.h` (`clasificarTexto/Imagen/Audio/Numeros` y `leerNumeros`) y, para las redes int8, `emml_tflite.h` (librería
 Chirale_TensorFlowLite, arena en PSRAM). Las operaciones de TensorFlow Lite que se registran salen
 del propio `.tflite`.
 
 - Entradas: **serie** (frases en el monitor serie; fotos y sonidos con `enviar.py`, que hace en el
   ordenador el mismo recorte que la plataforma), **cámara** (ESP32-S3 con cámara: XIAO ESP32S3 Sense,
-  ESP32-S3-EYE/Freenove) o **micrófono** (PDM de la XIAO, I2S de la S3-EYE o un INMP441).
-- UNO R4: solo texto clásico (tablas de hasta unos 180 KB). ESP32: hasta unos 2,4 MB de tablas.
+  ESP32-S3-EYE/Freenove), **micrófono** (PDM de la XIAO, I2S de la S3-EYE o un INMP441) o, en los
+  modelos de números, **sensores**: `sensores.h` con `iniciarSensores()` y `leerSensores(valores)`, que
+  completa el alumnado (trae comentado un ejemplo con un acelerómetro MPU6050 que no se compila en las
+  pruebas porque necesita su librería).
+- UNO R4: texto clásico y números (tablas de hasta unos 180 KB; el bosque de 50 árboles del ejemplo ocupa 59 KB de programa). ESP32: hasta unos 2,4 MB de tablas.
 - FQBN (los del comando de compilación del LEEME): `esp32:esp32:XIAO_ESP32S3:PSRAM=opi,PartitionScheme=huge_app`,
   `esp32:esp32:esp32s3:PSRAM=opi,FlashSize=8M,PartitionScheme=huge_app[,CDCOnBoot=cdc]`,
   `esp32:esp32:esp32p4:PSRAM=enabled,FlashSize=16M,PartitionScheme=app3M_fat9M_16MB`,
@@ -155,6 +158,22 @@ La extensión se carga sin sandbox y lleva dentro el modelo, `motor.js` y `captu
 
 Se probó en Chromium con `scratch-vm` y `scratch-render` reales (los de TurboWarp derivan de ellos).
 
+## Números (2.0)
+
+Todos los destinos aceptan los modelos de números (rasgos `vector`; cabezas `bosque` para el árbol y
+el bosque, `knn` euclídea para los vecinos y `ninguna` con red de densas para el MLP):
+
+| Destino | Entrada |
+|---|---|
+| TurboWarp | «reconocer la lista (lista)» (una lista de Scratch, un número por columna), «clase de los números (1.5, 2, 3)», «reconocer los números» y «columnas del modelo». El ejemplo trae una lista «medidas» con la fila media |
+| App Inventor | `ReconocerNumeros(lista)` y la propiedad `Columnas`; la app de ejemplo parte por comas lo escrito |
+| Placas | fila escrita en el monitor serie, `enviar.py PUERTO filas.csv` (cada fila con `#NUM`) o `leerSensores()` |
+| Python | `predecir([1.5, 2, 3])` o `predecir("1,5; 2; 3")`; `ejemplo.py filas.csv` |
+| HTML | una casilla por columna, la fila pegada o un .csv (tabla con cada fila) |
+
+La lectura de una fila de texto es la misma en los cuatro motores: con `;` o tabulador, la coma es
+decimal; si no, separan comas o espacios.
+
 ## App Inventor
 
 La `.aix` es genérica (no lleva el modelo): `java/construir_aix.py` la compila con appinventor-sources
@@ -165,7 +184,8 @@ la plantilla del componente o sus textos.
 ## Paridad
 
 `tests/test_exportadores.py` comprueba con modelos reales que el motor de Python, el de JavaScript
-(si hay node) y el de C++ (compilado con g++) dan las mismas probabilidades que la sección de Pruebas
+(si hay node) y el de C++ (compilado con g++) dan las mismas probabilidades; `tests/test_numeros_exportadores.py`
+hace lo mismo con los cuatro algoritmos de números y añade Java (con `EMML_JSON_JAR`) que la sección de Pruebas
 (diferencia < 1e-5 en texto; misma clase y < 0,02 en audio). Resultados medidos al cerrar la fase 6:
 
 | Motor | Comparado con el servidor |

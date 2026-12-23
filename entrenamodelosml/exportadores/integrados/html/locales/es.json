@@ -1,7 +1,7 @@
 {
  "nombre": "Página web (HTML)",
  "descripcion": "Una sola página que funciona sin conexión y sin instalar nada: ábrela con doble clic y prueba el modelo con la cámara, el micrófono o el teclado.",
- "saber_mas": "Descargas un único archivo .html con todo dentro: el modelo, el programa que lo usa y la página. No necesita internet ni servidor.\n\n## Cómo usarla\n1. Abre el archivo con doble clic (Chrome, Edge, Firefox o Safari).\n2. Según el tipo de proyecto:\n   - **Texto**: escribe y el resultado cambia mientras escribes.\n   - **Imágenes**: enciende la cámara y pulsa «Hacer foto» o «En vivo», o elige o arrastra una foto.\n   - **Sonidos**: pulsa «Grabar 1 segundo» o «Escuchar sin parar», o elige o arrastra un sonido.\n3. Las barras muestran la confianza de cada clase. La más alta es la que reconoce.\n\n## Compartirla\n- Puedes enviarla por correo, subirla a un aula virtual o copiarla en una memoria USB.\n- Para usar la cámara o el micrófono desde una web publicada, la dirección debe empezar por https://. Abierta desde el propio ordenador funciona sin más.\n- El navegador pide permiso la primera vez que usas la cámara o el micrófono.\n\n## Para curiosos\nEl código está a la vista: pulsa Ctrl+U para verlo. Da los mismos resultados que la sección de Pruebas de la plataforma.",
+ "saber_mas": "Descargas un único archivo .html con todo dentro: el modelo, el programa que lo usa y la página. No necesita internet ni servidor.\n\n## Cómo usarla\n1. Abre el archivo con doble clic (Chrome, Edge, Firefox o Safari).\n2. Según el tipo de proyecto:\n   - **Texto**: escribe y el resultado cambia mientras escribes.\n   - **Imágenes**: enciende la cámara y pulsa «Hacer foto» o «En vivo», o elige o arrastra una foto.\n   - **Sonidos**: pulsa «Grabar 1 segundo» o «Escuchar sin parar», o elige o arrastra un sonido.\n   - **Números**: escribe un número en cada columna o pega la fila entera, o elige o arrastra un .csv para reconocer todas sus filas.\n3. Las barras muestran la confianza de cada clase. La más alta es la que reconoce.\n\n## Compartirla\n- Puedes enviarla por correo, subirla a un aula virtual o copiarla en una memoria USB.\n- Para usar la cámara o el micrófono desde una web publicada, la dirección debe empezar por https://. Abierta desde el propio ordenador funciona sin más.\n- El navegador pide permiso la primera vez que usas la cámara o el micrófono.\n\n## Para curiosos\nEl código está a la vista: pulsa Ctrl+U para verlo. Da los mismos resultados que la sección de Pruebas de la plataforma.",
  "titulo": "{proyecto}",
  "subtitulo": "Modelo entrenado con EntrenaModelosML. Clases: {clases}.",
  "entrada": "Prueba el modelo",
@@ -25,5 +25,15 @@
  "camara_error": "No se puede usar la cámara. Comprueba que el navegador tiene permiso.",
  "microfono_error": "No se puede usar el micrófono. Comprueba que el navegador tiene permiso.",
  "archivo_error": "No se puede leer ese archivo.",
- "pie": "Hecho con EntrenaModelosML. Funciona sin conexión: nada sale de este ordenador."
+ "pie": "Hecho con EntrenaModelosML. Funciona sin conexión: nada sale de este ordenador.",
+ "numeros_ayuda": "Escribe un número en cada columna: el resultado cambia mientras escribes.",
+ "numeros_pegar": "O pega la fila entera (separada por comas, o por punto y coma con coma decimal):",
+ "elegir_csv": "Elegir un CSV…",
+ "arrastra_csv": "O arrastra aquí un .csv: se reconoce cada fila.",
+ "fila": "Fila",
+ "clase": "Clase",
+ "confianza": "Confianza",
+ "fila_error": "No es una fila de números válida.",
+ "fila_columnas": "La fila tiene que tener {n} números.",
+ "filas_malas": "Filas que no se han podido leer: {n}."
 }

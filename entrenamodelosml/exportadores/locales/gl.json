@@ -26,5 +26,7 @@
  "resumen.generado": "Xerado por EntrenaModelosML o {fecha}.",
  "resumen.para_aprender": "Para aprender",
  "resumen.para_validar": "Para validar",
- "resumen.nota_validacion": "«Para validar» son os exemplos que se apartaron para medir a exactitude: o modelo non aprende deles. «Para aprender» son os que usou o algoritmo (algúns algoritmos crean ademais variacións deles)."
+ "resumen.nota_validacion": "«Para validar» son os exemplos que se apartaron para medir a exactitude: o modelo non aprende deles. «Para aprender» son os que usou o algoritmo (algúns algoritmos crean ademais variacións deles).",
+ "resumen.tipo.numeros": "Números (sensores)",
+ "resumen.rasgos.vector": "Fila de {n} números ({columnas}); cada columna normalízase coa media e a desviación dos exemplos"
 }

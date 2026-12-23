@@ -207,6 +207,8 @@ class Exportador(Base):
             raise ErrorExportacion(t("error.sin_camara", placa=placa_nombre))
         if entrada == "microfono" and (tipo != "audio" or not microfono):
             raise ErrorExportacion(t("error.sin_microfono", placa=placa_nombre))
+        if entrada == "sensores" and tipo != "numeros":
+            raise ErrorExportacion(t("error.no_admitido"))
 
         g = self.modelo_h(e, m, placa)
         limite = LIMITE_UNO_R4 if e.destino == "unor4" else LIMITE_ESP32
@@ -216,11 +218,13 @@ class Exportador(Base):
         g.macro("EMML_ENTRADA_SERIE", entrada == "serie")
         g.macro("EMML_ENTRADA_CAMARA", entrada == "camara")
         g.macro("EMML_ENTRADA_MICROFONO", entrada == "microfono")
+        g.macro("EMML_ENTRADA_SENSORES", entrada == "sensores")
         e.avance(1, 4, "empaquetando")
 
         nombre = e.nombre_archivo
         variables = {"proyecto": e.nombre, "placa": placa_nombre, "nombre": nombre, "fqbn": fqbn,
-                     "clases": ", ".join(m["clases"])}
+                     "clases": ", ".join(m["clases"]),
+                     "columnas": ", ".join((m["rasgos"].get("columnas") or []))}
         archivos = {
             "modelo.h": g.texto("// " + t("modelo_h", **variables)),
             "emml.h": self.recurso("emml.h").read_text(encoding="utf-8"),
@@ -237,6 +241,11 @@ class Exportador(Base):
             archivos["microfono.h"] = self._plantilla("microfono.h", t, {"pines": MICROFONOS[microfono],
                                                                          "placa_nombre": placa_nombre})
             includes.append('#include "microfono.h"')
+        if entrada == "sensores":
+            archivos["sensores.h"] = self._plantilla("sensores.h", t, {
+                "columnas": "\n".join(f"//   valores[{i}] = {c}" for i, c in enumerate(m["rasgos"]["columnas"])),
+                "n": str(m["rasgos"]["dimension"])})
+            includes.append('#include "sensores.h"')
         archivos[f"{nombre}.ino"] = self._sketch(e, m, tipo, entrada, placa, includes, variables)
 
         carpeta = e.salida / f"{nombre}_{e.destino}"
@@ -267,7 +276,7 @@ class Exportador(Base):
         tipo = m["tipo"]
         clases = m["clases"]
         g.macro("EMML_CLASES", len(clases))
-        for t_ in ("texto", "imagen", "audio"):
+        for t_ in ("texto", "imagen", "audio", "numeros"):
             g.macro(f"EMML_TIPO_{t_.upper()}", tipo == t_)
         g.tablas.append("static const char* const EMML_NOMBRES[EMML_CLASES] = {"
                         + ", ".join(_cadena_c(c) for c in clases) + "};")
@@ -279,9 +288,9 @@ class Exportador(Base):
                 tflite = ruta.read_bytes()
         rasgos = dict(m["tflite"]["rasgos"]) if tflite else dict(m["rasgos"])
         tr = rasgos["tipo"]
-        for nombre in ("bolsa", "secuencia", "imagen", "log_mel", "mfcc"):
+        for nombre in ("bolsa", "secuencia", "imagen", "log_mel", "mfcc", "vector"):
             g.macro(f"EMML_RASGOS_{nombre.upper().replace('_', '')}", tr == nombre)
-        if tr not in ("bolsa", "secuencia", "imagen", "log_mel", "mfcc"):
+        if tr not in ("bolsa", "secuencia", "imagen", "log_mel", "mfcc", "vector"):
             raise ErrorExportacion(e.t("error.no_admitido"))
         g.macro("EMML_TFLITE", tflite is not None)
 
@@ -318,6 +327,12 @@ class Exportador(Base):
             g.macro("EMML_ESCALA", float(rasgos["escala"]))
             g.macro("EMML_DESPLAZAMIENTO", float(rasgos["desplazamiento"]))
             n_rasgos = int(rasgos["lado"]) ** 2 * canales
+        elif tr == "vector":
+            n_rasgos = int(rasgos["dimension"])
+            g.floats("EMML_VEC_MEDIA", _tabla(motor, rasgos["media"]))
+            g.floats("EMML_VEC_ESCALA", _tabla(motor, rasgos["escala"]))
+            g.tablas.append(f"static const char* const EMML_COLUMNAS[{n_rasgos}] = {{"
+                            + ", ".join(_cadena_c(c) for c in rasgos["columnas"]) + "};")
         else:
             n_rasgos = self._audio(g, motor, rasgos)
         g.macro("EMML_RASGOS", n_rasgos)
@@ -340,7 +355,7 @@ class Exportador(Base):
             salida = self._red(g, motor, m["red"], e.t)
         g.macro("EMML_RED", bool(m.get("red")))
         c = m["cabeza"]
-        for nombre in ("ninguna", "lineal", "bosque", "svm"):
+        for nombre in ("ninguna", "lineal", "bosque", "svm", "knn"):
             g.macro(f"EMML_CABEZA_{nombre.upper()}", c["tipo"] == nombre)
         if c["tipo"] == "lineal":
             w = _tabla(motor, c["w"])
@@ -351,6 +366,12 @@ class Exportador(Base):
             self._bosque(g, motor, c, e.t)
         elif c["tipo"] == "svm":
             self._svm(g, motor, c)
+        elif c["tipo"] == "knn" and c.get("metrica") == "euclidea":
+            memoria = _tabla(motor, c["memoria"])
+            g.macro("EMML_KNN_K", min(int(c["k"]), memoria.shape[0]))
+            g.macro("EMML_KNN_N", memoria.shape[0])
+            g.floats("EMML_KNN_MEMORIA", memoria)
+            g.enteros("EMML_KNN_ETIQUETAS", _tabla(motor, c["etiquetas"]), "uint16_t")
         elif c["tipo"] != "ninguna":
             raise ErrorExportacion(e.t("error.no_admitido"))
         if c["tipo"] == "ninguna" and salida != len(clases):

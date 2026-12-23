@@ -138,7 +138,9 @@ def datos_resumen(e: Exportacion) -> dict:
                                 color=t("resumen.gris" if r.get("gris") else "resumen.color")),
             "log_mel": lambda: t("resumen.rasgos.log_mel", bandas=r.get("bandas")),
             "mfcc": lambda: t("resumen.rasgos.mfcc", n=r.get("coeficientes", 0) * (2 + r.get("segmentos", 0))),
-            "yamnet": lambda: t("resumen.rasgos.yamnet")}.get(r["tipo"])
+            "yamnet": lambda: t("resumen.rasgos.yamnet"),
+            "vector": lambda: t("resumen.rasgos.vector", n=r.get("dimension"),
+                                columnas=", ".join(r.get("columnas") or []))}.get(r["tipo"])
     if prep:
         datos.append((t("resumen.preparacion"), prep(), None))
     if f.get("creado"):

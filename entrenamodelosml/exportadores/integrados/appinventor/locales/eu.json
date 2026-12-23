@@ -1,7 +1,7 @@
 {
  "nombre": "App Inventor",
  "descripcion": "Luzapena (.aix) eta adibide-aplikazioa (.aia) eredua mugikorrean konexiorik gabe erabiltzeko.",
- "saber_mas": "Hiru fitxategi dituen .zip bat deskargatzen duzu: luzapena (`.aix`), eredua (`.json`) eta dena erabiltzen duen adibide-aplikazio bat (`.aia`).\n\n## Probatu adibide-aplikazioa\n1. App Inventor-en: **Projects > Import project (.aia) from my computer** eta aukeratu `.aia`.\n2. Konektatu mugikorra **Connect > AI Companion** bidez edo sortu `.apk`-a **Build** bidez.\n3. Proiektu motaren arabera, idatzi esaldi bat, atera argazki bat edo sakatu «Entzun segundo 1».\n\n## Erabili eredua zure aplikazioan\n1. **Palette > Extension > Import extension**: aukeratu `.aix` (lehen aldian bakarrik).\n2. Arrastatu **EntrenaModelosML** osagaia pantailara.\n3. Igo `.json` **Media** atalera eta aukeratu osagaiaren **ArchivoModelo** propietatean.\n4. Blokeak:\n   - **ReconocerTexto**, **ReconocerImagen** (Kameraren edo Irudi-hautatzailearen argazki baten bidea), **ReconocerSonido** (.wav bat) eta **EscucharUnSegundo** (mikrofonoa erabiltzen du).\n   - Emaitza **Reconocido** gertaeran iristen da: klasea, haren konfiantza (%) eta klase bakoitzaren konfiantza duen hiztegi bat.\n   - Zerbaitek huts egiten badu, **Error** gertaera abiarazten da arrazoiarekin.\n\n## Oharrak\n- Dena mugikorrean dabil, internetik gabe. Irudi-eredu handiek segundo-hamarren batzuk behar dituzte.\n- Mikrofonoa lehen aldiz erabiltzean, mugikorrak baimena eskatzen du.\n- Blokeen izenak gaztelaniaz ateratzen dira (edo ingelesez, plataforma ingelesez badago). App Inventor-eko menuen izenak bertan aukeratuta duzun hizkuntzaren araberakoak dira.",
+ "saber_mas": "Hiru fitxategi dituen .zip bat deskargatzen duzu: luzapena (`.aix`), eredua (`.json`) eta dena erabiltzen duen adibide-aplikazio bat (`.aia`).\n\n## Probatu adibide-aplikazioa\n1. App Inventor-en: **Projects > Import project (.aia) from my computer** eta aukeratu `.aia`.\n2. Konektatu mugikorra **Connect > AI Companion** bidez edo sortu `.apk`-a **Build** bidez.\n3. Proiektu motaren arabera, idatzi esaldi bat, atera argazki bat edo sakatu «Entzun segundo 1».\n\n## Erabili eredua zure aplikazioan\n1. **Palette > Extension > Import extension**: aukeratu `.aix` (lehen aldian bakarrik).\n2. Arrastatu **EntrenaModelosML** osagaia pantailara.\n3. Igo `.json` **Media** atalera eta aukeratu osagaiaren **ArchivoModelo** propietatean.\n4. Blokeak:\n   - **ReconocerTexto**, **ReconocerImagen** (Kameraren edo Irudi-hautatzailearen argazki baten bidea), **ReconocerSonido** (.wav bat) eta **EscucharUnSegundo** (mikrofonoa erabiltzen du).\n   - **ReconocerNumeros** blokeak zerrenda bat jasotzen du, zutabe bakoitzeko zenbaki batekin, zutabeen ordenan (**Columnas** propietateak esaten du zeintzuk diren). Adibideko aplikazioak idazten duzun testua komatan zatitzen du.\n   - Emaitza **Reconocido** gertaeran iristen da: klasea, haren konfiantza (%) eta klase bakoitzaren konfiantza duen hiztegi bat.\n   - Zerbaitek huts egiten badu, **Error** gertaera abiarazten da arrazoiarekin.\n\n## Oharrak\n- Dena mugikorrean dabil, internetik gabe. Irudi-eredu handiek segundo-hamarren batzuk behar dituzte.\n- Mikrofonoa lehen aldiz erabiltzean, mugikorrak baimena eskatzen du.\n- Blokeen izenak gaztelaniaz ateratzen dira (edo ingelesez, plataforma ingelesez badago). App Inventor-eko menuen izenak bertan aukeratuta duzun hizkuntzaren araberakoak dira.",
  "leeme": "# {proyecto}: App Inventor\n\n- `{aix}`: luzapena. Palette > Extension > Import extension.\n- `{modelo}`: eredua. Igo Media atalera eta aukeratu osagaiaren ArchivoModelo propietatean.\n- `{aia}`: adibide-aplikazioa. Projects > Import project (.aia) from my computer.\n\nEntrenaModelosML-rekin egina. Konexiorik gabe dabil.",
  "app_titulo": "{proyecto}",
  "app_instrucciones_texto": "Idatzi esaldi bat eta sakatu Ezagutu.",
@@ -15,10 +15,10 @@
  "app_resultado": "Emaitza",
  "app_escuchando": "Entzuten…",
  "app_comentario": "Ereduak zerbait ezagutzen duenean, klasea eta haren konfiantza erakusten ditu. Gehitu hemen zure aplikazioak egitea nahi duzuna.",
- "aix.descripcion": "Testuak, irudiak eta soinuak ezagutzen ditu EntrenaModelosML-n entrenatutako eredu batekin, konexiorik gabe. Igo eredua (.json) Media atalera eta aukeratu ArchivoModelo-n.",
+ "aix.descripcion": "Testuak, irudiak, soinuak eta zenbaki-errenkadak ezagutzen ditu EntrenaModelosML-n entrenatutako eredu batekin, konexiorik gabe. Igo eredua (.json) Multimediara eta aukeratu ArchivoModelo-n.",
  "aix.archivo_modelo_ayuda": "EntrenaModelosML-tik deskargatutako eredua (.json, aplikazioaren Media atalean).",
  "aix.clases_ayuda": "Ereduaren klaseen zerrenda.",
- "aix.tipo_ayuda": "Eredu mota: testua, irudia edo audioa.",
+ "aix.tipo_ayuda": "Eredu mota: texto (testua), imagen (irudia), audio edo numeros (zenbakiak).",
  "aix.falta_modelo": "Aukeratu ereduaren fitxategia ArchivoModelo propietatean.",
  "aix.reconocer_texto_ayuda": "Testu bat ezagutzen du. Emaitza Reconocido gertaeran iristen da.",
  "aix.reconocer_imagen_ayuda": "Argazki bat ezagutzen du (Kamerak edo Irudi-hautatzaileak ematen duen bidea). Emaitza Reconocido gertaeran iristen da.",
@@ -45,5 +45,13 @@
  "aix.clase": "clase",
  "aix.confianza": "confianza",
  "aix.confianzas": "confianzas",
- "aix.mensaje": "mensaje"
+ "aix.mensaje": "mensaje",
+ "aix.reconocer_numeros_ayuda": "Zenbaki-errenkada bat ezagutzen du (zerrenda bat, zutabeak entrenatzean bezalako ordenan). Emaitza Reconocido gertaeran iristen da.",
+ "aix.columnas_ayuda": "Zenbaki-eredu baten zutabeen izenak, ordenan.",
+ "aix.fila_no_valida": "Zerrendak balio kopuru hau izan behar du:",
+ "aix.ReconocerNumeros": "ReconocerNumeros",
+ "aix.Columnas": "Columnas",
+ "aix.numeros": "numeros",
+ "app_instrucciones_numeros": "Idatzi zenbakiak komaz bereizita ({columnas}) eta sakatu Ezagutu.",
+ "app_pista_numeros": "{n} zenbaki, adib. 1.5, 2, 3"
 }

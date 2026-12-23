@@ -14,10 +14,10 @@ Catorce módulos en `entrenamodelosml/modulos/integrados/` (diez de la 1.0 y cua
 | Audio | `audio_cnn` | Reconocedor de sonidos (espectrograma) | principiante | sí | ESP32-S3/P4, TurboWarp, App Inventor | TensorFlow, ai-edge-litert |
 | Audio | `audio_mfcc` | Huella del sonido (MFCC + árboles) | principiante | no | ESP32-S3/P4, TurboWarp, App Inventor | scikit-learn |
 | Audio | `audio_yamnet` | Reconocedor de sonidos con YAMNet | avanzado | sí | TurboWarp | TensorFlow, tf-keras |
-| Números | `numeros_arbol` | Árbol de decisión (se dibuja en la ficha) | principiante | no | (fase 2 de la 2.0) | scikit-learn |
-| Números | `numeros_vecinos` | Vecinos más cercanos (euclídea) | principiante | no | (fase 2 de la 2.0) | — |
-| Números | `numeros_bosque` | Bosque aleatorio | avanzado | no | (fase 2 de la 2.0) | scikit-learn |
-| Números | `numeros_red` | Red neuronal pequeña (MLP, sin TensorFlow) | avanzado | no | (fase 2 de la 2.0) | scikit-learn |
+| Números | `numeros_arbol` | Árbol de decisión (se dibuja en la ficha) | principiante | no | TurboWarp, App Inventor, ESP32-S3/P4, UNO R4, Python, HTML | scikit-learn |
+| Números | `numeros_vecinos` | Vecinos más cercanos (euclídea) | principiante | no | TurboWarp, App Inventor, ESP32-S3/P4, UNO R4, Python, HTML | — |
+| Números | `numeros_bosque` | Bosque aleatorio | avanzado | no | TurboWarp, App Inventor, ESP32-S3/P4, UNO R4, Python, HTML | scikit-learn |
+| Números | `numeros_red` | Red neuronal pequeña (MLP, sin TensorFlow) | avanzado | no | TurboWarp, App Inventor, ESP32-S3/P4, UNO R4, Python, HTML | scikit-learn |
 
 ## Instalación
 

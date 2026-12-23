@@ -3,12 +3,12 @@ id = "arduino"
 api = 1
 version = "1.0.0"
 destinos = ["esp32s3", "esp32p4", "unor4"]
-tipos = ["texto", "imagen", "audio"]
+tipos = ["texto", "imagen", "audio", "numeros"]
 extension = "zip"
 orden = 30
 licencia = "MIT"
 formatos = ["rasgos:bolsa", "rasgos:secuencia", "rasgos:imagen", "rasgos:log_mel", "rasgos:mfcc",
-            "cabeza:ninguna", "cabeza:lineal", "cabeza:bosque", "cabeza:svm", "red"]
+            "rasgos:vector", "cabeza:ninguna", "cabeza:lineal", "cabeza:bosque", "cabeza:svm", "cabeza:knn", "red"]
 
 [[opciones]]
 nombre = "placa_s3"
@@ -32,4 +32,5 @@ opciones = [
   { valor = "serie" },
   { valor = "camara", destinos = ["esp32s3"], tipos = ["imagen"] },
   { valor = "microfono", destinos = ["esp32s3", "esp32p4"], tipos = ["audio"] },
+  { valor = "sensores", tipos = ["numeros"] },
 ]

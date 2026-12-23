@@ -26,5 +26,7 @@
  "resumen.generado": "Generat per EntrenaModelosML el {fecha}.",
  "resumen.para_aprender": "Per aprendre",
  "resumen.para_validar": "Per validar",
- "resumen.nota_validacion": "«Per validar» són els exemples que es van apartar per mesurar l'exactitud: el model no n'aprèn. «Per aprendre» són els que va fer servir l'algorisme (alguns algorismes, a més, en creen variacions)."
+ "resumen.nota_validacion": "«Per validar» són els exemples que es van apartar per mesurar l'exactitud: el model no n'aprèn. «Per aprendre» són els que va fer servir l'algorisme (alguns algorismes, a més, en creen variacions).",
+ "resumen.tipo.numeros": "Nombres (sensors)",
+ "resumen.rasgos.vector": "Fila de {n} nombres ({columnas}); cada columna es normalitza amb la mitjana i la desviació dels exemples"
 }

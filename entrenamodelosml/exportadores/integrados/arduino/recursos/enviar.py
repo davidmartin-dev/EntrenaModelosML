@@ -4,6 +4,7 @@
 {{enviar.uso}}
     python enviar.py PUERTO {{enviar.archivos}}
     python enviar.py PUERTO --texto "{{enviar.ejemplo_texto}}"
+    python enviar.py PUERTO --texto "1.5, 2, 3"   ({{enviar.ejemplo_numeros}})
 
 {{enviar.requisitos}}
 """
@@ -79,6 +80,13 @@ def main():
     if not peticiones:
         p.error("{{enviar.nada}}")
     for archivo, texto in peticiones:
+        if TIPO == "numeros":
+            filas = [texto] if texto is not None else filas_csv(archivo)
+            for fila in filas:
+                puerto.write(b"#NUM " + fila.encode("utf-8") + b"\n")
+                clase, prob = esperar_resultado(puerto)
+                mostrar(fila, clase, prob)
+            continue
         if texto is not None:
             puerto.write(b"#TXT " + texto.replace("\n", " ").encode("utf-8") + b"\n")
             nombre = texto
@@ -96,9 +104,28 @@ def main():
             puerto.write(b"#TXT " + texto.encode("utf-8") + b"\n")
             nombre = archivo
         clase, prob = esperar_resultado(puerto)
-        print(f"{nombre}: {CLASES[clase]} ({prob[clase] * 100:.1f} %)")
-        for c, v in zip(CLASES, prob):
-            print(f"    {c}: {v * 100:.1f} %")
+        mostrar(nombre, clase, prob)
+
+
+def mostrar(nombre, clase, prob):
+    print(f"{nombre}: {CLASES[clase]} ({prob[clase] * 100:.1f} %)")
+    for c, v in zip(CLASES, prob):
+        print(f"    {c}: {v * 100:.1f} %")
+
+
+def filas_csv(ruta):
+    """{{enviar.doc_csv}}"""
+    with open(ruta, encoding="utf-8-sig") as f:
+        lineas = [x.strip() for x in f if x.strip()]
+    def es_numero(c):
+        try:
+            float(c.replace(",", "."))
+            return True
+        except ValueError:
+            return False
+    if lineas and not all(es_numero(c) for c in lineas[0].replace(";", ",").replace("\t", ",").split(",") if c.strip()):
+        lineas = lineas[1:]             # {{enviar.cabecera}}
+    return lineas
 
 
 if __name__ == "__main__":

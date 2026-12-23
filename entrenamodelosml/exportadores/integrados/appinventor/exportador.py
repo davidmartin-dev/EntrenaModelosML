@@ -39,7 +39,8 @@ class Exportador(Base):
         modelo = json.dumps({k: v for k, v in m.items() if k != "tflite"}, ensure_ascii=False, separators=(",", ":"))
         archivo_modelo = f"{nombre}.json"
         e.avance(1, 3, "empaquetando")
-        aia = app_ejemplo(m["tipo"], nombre, e.nombre, archivo_modelo, modelo, aix, bloques, t)
+        aia = app_ejemplo(m["tipo"], nombre, e.nombre, archivo_modelo, modelo, aix, bloques, t,
+                          columnas=m["rasgos"].get("columnas") or [])
         ruta = e.salida / f"{nombre}_appinventor.zip"
         carpeta = f"{nombre}_appinventor"
         with zipfile.ZipFile(ruta, "w", zipfile.ZIP_DEFLATED) as z:
@@ -104,18 +105,23 @@ class _Xml:
         return f'<block type="text"><field name="TEXT">{escape(valor)}</field></block>'
 
     @staticmethod
+    def partir(texto, separador):
+        return (f'<block type="text_split"><mutation mode="SPLIT"></mutation><field name="OP">SPLIT</field>'
+                f'<value name="TEXT">{texto}</value><value name="AT">{_Xml.texto(separador)}</value></block>')
+
+    @staticmethod
     def unir(*partes):
         valores = "".join(f'<value name="ADD{i}">{p}</value>' for i, p in enumerate(partes))
         return f'<block type="text_join"><mutation items="{len(partes)}"></mutation>{valores}</block>'
 
 
 def app_ejemplo(tipo: str, nombre: str, proyecto: str, archivo_modelo: str, modelo: str, aix: bytes,
-                b: dict, t) -> bytes:
+                b: dict, t, columnas=()) -> bytes:
     """Proyecto .aia: pantalla con la entrada según el tipo, el resultado y los bloques que los unen."""
     app = nombre[:1].upper() + nombre[1:]
     X = _Xml
-    visibles = [_componente("Instrucciones", "Label", Text=t(f"app_instrucciones_{tipo}"), Width="-2",
-                            HasMargins="True")]
+    visibles = [_componente("Instrucciones", "Label", Text=t(f"app_instrucciones_{tipo}", columnas=", ".join(columnas)),
+                            Width="-2", HasMargins="True")]
     bloques = []
     if tipo == "texto":
         visibles += [_componente("Frase", "TextBox", Hint=t("app_pista"), Width="-2", MultiLine="True"),
@@ -123,6 +129,12 @@ def app_ejemplo(tipo: str, nombre: str, proyecto: str, archivo_modelo: str, mode
         bloques.append(X.evento("Button", "BotonReconocer", "Click",
                                 X.metodo(COMPONENTE, f"{COMPONENTE}1", b["ReconocerTexto"],
                                          X.leer("TextBox", "Frase", "Text"))))
+    elif tipo == "numeros":
+        visibles += [_componente("Fila", "TextBox", Hint=t("app_pista_numeros", n=len(columnas)), Width="-2"),
+                     _componente("BotonReconocer", "Button", Text=t("app_reconocer"), Width="-2")]
+        bloques.append(X.evento("Button", "BotonReconocer", "Click",
+                                X.metodo(COMPONENTE, f"{COMPONENTE}1", b["ReconocerNumeros"],
+                                         X.partir(X.leer("TextBox", "Fila", "Text"), ","))))
     elif tipo == "imagen":
         botones = _componente("Botones", "HorizontalArrangement", Width="-2", AlignHorizontal="3")
         botones["$Components"] = [_componente("BotonFoto", "Button", Text=t("app_foto")),

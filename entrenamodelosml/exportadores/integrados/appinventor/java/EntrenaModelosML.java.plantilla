@@ -122,6 +122,27 @@ public class EntrenaModelosML extends AndroidNonvisibleComponent {
     });
   }
 
+  @SimpleFunction(description = "{{aix.reconocer_numeros_ayuda}}")
+  public void {{aix.ReconocerNumeros}}(final YailList {{aix.numeros}}) {
+    final List<Object> fila = new ArrayList<Object>();
+    for (Object o : {{aix.numeros}}.toArray()) fila.add(o);
+    enSegundoPlano(new Tarea() {
+      public Object entrada(Motor m) throws Exception {
+        if (fila.size() != m.dimension()) throw new Exception("{{aix.fila_no_valida}} " + m.dimension());
+        return fila;
+      }
+    });
+  }
+
+  @SimpleProperty(description = "{{aix.columnas_ayuda}}", category = PropertyCategory.BEHAVIOR)
+  public YailList {{aix.Columnas}}() {
+    try {
+      return YailList.makeList(Arrays.asList(cargar().columnas()));
+    } catch (Exception e) {
+      return YailList.makeEmptyList();
+    }
+  }
+
   @SimpleFunction(description = "{{aix.reconocer_imagen_ayuda}}")
   public void {{aix.ReconocerImagen}}(final String {{aix.imagen}}) {
     enSegundoPlano(new Tarea() {

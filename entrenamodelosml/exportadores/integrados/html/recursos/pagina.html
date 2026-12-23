@@ -72,6 +72,15 @@ table.clases tbody th { font-weight: 400; }
 table.clases td { text-align: right; }
 table.clases tfoot th, table.clases tfoot td { font-weight: 700; border-bottom: 0; }
 @media (max-width: 560px) { dl.ficha { grid-template-columns: 1fr; } dl.ficha dd { margin-bottom: 0.4rem; } }
+.columnas { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 0.5rem; margin-bottom: 0.75rem; }
+.columnas label { display: grid; gap: 0.2rem; font-size: 0.9rem; color: var(--suave); }
+input.numero, input.fila { font: inherit; padding: 0.4rem 0.5rem; border-radius: 8px; border: 1px solid var(--borde);
+  background: var(--fondo); color: var(--texto); font-variant-numeric: tabular-nums; width: 100%; box-sizing: border-box; }
+input.numero:focus-visible, input.fila:focus-visible { outline: 3px solid var(--primario); outline-offset: 2px; }
+.desplazable { overflow-x: auto; margin-top: 0.75rem; }
+table.filas { border-collapse: collapse; font-variant-numeric: tabular-nums; font-size: 0.9rem; }
+table.filas th, table.filas td { padding: 0.25rem 0.6rem; border-bottom: 1px solid var(--borde); text-align: left; white-space: nowrap; }
+table.filas td.fila { font-family: ui-monospace, monospace; }
 footer { text-align: center; color: var(--suave); font-size: 0.85rem; padding: 1rem; }
 </style>
 </head>
@@ -108,6 +117,19 @@ footer { text-align: center; color: var(--suave); font-size: 0.85rem; padding: 1
       </div>
       <div class="medidor" aria-hidden="true"><span id="nivel"></span></div>
       <p class="zona" id="zona-audio">{{arrastra_sonido}}</p>
+    </div>
+    <div data-tipo="numeros" hidden>
+      <p class="suave">{{numeros_ayuda}}</p>
+      <div class="columnas" id="columnas"></div>
+      <label for="fila" class="suave">{{numeros_pegar}}</label>
+      <input type="text" id="fila" class="fila" autocomplete="off" placeholder="1.5, 2, 3">
+      <div class="botones" style="margin-top:0.75rem">
+        <label class="boton secundario">{{elegir_csv}}<input type="file" id="archivo-csv" accept=".csv,.txt,text/csv,text/plain"></label>
+      </div>
+      <p class="zona" id="zona-csv">{{arrastra_csv}}</p>
+      <div class="desplazable" id="tabla-csv" hidden>
+        <table class="filas"><thead><tr><th>{{fila}}</th><th>{{clase}}</th><th>{{confianza}}</th></tr></thead><tbody></tbody></table>
+      </div>
     </div>
     <p class="aviso" id="aviso" role="alert" hidden></p>
   </section>
@@ -190,6 +212,71 @@ footer { text-align: center; color: var(--suave); font-size: 0.85rem; padding: 1
         if (t) reconocer(t); else mostrar(null);
       }, 150);
     });
+  }
+
+  // --- Números ---
+  if (TIPO === "numeros") {
+    const columnas = modelo.entrada.columnas;
+    const casillas = columnas.map((nombre, i) => {
+      const etiqueta = document.createElement("label");
+      const casilla = document.createElement("input");
+      casilla.type = "text";
+      casilla.inputMode = "decimal";
+      casilla.className = "numero";
+      casilla.id = "columna-" + i;
+      etiqueta.append(nombre, casilla);
+      $("columnas").appendChild(etiqueta);
+      return casilla;
+    });
+    const formato = (v) => String(Math.round(v * 1e6) / 1e6);
+
+    function desdeCasillas() {
+      const textos = casillas.map((c) => c.value.trim());
+      if (textos.some((t) => t === "")) { mostrar(null); aviso(""); return; }
+      const fila = textos.map((t) => Number(t.replace(",", ".")));
+      if (fila.some((v) => !isFinite(v))) { aviso(TEXTOS.fila_error); return; }
+      $("fila").value = fila.map(formato).join(", ");
+      reconocer(fila);
+    }
+    casillas.forEach((c) => c.addEventListener("input", desdeCasillas));
+
+    $("fila").addEventListener("input", () => {
+      const t = $("fila").value.trim();
+      if (!t) { mostrar(null); aviso(""); return; }
+      let fila;
+      try { fila = EntrenaModelosML.leerNumeros(t); } catch (e) { aviso(TEXTOS.fila_error); return; }
+      if (fila.length !== columnas.length) { aviso(TEXTOS.fila_columnas.replace("{n}", columnas.length)); return; }
+      fila.forEach((v, i) => { casillas[i].value = formato(v); });
+      reconocer(Array.from(fila));
+    });
+
+    async function csv(f) {
+      let lineas;
+      try { lineas = (await f.text()).replace(/^\uFEFF/, "").split(/\r?\n/).map((x) => x.trim()).filter(Boolean); }
+      catch (e) { aviso(TEXTOS.archivo_error); return; }
+      const cuerpo = document.querySelector("#tabla-csv tbody");
+      cuerpo.textContent = "";
+      let primera = null, malas = 0;
+      lineas.forEach((linea, k) => {
+        let r = null;
+        try { r = modelo.predecir(linea); } catch (e) { if (k === 0) return; malas++; }
+        const tr = document.createElement("tr");
+        const celdas = [linea, r ? r.clase : TEXTOS.fila_error, r ? Math.round(100 * r.confianza) + " %" : ""];
+        celdas.forEach((texto, i) => {
+          const td = document.createElement("td");
+          td.textContent = texto;
+          if (i === 0) td.className = "fila";
+          tr.appendChild(td);
+        });
+        cuerpo.appendChild(tr);
+        if (r && !primera) primera = r;
+      });
+      $("tabla-csv").hidden = !cuerpo.children.length;
+      mostrar(primera);
+      aviso(malas ? TEXTOS.filas_malas.replace("{n}", malas) : (primera ? "" : TEXTOS.archivo_error));
+    }
+    $("archivo-csv").addEventListener("change", (e) => e.target.files[0] && csv(e.target.files[0]));
+    zona($("zona-csv"), csv);
   }
 
   // --- Imagen ---

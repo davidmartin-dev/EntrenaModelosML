@@ -27,6 +27,9 @@ static uint8_t pixeles[EMML_LADO * EMML_LADO * EMML_CANALES];
 #if EMML_TIPO_AUDIO
 static int16_t muestras[16000];
 #endif
+#if EMML_TIPO_NUMEROS
+static float valores[EMML_RASGOS];
+#endif
 
 // {{sketch.mostrar}}
 static void mostrar(int clase, unsigned long ms, bool paraOrdenador) {
@@ -68,6 +71,20 @@ static void procesarLinea(char* linea) {
   if (!*frase) return;
   if (!ordenador) { Serial.print("> "); Serial.println(frase); }
   clase = emml::clasificarTexto(frase, prob);
+#elif EMML_TIPO_NUMEROS
+  // {{sketch.columnas}}: {{=columnas}}
+  bool ordenador = strncmp(linea, "#NUM ", 5) == 0;
+  const char* fila = ordenador ? linea + 5 : linea;
+  if (!*fila) return;
+  if (!ordenador) { Serial.print("> "); Serial.println(fila); }
+  if (emml::leerNumeros(fila, valores) != EMML_RASGOS) {
+    Serial.print(ordenador ? "#ERROR " : "");
+    Serial.print("{{sketch.fila_no_valida}} ");
+    Serial.println(EMML_RASGOS);
+    return;
+  }
+  t0 = millis();
+  clase = emml::clasificarNumeros(valores, prob);
 #elif EMML_TIPO_IMAGEN
   if (strncmp(linea, "#IMG ", 5) != 0) { Serial.println("{{sketch.usa_enviar}}"); return; }
   if ((size_t)atol(linea + 5) != sizeof(pixeles) || !leerBytes(pixeles, sizeof(pixeles))) {
@@ -136,6 +153,9 @@ void setup() {
 #if EMML_ENTRADA_MICROFONO
   if (!iniciarMicrofono()) detener("{{sketch.sin_microfono}}");
 #endif
+#if EMML_ENTRADA_SENSORES
+  if (!iniciarSensores()) detener("{{sketch.sin_sensores}}");
+#endif
   Serial.println("{{=mensaje_listo}}");
 }
 
@@ -148,6 +168,13 @@ void loop() {
     mostrar(clase, millis() - t0, false);
   }
   delay(300);
+#elif EMML_ENTRADA_SENSORES
+  if (leerSensores(valores)) {
+    unsigned long t0 = millis();
+    int clase = emml::clasificarNumeros(valores, prob);
+    mostrar(clase, millis() - t0, false);
+  }
+  delay(PAUSA_SENSORES_MS);
 #elif EMML_ENTRADA_MICROFONO
   grabarSegundo(muestras);
   unsigned long t0 = millis();

@@ -497,6 +497,19 @@ var EntrenaModelosML = (function () {
     return Array.from(pr);
   }
 
+  // --- Números ---------------------------------------------------------------------------
+
+  // Fila de números: array, texto («1.5,2,3»; con «;» o tabulador, coma decimal: «1,5;2;3»).
+  function leerNumeros(entrada) {
+    if (typeof entrada === "string") {
+      let t = entrada.trim().split(/\r?\n/)[0].trim(), celdas;
+      if (t.includes(";") || t.includes("\t")) celdas = t.replace(/\t/g, ";").split(";").map((c) => c.replace(",", "."));
+      else celdas = t.includes(",") ? t.split(",") : t.split(/\s+/);
+      entrada = celdas.map((c) => { const v = Number(c.trim()); if (c.trim() === "" || !isFinite(v)) throw new Error("no es un número: " + c); return v; });
+    }
+    return Float32Array.from(entrada);
+  }
+
   // --- Modelo ----------------------------------------------------------------------------
 
   class Modelo {
@@ -515,10 +528,16 @@ var EntrenaModelosML = (function () {
       if (r.tipo === "bolsa") { r._indice = new Map(r.vocabulario.map((w, i) => [w, i])); r._idf = tabla(r.idf); }
       if (r.tipo === "secuencia") r._indice = new Map(Object.entries(r.vocabulario));
       if (r.tipo === "yamnet") r._mel = tabla(r.mel);
+      if (r.tipo === "vector") { r._media = tabla(r.media); r._escala = tabla(r.escala); }
     }
 
-    // Lo que necesita cada tipo de modelo: "texto", "imagen" (con el lado) o "audio".
-    get entrada() { return this.tipo === "imagen" ? { tipo: "imagen", lado: this.rasgos.lado, gris: this.rasgos.gris } : { tipo: this.tipo }; }
+    // Lo que necesita cada tipo de modelo: "texto", "imagen" (con el lado), "audio" o "numeros"
+    // (con cuántos y sus nombres).
+    get entrada() {
+      if (this.tipo === "imagen") return { tipo: "imagen", lado: this.rasgos.lado, gris: this.rasgos.gris };
+      if (this.tipo === "numeros") return { tipo: "numeros", dimension: this.rasgos.dimension, columnas: this.rasgos.columnas.slice() };
+      return { tipo: this.tipo };
+    }
 
     rasgosDe(entrada) {
       const r = this.rasgos;
@@ -553,6 +572,13 @@ var EntrenaModelosML = (function () {
         }
         case "mfcc": return mfcc(ajustarAudio(entrada), r);
         case "yamnet": return parchesYamnet(ajustarAudio(entrada), r, r._mel);
+        case "vector": {
+          const v = leerNumeros(entrada);
+          if (v.length !== r.dimension) throw new Error("la fila debe tener " + r.dimension + " números");
+          const x = new Float32Array(v.length);
+          for (let i = 0; i < v.length; i++) x[i] = Math.fround(Math.fround(v[i] - r._media[i]) / r._escala[i]);
+          return x;
+        }
         default: throw new Error("rasgos desconocidos: " + r.tipo);
       }
     }
@@ -578,6 +604,15 @@ var EntrenaModelosML = (function () {
         }
         case "knn": {
           const [N, D] = c.memoria.forma;
+          if (c.metrica === "euclidea") {
+            const d = new Float64Array(N);
+            for (let j = 0; j < N; j++) { let s = 0; for (let i = 0; i < D; i++) { const e = c.memoria[j * D + i] - x[i]; s += e * e; } d[j] = Math.sqrt(s); }
+            const orden = Array.from(d.keys()).sort((a, b) => d[a] - d[b] || a - b).slice(0, Math.min(c.k, N));
+            const p = new Array(nc).fill(0);
+            for (const j of orden) p[c.etiquetas[j]] += 1 / (d[j] + 1e-6);
+            const s = p.reduce((a, b) => a + b, 0);
+            return p.map((v) => v / s);
+          }
           let norma = 0; for (let i = 0; i < D; i++) norma += x[i] * x[i];
           norma = Math.max(Math.sqrt(norma), 1e-9);
           const sim = new Float32Array(N);
@@ -617,6 +652,6 @@ var EntrenaModelosML = (function () {
     }
   }
 
-  return { Modelo, tokenizar, prepararImagen, logMel, VERSION_FORMATO };
+  return { Modelo, tokenizar, prepararImagen, logMel, leerNumeros, VERSION_FORMATO };
 })();
 if (typeof module !== "undefined" && module.exports) module.exports = EntrenaModelosML;

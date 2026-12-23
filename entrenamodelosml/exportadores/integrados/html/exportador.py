@@ -10,7 +10,8 @@ from entrenamodelosml.exportadores.api import Base, motor
 
 # Textos que usa el JavaScript de la página (el resto se sustituye en el HTML).
 TEXTOS_JS = ["sin_resultado", "camara_error", "microfono_error", "archivo_error", "escuchando", "cargando",
-             "foto", "en_vivo", "parar", "grabar", "escuchar", "camara_encender", "camara_apagar"]
+             "foto", "en_vivo", "parar", "grabar", "escuchar", "camara_encender", "camara_apagar",
+             "fila_error", "fila_columnas", "filas_malas"]
 
 
 def _script(codigo: str) -> str:
