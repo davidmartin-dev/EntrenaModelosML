@@ -92,7 +92,7 @@ export async function vistaEditor(proyecto, { esDocente = false } = {}) {
     const r = estado.resumen;
     ocupacion.textContent = t("editor.ocupacion", { usado: tamano(r.ocupado), cuota: tamano(r.cuota) });
     if (tipo === "numeros") {
-      v.querySelector("#columnas").textContent = r.columnas?.length
+      columnasTexto.textContent = r.columnas?.length
         ? t("editor.columnas", { n: r.columnas.length, nombres: r.columnas.join(", ") })
         : t("editor.columnas_sin_definir");
     }
@@ -112,6 +112,7 @@ export async function vistaEditor(proyecto, { esDocente = false } = {}) {
     consejosLista.replaceChildren(...consejos.map((c) => Object.assign(document.createElement("li"), { textContent: c })));
   }
   const ocupacion = v.querySelector("#ocupacion");
+  const columnasTexto = v.querySelector("#columnas");
   const consejosLista = v.querySelector("#consejos");
 
   // --- Lista de clases ---------------------------------------------------------------
