@@ -154,5 +154,10 @@
  "sensores.ejemplo_acelerometro": "Exemple (treu les // per fer-lo servir): acceleròmetre MPU6050 amb la biblioteca «Adafruit MPU6050»; mesura la mitjana d'1 segon dels eixos X, Y i Z. Canvia'l perquè mesuri les teves columnes.",
  "sensores.leer": "Una mesura: omple valores[] i retorna true.",
  "sensores.muestras": "lectures en 1 segon",
- "sensores.sin_hacer": "encara sense sensors: només es reconeixen les files del monitor sèrie"
+ "sensores.sin_hacer": "encara sense sensors: només es reconeixen les files del monitor sèrie",
+ "opcion.generador.etiqueta": "Com s'escriu el model en C++",
+ "opcion.generador.ayuda": "«A mida» escriu el càlcul d'aquest model (els arbres com a preguntes if/else, les capes amb les seves mides): sol ocupar menys i ser més ràpid, i es pot llegir. «Genèric» fa servir taules i el mateix codi per a tots els models. Tots dos donen el mateix resultat.",
+ "opcion.generador.opcion.medida": "A mida (recomanat)",
+ "opcion.generador.opcion.generico": "Genèric",
+ "sketch.tiempo": "es mostra en mil·lisegons amb dos decimals"
 }

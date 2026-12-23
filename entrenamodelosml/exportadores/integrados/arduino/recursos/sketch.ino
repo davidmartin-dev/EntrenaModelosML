@@ -32,7 +32,8 @@ static float valores[EMML_RASGOS];
 #endif
 
 // {{sketch.mostrar}}
-static void mostrar(int clase, unsigned long ms, bool paraOrdenador) {
+// us: microsegundos que ha tardado en reconocer ({{sketch.tiempo}}).
+static void mostrar(int clase, unsigned long us, bool paraOrdenador) {
   if (paraOrdenador) {  // {{sketch.para_ordenador}}
     Serial.print("#RESULTADO ");
     Serial.print(clase);
@@ -44,7 +45,7 @@ static void mostrar(int clase, unsigned long ms, bool paraOrdenador) {
   Serial.print(" (");
   Serial.print(prob[clase] * 100, 1);
   Serial.print(" %), ");
-  Serial.print(ms);
+  Serial.print(us / 1000.0, 2);
   Serial.println(" ms");
   for (int c = 0; c < EMML_CLASES; c++) {
     Serial.print("   ");
@@ -63,7 +64,7 @@ static bool leerBytes(uint8_t* destino, size_t n) {
 
 // {{sketch.procesar_linea}}
 static void procesarLinea(char* linea) {
-  unsigned long t0 = millis();
+  unsigned long t0 = micros();
   int clase;
 #if EMML_TIPO_TEXTO
   bool ordenador = strncmp(linea, "#TXT ", 5) == 0;
@@ -83,7 +84,7 @@ static void procesarLinea(char* linea) {
     Serial.println(EMML_RASGOS);
     return;
   }
-  t0 = millis();
+  t0 = micros();
   clase = emml::clasificarNumeros(valores, prob);
 #elif EMML_TIPO_IMAGEN
   if (strncmp(linea, "#IMG ", 5) != 0) { Serial.println("{{sketch.usa_enviar}}"); return; }
@@ -91,7 +92,7 @@ static void procesarLinea(char* linea) {
     Serial.println("#ERROR {{sketch.imagen_no_valida}}");
     return;
   }
-  t0 = millis();
+  t0 = micros();
   clase = emml::clasificarImagen(pixeles, prob);
   const bool ordenador = true;
 #else
@@ -100,11 +101,11 @@ static void procesarLinea(char* linea) {
     Serial.println("#ERROR {{sketch.sonido_no_valido}}");
     return;
   }
-  t0 = millis();
+  t0 = micros();
   clase = emml::clasificarAudio(muestras, prob);
   const bool ordenador = true;
 #endif
-  mostrar(clase, millis() - t0, ordenador);
+  mostrar(clase, micros() - t0, ordenador);
 }
 
 static void leerSerie() {
@@ -163,23 +164,23 @@ void loop() {
   leerSerie();
 #if EMML_ENTRADA_CAMARA
   if (leerCamara(pixeles, EMML_LADO, EMML_CANALES == 1)) {
-    unsigned long t0 = millis();
+    unsigned long t0 = micros();
     int clase = emml::clasificarImagen(pixeles, prob);
-    mostrar(clase, millis() - t0, false);
+    mostrar(clase, micros() - t0, false);
   }
   delay(300);
 #elif EMML_ENTRADA_SENSORES
   if (leerSensores(valores)) {
-    unsigned long t0 = millis();
+    unsigned long t0 = micros();
     int clase = emml::clasificarNumeros(valores, prob);
-    mostrar(clase, millis() - t0, false);
+    mostrar(clase, micros() - t0, false);
   }
   delay(PAUSA_SENSORES_MS);
 #elif EMML_ENTRADA_MICROFONO
   grabarSegundo(muestras);
-  unsigned long t0 = millis();
+  unsigned long t0 = micros();
   int clase = emml::clasificarAudio(muestras, prob);
-  mostrar(clase, millis() - t0, false);
+  mostrar(clase, micros() - t0, false);
 #else
   delay(5);
 #endif

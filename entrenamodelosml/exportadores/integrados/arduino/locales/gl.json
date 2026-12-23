@@ -154,5 +154,10 @@
  "sensores.ejemplo_acelerometro": "Exemplo (quita as // para usalo): acelerómetro MPU6050 coa biblioteca «Adafruit MPU6050»; mide a media de 1 segundo dos eixes X, Y e Z. Cámbiao para que mida as túas columnas.",
  "sensores.leer": "Unha medida: enche valores[] e devolve true.",
  "sensores.muestras": "lecturas en 1 segundo",
- "sensores.sin_hacer": "aínda sen sensores: só se recoñecen as filas do monitor serie"
+ "sensores.sin_hacer": "aínda sen sensores: só se recoñecen as filas do monitor serie",
+ "opcion.generador.etiqueta": "Como se escribe o modelo en C++",
+ "opcion.generador.ayuda": "«Á medida» escribe o cálculo deste modelo (as árbores como preguntas if/else, as capas cos seus tamaños): adoita ocupar menos e ser máis rápido, e pódese ler. «Xenérico» usa táboas e o mesmo código para todos os modelos. Os dous dan o mesmo resultado.",
+ "opcion.generador.opcion.medida": "Á medida (recomendado)",
+ "opcion.generador.opcion.generico": "Xenérico",
+ "sketch.tiempo": "móstrase en milisegundos con dous decimais"
 }

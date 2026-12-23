@@ -158,6 +158,30 @@ La extensión se carga sin sandbox y lleva dentro el modelo, `motor.js` y `captu
 
 Se probó en Chromium con `scratch-vm` y `scratch-render` reales (los de TurboWarp derivan de ellos).
 
+## C++ a medida (2.0)
+
+Con la opción «a medida» (por defecto), `modelo.h` lleva el cálculo del modelo escrito en C++
+(`exportadores/integrados/arduino/a_medida.py`, ADR 0012): árboles como `if/else` con hojas sin
+repetir, capas densas y cabezas lineales con tamaños fijos. Convoluciones, SVM, k vecinos y texto
+con bolsa de palabras siguen con el generador genérico.
+
+Medidas con el conjunto `numeros_movimiento` (5 columnas, 4 clases, 160 filas), compilando con
+arduino-cli (UNO R4 Minima con ArduinoCore-renesas; XIAO ESP32S3 con esp32 3.3.13). «Programa» es lo
+que ocupa el sketch entero en la flash; el núcleo de Arduino y el código del puerto serie ya ocupan
+unos 52 KB en el UNO R4 y unos 280 KB en la ESP32-S3. El tiempo es en un PC (x86, g++ -O2), solo
+para comparar los dos generadores: en la placa, el sketch muestra lo que tarda cada reconocimiento.
+
+| Modelo | UNO R4 genérico | UNO R4 a medida | ESP32-S3 genérico | ESP32-S3 a medida | Tiempo genérico → a medida |
+|---|---|---|---|---|---|
+| Árbol (profundidad 4) | 54 308 B | 54 132 B | 282 133 B | 281 961 B | 0,018 → 0,008 µs |
+| Bosque (50 árboles, profundidad 8) | 88 532 B | 68 756 B | 316 293 B | 294 937 B | 0,25 → 0,09 µs |
+| Bosque (200 árboles, profundidad 12) | 173 212 B | 107 668 B | 400 965 B | 327 109 B | 1,05 → 0,39 µs |
+| Red (16 neuronas) | 55 612 B | 55 596 B | 283 385 B | 283 369 B | 0,135 → 0,096 µs |
+| k vecinos (sin cambio: genérico) | 58 404 B | 58 404 B | 286 233 B | 286 233 B | 0,72 µs |
+
+La memoria RAM global apenas cambia (4,9 KB en el UNO R4; 22,6 KB en la ESP32-S3). Falta medir el
+tiempo en las placas reales.
+
 ## Números (2.0)
 
 Todos los destinos aceptan los modelos de números (rasgos `vector`; cabezas `bosque` para el árbol y

@@ -154,5 +154,10 @@
  "sensores.ejemplo_acelerometro": "Example (remove the // to use it): MPU6050 accelerometer with the “Adafruit MPU6050” library; it measures the 1-second average of the X, Y and Z axes. Change it so it measures your columns.",
  "sensores.leer": "One measurement: fill valores[] and return true.",
  "sensores.muestras": "readings in 1 second",
- "sensores.sin_hacer": "no sensors yet: only rows from the serial monitor are recognised"
+ "sensores.sin_hacer": "no sensors yet: only rows from the serial monitor are recognised",
+ "opcion.generador.etiqueta": "How the model is written in C++",
+ "opcion.generador.ayuda": "«Tailored» writes this model's calculation (trees as if/else questions, layers with their sizes): it is usually smaller and faster, and readable. «Generic» uses tables and the same code for every model. Both give the same result.",
+ "opcion.generador.opcion.medida": "Tailored (recommended)",
+ "opcion.generador.opcion.generico": "Generic",
+ "sketch.tiempo": "shown in milliseconds with two decimals"
 }

@@ -154,5 +154,10 @@
  "sensores.ejemplo_acelerometro": "Adibidea (kendu // erabiltzeko): MPU6050 azelerometroa «Adafruit MPU6050» liburutegiarekin; X, Y eta Z ardatzen segundo bateko batezbestekoa neurtzen du. Aldatu zure zutabeak neur ditzan.",
  "sensores.leer": "Neurketa bat: bete valores[] eta itzuli true.",
  "sensores.muestras": "irakurketak segundo batean",
- "sensores.sin_hacer": "oraindik sentsorerik gabe: serieko monitoreko errenkadak bakarrik ezagutzen dira"
+ "sensores.sin_hacer": "oraindik sentsorerik gabe: serieko monitoreko errenkadak bakarrik ezagutzen dira",
+ "opcion.generador.etiqueta": "Nola idazten den eredua C++-n",
+ "opcion.generador.ayuda": "«Neurrira» aukerak eredu honen kalkulua idazten du (zuhaitzak if/else galdera gisa, geruzak beren tamainekin): normalean gutxiago hartzen du eta azkarragoa da, eta irakur daiteke. «Orokorra» aukerak taulak eta eredu guztietarako kode bera erabiltzen ditu. Biek emaitza bera ematen dute.",
+ "opcion.generador.opcion.medida": "Neurrira (gomendatua)",
+ "opcion.generador.opcion.generico": "Orokorra",
+ "sketch.tiempo": "milisegundotan erakusten da, bi hamartarrekin"
 }

@@ -88,6 +88,16 @@ def _motor_py():
 
 # --- Escritura de C++ ----------------------------------------------------------------------
 
+def _cargar_a_medida():
+    spec = importlib.util.spec_from_file_location("emml_arduino_a_medida", Path(__file__).with_name("a_medida.py"))
+    modulo = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(modulo)
+    return modulo
+
+
+a_medida = _cargar_a_medida()
+
+
 def _cadena_c(s: str) -> str:
     return '"' + s.replace("\\", "\\\\").replace('"', '\\"').replace("\n", "\\n") + '"'
 
@@ -350,6 +360,10 @@ class Exportador(Base):
                             + _lista(tflite, lambda b: f"0x{b:02x}", 20) + ";")
             return g
 
+        if e.opciones.get("generador", "medida") == "medida" and a_medida.admite(m):
+            a_medida.AMedida(g, motor, m, _num).escribir()
+            return g
+        g.macro("EMML_A_MEDIDA", 0)
         salida = n_rasgos
         if m.get("red"):
             salida = self._red(g, motor, m["red"], e.t)

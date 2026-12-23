@@ -143,11 +143,21 @@ def test_numeros_en_todos_los_destinos_y_motores(app, docente, numeros, modulo, 
 
     # C++ (placas): compila el motor del sketch con g++ y lee las mismas filas.
     if shutil.which("g++"):
-        for destino in ("unor4", "esp32s3"):
-            z = zipfile.ZipFile(io.BytesIO(_descargar(docente, base, m["id"], destino).content))
-            z.extractall(tmp_path / destino)
-            sketch = tmp_path / destino / f"{NOMBRE}_{destino}" / NOMBRE
-            assert "EMML_RASGOS_VECTOR 1" in (sketch / "modelo.h").read_text()
+        for destino, generador in (("unor4", "medida"), ("unor4", "generico"), ("esp32s3", "medida")):
+            r = _descargar(docente, base, m["id"], destino, {"generador": generador})
+            z = zipfile.ZipFile(io.BytesIO(r.content))
+            z.extractall(tmp_path / generador / destino)
+            sketch = tmp_path / generador / destino / f"{NOMBRE}_{destino}" / NOMBRE
+            modelo_h = (sketch / "modelo.h").read_text()
+            assert "EMML_RASGOS_VECTOR 1" in modelo_h
+            # A medida: todo salvo los k vecinos (que siguen con el genérico).
+            a_medida = generador == "medida" and modulo != "numeros_vecinos"
+            assert ("#define EMML_A_MEDIDA 1" in modelo_h) == a_medida
+            if a_medida and modulo in ("numeros_arbol", "numeros_bosque"):
+                assert "static const float* arbol1(const float* x)" in modelo_h and "if (x[" in modelo_h
+                assert "   // x <= " in modelo_h or "   // y <= " in modelo_h or "   // z <= " in modelo_h
+            if a_medida and modulo == "numeros_red":
+                assert "static void capa1(const float* x, float* y)" in modelo_h
             (sketch / "prueba.cpp").write_text(PRUEBA_CPP)
             exe = sketch / "prueba"
             c = subprocess.run(["g++", "-O2", "-std=c++17", "-Wall", "-Werror", "-Wno-unused-function",

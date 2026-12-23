@@ -35,8 +35,16 @@ inline bool iniciar() {
   return true;
 }
 
+// ------------------------------------------------ modelo a medida (modelo.h lo escribe entero)
+#if !EMML_TFLITE && !EMML_RASGOS_BOLSA && EMML_A_MEDIDA
+static int calcular(const float* rasgos, float* prob) {
+  modeloAMedida(rasgos, prob);
+  return mejorClase(prob);
+}
+#endif
+
 // ------------------------------------------------ cabeza (después de la red o de los rasgos)
-#if !EMML_TFLITE && !EMML_RASGOS_BOLSA
+#if !EMML_TFLITE && !EMML_RASGOS_BOLSA && !EMML_A_MEDIDA
 static void cabeza(const float* x, float* prob) {
 #if EMML_CABEZA_NINGUNA
   for (int c = 0; c < EMML_CLASES; c++) prob[c] = x[c];

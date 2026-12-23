@@ -1,7 +1,7 @@
 # Sketch de Arduino (C++) con el modelo para ESP32-S3, ESP32-P4 y Arduino UNO R4.
 id = "arduino"
 api = 1
-version = "1.0.0"
+version = "2.0.0"
 destinos = ["esp32s3", "esp32p4", "unor4"]
 tipos = ["texto", "imagen", "audio", "numeros"]
 extension = "zip"
@@ -23,6 +23,13 @@ tipo = "opcion"
 defecto = "minima"
 destinos = ["unor4"]
 opciones = [{ valor = "minima" }, { valor = "unor4wifi" }]
+
+[[opciones]]
+nombre = "generador"
+tipo = "opcion"
+defecto = "medida"
+tipos = ["numeros", "audio"]
+opciones = [{ valor = "medida" }, { valor = "generico" }]
 
 [[opciones]]
 nombre = "entrada"

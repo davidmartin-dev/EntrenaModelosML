@@ -11,6 +11,12 @@
 - Conjunto de ejemplo `ejemplos/numeros_movimiento` (acelerómetro simulado, 4 clases × 40 filas).
 - Migración 0007 (`proyectos.columnas`).
 
+### Fase 3: C++ a medida para las placas
+
+- Nueva opción de la descarga para placas «Cómo se escribe el modelo en C++»: «A medida» (por defecto) o «Genérico». A medida, los árboles y bosques son preguntas `if/else` (con la columna y el umbral en comentarios, y la clase de cada hoja) y las redes densas, funciones por capa con los pesos en `const` (ADR 0012).
+- Un bosque de 200 árboles pasa de 173 KB a 108 KB de programa en el UNO R4, y los bosques se calculan 2 o 3 veces más rápido.
+- El sketch muestra el tiempo de cada reconocimiento en milisegundos con dos decimales.
+
 ### Fase 2: «Números» en los exportadores
 
 - Los cuatro algoritmos de números se descargan para TurboWarp, App Inventor, ESP32-S3, ESP32-P4, Arduino UNO R4, Python y la página HTML.
