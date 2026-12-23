@@ -37,7 +37,7 @@ class ErrorExportacion(Exception):
 class Exportacion:
     modelo: dict                      # modelo portable (sin el archivo tflite)
     carpeta_modelo: Path              # carpeta del modelo entrenado (para modelo_int8.tflite)
-    destino: str                      # turbowarp, appinventor, esp32s3, esp32p4, unor4, python, html
+    destino: str                      # turbowarp, appinventor, esp32s3, esp32p4, unor4, micropython, python, html
     nombre: str                       # nombre del proyecto (texto libre)
     opciones: dict                    # valores de las opciones del manifiesto
     idioma: str

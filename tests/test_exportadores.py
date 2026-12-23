@@ -30,7 +30,7 @@ from entrenamodelosml.exportadores.integrados.arduino.exportador import (
 from entrenamodelosml.modelos import Modulo
 
 CON_TF = importlib.util.find_spec("tensorflow") is not None and importlib.util.find_spec("ai_edge_litert") is not None
-DESTINOS = ["turbowarp", "appinventor", "esp32s3", "esp32p4", "unor4", "python", "html"]
+DESTINOS = ["turbowarp", "appinventor", "esp32s3", "esp32p4", "unor4", "micropython", "python", "html"]
 
 PRUEBA_CPP = r"""
 #include <cstdio>
@@ -117,7 +117,7 @@ def test_exportadores_integrados_validos_y_traducidos():
     por = exportadores.por_destino(Path("/nada"))
     assert {d: m["id"] for d, (m, _) in por.items()} == {
         "turbowarp": "turbowarp", "appinventor": "appinventor", "esp32s3": "arduino", "esp32p4": "arduino",
-        "unor4": "arduino", "python": "python", "html": "html"}
+        "unor4": "arduino", "micropython": "micropython", "python": "python", "html": "html"}
 
 
 def test_opciones_por_destino_y_tipo():
@@ -162,6 +162,7 @@ def test_descargar_cada_destino(app, docente, texto, destino, tmp_path):
         "turbowarp": [f"{nombre}.js", f"{nombre}_ejemplo.sb3", "LEEME.md"],
         "appinventor": ["entrenamodelosml.aix", f"{nombre}.json", f"{nombre}_ejemplo.aia", "LEEME.md"],
         "python": [f"{nombre}/__init__.py", f"{nombre}/motor.py", f"{nombre}/modelo.json", "ejemplo.py"],
+        "micropython": [f"{nombre}.py", "main.py", "LEEME.md"],
         "esp32s3": [f"{nombre}/{nombre}.ino", f"{nombre}/modelo.h", f"{nombre}/emml.h", "enviar.py", "LEEME.md"],
     }
     esperados["esp32p4"] = esperados["unor4"] = esperados["esp32s3"]

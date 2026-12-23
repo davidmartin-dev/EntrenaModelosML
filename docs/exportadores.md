@@ -198,6 +198,55 @@ el bosque, `knn` euclídea para los vecinos y `ninguna` con red de densas para e
 La lectura de una fila de texto es la misma en los cuatro motores: con `;` o tabulador, la coma es
 decimal; si no, separan comas o espacios.
 
+## MicroPython (2.0)
+
+El exportador `micropython` (destino «MicroPython», para ESP32 y Raspberry Pi Pico) escribe el
+modelo como un módulo de Python puro, `<nombre>.py`, más `main.py` (bucle que pide una fila o una
+frase en la consola de Thonny y escribe la clase y los milisegundos; en números, ejemplo comentado de
+un MPU6050 leído por I2C sin librerías) y un LEEME con los pasos en Thonny (ADR 0013).
+`main.py` lee con `sys.stdin.readline()` y no con `input()`, porque el `input()` de MicroPython
+se salta los caracteres que no son ASCII (las tildes y la ñ).
+
+- Admite números (árbol, bosque, k vecinos y red de densas) y texto con bolsa de palabras y cabeza
+  lineal (Naive Bayes y regresión logística). Las redes de texto, las imágenes y el sonido no.
+- Los pesos van en base64 y se cargan con `array('f', a2b_base64(...))`: float32, como en la placa.
+- Árboles con hasta 100 preguntas en total: `if/else` legibles, con la columna y el umbral en sus
+  unidades. Con más, tablas (`array('h')` y `array('f')`): al importar un `.py`, MicroPython lo
+  compila en la placa y cada pregunta escrita gasta unos 0,4 KB de RAM.
+- Límite de 96 KB de tablas, para que quepa en una Pico o un ESP32 sin PSRAM.
+- Opción «Motor» (solo árboles y bosques de números): «Python puro» o «emlearn-micropython»
+  (experimental). Con emlearn el modelo va en `<nombre>.csv` (formato de `emlearn_trees.load_model`):
+  los rasgos normalizados × 1024 en int16 y una hoja por clase ganadora, porque emlearn hace votar a
+  cada árbol. La clase coincide casi siempre; los porcentajes son votos.
+
+Medidas con `numeros_movimiento` (5 columnas, 4 clases) en el MicroPython de Unix compilado con
+floats de 32 bits (como ESP32 y Pico). «RAM mínima» es el menor `-X heapsize` con el que importa el
+módulo y reconoce; el tiempo, en un PC, solo sirve para comparar.
+
+| Modelo | `.py` | RAM mínima | Tiempo (PC) |
+|---|---|---|---|
+| Árbol | 4,2 KB | 32 KB | 20 µs |
+| Árbol con emlearn | 2,4 KB + .csv | 16 KB | 17 µs |
+| Bosque (50 árboles, en tablas) | 19,5 KB | 64 KB | 111 µs |
+| Bosque con emlearn | 2,4 KB + .csv | 24 KB | 19 µs |
+| Red (16 neuronas) | 4,0 KB | 24 KB | 47 µs |
+| k vecinos (160 ejemplos) | 7,2 KB | 32 KB | 273 µs |
+
+`tests/test_micropython.py` ejecuta los módulos generados con CPython y, si existe
+`EMML_MICROPYTHON` (ruta al ejecutable de MicroPython), también con él: mismos porcentajes que el
+servidor (< 1e-5). Con `EMML_EMLEARN_MPY` (un `emlearn_trees.mpy` compilado para x64) prueba además
+el motor emlearn de verdad. Para compilar ambos:
+
+```sh
+git clone https://github.com/micropython/micropython && cd micropython
+make -C mpy-cross && make -C ports/unix submodules
+make -C ports/unix BUILD=build-f32 PROG=micropython-f32 \
+     CFLAGS_EXTRA="-DMICROPY_FLOAT_IMPL=MICROPY_FLOAT_IMPL_FLOAT" MICROPY_PY_FFI=0
+# emlearn_trees.mpy (pip install emlearn pyelftools): compilar src/emlearn_trees con
+# make MPY_DIR=... ARCH=x64 EMLEARN_DIR=<site-packages>/emlearn y unir el .py con
+# mpy-cross -march=x64 emlearn_trees.py; tools/mpy-tool.py --merge -o emlearn_trees.mpy nativo.mpy py.mpy
+```
+
 ## App Inventor
 
 La `.aix` es genérica (no lleva el modelo): `java/construir_aix.py` la compila con appinventor-sources

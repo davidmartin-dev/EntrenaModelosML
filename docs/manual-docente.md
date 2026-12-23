@@ -146,6 +146,7 @@ El modelo funciona fuera de la plataforma y sin conexión.
 | TurboWarp | Extensión con bloques («clase reconocida», «confianza»...) y un proyecto de ejemplo |
 | App Inventor | Extensión `.aix` y una app de ejemplo `.aia` para el móvil |
 | ESP32-S3, ESP32-P4, Arduino UNO R4 | Proyecto de Arduino para cargar en la placa (solo los modelos que caben; por ejemplo, MobileNet 96 para imágenes) |
+| MicroPython | Módulo de Python para ESP32 o Raspberry Pi Pico con MicroPython, que se carga con Thonny (números, y texto con *cuenta de palabras* o *palabras importantes*) |
 | Librería Python 3 | Para un programa en el ordenador o en una Raspberry Pi |
 | Página web (HTML) | Una página que se abre con doble clic y prueba el modelo con la cámara, el micrófono o el teclado |
 

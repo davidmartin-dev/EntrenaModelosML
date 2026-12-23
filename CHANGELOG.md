@@ -11,6 +11,14 @@
 - Conjunto de ejemplo `ejemplos/numeros_movimiento` (acelerómetro simulado, 4 clases × 40 filas).
 - Migración 0007 (`proyectos.columnas`).
 
+### Fase 4: MicroPython
+
+- Nuevo destino «MicroPython» para ESP32 y Raspberry Pi Pico: el modelo como un módulo de Python puro (`predecir(...)`), un `main.py` de ejemplo y un LEEME con los pasos en Thonny (ADR 0013).
+- Sirve para los cuatro algoritmos de números y para texto con cuenta de palabras (Naive Bayes) o palabras importantes (regresión logística). Da los mismos porcentajes que la plataforma, comprobado con MicroPython de floats de 32 bits.
+- Árboles pequeños escritos como preguntas `if/else`; los grandes, como tablas para que quepan en la RAM de la placa.
+- Motor opcional «emlearn-micropython» (experimental) para árboles y bosques: más rápido y con menos memoria; sus porcentajes son votos.
+- En números, `main.py` trae un ejemplo comentado de acelerómetro MPU6050 por I2C sin librerías.
+
 ### Fase 3: C++ a medida para las placas
 
 - Nueva opción de la descarga para placas «Cómo se escribe el modelo en C++»: «A medida» (por defecto) o «Genérico». A medida, los árboles y bosques son preguntas `if/else` (con la columna y el umbral en comentarios, y la clase de cada hoja) y las redes densas, funciones por capa con los pesos en `const` (ADR 0012).

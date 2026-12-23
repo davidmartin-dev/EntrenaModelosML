@@ -6,7 +6,7 @@ tipos = ["numeros"]
 nivel = "avanzado"
 orden = 4
 pausable = false
-destinos = ["turbowarp", "appinventor", "esp32s3", "esp32p4", "unor4", "python", "html"]
+destinos = ["turbowarp", "appinventor", "esp32s3", "esp32p4", "unor4", "micropython", "python", "html"]
 dependencias = ["numpy", "sklearn"]
 licencia = "MIT"
 
