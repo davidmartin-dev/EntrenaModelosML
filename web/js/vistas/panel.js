@@ -71,8 +71,8 @@ function contenido(d) {
     ${listaProyectos(t("panel.mas_espacio"), d.mas_pesados, (p) => tamano(p.recursos.bytes), t("panel.sin_datos"))}
     ${d.rol === "admin" ? `<section class="tarjeta lista-panel"><h2>${esc(t("panel.fallos_por_cuenta"))}</h2>${
       d.identidades_con_fallos.length
-        ? `<table class="tabla compacta"><tbody>${d.identidades_con_fallos.map((f) =>
-          `<tr><td>${esc(identidad(f.identidad))}</td><td class="num">${numero(f.fallos)}</td></tr>`).join("")}</tbody></table>`
+        ? `<div class="tabla-desplazable"><table class="tabla compacta"><tbody>${d.identidades_con_fallos.map((f) =>
+          `<tr><td>${esc(identidad(f.identidad))}</td><td class="num">${numero(f.fallos)}</td></tr>`).join("")}</tbody></table></div>`
         : `<p class="vacio">${esc(t("panel.sin_fallos"))}</p>`}</section>` : ""}
   </div>`);
   return partes.join("");

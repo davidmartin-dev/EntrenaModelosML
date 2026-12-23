@@ -3,6 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
   <title>EntrenaModelosML</title>
   <link rel="icon" href="img/icono.svg" type="image/svg+xml">
   <link rel="stylesheet" href="css/estilos.css">
@@ -23,14 +24,29 @@
   </main>
 
   <footer class="pie">
-    <span data-i18n="comun.pie">Software libre (licencia MIT)</span>
-    <label class="idioma">
-      <span data-i18n="comun.idioma">Idioma</span>
-      <select id="selector-idioma">
-        <option value="es">Español</option>
-        <option value="en">English</option>
-      </select>
-    </label>
+    <div class="pie-textos">
+      <nav class="pie-enlaces" aria-label="Información" data-i18n-aria-label="pie.informacion">
+        <button type="button" class="enlace" data-pagina="acerca" data-i18n="pie.acerca">Acerca de EntrenaModelosML</button>
+        <button type="button" class="enlace" data-pagina="terminos" data-i18n="pie.terminos">Términos de uso y privacidad</button>
+        <a href="https://github.com/davidmartin-dev/EntrenaModelosML" target="_blank" rel="noopener" data-i18n="pie.github">Código en GitHub</a>
+      </nav>
+      <p class="pie-copyright">© 2026 David Martín Pascual · <span data-i18n="pie.licencia">Software libre con licencia MIT</span> ·
+        <a href="mailto:davidmartin@colegiopablovi.es" data-i18n="pie.contacto">Contacto</a></p>
+    </div>
+    <div class="pie-ajustes">
+      <label class="ajuste-pie">
+        <span data-i18n="comun.idioma">Idioma</span>
+        <select id="selector-idioma"><option value="es">Español</option></select>
+      </label>
+      <label class="ajuste-pie">
+        <span data-i18n="estilo.base">Tema</span>
+        <select id="selector-base"></select>
+      </label>
+      <label class="ajuste-pie">
+        <span data-i18n="estilo.color">Colores</span>
+        <select id="selector-color"></select>
+      </label>
+    </div>
   </footer>
 
   <div id="avisos" class="avisos" role="status" aria-live="polite"></div>

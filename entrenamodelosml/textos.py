@@ -15,6 +15,24 @@ IDIOMA_BASE = "es"
 RE_IDIOMA = re.compile(r"^[a-z]{2}(-[A-Z]{2})?$")
 
 
+def idiomas_interfaz(carpeta: Path) -> list[dict[str, str]]:
+    """Idiomas de la interfaz: un .json por idioma en /locales con su nombre propio en «idioma.nombre».
+
+    Para añadir un idioma basta con copiar es.json con el código nuevo (p. ej. «pt.json») y traducirlo.
+    """
+    lista = []
+    for f in sorted(Path(carpeta).glob("*.json")):
+        if not RE_IDIOMA.match(f.stem):
+            continue
+        try:
+            nombre = json.loads(f.read_text(encoding="utf-8")).get("idioma.nombre", f.stem)
+        except (OSError, ValueError):
+            continue
+        lista.append({"codigo": f.stem, "nombre": nombre})
+    lista.sort(key=lambda i: (i["codigo"] != IDIOMA_BASE, i["nombre"].casefold()))
+    return lista
+
+
 def leer_textos(carpeta: Path, problemas: list[str] | None = None) -> dict[str, dict[str, str]]:
     """Diccionarios de la carpeta locales/: {idioma: {clave: texto}}. Los errores se añaden a `problemas`."""
     textos: dict[str, dict[str, str]] = {}

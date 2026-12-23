@@ -1,7 +1,8 @@
 // Traducciones: diccionarios clave-valor en /locales/<idioma>.json.
 // En el HTML: atributo data-i18n con la clave (texto), data-i18n-placeholder, data-i18n-title, data-i18n-aria-label.
 
-export const IDIOMAS = ["es", "en"];
+// Lista de idiomas que publica el servidor (un .json por idioma en /locales).
+let IDIOMAS = ["es"];
 let textos = {};
 let idiomaActual = "es";
 
@@ -9,13 +10,17 @@ export function idioma() {
   return idiomaActual;
 }
 
-export async function cargarIdioma(preferido) {
-  const pedido = preferido || localStorage.getItem("idioma") || navigator.language.slice(0, 2);
-  idiomaActual = IDIOMAS.includes(pedido) ? pedido : "es";
-  const respuesta = await fetch(`/locales/${idiomaActual}.json`);
+export function definirIdiomas(codigos) {
+  if (codigos?.length) IDIOMAS = codigos;
+}
+
+export async function cargarIdioma(pedido) {
+  const elegido = IDIOMAS.includes(pedido) ? pedido : IDIOMAS.includes(pedido?.slice(0, 2)) ? pedido.slice(0, 2) : "es";
+  if (elegido === idiomaActual && Object.keys(textos).length) return;
+  const respuesta = await fetch(`/locales/${elegido}.json`);
   textos = await respuesta.json();
+  idiomaActual = elegido;
   document.documentElement.lang = idiomaActual;
-  localStorage.setItem("idioma", idiomaActual);
   traducir(document);
 }
 

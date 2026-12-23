@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import logging
 from datetime import timedelta
+from functools import lru_cache
+from pathlib import Path
 
 from fastapi import APIRouter, Depends, Request, Response
 from sqlalchemy import delete, func, select
@@ -11,15 +13,23 @@ from sqlalchemy.orm import Session
 
 from .. import __version__, paquetes
 from ..ejemplos import FACTOR_ZIP
+from ..textos import idiomas_interfaz
 from ..dependencias import COOKIE, Actual, actual, bd, docente, ip_cliente
 from ..errores import ErrorApi
-from ..esquemas import CambioClavePropia, EntradaProyecto, EntradaUsuario, NuevoAdmin, SalidaUsuario
+from ..esquemas import CambioClavePropia, CambioPerfil, EntradaProyecto, EntradaUsuario, NuevoAdmin, SalidaUsuario
 from ..informes import salida_proyecto
 from ..modelos import Proyecto, Sesion, Usuario, ahora
 from ..seguridad import (bloqueado, cifrar_clave, comprobar_clave, huella, normalizar_nombre, nuevo_token,
                          registrar_intento)
 
 router = APIRouter(prefix="/api", tags=["sesión"])
+
+LOCALES = Path(__file__).resolve().parents[2] / "locales"
+
+
+@lru_cache(maxsize=1)
+def _idiomas() -> tuple[dict[str, str], ...]:
+    return tuple(idiomas_interfaz(LOCALES))
 registro = logging.getLogger("entrenamodelosml.acceso")
 
 
@@ -44,7 +54,7 @@ def estado(request: Request, s: Session = Depends(bd)):
     cfg = request.app.state.config
     hay_admin = s.scalar(select(func.count()).select_from(Usuario).where(Usuario.rol == "admin")) > 0
     return {"version": __version__, "instalado": hay_admin, "alta_alumnado": cfg.alta_alumnado,
-            "idioma": cfg.idioma, "max_archivo": cfg.max_archivo_mb * 1024 * 1024,
+            "idioma": cfg.idioma, "idiomas": list(_idiomas()), "max_archivo": cfg.max_archivo_mb * 1024 * 1024,
             "max_zip": cfg.max_archivo_mb * 1024 * 1024 * FACTOR_ZIP, "max_paquete": paquetes.MAX_BYTES}
 
 
@@ -120,6 +130,17 @@ def cambiar_clave_propia(datos: CambioClavePropia, request: Request, u: Usuario 
     # Se cierran las demás sesiones del usuario.
     actual_hash = huella(request.cookies.get(COOKIE, ""))
     s.execute(delete(Sesion).where(Sesion.usuario_id == u.id, Sesion.token_hash != actual_hash))
+
+
+@router.put("/sesion/perfil")
+def cambiar_perfil(datos: CambioPerfil, u: Usuario = Depends(docente), s: Session = Depends(bd)):
+    """Idioma y estilo por defecto del docente (y del alumnado de sus grupos)."""
+    if datos.idioma is not None and datos.idioma not in {i["codigo"] for i in _idiomas()}:
+        raise ErrorApi(422, "datos_no_validos", campo="idioma")
+    u = s.merge(u)
+    u.idioma, u.estilo_base, u.estilo_color = datos.idioma, datos.estilo_base, datos.estilo_color
+    s.flush()
+    return SalidaUsuario.model_validate(u)
 
 
 @router.get("/operaciones/{op}")

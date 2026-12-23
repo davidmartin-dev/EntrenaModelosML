@@ -8,8 +8,17 @@
   --primario: #2f7d6d;
   --primario-oscuro: #225c50;
   --primario-claro: #e3f1ed;
+  --sobre-primario: #ffffff;
   --peligro: #b3261e;
   --aviso: #8a5a00;
+  /* Tonos pastel del estilo «color»: fondo suave y trazo con contraste suficiente sobre él */
+  --c-menta: #dcf3e7; --c-menta-fuerte: #23744f;
+  --c-lavanda: #e9e3fa; --c-lavanda-fuerte: #5b3fa6;
+  --c-melocoton: #fde6d5; --c-melocoton-fuerte: #9c4a16;
+  --c-cielo: #dcecfb; --c-cielo-fuerte: #22598c;
+  --c-rosa: #fadde7; --c-rosa-fuerte: #a1335b;
+  --c-mantequilla: #faf0c8; --c-mantequilla-fuerte: #765c00;
+  color-scheme: light;
   --radio: 10px;
   --sombra: 0 1px 2px rgb(0 0 0 / 0.06), 0 2px 8px rgb(0 0 0 / 0.04);
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, Ubuntu, sans-serif;
@@ -18,8 +27,8 @@
   line-height: 1.5;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
+/* Tema oscuro: elegido («oscuro») o el del sistema («sistema», el valor por defecto). Ver web/js/preferencias.js. */
+:root[data-base="oscuro"] {
     --fondo: #141816;
     --superficie: #1d2321;
     --texto: #e7ece9;
@@ -28,14 +37,48 @@
     --primario: #5cbfa8;
     --primario-oscuro: #86d4c1;
     --primario-claro: #1f3a33;
+    --sobre-primario: #0f1513;
     --peligro: #ff8a80;
     --aviso: #f0c060;
+    --sombra: 0 1px 2px rgb(0 0 0 / 0.4);
+    /* Tonos pastel del estilo «color», versión oscura: fondo apagado y trazo claro */
+    --c-menta: #1e3a2f; --c-menta-fuerte: #7fd8ad;
+    --c-lavanda: #2c2747; --c-lavanda-fuerte: #b9a6f0;
+    --c-melocoton: #40291c; --c-melocoton-fuerte: #f2ad7f;
+    --c-cielo: #1d3246; --c-cielo-fuerte: #8ec5f2;
+    --c-rosa: #3f2230; --c-rosa-fuerte: #f29bb9;
+    --c-mantequilla: #3a3317; --c-mantequilla-fuerte: #e8cf6a;
+    color-scheme: dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-base="claro"]):not([data-base="oscuro"]) {
+    --fondo: #141816;
+    --superficie: #1d2321;
+    --texto: #e7ece9;
+    --texto-suave: #a7b3ad;
+    --borde: #33403b;
+    --primario: #5cbfa8;
+    --primario-oscuro: #86d4c1;
+    --primario-claro: #1f3a33;
+    --sobre-primario: #0f1513;
+    --peligro: #ff8a80;
+    --aviso: #f0c060;
+    --sombra: 0 1px 2px rgb(0 0 0 / 0.4);
+    /* Tonos pastel del estilo «color», versión oscura: fondo apagado y trazo claro */
+    --c-menta: #1e3a2f; --c-menta-fuerte: #7fd8ad;
+    --c-lavanda: #2c2747; --c-lavanda-fuerte: #b9a6f0;
+    --c-melocoton: #40291c; --c-melocoton-fuerte: #f2ad7f;
+    --c-cielo: #1d3246; --c-cielo-fuerte: #8ec5f2;
+    --c-rosa: #3f2230; --c-rosa-fuerte: #f29bb9;
+    --c-mantequilla: #3a3317; --c-mantequilla-fuerte: #e8cf6a;
+    color-scheme: dark;
   }
 }
 
 * { box-sizing: border-box; }
 body { margin: 0; min-height: 100vh; display: flex; flex-direction: column; }
 main { flex: 1; width: min(1100px, 100% - 2rem); margin: 1.5rem auto; outline: none; }
+main:focus-visible { outline: none; }
 h1 { font-size: 1.6rem; margin: 0 0 0.5rem; }
 h2 { font-size: 1.2rem; margin: 0 0 0.75rem; }
 h3 { font-size: 1rem; margin: 1.5rem 0 0.5rem; }
@@ -87,7 +130,7 @@ input, select, textarea {
 
 button {
   font: inherit; font-weight: 600; cursor: pointer; border: 1px solid var(--primario); border-radius: 8px;
-  padding: 0.5rem 1rem; background: var(--primario); color: #fff;
+  padding: 0.5rem 1rem; background: var(--primario); color: var(--sobre-primario);
 }
 button:hover { background: var(--primario-oscuro); }
 button:disabled { opacity: 0.6; cursor: progress; }
@@ -95,7 +138,7 @@ button.secundario { background: transparent; color: var(--primario); }
 button.secundario:hover { background: var(--primario-claro); }
 button.enlace { background: none; border: none; color: var(--primario); padding: 0.25rem; font-weight: 500; text-decoration: underline; }
 button.peligro, button.enlace.peligro { color: var(--peligro); }
-button.peligro:not(.enlace) { background: var(--peligro); border-color: var(--peligro); color: #fff; }
+button.peligro:not(.enlace) { background: var(--peligro); border-color: var(--peligro); color: var(--sobre-primario); }
 
 .lista-seleccion { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.25rem; }
 .lista-seleccion button {
@@ -136,8 +179,12 @@ button.peligro:not(.enlace) { background: var(--peligro); border-color: var(--pe
    Las celdas no parten líneas (salvo .envolver) y la columna de acciones queda fija a la derecha. */
 .tabla-desplazable { overflow-x: auto; -webkit-overflow-scrolling: touch; max-width: 100%; }
 .tabla-desplazable > table { min-width: 100%; }
-.tabla th, .tabla td { white-space: nowrap; }
-.tabla td.envolver { white-space: normal; min-width: 14rem; }
+/* En pantallas estrechas las celdas no se parten: la tabla se desplaza en horizontal y las acciones quedan fijas a la derecha */
+@media (max-width: 900px) {
+  .tabla th, .tabla td { white-space: nowrap; }
+  .tabla td.envolver { white-space: normal; min-width: 14rem; }
+}
+.panel-lateral > *, .rejilla-2 > *, .rejilla-modelo > *, .rejilla-pruebas > * { min-width: 0; }
 .tabla-desplazable .tabla td.acciones, .tabla-desplazable .tabla th.acciones {
   position: sticky; right: 0; background: var(--superficie); box-shadow: -6px 0 6px -6px rgb(0 0 0 / 0.25); }
 .markdown .tabla-desplazable { margin: 0.75rem 0; }
@@ -203,7 +250,7 @@ button.peligro:not(.enlace) { background: var(--peligro); border-color: var(--pe
 a.boton { display: inline-block; font-weight: 600; border: 1px solid var(--primario); border-radius: 8px; padding: 0.5rem 1rem; text-decoration: none; }
 a.boton.secundario { color: var(--primario); }
 a.boton.secundario:hover { background: var(--primario-claro); }
-button.activo { background: var(--primario); color: #fff; }
+button.activo { background: var(--primario); color: var(--sobre-primario); }
 button.icono { background: transparent; color: var(--texto-suave); border: 1px solid transparent; padding: 0.1rem 0.4rem; font-weight: 500; }
 button.icono:hover:not(:disabled) { background: var(--primario-claro); color: var(--primario-oscuro); }
 button.icono:disabled { opacity: 0.3; cursor: default; }
@@ -438,8 +485,8 @@ button.secundario.activo { background: var(--primario); color: var(--superficie)
 
 /* Botones con icono en formularios y barras (Añadir, Crear, Importar, Mover, A la papelera) */
 [hidden] { display: none !important; }
-.boton-icono.principal { width: 2.6rem; height: 2.45rem; background: var(--primario); border-color: var(--primario); color: #fff; }
-.boton-icono.principal:hover:not(:disabled) { background: var(--primario-oscuro); color: #fff; }
+.boton-icono.principal { width: 2.6rem; height: 2.45rem; background: var(--primario); border-color: var(--primario); color: var(--sobre-primario); }
+.boton-icono.principal:hover:not(:disabled) { background: var(--primario-oscuro); color: var(--sobre-primario); }
 .boton-icono.contorno { width: 2.4rem; height: 2.4rem; border-color: var(--primario); }
 .boton-icono.contorno.peligro-suave { color: var(--peligro); border-color: color-mix(in srgb, var(--peligro) 55%, transparent); }
 .boton-icono.contorno.peligro-suave:hover:not(:disabled) { background: color-mix(in srgb, var(--peligro) 10%, transparent); color: var(--peligro); border-color: var(--peligro); }
@@ -455,7 +502,7 @@ button.secundario.activo { background: var(--primario); color: var(--superficie)
 .listado-paginas { display: flex; flex-wrap: wrap; gap: 0.25rem; align-items: center; }
 .listado-paginas .pagina { min-width: 2rem; height: 2rem; padding: 0 0.45rem; background: transparent; color: var(--primario); border: 1px solid var(--borde); font-weight: 500; }
 .listado-paginas .pagina:hover:not(:disabled) { background: var(--primario-claro); border-color: var(--primario); }
-.listado-paginas .pagina.actual { background: var(--primario); border-color: var(--primario); color: #fff; }
+.listado-paginas .pagina.actual { background: var(--primario); border-color: var(--primario); color: var(--sobre-primario); }
 .listado-paginas .pagina:disabled { opacity: 0.35; cursor: default; }
 .listado-paginas .puntos { color: var(--texto-suave); padding: 0 0.2rem; }
 /* Bandas sutiles y realce de la fila bajo el cursor */
@@ -463,3 +510,78 @@ table.listado > tbody > tr.banda > td { background: color-mix(in srgb, var(--pri
 table.listado > tbody > tr:not(.fila-detalle):hover > td { background: var(--primario-claro); }
 ul.listado:not(.ejemplos-imagen) > li.banda { background: color-mix(in srgb, var(--primario-claro) 40%, transparent); }
 ul.listado > li:hover { background: var(--primario-claro); }
+
+/* Pie: enlaces de información, copyright y ajustes de idioma y estilo */
+.pie-textos { display: grid; gap: 0.15rem; }
+.pie-enlaces { display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; align-items: center; }
+.pie-enlaces button.enlace, .pie-enlaces a { padding: 0; font-size: 0.9rem; color: var(--texto-suave); }
+.pie-enlaces button.enlace:hover, .pie-enlaces a:hover { color: var(--primario); }
+.pie-copyright { margin: 0; font-size: 0.85rem; }
+.pie-copyright a { color: inherit; }
+.pie-ajustes { display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; align-items: center; }
+.ajuste-pie { display: flex; gap: 0.4rem; align-items: center; }
+.ajuste-pie select { padding: 0.25rem 0.4rem; }
+.aviso-traduccion { margin-top: 1.25rem; padding-top: 0.75rem; border-top: 1px solid var(--borde); color: var(--texto-suave); font-size: 0.88rem; font-style: italic; }
+
+/* ===== Estilo «color»: tonos pastel en paneles, iconos, enlaces y, sobre todo, en los pasos ===== */
+:root[data-color="color"] {
+  --primario-claro: var(--c-cielo);
+}
+:root[data-color="color"] a:not(.boton):not(.boton-icono) { color: var(--c-cielo-fuerte); }
+:root[data-color="color"] button.enlace { color: var(--c-cielo-fuerte); }
+:root[data-color="color"] .cabecera { border-bottom: 0; box-shadow: inset 0 -4px 0 0 transparent;
+  background-image: linear-gradient(90deg, var(--c-menta-fuerte) 0 25%, var(--c-lavanda-fuerte) 25% 50%, var(--c-melocoton-fuerte) 50% 75%, var(--c-cielo-fuerte) 75%);
+  background-size: 100% 4px; background-repeat: no-repeat; background-position: bottom; background-color: var(--superficie); }
+:root[data-color="color"] .tarjeta { border-top: 4px solid var(--acento, var(--c-cielo-fuerte)); }
+:root[data-color="color"] .tarjeta h2 { color: var(--acento, var(--c-cielo-fuerte)); }
+:root[data-color="color"] .rejilla-2 > .tarjeta:nth-child(4n+1), :root[data-color="color"] .tarjeta.destino:nth-child(4n+1) { --acento: var(--c-menta-fuerte); }
+:root[data-color="color"] .rejilla-2 > .tarjeta:nth-child(4n+2), :root[data-color="color"] .tarjeta.destino:nth-child(4n+2) { --acento: var(--c-lavanda-fuerte); }
+:root[data-color="color"] .rejilla-2 > .tarjeta:nth-child(4n+3), :root[data-color="color"] .tarjeta.destino:nth-child(4n+3) { --acento: var(--c-melocoton-fuerte); }
+:root[data-color="color"] .rejilla-2 > .tarjeta:nth-child(4n+4), :root[data-color="color"] .tarjeta.destino:nth-child(4n+4) { --acento: var(--c-cielo-fuerte); }
+:root[data-color="color"] .tile:nth-child(6n+1) { background: var(--c-menta); }
+:root[data-color="color"] .tile:nth-child(6n+2) { background: var(--c-lavanda); }
+:root[data-color="color"] .tile:nth-child(6n+3) { background: var(--c-melocoton); }
+:root[data-color="color"] .tile:nth-child(6n+4) { background: var(--c-cielo); }
+:root[data-color="color"] .tile:nth-child(6n+5) { background: var(--c-rosa); }
+:root[data-color="color"] .tile:nth-child(6n+6) { background: var(--c-mantequilla); }
+:root[data-color="color"] .etiqueta { background: var(--c-lavanda); color: var(--c-lavanda-fuerte); }
+:root[data-color="color"] .codigo { background: var(--c-mantequilla); }
+
+/* Iconos de acción: un tono por familia de acciones */
+:root[data-color="color"] .boton-icono { --tono: var(--c-cielo-fuerte); --tono-fondo: var(--c-cielo); }
+:root[data-color="color"] .boton-icono[data-icono="abrir"], :root[data-color="color"] .boton-icono[data-icono="anadir"],
+:root[data-color="color"] .boton-icono[data-icono="crear"], :root[data-color="color"] .boton-icono[data-icono="reanudar"],
+:root[data-color="color"] .boton-icono[data-icono="restaurar"] { --tono: var(--c-menta-fuerte); --tono-fondo: var(--c-menta); }
+:root[data-color="color"] .boton-icono[data-icono="renombrar"], :root[data-color="color"] .boton-icono[data-icono="clave"],
+:root[data-color="color"] .boton-icono[data-icono="cuota"], :root[data-color="color"] .boton-icono[data-icono="mover"] { --tono: var(--c-lavanda-fuerte); --tono-fondo: var(--c-lavanda); }
+:root[data-color="color"] .boton-icono[data-icono^="instrucciones"], :root[data-color="color"] .boton-icono[data-icono="ficha"],
+:root[data-color="color"] .boton-icono[data-icono="pausar"], :root[data-color="color"] .boton-icono[data-icono="archivar"] { --tono: var(--c-mantequilla-fuerte); --tono-fondo: var(--c-mantequilla); }
+:root[data-color="color"] .boton-icono[data-icono^="probar"], :root[data-color="color"] .boton-icono[data-icono="importar"] { --tono: var(--c-melocoton-fuerte); --tono-fondo: var(--c-melocoton); }
+:root[data-color="color"] .boton-icono[data-icono="borrar"], :root[data-color="color"] .boton-icono[data-icono="papelera"],
+:root[data-color="color"] .boton-icono[data-icono="detener"] { --tono: var(--c-rosa-fuerte); --tono-fondo: var(--c-rosa); }
+:root[data-color="color"] .boton-icono:not(.principal) { color: var(--tono); }
+:root[data-color="color"] .boton-icono.contorno:not(.peligro-suave) { border-color: var(--tono); }
+:root[data-color="color"] .boton-icono:not(.principal):hover:not(:disabled) { background: var(--tono-fondo); color: var(--tono); }
+
+/* Secuencia de pasos (Datos → Modelo → Pruebas → Descargas): cada paso con su color y su número */
+:root { --paso-datos: var(--c-menta-fuerte); --paso-datos-fondo: var(--c-menta);
+  --paso-modelo: var(--c-lavanda-fuerte); --paso-modelo-fondo: var(--c-lavanda);
+  --paso-pruebas: var(--c-melocoton-fuerte); --paso-pruebas-fondo: var(--c-melocoton);
+  --paso-descargas: var(--c-cielo-fuerte); --paso-descargas-fondo: var(--c-cielo); }
+:root[data-color="color"] .pasos li { border-left-width: 6px; }
+:root[data-color="color"] .pasos li.paso-datos { --tono: var(--paso-datos); --tono-fondo: var(--paso-datos-fondo); }
+:root[data-color="color"] .pasos li.paso-modelo { --tono: var(--paso-modelo); --tono-fondo: var(--paso-modelo-fondo); }
+:root[data-color="color"] .pasos li.paso-pruebas { --tono: var(--paso-pruebas); --tono-fondo: var(--paso-pruebas-fondo); }
+:root[data-color="color"] .pasos li.paso-descargas { --tono: var(--paso-descargas); --tono-fondo: var(--paso-descargas-fondo); }
+:root[data-color="color"] .pasos li[class*="paso-"] { border-color: color-mix(in srgb, var(--tono) 35%, transparent); border-left-color: var(--tono);
+  background: color-mix(in srgb, var(--tono-fondo) 45%, var(--superficie)); }
+:root[data-color="color"] .pasos li[class*="paso-"] strong { color: var(--tono); }
+:root[data-color="color"] .pasos li[class*="paso-"].actual { background: var(--tono-fondo); border-color: var(--tono); border-width: 2px; border-left-width: 6px;
+  box-shadow: 0 2px 10px -4px var(--tono); }
+:root[data-color="color"] .pasos.enlazados li[class*="paso-"] > a:hover { background: var(--tono-fondo); }
+/* Los paneles de cada paso llevan su color */
+:root[data-color="color"] main[data-paso="datos"] { --acento: var(--paso-datos); --primario-claro: var(--paso-datos-fondo); }
+:root[data-color="color"] main[data-paso="modelo"] { --acento: var(--paso-modelo); --primario-claro: var(--paso-modelo-fondo); }
+:root[data-color="color"] main[data-paso="pruebas"] { --acento: var(--paso-pruebas); --primario-claro: var(--paso-pruebas-fondo); }
+:root[data-color="color"] main[data-paso="descargas"] { --acento: var(--paso-descargas); --primario-claro: var(--paso-descargas-fondo); }
+:root[data-color="color"] main[data-paso] .tarjeta, :root[data-color="color"] main[data-paso] .tarjeta.destino { --acento: inherit; }

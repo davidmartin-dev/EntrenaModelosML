@@ -61,10 +61,10 @@ export function icono(nombre) {
 
 // Botón de acción con icono. «titulo» es el texto ya traducido.
 export function botonIcono(accion, nombreIcono, titulo, { peligro = false, extra = "", tipo = "button", clase = "" } = {}) {
-  return `<button type="${tipo}" class="boton-icono${peligro ? " peligro" : ""}${clase ? " " + clase : ""}" data-accion="${esc(accion)}" title="${esc(titulo)}" aria-label="${esc(titulo)}" ${extra}>${icono(nombreIcono)}</button>`;
+  return `<button type="${tipo}" class="boton-icono${peligro ? " peligro" : ""}${clase ? " " + clase : ""}" data-accion="${esc(accion)}" data-icono="${esc(nombreIcono)}" title="${esc(titulo)}" aria-label="${esc(titulo)}" ${extra}>${icono(nombreIcono)}</button>`;
 }
 
 // Enlace con icono (para navegar, p. ej. abrir el editor de un proyecto).
 export function enlaceIcono(href, nombreIcono, titulo) {
-  return `<a class="boton-icono" href="${esc(href)}" title="${esc(titulo)}" aria-label="${esc(titulo)}">${icono(nombreIcono)}</a>`;
+  return `<a class="boton-icono" data-icono="${esc(nombreIcono)}" href="${esc(href)}" title="${esc(titulo)}" aria-label="${esc(titulo)}">${icono(nombreIcono)}</a>`;
 }

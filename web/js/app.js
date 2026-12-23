@@ -1,15 +1,17 @@
 // Punto de entrada: carga el idioma, comprueba la sesión y muestra la vista.
 import { api } from "./api.js";
 import { olvidarPreferencias } from "./listado.js";
-import { cargarIdioma, t } from "./i18n.js";
-import { avisoError } from "./ui.js";
+import { cargarIdioma, definirIdiomas, t } from "./i18n.js";
+import { BASES, COLORES, aplicar, elegir } from "./preferencias.js";
+import { markdown } from "./markdown.js";
+import { avisoError, dialogo } from "./ui.js";
 import { vistaInicio, vistaInstalacion, vistaAccesoDocente } from "./vistas/inicio.js";
 import { vistaDocente } from "./vistas/docente.js";
 import { vistaAdmin } from "./vistas/admin.js";
 import { vistaProyecto, vistaProyectoDocente } from "./vistas/proyecto.js";
 import { vistaPanel } from "./vistas/panel.js";
 
-export const estado = { servidor: null, sesion: { tipo: null } };
+export const estado = { servidor: null, sesion: { tipo: null }, preferencias: {} };
 
 export async function recargarSesion() {
   estado.sesion = await api.get("/api/sesion");
@@ -51,8 +53,47 @@ function menu() {
   }
 }
 
+// Selectores del pie: idioma, tema (sistema/claro/oscuro) y colores (monocromo/color).
+function pintarAjustesPie(p) {
+  const opciones = (sel, valores, valor, texto) => {
+    sel.replaceChildren(...valores.map(([v, n]) => new Option(n, v, false, v === valor)));
+  };
+  opciones(document.getElementById("selector-idioma"), estado.servidor.idiomas.map((i) => [i.codigo, i.nombre]), estado.preferencias.idioma);
+  opciones(document.getElementById("selector-base"), BASES.map((b) => [b, t("estilo.base_" + b)]), estado.preferencias.estilo_base);
+  opciones(document.getElementById("selector-color"), COLORES.map((c) => [c, t("estilo.color_" + c)]), estado.preferencias.estilo_color);
+}
+
+// Idioma y estilo efectivos para la sesión actual (ver preferencias.js).
+export async function aplicarPreferencias() {
+  estado.preferencias = await aplicar(estado.servidor, estado.sesion);
+  pintarAjustesPie(estado.preferencias);
+}
+
+// Páginas del pie en Markdown: /locales/paginas/<pagina>.<idioma>.md (si falta, la de castellano).
+async function abrirPagina(pagina) {
+  const leer = async (i) => {
+    const r = await fetch(`/locales/paginas/${pagina}.${i}.md`);
+    return r.ok ? r.text() : null;
+  };
+  try {
+    const fuente = (await leer(document.documentElement.lang)) ?? (await leer("es")) ?? "";
+    const cuerpo = document.createElement("div");
+    cuerpo.className = "markdown";
+    cuerpo.innerHTML = markdown(fuente);  // markdown() escapa el texto antes de dar formato
+    if (document.documentElement.lang !== "es") {
+      const aviso = document.createElement("p");
+      aviso.className = "aviso-traduccion";
+      aviso.textContent = t("pie.aviso_traduccion");
+      cuerpo.append(aviso);
+    }
+    await dialogo({ titulo: t("pie." + pagina), cuerpo, ancho: true, aceptar: "comun.cerrar", cancelar: null });
+  } catch (e) { avisoError(e); }
+}
+
 export async function mostrar() {
   const main = document.getElementById("contenido");
+  await aplicarPreferencias().catch(() => {});
+  delete main.dataset.paso;  // la vista de un proyecto lo vuelve a poner (color del paso actual)
   const ruta = location.hash || "#/";
   const s = estado.sesion;
   let vista;
@@ -81,19 +122,23 @@ export async function mostrar() {
 async function iniciar() {
   try {
     estado.servidor = await api.get("/api/estado");
-    await cargarIdioma(localStorage.getItem("idioma") || estado.servidor.idioma);
+    definirIdiomas(estado.servidor.idiomas.map((i) => i.codigo));
     await recargarSesion();
+    await aplicarPreferencias();
   } catch (e) {
     await cargarIdioma("es").catch(() => {});
     document.getElementById("contenido").textContent = t("error.sin_conexion");
     return;
   }
-  const selector = document.getElementById("selector-idioma");
-  selector.value = document.documentElement.lang;
-  selector.addEventListener("change", async () => {
-    await cargarIdioma(selector.value);
+  const cambiar = (id, nombre) => document.getElementById(id).addEventListener("change", (ev) => {
+    elegir(nombre, ev.target.value);
     mostrar();
   });
+  cambiar("selector-idioma", "idioma");
+  cambiar("selector-base", "estilo_base");
+  cambiar("selector-color", "estilo_color");
+  for (const b of document.querySelectorAll("[data-pagina]")) b.addEventListener("click", () => abrirPagina(b.dataset.pagina));
+  matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => aplicarPreferencias());
   window.addEventListener("hashchange", mostrar);
   mostrar();
 }

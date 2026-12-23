@@ -19,6 +19,8 @@ def salida_proyecto(datos: Path, p: Proyecto, recursos: Recursos | None = None) 
         "recursos": SalidaRecursos(**r.como_dict()),
         "grupo_nombre": grupo.nombre if grupo else None,
         "docente": (docente.nombre or docente.usuario) if docente else None,
+        "preferencias": {"idioma": docente.idioma, "estilo_base": docente.estilo_base,
+                         "estilo_color": docente.estilo_color} if docente else None,
     })
 
 

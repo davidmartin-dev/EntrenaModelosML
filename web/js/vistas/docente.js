@@ -1,7 +1,8 @@
 // Vista del docente: sus grupos (clases) y los proyectos de cada grupo.
 import { api } from "../api.js";
 import { subirConProgreso } from "../progreso.js";
-import { estado } from "../app.js";
+import { estado, mostrar } from "../app.js";
+import { BASES, COLORES, olvidarElecciones } from "../preferencias.js";
 import { t } from "../i18n.js";
 import { renombrarProyecto } from "../acciones.js";
 import { botonIcono, enlaceIcono, icono } from "../iconos.js";
@@ -17,7 +18,10 @@ export async function vistaDocente() {
   const v = html(`
     <div class="barra-titulo">
       <h1>${esc(t("docente.titulo", { nombre: u.nombre || u.usuario }))}</h1>
-      <button class="secundario" id="b-clave" data-i18n="docente.cambiar_mi_clave"></button>
+      <div class="botonera">
+        <button class="secundario" id="b-perfil" data-i18n="perfil.titulo"></button>
+        <button class="secundario" id="b-clave" data-i18n="docente.cambiar_mi_clave"></button>
+      </div>
     </div>
     <div class="panel-lateral">
       <aside class="tarjeta">
@@ -218,6 +222,31 @@ export async function vistaDocente() {
     campoGrupo.value = "";
     delete detalle.dataset.grupo;
     await pintarGrupos();
+  });
+
+  v.querySelector("#b-perfil").addEventListener("click", async () => {
+    const yo = estado.sesion.usuario;
+    const opciones = (valores, actual) => [["", t("perfil.del_servidor")], ...valores]
+      .map(([v, n]) => `<option value="${esc(v)}" ${v === (actual ?? "") ? "selected" : ""}>${esc(n)}</option>`).join("");
+    const d = await dialogo({ titulo: t("perfil.titulo"), aceptar: "comun.guardar", cuerpo: `
+      <div class="formulario">
+        <p class="ayuda">${esc(t("perfil.ayuda"))}</p>
+        <label><span>${esc(t("perfil.idioma"))}</span><select name="idioma">
+          ${opciones(estado.servidor.idiomas.map((i) => [i.codigo, i.nombre]), yo.idioma)}</select></label>
+        <label><span>${esc(t("perfil.estilo_base"))}</span><select name="estilo_base">
+          ${opciones(BASES.map((b) => [b, t("estilo.base_" + b)]), yo.estilo_base)}</select></label>
+        <label><span>${esc(t("perfil.estilo_color"))}</span><select name="estilo_color">
+          ${opciones(COLORES.map((c) => [c, t("estilo.color_" + c)]), yo.estilo_color)}</select></label>
+      </div>` });
+    if (!d) return;
+    try {
+      const datos = Object.fromEntries(Object.entries(d).map(([k, x]) => [k, x || null]));
+      estado.sesion.usuario = await api.put("/api/sesion/perfil", datos);
+      // Lo que se acaba de elegir en el perfil sustituye a lo elegido antes en el pie de este navegador.
+      olvidarElecciones();
+      aviso(t("perfil.guardado"));
+      mostrar();
+    } catch (e) { avisoError(e); }
   });
 
   v.querySelector("#b-clave").addEventListener("click", async () => {

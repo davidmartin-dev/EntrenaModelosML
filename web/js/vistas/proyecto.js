@@ -18,9 +18,10 @@ async function abrirInstrucciones(p) {
 function pasos(raiz, actual) {
   const paso = (id, href) => {
     const contenido = `<strong>${esc(t(`proyecto.paso_${id}`))}</strong><span>${esc(t(`proyecto.paso_${id}_ayuda`))}</span>`;
-    if (!href) return `<li class="proximamente" title="${esc(t("proyecto.paso_proximamente"))}">${contenido}</li>`;
-    return `<li class="${id === actual ? "actual" : ""}"><a href="${href}" ${id === actual ? 'aria-current="step"' : ""}>${contenido}</a></li>`;
+    if (!href) return `<li class="paso-${id} proximamente" title="${esc(t("proyecto.paso_proximamente"))}">${contenido}</li>`;
+    return `<li class="paso-${id}${id === actual ? " actual" : ""}"><a href="${href}" ${id === actual ? 'aria-current="step"' : ""}>${contenido}</a></li>`;
   };
+  document.getElementById("contenido").dataset.paso = actual;
   return html(`<nav aria-label="${esc(t("proyecto.pasos"))}"><ol class="pasos compactos enlazados">
       ${paso("datos", raiz)}${paso("modelo", `${raiz}/modelo`)}${paso("pruebas", `${raiz}/pruebas`)}${paso("descargas", `${raiz}/descargas`)}
     </ol></nav>`);

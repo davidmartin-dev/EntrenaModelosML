@@ -11,6 +11,8 @@ from .almacen import MAX_INSTRUCCIONES
 
 TipoProyecto = Literal["texto", "imagen", "audio"]
 Rol = Literal["admin", "docente"]
+EstiloBase = Literal["sistema", "claro", "oscuro"]
+EstiloColor = Literal["monocromo", "color"]
 
 
 class EntradaUsuario(BaseModel):
@@ -38,6 +40,13 @@ class CambioDocente(BaseModel):
     activo: bool | None = None
     rol: Rol | None = None
     clave: str | None = Field(default=None, min_length=8, max_length=200)
+
+
+class CambioPerfil(BaseModel):
+    """Preferencias del docente. None deja el valor por defecto del servidor."""
+    idioma: str | None = Field(default=None, pattern=r"^[a-z]{2}(-[A-Z]{2})?$")
+    estilo_base: EstiloBase | None = None
+    estilo_color: EstiloColor | None = None
 
 
 class CambioClavePropia(BaseModel):
@@ -94,6 +103,9 @@ class SalidaUsuario(BaseModel):
     rol: str
     activo: bool
     creado: datetime
+    idioma: str | None = None
+    estilo_base: str | None = None
+    estilo_color: str | None = None
 
 
 class SalidaGrupo(BaseModel):
@@ -136,3 +148,5 @@ class SalidaProyecto(BaseModel):
     recursos: SalidaRecursos | None = None
     grupo_nombre: str | None = None
     docente: str | None = None
+    # Preferencias del docente del grupo: el alumnado las usa si no ha elegido otras en su navegador.
+    preferencias: dict[str, str | None] | None = None

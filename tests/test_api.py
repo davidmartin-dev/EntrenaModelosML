@@ -120,3 +120,28 @@ def test_docente_renombra_proyecto(docente, nuevo_cliente):
     alumno = nuevo_cliente()
     assert alumno.post("/api/sesion/proyecto", json={"nombre": "viejo", "clave": "clave1234"}).status_code == 401
     assert alumno.post("/api/sesion/proyecto", json={"nombre": "nuevo nombre", "clave": "clave1234"}).status_code == 200
+
+
+def test_perfil_docente_y_preferencias_del_alumnado(docente, nuevo_cliente):
+    estado = docente.get("/api/estado").json()
+    assert estado["idiomas"][0] == {"codigo": "es", "nombre": "Español"}
+    assert {"codigo": "en", "nombre": "English"} in estado["idiomas"]
+    assert docente.put("/api/sesion/perfil", json={"idioma": "xx"}).status_code == 422
+    assert docente.put("/api/sesion/perfil", json={"estilo_base": "rosa"}).status_code == 422
+    r = docente.put("/api/sesion/perfil", json={"idioma": "en", "estilo_base": "oscuro", "estilo_color": "color"})
+    assert r.status_code == 200 and r.json()["idioma"] == "en"
+    assert docente.get("/api/sesion").json()["usuario"]["estilo_base"] == "oscuro"
+    g = docente.post("/api/grupos", json={"nombre": "3º"}).json()
+    docente.post(f"/api/grupos/{g['id']}/proyectos", json={"nombre": "Perros", "clave": "clave-perros", "tipo": "imagen"})
+    alumno = nuevo_cliente()
+    alumno.post("/api/sesion/proyecto", json={"nombre": "perros", "clave": "clave-perros"})
+    prefs = alumno.get("/api/sesion").json()["proyecto"]["preferencias"]
+    assert prefs == {"idioma": "en", "estilo_base": "oscuro", "estilo_color": "color"}
+    # Volver a los valores del servidor.
+    assert docente.put("/api/sesion/perfil", json={}).json()["estilo_color"] is None
+
+
+def test_claves_de_proyecto_de_8_caracteres(docente):
+    g = docente.post("/api/grupos", json={"nombre": "4º"}).json()
+    r = docente.post(f"/api/grupos/{g['id']}/proyectos", json={"nombre": "Corta", "clave": "1234567", "tipo": "texto"})
+    assert r.status_code == 422

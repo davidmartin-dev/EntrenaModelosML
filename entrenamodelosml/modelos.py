@@ -29,6 +29,10 @@ class Usuario(Base):
     rol: Mapped[str] = mapped_column(String(16), default="docente")
     activo: Mapped[bool] = mapped_column(Boolean, default=True)
     creado: Mapped[datetime] = mapped_column(DateTime, default=ahora)
+    # Perfil: idioma y estilo por defecto del docente y del alumnado de sus grupos (None = el del servidor).
+    idioma: Mapped[str | None] = mapped_column(String(8), nullable=True)
+    estilo_base: Mapped[str | None] = mapped_column(String(10), nullable=True)
+    estilo_color: Mapped[str | None] = mapped_column(String(10), nullable=True)
 
     grupos: Mapped[list["Grupo"]] = relationship(back_populates="docente")
 
