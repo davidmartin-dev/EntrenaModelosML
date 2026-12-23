@@ -32,7 +32,11 @@ Abre en el navegador la dirección que te dé quien administra la plataforma, po
 
 - La primera vez, cambia la contraseña con **Cambiar mi contraseña**.
 - Tras 5 intentos fallidos en 10 minutos, la cuenta se bloquea un rato.
-- El idioma de la interfaz se cambia abajo a la derecha.
+- El idioma (castellano, catalán, euskera, gallego o inglés), el tema (claro, oscuro o como el sistema) y los colores (monocromo o en color) se cambian abajo a la derecha. Lo que elijas ahí se guarda solo en ese navegador.
+- Con **Mi perfil** eliges el idioma y el estilo por defecto para tus sesiones y para el alumnado de tus grupos (si alguien elige otro en el pie, se usa el suyo).
+- En el pie están también «Acerca de EntrenaModelosML» y los «Términos de uso y privacidad», que conviene leer con la clase.
+
+![Estilo «En color»: cada paso del proyecto tiene su color](img/manual/24-estilo-color.png)
 
 ## 2. Grupos y proyectos
 
@@ -47,7 +51,7 @@ Un grupo es una clase: «2º ESO B», «Robótica 4º»... Créalo escribiendo s
 
 ### Proyectos
 
-Cada proyecto tiene un **nombre**, un **tipo** (textos, imágenes o sonidos) y una **contraseña**. El alumnado entra con el nombre y la contraseña, sin cuenta personal ni correo electrónico.
+Cada proyecto tiene un **nombre**, un **tipo** (textos, imágenes o sonidos) y una **contraseña** de al menos 8 caracteres. El alumnado entra con el nombre y la contraseña, sin cuenta personal ni correo electrónico.
 
 - **Un proyecto por persona** si cada alumno hace el suyo.
 - **Un proyecto por equipo** si trabajan en grupo: todos entran con la misma contraseña a la vez y ven los cambios de los demás.
