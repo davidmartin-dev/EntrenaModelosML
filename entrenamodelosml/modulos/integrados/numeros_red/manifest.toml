@@ -1,0 +1,58 @@
+# Red neuronal pequeña (MLP de scikit-learn, sin TensorFlow).
+id = "numeros_red"
+api = 1
+version = "1.0.0"
+tipos = ["numeros"]
+nivel = "avanzado"
+orden = 4
+pausable = false
+destinos = []
+dependencias = ["numpy", "sklearn"]
+licencia = "MIT"
+
+[coste]
+fijo = 1.0
+por_ejemplo = 0.01
+
+[[parametros]]
+nombre = "neuronas"
+tipo = "entero"
+defecto = 16
+min = 2
+max = 128
+avanzado = false
+
+[[parametros]]
+nombre = "capas"
+tipo = "entero"
+defecto = 1
+min = 1
+max = 3
+avanzado = true
+
+[[parametros]]
+nombre = "iteraciones"
+tipo = "entero"
+defecto = 500
+min = 50
+max = 3000
+avanzado = true
+
+[[parametros]]
+nombre = "regularizacion"
+tipo = "real"
+defecto = 0.0001
+min = 0.0
+max = 1.0
+avanzado = true
+
+[[parametros]]
+nombre = "validacion"
+tipo = "opcion"
+defecto = "20"
+avanzado = true
+opciones = [
+  { valor = "0" },
+  { valor = "20" },
+  { valor = "30" },
+]

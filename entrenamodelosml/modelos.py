@@ -8,7 +8,7 @@ from sqlalchemy import JSON, BigInteger, Boolean, DateTime, Float, ForeignKey, I
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
 
 ROLES = ("admin", "docente")
-TIPOS_PROYECTO = ("texto", "imagen", "audio")
+TIPOS_PROYECTO = ("texto", "imagen", "audio", "numeros")
 
 
 def ahora() -> datetime:
@@ -72,6 +72,8 @@ class Proyecto(Base):
     ultimo_acceso: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
     # Cuota de disco del proyecto en MB. Vacía: se usa la de config.toml.
     cuota_mb: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    # Proyectos de números: nombre de cada columna. Lo fija la primera fila que se añade.
+    columnas: Mapped[list | None] = mapped_column(JSON, nullable=True)
 
     grupo: Mapped[Grupo | None] = relationship(back_populates="proyectos")
 

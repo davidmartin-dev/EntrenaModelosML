@@ -1,0 +1,42 @@
+# Árbol de decisión de scikit-learn: se dibuja en la ficha.
+id = "numeros_arbol"
+api = 1
+version = "1.0.0"
+tipos = ["numeros"]
+nivel = "principiante"
+orden = 1
+pausable = false
+destinos = []
+dependencias = ["numpy", "sklearn"]
+licencia = "MIT"
+
+[coste]
+fijo = 0.5
+por_ejemplo = 0.0005
+
+[[parametros]]
+nombre = "profundidad"
+tipo = "entero"
+defecto = 4
+min = 1
+max = 12
+avanzado = false
+
+[[parametros]]
+nombre = "minimo_hoja"
+tipo = "entero"
+defecto = 2
+min = 1
+max = 30
+avanzado = true
+
+[[parametros]]
+nombre = "validacion"
+tipo = "opcion"
+defecto = "20"
+avanzado = true
+opciones = [
+  { valor = "0" },
+  { valor = "20" },
+  { valor = "30" },
+]

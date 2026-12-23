@@ -1,0 +1,42 @@
+# Bosque aleatorio de scikit-learn.
+id = "numeros_bosque"
+api = 1
+version = "1.0.0"
+tipos = ["numeros"]
+nivel = "avanzado"
+orden = 3
+pausable = false
+destinos = []
+dependencias = ["numpy", "sklearn"]
+licencia = "MIT"
+
+[coste]
+fijo = 0.8
+por_ejemplo = 0.003
+
+[[parametros]]
+nombre = "arboles"
+tipo = "entero"
+defecto = 50
+min = 5
+max = 200
+avanzado = true
+
+[[parametros]]
+nombre = "profundidad"
+tipo = "entero"
+defecto = 8
+min = 2
+max = 20
+avanzado = true
+
+[[parametros]]
+nombre = "validacion"
+tipo = "opcion"
+defecto = "20"
+avanzado = true
+opciones = [
+  { valor = "0" },
+  { valor = "20" },
+  { valor = "30" },
+]

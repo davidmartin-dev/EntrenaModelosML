@@ -91,6 +91,27 @@ function textoParametros(modelo, algoritmo) {
   }).join("");
 }
 
+// Árbol de decisión (proyectos de números): preguntas «¿columna ≤ umbral?» con dos ramas.
+function dibujoArbol(nodo) {
+  const n = (x) => Number(x).toLocaleString(document.documentElement.lang, { maximumFractionDigits: 4 });
+  if (!("columna" in nodo)) {
+    return `<span class="hoja-arbol">${esc(nodo.clase)}
+      <small>${esc(t("modelo.arbol_hoja", { seguridad: porcentaje(nodo.seguridad), n: numero(nodo.ejemplos) }))}${nodo.recortado ? " …" : ""}</small></span>`;
+  }
+  return `<span class="pregunta-arbol">${esc(t("modelo.arbol_pregunta", { columna: nodo.columna, umbral: n(nodo.umbral) }))}</span>
+    <ul>
+      <li><span class="rama-arbol">${esc(t("comun.si"))}</span>${dibujoArbol(nodo.si)}</li>
+      <li><span class="rama-arbol">${esc(t("comun.no"))}</span>${dibujoArbol(nodo.no)}</li>
+    </ul>`;
+}
+
+function importancias(lista) {
+  const max = Math.max(...lista.map((x) => x.importancia), 1e-9);
+  return `<ul class="barras-clase">${lista.map((x) => `<li><span class="barra-nombre">${esc(x.columna)}</span>
+    <span class="barra-pista"><span class="barra-valor" style="width:${Math.max(100 * x.importancia / max, 0.5).toFixed(1)}%"></span></span>
+    <span class="barra-cifra">${esc(porcentaje(x.importancia))}</span></li>`).join("")}</ul>`;
+}
+
 async function verFicha(base, modelo, algoritmos, editable, alCambiar) {
   const m = modelo.metricas;
   const clases = modelo.clases.map((c) => c.nombre);
@@ -116,6 +137,12 @@ async function verFicha(base, modelo, algoritmos, editable, alCambiar) {
     ${barrasPorClase(m)}
     <h3>${esc(t("modelo.matriz"))}</h3>
     ${matrizConfusion(m, clases)}
+    ${m.arbol ? `<h3>${esc(t("modelo.arbol"))}</h3>
+      <p class="ayuda">${esc(t("modelo.arbol_ayuda", { profundidad: m.profundidad_real, hojas: m.hojas }))}</p>
+      <div class="tabla-desplazable"><ul class="arbol"><li>${dibujoArbol(m.arbol)}</li></ul></div>` : ""}
+    ${m.importancias?.length ? `<h3>${esc(t("modelo.importancias"))}</h3>
+      <p class="ayuda">${esc(t("modelo.importancias_ayuda"))}</p>${importancias(m.importancias)}` : ""}
+    ${m.iteraciones ? `<p class="ayuda">${esc(t("modelo.iteraciones", { n: m.iteraciones }))}</p>` : ""}
     <details><summary>${esc(t("modelo.parametros"))}</summary><dl class="datos-ficha">${textoParametros(modelo, algoritmo)}</dl></details>
     <label class="formulario"><span class="etiqueta-campo">${esc(t("modelo.notas"))}</span>
       <textarea name="notas" rows="3" maxlength="5000" ${editable ? "" : "readonly"} placeholder="${esc(t("modelo.notas_ayuda"))}">${esc(modelo.notas)}</textarea></label>

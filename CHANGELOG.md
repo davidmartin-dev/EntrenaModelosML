@@ -1,5 +1,16 @@
 # Cambios
 
+## 2.0 (en desarrollo)
+
+### Fase 1: tipo de datos «Números»
+
+- Proyectos de tipo «Números (sensores)»: cada ejemplo es una fila de números. Se escriben o pegan (coma, punto y coma, tabulador o espacios; con punto y coma, coma decimal), se suben en .csv o en un .zip con una carpeta por clase. La primera fila fija el número de columnas; si el CSV trae cabecera, da nombre a las columnas, que se pueden renombrar después.
+- Cuatro algoritmos de scikit-learn, sin dependencias nuevas: árbol de decisión (con su dibujo en la ficha), vecinos más cercanos, bosque aleatorio y red neuronal pequeña (MLP). La ficha muestra la importancia de cada columna.
+- Pruebas con filas escritas (también mientras se escribe) o con un .csv, y comparación de dos modelos.
+- Formato portable: rasgos `vector` (con la normalización) y `knn` euclídeo. El motor de Python ya los ejecuta; los exportadores llegan en la fase 2.
+- Conjunto de ejemplo `ejemplos/numeros_movimiento` (acelerómetro simulado, 4 clases × 40 filas).
+- Migración 0007 (`proyectos.columnas`).
+
 ## 1.0.0 (23 de diciembre de 2026)
 
 Primera versión definitiva. Reúne la candidata 1.0.0rc1 y estas mejoras:

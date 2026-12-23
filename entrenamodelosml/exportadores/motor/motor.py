@@ -63,6 +63,20 @@ def _leer_texto(entrada) -> str:
     return str(entrada)
 
 
+def _leer_numeros(entrada) -> np.ndarray:
+    """Fila de números: lista, texto («1.5,2,3» o «1,5;2;3») o ruta de un .csv de una línea."""
+    if isinstance(entrada, Path):
+        entrada = entrada.read_text(encoding="utf-8").strip().splitlines()[0]
+    if isinstance(entrada, str):
+        t = entrada.strip()
+        if ";" in t or "\t" in t:
+            celdas = [c.replace(",", ".") for c in t.replace("\t", ";").split(";")]
+        else:
+            celdas = t.split(",") if "," in t else t.split()
+        entrada = [float(c) for c in celdas]
+    return np.asarray(entrada, dtype=np.float32)
+
+
 # --- Imagen ------------------------------------------------------------------------------
 
 def _leer_imagen(entrada, lado: int, gris: bool) -> np.ndarray:
@@ -350,6 +364,9 @@ class Modelo:
             self.rasgos["_idf"] = tabla(self.rasgos.get("idf"))
         if self.rasgos["tipo"] == "yamnet":
             self.rasgos["_mel"] = tabla(self.rasgos["mel"])
+        if self.rasgos["tipo"] == "vector":
+            self.rasgos["_media"] = tabla(self.rasgos["media"])
+            self.rasgos["_escala"] = tabla(self.rasgos["escala"])
 
     @staticmethod
     def _preparar_cabeza(c: dict) -> dict:
@@ -389,6 +406,11 @@ class Modelo:
             return mfcc(_leer_audio(entrada), r)
         if tipo == "yamnet":
             return parches_yamnet(_leer_audio(entrada), r, r["_mel"])
+        if tipo == "vector":
+            x = _leer_numeros(entrada)
+            if x.shape != (r["dimension"],):
+                raise ValueError(f"la fila debe tener {r['dimension']} números")
+            return ((x - r["_media"]) / r["_escala"]).astype(np.float32)
         raise ValueError(f"rasgos desconocidos: {tipo}")
 
     def probabilidades(self, entrada) -> list[float]:
@@ -406,6 +428,12 @@ class Modelo:
             else:
                 z = np.asarray(x, dtype=np.float32) @ c["w"] + c["b"]
             p = _softmax(z)
+        elif tipo == "knn" and c.get("metrica") == "euclidea":
+            d = np.sqrt(((c["memoria"].astype(np.float64) - np.asarray(x, dtype=np.float64)) ** 2).sum(1))
+            p = np.zeros(len(self.clases))
+            for j in np.argsort(d, kind="stable")[:min(c["k"], len(d))]:
+                p[c["etiquetas"][j]] += 1.0 / (d[j] + 1e-6)
+            p /= p.sum()
         elif tipo == "knn":
             e = np.asarray(x, dtype=np.float32)
             e = e / max(float(np.linalg.norm(e)), 1e-9)
@@ -427,7 +455,8 @@ class Modelo:
         return [float(v) for v in p]
 
     def predecir(self, entrada):
-        """(clase, confianza de 0 a 1, {clase: confianza}) para un texto, una imagen o un sonido."""
+        """(clase, confianza de 0 a 1, {clase: confianza}) para un texto, una imagen, un sonido o
+        una fila de números."""
         p = self.probabilidades(entrada)
         mejor = max(range(len(p)), key=p.__getitem__)
         return self.clases[mejor], p[mejor], dict(zip(self.clases, p))

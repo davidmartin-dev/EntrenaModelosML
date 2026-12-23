@@ -1,0 +1,13 @@
+{
+  "nombre": "Vecinos más cercanos",
+  "descripcion": "Guarda todas las filas de ejemplo y, para una medida nueva, mira a qué clase pertenecen las filas más parecidas.",
+  "como_aprende": "No ajusta nada: memoriza las filas normalizadas. Al predecir mide la distancia a cada una y vota con las más cercanas.",
+  "parametro.vecinos.etiqueta": "Vecinos que votan (k)",
+  "parametro.vecinos.ayuda": "Cuántas filas cercanas deciden. Con más vecinos el modelo es más tranquilo y le afectan menos las medidas raras.",
+  "parametro.validacion.etiqueta": "Ejemplos reservados para validar",
+  "parametro.validacion.ayuda": "Se apartan para medir los aciertos con ejemplos que el modelo no ha visto. Con muy pocos ejemplos por clase no se aparta ninguno.",
+  "parametro.validacion.opcion.0": "Ninguno",
+  "parametro.validacion.opcion.20": "20 %",
+  "parametro.validacion.opcion.30": "30 %",
+  "saber_mas": "El algoritmo de **vecinos más cercanos** decide como lo haría una persona con una tabla delante: busca las filas de ejemplo que más se parecen a la medida nueva y mira de qué clase son.\n\n## Cómo aprende\n1. Antes de aprender, cada columna se **normaliza**: se le resta su media y se divide entre su desviación. Así una columna en grados y otra en milímetros pesan lo mismo. La normalización se guarda con el modelo.\n2. Guarda todas las filas. No hay entrenamiento propiamente dicho, por eso es instantáneo.\n3. Para una medida nueva calcula la **distancia** a cada fila (como con una regla, pero en tantas dimensiones como columnas) y vota con las **k** más cercanas. Las más cercanas votan con más fuerza.\n\n## Cuándo usarlo\n- Para entender la idea de **parecido** entre medidas.\n- Con pocas columnas y unas decenas o centenas de filas.\n- Con muchísimas filas se vuelve lento y ocupa más, porque las guarda todas.\n\n## Vecinos que votan (k)\n- **3** (propuesto) va bien en clase.\n- **1**: copia la clase de la fila más parecida; le afectan mucho las filas equivocadas.\n- **Más de 7**: decisiones más tranquilas, pero las clases con pocas filas pierden.\n\n## Ejemplos reservados para validar (avanzado)\nAntes de entrenar se aparta un 20 % de las filas de cada clase (o el 30 %, o ninguna). El modelo no las ve, y al final se usan para medir los aciertos de la ficha: es la mejor pista de cómo funcionará con medidas nuevas.\n- **Ninguno** usa todas las filas para aprender, pero los aciertos salen demasiado optimistas (la ficha lo avisa).\n- Las clases con menos de 5 filas no apartan ninguna.\n\n## Si no acierta\n- Añade filas en las zonas donde se confunde (mira en Pruebas).\n- Prueba otro valor de k.\n"
+}

@@ -1494,6 +1494,57 @@
     }
    }
   },
+  "/api/proyectos/{pid}/columnas": {
+   "put": {
+    "tags": [
+     "clases y ejemplos"
+    ],
+    "summary": "Cambiar Columnas",
+    "description": "Nombres de las columnas de un proyecto de números. Su número solo se puede cambiar mientras\nel proyecto no tenga filas (ni en la papelera).",
+    "operationId": "cambiar_columnas_api_proyectos__pid__columnas_put",
+    "parameters": [
+     {
+      "name": "pid",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Pid"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/Columnas"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
   "/api/proyectos/{pid}/importar": {
    "post": {
     "tags": [
@@ -3648,7 +3699,8 @@
       "enum": [
        "texto",
        "imagen",
-       "audio"
+       "audio",
+       "numeros"
       ],
       "title": "Tipo"
      },
@@ -4100,6 +4152,24 @@
     "type": "object",
     "title": "CambioProyecto"
    },
+   "Columnas": {
+    "properties": {
+     "nombres": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "maxItems": 256,
+      "minItems": 1,
+      "title": "Nombres"
+     }
+    },
+    "type": "object",
+    "required": [
+     "nombres"
+    ],
+    "title": "Columnas"
+   },
    "DatosMysql": {
     "properties": {
      "servidor": {
@@ -4378,7 +4448,8 @@
       "enum": [
        "texto",
        "imagen",
-       "audio"
+       "audio",
+       "numeros"
       ],
       "title": "Tipo"
      },
@@ -4634,6 +4705,20 @@
        }
       ],
       "title": "Cuota Mb"
+     },
+     "columnas": {
+      "anyOf": [
+       {
+        "items": {
+         "type": "string"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Columnas"
      },
      "tiene_instrucciones": {
       "type": "boolean",

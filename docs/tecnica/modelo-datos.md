@@ -374,6 +374,7 @@ would always install :paramref:`_orm.registry.constructor` for
 | `actualizado` | DATETIME | no |  |
 | `ultimo_acceso` | DATETIME | sí |  |
 | `cuota_mb` | INTEGER | sí |  |
+| `columnas` | JSON | sí |  |
 
 ## `servicios` (Servicio)
 

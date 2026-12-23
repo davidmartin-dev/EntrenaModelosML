@@ -27,7 +27,7 @@ from sqlalchemy.orm import Session
 from .almacen import carpeta_proyecto, leer_instrucciones
 from .config import Config
 from .errores import ErrorApi
-from .medios import EXTENSIONES, ErrorMedio, normalizar
+from .medios import EXTENSIONES, ErrorMedio, decodificar_texto, normalizar, normalizar_filas
 from .modelos import Clase, Muestra, Proyecto, ahora
 from .seguridad import normalizar_nombre
 
@@ -171,6 +171,11 @@ class _Alta:
             self.resultado.rechazar(nombre, "archivo_demasiado_grande")
             return
         try:
+            if self.p.tipo == "numeros":
+                if os.path.splitext(nombre)[1].lower() not in EXTENSIONES["numeros"]:
+                    raise ErrorMedio("tipo_de_archivo")
+                self.filas(clase, decodificar_texto(contenido), nombre)
+                return
             normalizados = normalizar(self.p.tipo, nombre, contenido)
         except ErrorMedio as e:
             self.resultado.rechazar(nombre, e.motivo)
@@ -179,8 +184,31 @@ class _Alta:
             self._guardar(clase, nombre, n, contenido if self.cfg.guardar_originales else None)
 
     def frases(self, clase: Clase, texto: str) -> None:
+        if self.p.tipo == "numeros":
+            self.filas(clase, texto, "")
+            return
         for n in normalizar("texto", "frases.txt", texto.encode("utf-8")):
             self._guardar(clase, "", n, None)
+
+    def filas(self, clase: Clase, texto: str, nombre: str) -> None:
+        """Filas de números. La primera fila del proyecto fija el número de columnas (y sus nombres,
+        si el CSV trae cabecera); las que no lo cumplen se rechazan."""
+        r = normalizar_filas(texto)
+        for linea, motivo in r.rechazadas:
+            self.resultado.rechazar(linea, motivo)
+        columnas = self.p.columnas
+        if r.cabecera and (not columnas or (len(columnas) == len(r.cabecera) and not self._hay_filas())):
+            columnas = self.p.columnas = r.cabecera
+        for n in r.filas:
+            if not columnas:
+                columnas = self.p.columnas = [f"x{i + 1}" for i in range(len(n.valores))]
+            if len(n.valores) != len(columnas):
+                self.resultado.rechazar(n.texto[:40], "columnas_distintas")
+                continue
+            self._guardar(clase, nombre, n, None)
+
+    def _hay_filas(self) -> bool:
+        return self.s.scalar(select(func.count()).select_from(Muestra).where(Muestra.proyecto_id == self.p.id)) > 0
 
     def _guardar(self, clase: Clase, nombre: str, n, original: bytes | None) -> None:
         if n.huella in self.huellas:
@@ -318,6 +346,8 @@ def exportar_zip(s: Session, cfg: Config, p: Proyecto, avance=None) -> Path:
         cabecera = {"formato": FORMATO_EXPORTACION, "aplicacion": "EntrenaModelosML", "nombre": p.nombre,
                     "tipo": p.tipo, "exportado": ahora().isoformat(timespec="seconds"),
                     "clases": [{"nombre": c.nombre, "orden": c.orden} for c in clases]}
+        if p.columnas:
+            cabecera["columnas"] = list(p.columnas)
         zf.writestr("proyecto.json", json.dumps(cabecera, ensure_ascii=False, indent=2))
         instrucciones = leer_instrucciones(cfg.datos, p.id)
         if instrucciones:
@@ -335,7 +365,7 @@ def exportar_zip(s: Session, cfg: Config, p: Proyecto, avance=None) -> Path:
                 ruta = ruta_muestra(cfg, m)
                 if ruta.exists():
                     # Las imágenes y sonidos ya están comprimidos: se guardan sin volver a comprimir.
-                    tipo = zipfile.ZIP_DEFLATED if m.extension == ".txt" else zipfile.ZIP_STORED
+                    tipo = zipfile.ZIP_DEFLATED if m.extension in (".txt", ".csv") else zipfile.ZIP_STORED
                     zf.write(ruta, f"{carpeta}/{m.id}{m.extension}", compress_type=tipo)
     return Path(temporal.name)
 

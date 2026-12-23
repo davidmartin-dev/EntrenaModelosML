@@ -9,7 +9,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from .almacen import MAX_INSTRUCCIONES
 
-TipoProyecto = Literal["texto", "imagen", "audio"]
+TipoProyecto = Literal["texto", "imagen", "audio", "numeros"]
 Rol = Literal["admin", "docente"]
 EstiloBase = Literal["sistema", "claro", "oscuro"]
 EstiloColor = Literal["monocromo", "color"]
@@ -144,6 +144,7 @@ class SalidaProyecto(BaseModel):
     actualizado: datetime
     ultimo_acceso: datetime | None = None
     cuota_mb: int | None = None
+    columnas: list[str] | None = None
     tiene_instrucciones: bool = False
     recursos: SalidaRecursos | None = None
     grupo_nombre: str | None = None

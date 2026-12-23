@@ -18,7 +18,7 @@ import time
 from pathlib import Path
 
 CONJUNTOS = [("texto", "texto_asistente.zip", "Asistente de clase"), ("imagen", "imagen_flores.zip", "Flores"),
-             ("audio", "audio_ordenes.zip", "Órdenes de voz")]
+             ("audio", "audio_ordenes.zip", "Órdenes de voz"), ("numeros", "numeros_movimiento.zip", "Movimiento (simulado)")]
 CABECERA = {"X-EntrenaModelosML": "1"}
 
 
@@ -42,7 +42,10 @@ def main() -> None:
         g = c.post("/api/grupos", json={"nombre": "Ejemplos"}).json()
         modulos = {m["id"]: m for m in c.get("/api/admin/modulos").json()["modulos"]}
         for tipo, archivo, titulo in CONJUNTOS:
-            p = c.post(f"/api/grupos/{g['id']}/proyectos", json={"nombre": titulo, "clave": "1234", "tipo": tipo}).json()
+            if not (a.zips / archivo).exists():
+                print(f"Falta {archivo}: se salta", flush=True)
+                continue
+            p = c.post(f"/api/grupos/{g['id']}/proyectos", json={"nombre": titulo, "clave": "clave1234", "tipo": tipo}).json()
             base = f"/api/proyectos/{p['id']}"
             r = c.post(f"{base}/importar", files={"archivo": (archivo, (a.zips / archivo).read_bytes(), "application/zip")})
             r.raise_for_status()

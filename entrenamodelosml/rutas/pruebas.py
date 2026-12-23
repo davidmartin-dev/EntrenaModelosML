@@ -12,6 +12,7 @@ añade nada al proyecto.
 from __future__ import annotations
 
 import logging
+import os
 import shutil
 import tempfile
 from pathlib import Path
@@ -66,7 +67,7 @@ def modelos_para_probar(request: Request, p: Proyecto = Depends(proyecto_accesib
     modelos = s.scalars(select(Modelo).where(Modelo.proyecto_id == p.id).order_by(Modelo.id.desc())).all()
     return {"modelos": [_salida(m, nombres, _ruta_modulo(s, m.modulo_id) is not None) for m in modelos],
             "max_entradas": cfg.pruebas_max_entradas, "max_modelos": MAX_MODELOS,
-            "extensiones": sorted(medios.EXTENSIONES[p.tipo]), "max_archivo": cfg.max_archivo_mb * 1024 * 1024}
+            "extensiones": sorted(medios.EXTENSIONES[p.tipo]), "max_archivo": cfg.max_archivo_mb * 1024 * 1024, "columnas": p.columnas}
 
 
 def _ids(texto: str) -> list[int]:
@@ -112,12 +113,28 @@ def probar(request: Request, modelos: str = Form(...), texto: str = Form(""),
         valores.append(valor)
         return True
 
-    if texto.strip():
-        if p.tipo != "texto":
-            raise ErrorApi(409, "solo_texto")
-        for frase in medios.normalizar_frases(texto[:200_000]):
-            if not anadir({"texto": frase.texto, "archivo": None, "fragmento": None}, frase.texto):
+    dimension = len(p.columnas or [])
+
+    def filas(texto_filas: str, nombre: str | None, archivo: int | None) -> None:
+        r = medios.normalizar_filas(texto_filas[:200_000])
+        for linea, motivo in r.rechazadas:
+            rechazadas.append({"nombre": linea, "error": f"error.{motivo}"})
+        for n in r.filas:
+            if dimension and len(n.valores) != dimension:
+                rechazadas.append({"nombre": n.texto[:40], "error": "error.columnas_distintas"})
+                continue
+            if not anadir({"texto": n.texto, "nombre": nombre, "archivo": archivo, "fragmento": None}, n.valores):
                 break
+
+    if texto.strip():
+        if p.tipo == "numeros":
+            filas(texto, None, None)
+        elif p.tipo != "texto":
+            raise ErrorApi(409, "solo_texto")
+        else:
+            for frase in medios.normalizar_frases(texto[:200_000]):
+                if not anadir({"texto": frase.texto, "archivo": None, "fragmento": None}, frase.texto):
+                    break
     for i, a in enumerate(archivos):
         nombre = a.filename or "archivo"
         contenido = a.file.read(limite + 1)
@@ -125,6 +142,11 @@ def probar(request: Request, modelos: str = Form(...), texto: str = Form(""),
             rechazadas.append({"nombre": nombre, "error": "error.archivo_demasiado_grande"})
             continue
         try:
+            if p.tipo == "numeros":
+                if os.path.splitext(nombre)[1].lower() not in medios.EXT_NUMEROS:
+                    raise medios.ErrorMedio("tipo_de_archivo")
+                filas(medios.decodificar_texto(contenido), nombre, i)
+                continue
             partes = medios.normalizar(p.tipo, nombre, contenido)
         except medios.ErrorMedio as e:
             rechazadas.append({"nombre": nombre, "error": f"error.{e.motivo}"})
@@ -148,7 +170,7 @@ def probar(request: Request, modelos: str = Form(...), texto: str = Form(""),
     try:
         for nombre, contenido in temporales:
             (carpeta / nombre).write_bytes(contenido)
-        entradas = [v if p.tipo == "texto" else carpeta / v for v in valores]
+        entradas = [v if p.tipo in ("texto", "numeros") else carpeta / v for v in valores]
         nombres = _nombres_modulos(s, _idioma(request))
         salida_modelos, predicciones = [], []
         for m, ruta in elegidos:

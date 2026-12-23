@@ -15,6 +15,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from .. import ejemplos as ej
+from .. import medios
 from ..operaciones import Avance
 from ..almacen import borrar_carpeta_proyecto, guardar_instrucciones, leer_instrucciones
 from ..dependencias import bd, docente
@@ -154,6 +155,9 @@ def importar_proyecto(id_: int, request: Request, archivo: UploadFile = File(...
         raise ErrorApi(422, "datos_no_validos", campo=campo) from None
     p = crear_proyecto(s, datos, g, "docente")
     guardar_instrucciones(cfg.datos, p.id, datos.instrucciones)
+    columnas = cabecera.get("columnas")
+    if p.tipo == "numeros" and isinstance(columnas, list) and 0 < len(columnas) <= medios.MAX_COLUMNAS:
+        p.columnas = [str(c)[:medios.MAX_NOMBRE_COLUMNA] or f"x{i + 1}" for i, c in enumerate(columnas)]
     for c in cabecera.get("clases", []) if isinstance(cabecera.get("clases"), list) else []:
         if isinstance(c, dict) and isinstance(c.get("nombre"), str):
             try:

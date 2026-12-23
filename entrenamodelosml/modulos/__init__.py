@@ -26,7 +26,7 @@ from ..textos import IDIOMA_BASE, buscar, leer_textos
 from .api import VERSION_API, Algoritmo
 
 CARPETA_INTEGRADOS = Path(__file__).parent / "integrados"
-TIPOS = {"texto", "imagen", "audio"}
+TIPOS = {"texto", "imagen", "audio", "numeros"}
 DESTINOS = {"turbowarp", "appinventor", "esp32s3", "esp32p4", "unor4", "python", "html"}
 TIPOS_PARAMETRO = {"entero", "real", "opcion", "booleano"}
 NIVELES = {"principiante", "avanzado"}

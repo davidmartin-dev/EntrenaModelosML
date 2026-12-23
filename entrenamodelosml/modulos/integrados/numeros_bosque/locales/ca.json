@@ -1,0 +1,15 @@
+{
+  "nombre": "Bosc aleatori",
+  "descripcion": "Entrena molts arbres de decisió, cadascun amb una part diferent de les files i de les columnes, i fa que votin. Sol encertar més que un sol arbre.",
+  "como_aprende": "Cada arbre aprèn amb una mostra a l'atzar de les files i, a cada pregunta, només mira algunes columnes. La classe final és la mitjana dels vots de tots els arbres.",
+  "parametro.arboles.etiqueta": "Arbres",
+  "parametro.arboles.ayuda": "Més arbres: resultats més estables, però el model ocupa més i triga més.",
+  "parametro.profundidad.etiqueta": "Profunditat de cada arbre",
+  "parametro.profundidad.ayuda": "Preguntes seguides com a màxim a cada arbre.",
+  "parametro.validacion.etiqueta": "Exemples reservats per validar",
+  "parametro.validacion.ayuda": "S'aparten per mesurar els encerts amb exemples que el model no ha vist. Amb molt pocs exemples per classe no se n'aparta cap.",
+  "parametro.validacion.opcion.0": "Cap",
+  "parametro.validacion.opcion.20": "20 %",
+  "parametro.validacion.opcion.30": "30 %",
+  "saber_mas": "Un **bosc aleatori** ajunta molts **arbres de decisió** diferents i els posa a votar. Cada arbre s'equivoca a la seva manera, i en ajuntar-los els errors es compensen.\n\n## Com aprèn\n1. Cada arbre aprèn amb una mostra a l'atzar de les files (algunes repetides, altres fora).\n2. A cada pregunta, cada arbre només pot triar entre algunes columnes a l'atzar. Així els arbres surten diferents.\n3. Per a una mesura nova, cada arbre dona els seus percentatges i el bosc en fa la mitjana.\n\n## Quan fer-lo servir\n- Quan un sol arbre es queda curt.\n- Amb diverses columnes que es combinen entre si (per exemple, els tres eixos d'un acceleròmetre).\n- És més difícil d'explicar que un arbre: la fitxa mostra la **importància de cada columna** en lloc del dibuix.\n\n## Arbres (avançat)\n- **50** (proposat) és suficient a classe. Amb més de 100 gairebé no millora.\n- Si el model va a un **Arduino UNO R4**, baixa a 10 o 20 arbres i la profunditat a 5.\n\n## Profunditat de cada arbre (avançat)\n8 (proposat) deixa arbres força detallats. El bosc compensa que cadascun memoritzi una mica.\n\n## Exemples reservats per validar (avançat)\nAbans d'entrenar s'aparta un 20 % de les files de cada classe (o el 30 %, o cap). El model no les veu, i al final es fan servir per mesurar els encerts de la fitxa: és la millor pista de com funcionarà amb mesures noves.\n- **Cap** fa servir totes les files per aprendre, però els encerts surten massa optimistes (la fitxa ho avisa).\n- Les classes amb menys de 5 files no n'aparten cap.\n\n## Si no encerta\n- Revisa si falten columnes útils o si hi ha files mal etiquetades.\n- Prova la **xarxa neuronal**, que troba relacions més suaus entre columnes.\n"
+}

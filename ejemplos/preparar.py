@@ -1,6 +1,7 @@
 """Prepara los conjuntos de datos de ejemplo como .zip listos para importar en un proyecto.
 
   texto_asistente.zip  4 clases × 30 frases escritas para este proyecto (carpeta texto_asistente/)
+  numeros_movimiento.zip  4 clases × 40 filas de acelerómetro SIMULADAS (carpeta numeros_movimiento/)
   imagen_flores.zip    3 clases × 60 fotos de «flower_photos» (TensorFlow, CC BY 2.0, autores en CREDITOS.txt)
   audio_ordenes.zip    4 clases × 60 grabaciones de 1 s de «Speech Commands» (Google, CC BY 4.0)
 
@@ -49,6 +50,14 @@ def texto(salida: Path) -> Path:
     return zipf
 
 
+def numeros(salida: Path) -> Path:
+    zipf = salida / "numeros_movimiento.zip"
+    with zipfile.ZipFile(zipf, "w", zipfile.ZIP_DEFLATED) as z:
+        for f in sorted((AQUI / "numeros_movimiento").glob("*.csv")):
+            z.write(f, f"{f.stem}/{f.name}")
+    return zipf
+
+
 def imagenes(salida: Path, carpeta: Path) -> Path:
     azar = random.Random(0)
     zipf = salida / "imagen_flores.zip"
@@ -90,5 +99,5 @@ if __name__ == "__main__":
     with tempfile.TemporaryDirectory() as tmp:
         flores = a.flores or _descargar(URL_FLORES, Path(tmp))
         ordenes = a.ordenes or _descargar(URL_ORDENES, Path(tmp))
-        for z in (texto(a.salida), imagenes(a.salida, flores), audios(a.salida, ordenes)):
+        for z in (texto(a.salida), numeros(a.salida), imagenes(a.salida, flores), audios(a.salida, ordenes)):
             print(f"{z}: {z.stat().st_size / 1e6:.1f} MB")

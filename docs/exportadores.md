@@ -45,6 +45,7 @@ Con más de un millón de pesos (YAMNet) se guardan en `f16`.
 - `log_mel`: `ventana`, `salto`, `fft`, `bandas`, `fmin`, `fmax`, `eps` y, si la red lo espera, `media` y `desviacion`.
 - `mfcc`: lo mismo + `coeficientes` y `segmentos` (media, desviación y medias por tramos: 78 valores).
 - `yamnet`: parches log-mel de YAMNet con su matriz mel.
+- `vector` (2.0, proyectos de números): `dimension`, `columnas` (nombres), `media` y `escala`. La entrada es una fila de números (lista, texto «1.5,2,3» o «1,5;2;3», o un .csv de una línea); se normaliza como `(x - media) / escala`.
 
 Al tokenizar el texto se pasa a minúsculas, las vocales con tilde, la ü, la ñ y la ç pasan a su letra
 base y cualquier otro carácter que no sea letra o cifra ASCII separa palabras.
@@ -57,7 +58,8 @@ BatchNormalization, activaciones y ZeroPadding de Keras se integran en las capas
 (`modulos/comun/portable.py`).
 
 **Cabeza**: `ninguna` (la red ya da probabilidades), `lineal` (`w`, `b` y softmax), `knn` (memoria
-normalizada, etiquetas y k), `bosque` (árboles de sklearn) o `svm` (SVC con probabilidades de libsvm).
+normalizada, etiquetas y k; con `"metrica": "euclidea"`, distancia euclídea y voto de los k más cercanos con peso
+`1 / (d + 1e-6)`), `bosque` (árboles de sklearn) o `svm` (SVC con probabilidades de libsvm).
 
 **tflite** (opcional): modelo int8 para las placas y los rasgos que espera (pueden diferir de los de la
 red en float: p. ej. MobileNet 96 recibe los píxeles de 0 a 255 y el reescalado va dentro).

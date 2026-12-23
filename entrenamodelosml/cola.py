@@ -153,7 +153,7 @@ def _instantanea(s: Session, cfg: Config, t: Trabajo, p: Proyecto) -> dict:
                                              Muestra.clase_id.in_(list(indice))).order_by(Muestra.id)):
         ejemplos.append([str(ruta_muestra(cfg, m)), indice[m.clase_id]])
     return {"tipo": p.tipo, "clases": [c["nombre"] for c in clases],
-            "cuentas": [c["ejemplos"] for c in clases], "ejemplos": ejemplos}
+            "cuentas": [c["ejemplos"] for c in clases], "ejemplos": ejemplos, "columnas": p.columnas}
 
 
 # --- Acciones desde la web ---------------------------------------------------------------
@@ -280,7 +280,7 @@ def _ejecutar_entrenamiento(s: Session, cfg: Config, t: Trabajo, fabrica) -> Non
         ruta_instantanea.write_text(json.dumps(inst, ensure_ascii=False), encoding="utf-8")
     s.commit()
     datos = Datos(inst["tipo"], inst["clases"], [(Path(r), c) for r, c in inst["ejemplos"] if Path(r).exists()],
-                  cache=carpeta_cache(cfg, p.id))
+                  cache=carpeta_cache(cfg, p.id), columnas=inst.get("columnas"))
     salida = carpeta / "salida"
     shutil.rmtree(salida, ignore_errors=True)
     salida.mkdir(parents=True)
