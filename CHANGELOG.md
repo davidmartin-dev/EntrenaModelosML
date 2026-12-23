@@ -1,6 +1,8 @@
 # Cambios
 
-## Mejoras para la 1.0 (23 de diciembre de 2026)
+## 1.0.0 (23 de diciembre de 2026)
+
+Primera versión definitiva. Reúne la candidata 1.0.0rc1 y estas mejoras:
 
 - Interfaz, algoritmos y exportadores en catalán, euskera y gallego (traducción con IA, con aviso). La lista de idiomas sale de los archivos de `locales/`; si falta un texto, se usa el castellano.
 - Estilos elegibles en el pie: tema (como el sistema, claro u oscuro) y colores (monocromo o en color, con tonos pastel en paneles, iconos, enlaces y en cada paso del proyecto).

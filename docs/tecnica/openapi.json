@@ -2,7 +2,7 @@
  "openapi": "3.1.0",
  "info": {
   "title": "EntrenaModelosML",
-  "version": "1.0.0rc1"
+  "version": "1.0.0"
  },
  "paths": {
   "/api/estado": {
@@ -193,6 +193,46 @@
     "responses": {
      "204": {
       "description": "Successful Response"
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/sesion/perfil": {
+   "put": {
+    "tags": [
+     "sesión"
+    ],
+    "summary": "Cambiar Perfil",
+    "description": "Idioma y estilo por defecto del docente (y del alumnado de sus grupos).",
+    "operationId": "cambiar_perfil_api_sesion_perfil_put",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/CambioPerfil"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
      },
      "422": {
       "description": "Validation Error",
@@ -3600,7 +3640,7 @@
      "clave": {
       "type": "string",
       "maxLength": 200,
-      "minLength": 4,
+      "minLength": 8,
       "title": "Clave"
      },
      "tipo": {
@@ -3943,6 +3983,56 @@
     ],
     "title": "CambioModulo"
    },
+   "CambioPerfil": {
+    "properties": {
+     "idioma": {
+      "anyOf": [
+       {
+        "type": "string",
+        "pattern": "^[a-z]{2}(-[A-Z]{2})?$"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Idioma"
+     },
+     "estilo_base": {
+      "anyOf": [
+       {
+        "type": "string",
+        "enum": [
+         "sistema",
+         "claro",
+         "oscuro"
+        ]
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Estilo Base"
+     },
+     "estilo_color": {
+      "anyOf": [
+       {
+        "type": "string",
+        "enum": [
+         "monocromo",
+         "color"
+        ]
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Estilo Color"
+     }
+    },
+    "type": "object",
+    "title": "CambioPerfil",
+    "description": "Preferencias del docente. None deja el valor por defecto del servidor."
+   },
    "CambioProyecto": {
     "properties": {
      "nombre": {
@@ -3963,7 +4053,7 @@
        {
         "type": "string",
         "maxLength": 200,
-        "minLength": 4
+        "minLength": 8
        },
        {
         "type": "null"
@@ -4280,7 +4370,7 @@
      "clave": {
       "type": "string",
       "maxLength": 200,
-      "minLength": 4,
+      "minLength": 8,
       "title": "Clave"
      },
      "tipo": {
@@ -4370,6 +4460,39 @@
       "type": "string",
       "format": "date-time",
       "title": "Creado"
+     },
+     "idioma": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Idioma"
+     },
+     "estilo_base": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Estilo Base"
+     },
+     "estilo_color": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Estilo Color"
      },
      "num_grupos": {
       "type": "integer",
@@ -4548,6 +4671,27 @@
        }
       ],
       "title": "Docente"
+     },
+     "preferencias": {
+      "anyOf": [
+       {
+        "additionalProperties": {
+         "anyOf": [
+          {
+           "type": "string"
+          },
+          {
+           "type": "null"
+          }
+         ]
+        },
+        "type": "object"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Preferencias"
      }
     },
     "type": "object",
@@ -4615,6 +4759,39 @@
       "type": "string",
       "format": "date-time",
       "title": "Creado"
+     },
+     "idioma": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Idioma"
+     },
+     "estilo_base": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Estilo Base"
+     },
+     "estilo_color": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Estilo Color"
      }
     },
     "type": "object",

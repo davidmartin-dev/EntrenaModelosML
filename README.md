@@ -39,7 +39,7 @@ Todo el índice está en [docs/](docs/README.md).
 
 ## Estado
 
-Versión **1.0.0rc1**, candidata a la 1.0, para el piloto en el aula. Ver [CHANGELOG.md](CHANGELOG.md).
+Versión **1.0.0**. Ver [CHANGELOG.md](CHANGELOG.md).
 
 ## Licencia
 

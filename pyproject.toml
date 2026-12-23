@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "entrenamodelosml"
-version = "1.0.0rc1"
+version = "1.0.0"
 description = "Plataforma web libre para entrenar modelos de aprendizaje automático en el aula"
 readme = "README.md"
 license = "MIT"

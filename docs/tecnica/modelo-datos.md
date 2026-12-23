@@ -551,4 +551,7 @@ would always install :paramref:`_orm.registry.constructor` for
 | `rol` | VARCHAR(16) | no |  |
 | `activo` | BOOLEAN | no |  |
 | `creado` | DATETIME | no |  |
+| `idioma` | VARCHAR(8) | sí |  |
+| `estilo_base` | VARCHAR(10) | sí |  |
+| `estilo_color` | VARCHAR(10) | sí |  |
 

@@ -1,6 +1,6 @@
 <!-- Generado por docs/tecnica/generar_referencia.py: no lo edites a mano. -->
 
-# API de EntrenaModelosML 1.0.0rc1
+# API de EntrenaModelosML 1.0.0
 
 La especificación completa está en [openapi.json](openapi.json). Con el servidor en marcha se puede explorar y probar en `/api/docs`.
 
@@ -138,6 +138,7 @@ Todas las peticiones que cambian algo (POST, PUT, PATCH, DELETE) necesitan la ca
 | DELETE | `/api/sesion` | Salir |
 | GET | `/api/sesion` | Quien Soy |
 | PUT | `/api/sesion/clave` | Cambiar Clave Propia |
+| PUT | `/api/sesion/perfil` | Idioma y estilo por defecto del docente (y del alumnado de sus grupos). |
 | POST | `/api/sesion/proyecto` | Entrar Proyecto |
 | POST | `/api/sesion/usuario` | Entrar Usuario |
 
