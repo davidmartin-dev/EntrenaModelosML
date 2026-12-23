@@ -145,3 +145,16 @@ def test_claves_de_proyecto_de_8_caracteres(docente):
     g = docente.post("/api/grupos", json={"nombre": "4º"}).json()
     r = docente.post(f"/api/grupos/{g['id']}/proyectos", json={"nombre": "Corta", "clave": "1234567", "tipo": "texto"})
     assert r.status_code == 422
+
+
+def test_tipos_mime_de_la_web(nuevo_cliente):
+    # En Windows el registro puede asociar .js a text/plain; los tipos se fijan al arrancar.
+    import mimetypes
+    mimetypes.add_type("text/plain", ".js")   # simula ese registro
+    from entrenamodelosml import principal
+    import importlib
+    importlib.reload(principal)
+    c = nuevo_cliente()
+    assert c.get("/js/app.js").headers["content-type"].startswith("text/javascript")
+    assert c.get("/css/estilos.css").headers["content-type"].startswith("text/css")
+    assert c.get("/locales/es.json").headers["content-type"].startswith("application/json")

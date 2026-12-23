@@ -5,6 +5,8 @@ Hay dos formas de instalar la plataforma en el servidor del centro. Las dos deja
 - **[Instalación clásica](instalacion-clasica.md)**: Apache y systemd en Debian o Ubuntu.
 - **[Instalación con Docker](instalacion-docker.md)**: contenedores con Caddy.
 
+Para conocer la plataforma en un PC con Windows, sin servidor, está la [prueba rápida en Windows](prueba-windows.md). Es solo para probar: no sirve para el aula.
+
 | | Paquete clásico | Paquete Docker |
 |---|---|---|
 | Para quién | Un servidor Debian/Ubuntu dedicado | Un servidor que ya usa Docker, o para probar |

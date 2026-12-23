@@ -24,13 +24,15 @@ cd docker && cp .env.ejemplo .env && docker compose up -d --build
 
 Requisitos: Ubuntu 24.04 o más nuevo, o Debian 12 o más nuevo, con 8 GB de RAM recomendados. Ver los manuales de [instalación](docs/instalacion.md): [clásica](docs/instalacion-clasica.md) y [Docker](docs/instalacion-docker.md).
 
+**¿Solo quieres echarle un vistazo en un PC con Windows?** Hay una [prueba rápida en Windows](docs/prueba-windows.md) ([English](docs/prueba-windows.en.md) · [Galego](docs/prueba-windows.gl.md) · [Euskara](docs/prueba-windows.eu.md) · [Català](docs/prueba-windows.ca.md)). Es un mecanismo de prueba para una sola persona en su propio equipo, no una instalación para el aula.
+
 ## Documentación
 
 | Para | Documento |
 | --- | --- |
 | Docentes | [Manual del docente](docs/manual-docente.md) · [Actividades de aula](docs/actividades/) |
 | Alumnado | [Guía rápida](docs/guia-alumnado.md) |
-| Administración | [Instalación](docs/instalacion.md) · [Panel de administración](docs/administracion.md) |
+| Administración | [Instalación](docs/instalacion.md) · [Prueba rápida en Windows](docs/prueba-windows.md) · [Panel de administración](docs/administracion.md) |
 | Desarrollo | [Documentación técnica](docs/tecnica/) · [Guía de desarrollo](docs/desarrollo.md) · [Decisiones (ADR)](docs/adr/) |
 
 Todo el índice está en [docs/](docs/README.md).

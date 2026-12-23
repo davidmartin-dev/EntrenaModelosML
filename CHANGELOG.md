@@ -10,6 +10,8 @@
 - Los paneles de subida indican los formatos admitidos y el tamaño máximo.
 - Las tablas se desplazan en horizontal en pantallas estrechas y mantienen visibles las acciones.
 - Se retira la carpeta `fase0` (las pruebas de concepto siguen en la rama `fase0-pruebas-concepto`).
+- Guía de prueba rápida en Windows ([docs/prueba-windows.md](docs/prueba-windows.md), en los cinco idiomas), para conocer la plataforma en un PC sin instalarla.
+- La web fija los tipos MIME de `.js`, `.css`, `.json` y otros al arrancar: en algunos Windows el registro asocia `.js` a `text/plain` y la página salía en blanco.
 
 ## 1.0.0rc1 — candidata para el piloto (22 de diciembre de 2026)
 

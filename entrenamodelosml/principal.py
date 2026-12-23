@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import logging
 import logging.handlers
+import mimetypes
 from contextlib import asynccontextmanager
 from pathlib import Path
 
@@ -17,6 +18,13 @@ from .db import actualizar_esquema, crear_motor, fabrica_sesiones
 from .rutas import admin, administracion, alumnado, clases, descargas, entrenamiento, grupos, panel, pruebas, sesion
 
 RAIZ = Path(__file__).resolve().parent.parent
+
+# En Windows, mimetypes lee el registro y a veces asocia .js a text/plain: el navegador no carga
+# entonces los módulos ES y la página sale en blanco. Se fijan los tipos que sirve la web.
+for _tipo, _extension in (("text/javascript", ".js"), ("text/javascript", ".mjs"), ("text/css", ".css"),
+                          ("application/json", ".json"), ("text/markdown", ".md"), ("image/svg+xml", ".svg"),
+                          ("application/wasm", ".wasm")):
+    mimetypes.add_type(_tipo, _extension)
 METODOS_SEGUROS = {"GET", "HEAD", "OPTIONS"}
 CABECERA_CSRF = "x-entrenamodelosml"
 

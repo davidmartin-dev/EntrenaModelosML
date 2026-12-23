@@ -11,6 +11,7 @@
 - [Instalación](instalacion.md): qué paquete elegir, requisitos, apertura fuera del centro (NAT y HTTPS) y problemas frecuentes.
   - [Instalación clásica](instalacion-clasica.md): Apache y systemd.
   - [Instalación con Docker](instalacion-docker.md): Caddy y contenedores.
+- [Prueba rápida en Windows](prueba-windows.md) ([en](prueba-windows.en.md), [gl](prueba-windows.gl.md), [eu](prueba-windows.eu.md), [ca](prueba-windows.ca.md)): para conocer la plataforma en un PC, sin instalarla. No sirve para el aula.
 - [Panel de administración](administracion.md): cuentas, módulos, servidor, caducidad, copias y base de datos.
 
 ## Para desarrollarla y ampliarla
