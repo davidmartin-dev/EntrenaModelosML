@@ -1,6 +1,8 @@
 # Cambios
 
-## Sin publicar
+## 2.0.0rc2 — segunda candidata para el piloto (24 de diciembre de 2026)
+
+Para instalarla en servidores que ya tienen otras webs o servicios. Para pasar de la rc1 a la rc2, ver [docs/actualizar-2.0.md](docs/actualizar-2.0.md#entre-versiones-de-prueba).
 
 - **Instalar en un servidor que ya está en uso:** [guía nueva](docs/instalacion-servidor-existente.md), en castellano y en inglés, para un Apache que ya existe (con y sin HTTPS), puertos ocupados y MySQL sin root.
 - **Prefijo de las tablas** (`prefijo` en `[base_datos]`), para compartir una base de datos con otras aplicaciones. También en el panel al migrar a MySQL, en Docker (`EMML_BD_PREFIJO`) y en `migrar-bd --prefijo`.
@@ -9,6 +11,7 @@
 - `servir` avisa si el puerto está ocupado y propone uno libre.
 - **Arreglo:** `instalar.sh` desactivaba el sitio por defecto de Apache aunque sirviera otra web. Si te ha pasado: `sudo a2ensite 000-default && sudo systemctl reload apache2`.
 - **Arreglo:** `desinstalar.sh --purgar` borraba la base de datos MySQL entera, aunque tuviera tablas de otras aplicaciones.
+- Las guías explican cómo actualizar un servidor que está en una versión concreta (`git checkout v…`), donde `git pull` no funciona.
 
 ## 2.0.0rc1 — candidata para el piloto (24 de diciembre de 2026)
 

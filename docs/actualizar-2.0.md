@@ -49,6 +49,20 @@ Al arrancar, la base de datos pasa por dos migraciones:
 
 Entra como administrador y comprueba la versión en *Administración → Servidor* (debe empezar por 2.0).
 
+## Entre versiones de prueba
+
+Para pasar de la 2.0.0rc1 a la 2.0.0rc2, desde la carpeta del código:
+
+```bash
+git fetch --tags && git checkout v2.0.0rc2
+sudo ./instalacion/actualizar.sh          # instalación clásica
+docker compose up -d --build              # Docker, desde la carpeta docker/
+```
+
+`git pull` no sirve si el código está en una etiqueta («You are not currently on a branch»). Los datos y `config.toml` se conservan. No hay migraciones nuevas.
+
+`actualizar.sh` no toca Apache. Si al instalar la rc1 dejó de verse otra web del servidor, sigue la tabla de problemas de [instalacion-servidor-existente.md](instalacion-servidor-existente.md#problemas-frecuentes).
+
 ## Después de actualizar
 
 1. **Pon nombre al centro:** *Administración → Centros*, lápiz en «Centro por defecto». El nombre solo lo ven la administración y la dirección.

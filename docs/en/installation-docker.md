@@ -80,6 +80,8 @@ docker compose exec api entrenamodelosml copia restaurar copia-...zip --forzar
 docker compose restart api trabajadores
 ```
 
+If `git pull` answers "You are not currently on a branch", choose the new version by its tag, for example `git fetch --tags && git checkout v2.0.0rc2`, and repeat `docker compose up -d --build`.
+
 To uninstall, `docker compose down` keeps the volumes. `docker compose down -v` also deletes the volumes: **all the data**.
 
 ## Opening the platform outside the school

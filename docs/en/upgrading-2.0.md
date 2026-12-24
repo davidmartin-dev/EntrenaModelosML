@@ -51,6 +51,20 @@ On start, the database goes through two migrations:
 
 Sign in as administrator and check the version in *Administration → Server* (it should start with 2.0).
 
+## Between pre-releases
+
+To go from 2.0.0rc1 to 2.0.0rc2, from the code folder:
+
+```bash
+git fetch --tags && git checkout v2.0.0rc2
+sudo ./instalacion/actualizar.sh          # classic installation
+docker compose up -d --build              # Docker, from the docker/ folder
+```
+
+`git pull` doesn't work if the code is on a tag ("You are not currently on a branch"). The data and `config.toml` are kept. There are no new migrations.
+
+`actualizar.sh` doesn't touch Apache. If another website on the server stopped showing when you installed rc1, see the troubleshooting table in [installation-existing-server.md](installation-existing-server.md#common-problems).
+
 ## After upgrading
 
 1. **Name the school:** *Administration → Schools*, pencil on "Centro por defecto". Only the administration and the heads of school see the name.

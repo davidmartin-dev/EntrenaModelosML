@@ -82,6 +82,8 @@ cd EntrenaModelosML && git pull
 sudo ./instalacion/actualizar.sh
 ```
 
+Si `git pull` responde «You are not currently on a branch», el código está en una versión concreta. Elige la nueva por su etiqueta, por ejemplo `git fetch --tags && git checkout v2.0.0rc2`, y ejecuta después `actualizar.sh`.
+
 Esto hace, en orden:
 
 1. una copia de seguridad (`--sin-copia` para saltarla);

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Actualiza una instalación clásica de EntrenaModelosML a la versión de esta carpeta.
 #
-#   git pull            (o descomprime la versión nueva)
+#   git pull            (o git fetch --tags && git checkout vX.Y.Z, o descomprime la versión nueva)
 #   sudo ./instalacion/actualizar.sh
 #
 # Hace una copia de seguridad, para los servicios, copia el programa nuevo, actualiza las
