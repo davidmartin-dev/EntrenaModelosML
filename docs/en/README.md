@@ -13,6 +13,7 @@
 - [Installation](installation.md): which package to choose, requirements, access from outside the school (NAT and HTTPS) and common problems.
   - [Classic installation](installation-classic.md): Apache and systemd.
   - [Installation with Docker](installation-docker.md): Caddy and containers.
+  - [Installing on a server already in use](installation-existing-server.md): Apache with other websites, ports in use and MySQL without root.
 - [Quick test on Windows](../prueba-windows.en.md): to try the platform on a PC without installing it. Not for classroom use.
 - [Administration panel](administration.md): accounts, schools, modules, server, expiry, backups and database.
 - [Several schools on one server](multi-school.md): planning and setting up a shared installation.

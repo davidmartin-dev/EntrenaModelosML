@@ -4,6 +4,8 @@
 
 Tablas de la base de datos (SQLAlchemy 2, `entrenamodelosml/modelos.py`). Funcionan igual en SQLite y en MySQL/MariaDB; el esquema se crea y actualiza con Alembic (`entrenamodelosml bd-actualizar`). Los archivos (ejemplos, modelos, cachés) no van en la base de datos sino en la carpeta de datos: ver [arquitectura.md](arquitectura.md#archivos).
 
+Si hay `prefijo` en `[base_datos]`, va delante de todos estos nombres (ADR 0017).
+
 ```mermaid
 erDiagram
     proyectos ||--o{ clases : "proyecto_id"

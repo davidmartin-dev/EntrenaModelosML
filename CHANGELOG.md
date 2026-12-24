@@ -1,5 +1,15 @@
 # Cambios
 
+## Sin publicar
+
+- **Instalar en un servidor que ya está en uso:** [guía nueva](docs/instalacion-servidor-existente.md), en castellano y en inglés, para un Apache que ya existe (con y sin HTTPS), puertos ocupados y MySQL sin root.
+- **Prefijo de las tablas** (`prefijo` en `[base_datos]`), para compartir una base de datos con otras aplicaciones. También en el panel al migrar a MySQL, en Docker (`EMML_BD_PREFIJO`) y en `migrar-bd --prefijo`.
+- Instalador: `--mysql-existente`, `--mysql-prefijo`, `--certificado`, `--clave-certificado`, `--puerto-web` y `--puerto-interno`. Si el 8000 está ocupado, busca otro puerto. Admite cualquier signo en la contraseña de MySQL.
+- `entrenamodelosml probar-bd` comprueba la conexión y los permisos, y `borrar-tablas` quita solo las tablas de la plataforma.
+- `servir` avisa si el puerto está ocupado y propone uno libre.
+- **Arreglo:** `instalar.sh` desactivaba el sitio por defecto de Apache aunque sirviera otra web. Si te ha pasado: `sudo a2ensite 000-default && sudo systemctl reload apache2`.
+- **Arreglo:** `desinstalar.sh --purgar` borraba la base de datos MySQL entera, aunque tuviera tablas de otras aplicaciones.
+
 ## 2.0.0rc1 — candidata para el piloto (24 de diciembre de 2026)
 
 Todo lo de la 2.0, para probarlo en el aula antes de publicar la 2.0.0. Para actualizar desde la 1.0, ver [docs/actualizar-2.0.md](docs/actualizar-2.0.md).

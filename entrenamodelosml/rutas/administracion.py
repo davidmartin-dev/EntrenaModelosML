@@ -423,9 +423,10 @@ class DatosMysql(BaseModel):
     base: str = Field(..., min_length=1, max_length=64, pattern=r"^[A-Za-z0-9_\-$]+$")
     usuario: str = Field(..., min_length=1, max_length=80)
     clave: str = Field("", max_length=200)
+    prefijo: str = Field("", max_length=20, pattern=r"^([a-z][a-z0-9_]*)?$")
 
     def url(self) -> str:
-        return copias.url_mysql(self.servidor, self.puerto, self.base, self.usuario, self.clave)
+        return copias.url_mysql(self.servidor, self.puerto, self.base, self.usuario, self.clave, self.prefijo)
 
 
 @router.get("/bd")
@@ -460,7 +461,7 @@ def migrar_bd(datos: DatosMysql, request: Request, yo: Usuario = Depends(admin))
             r = copias.migrar(cfg.url_bd, destino, avance=avance)
         except Exception as e:
             raise RuntimeError(_sin_clave(str(e), datos.clave)) from None
-        r["linea"] = f'url = "{destino}"'
+        r["linea"] = copias.lineas_config(destino)
         return r
 
     registro.info("%s migra la base de datos a mysql://%s@%s/%s", yo.usuario, datos.usuario, datos.servidor,

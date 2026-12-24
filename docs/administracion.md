@@ -146,7 +146,10 @@ Con SQLite, el panel permite migrar a MySQL o MariaDB:
    ```
 2. En *Base de datos*, escribe los datos y pulsa *Probar la conexión* y luego *Migrar*. Se crea el
    esquema, se copian todas las tablas y se comprueba que no falta ninguna fila. SQLite no se toca.
-3. Pon la línea que muestra el panel en `[base_datos]` de config.toml y reinicia el servicio.
+   Si la base de datos se comparte con otras aplicaciones, escribe un prefijo para las tablas (por
+   ejemplo, `ml_`): ver [MySQL sin root](instalacion-servidor-existente.md#caso-4-mysql-sin-root-con-una-base-de-datos-ya-creada).
+3. Pon las líneas que muestra el panel en `[base_datos]` de config.toml y reinicia el servicio.
 
 Hazlo cuando no haya clase: lo que cambie durante la copia no pasa a MySQL. Desde la consola:
-`entrenamodelosml migrar-bd "mysql+pymysql://emml:una-clave@localhost/entrenamodelosml?charset=utf8mb4"`.
+`entrenamodelosml migrar-bd "mysql+pymysql://emml:una-clave@localhost/entrenamodelosml?charset=utf8mb4"`
+(con `--prefijo ml_` si hace falta).

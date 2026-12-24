@@ -2,30 +2,22 @@ import os
 
 import pytest
 from fastapi.testclient import TestClient
-from sqlalchemy import create_engine, text
 
 from entrenamodelosml.config import Config
-from entrenamodelosml.modelos import Base
+from entrenamodelosml.db import borrar_tablas
 from entrenamodelosml.principal import crear_app
 
 CSRF = {"X-EntrenaModelosML": "1"}
-
-
-def _vaciar_bd(url: str) -> None:
-    motor = create_engine(url)
-    Base.metadata.drop_all(motor)
-    with motor.begin() as c:
-        c.execute(text("DROP TABLE IF EXISTS alembic_version"))
-    motor.dispose()
 
 
 @pytest.fixture
 def app(tmp_path):
     # Con EMML_PRUEBAS_BD_URL (p. ej. MySQL en la integración continua) se prueba otra base de datos.
     url = os.environ.get("EMML_PRUEBAS_BD_URL", "")
+    # EMML_PRUEBAS_PREFIJO repite las pruebas con un prefijo en los nombres de las tablas.
+    cfg = Config(datos=tmp_path, bd_url=url, bd_prefijo=os.environ.get("EMML_PRUEBAS_PREFIJO", ""), cookie_segura=False)
     if url:
-        _vaciar_bd(url)
-    cfg = Config(datos=tmp_path, bd_url=url, cookie_segura=False)
+        borrar_tablas(cfg.url_bd)
     aplicacion = crear_app(cfg)
     yield aplicacion
     if aplicacion.state.predictor is not None:

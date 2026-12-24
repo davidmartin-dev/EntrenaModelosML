@@ -21,6 +21,9 @@ jobs:
 
   mysql:
     runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        prefijo: ["", "ml_"]  # con prefijo en los nombres de las tablas y sin él
     services:
       mysql:
         image: mysql:8.4
@@ -43,6 +46,7 @@ jobs:
       - run: pytest -q
         env:
           EMML_PRUEBAS_BD_URL: mysql+pymysql://emml:emml@127.0.0.1:3306/emml_pruebas?charset=utf8mb4
+          EMML_PRUEBAS_PREFIJO: ${{ matrix.prefijo }}
 
   modulos:
     # Los diez algoritmos con TensorFlow (las demás pruebas se ejecutan sin él).

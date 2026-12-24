@@ -38,6 +38,7 @@ The first time the website is opened, the wizard to create the administrator app
 ```bash
 venv/bin/pytest -q                                   # SQLite
 EMML_PRUEBAS_BD_URL="mysql+pymysql://u:c@localhost/emml_pruebas?charset=utf8mb4" venv/bin/pytest -q   # MySQL
+EMML_PRUEBAS_PREFIJO=ml_ venv/bin/pytest -q           # tables with a prefix
 node tests/e2e/recorrido.mjs http://127.0.0.1:8000 capturas datos   # browser, with an empty database; "datos" is the server's data folder
 python tests/e2e/generar_muestras.py muestras && node tests/e2e/recorrido_fase2.mjs http://127.0.0.1:8000 capturas muestras   # class editor, with simulated camera and microphone
 node tests/e2e/recorrido_fase3.mjs http://127.0.0.1:8000 capturas   # train, pause, resume and cancel from the website (server with workers)

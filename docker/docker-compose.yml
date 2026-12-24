@@ -20,6 +20,7 @@ x-comun: &comun
   restart: unless-stopped
   environment:
     ENTRENAMODELOSML_BD_URL: ${EMML_BD_URL:-}
+    ENTRENAMODELOSML_BD_PREFIJO: ${EMML_BD_PREFIJO:-}
     ENTRENAMODELOSML_TRABAJADORES: ${EMML_TRABAJADORES:-}
     ENTRENAMODELOSML_COOKIE_SEGURA: "si"
     # Caddy está en la red interna: se acepta su X-Forwarded-Proto. El puerto 8000 no se publica.

@@ -10,7 +10,7 @@
 | `entrenamodelosml/prediccion.py` | Proceso que usa los modelos en la sección de Pruebas y los guarda en memoria |
 | `entrenamodelosml/pesos.py` | Redes preentrenadas (MobileNetV2, YAMNet): descarga y comprobación |
 | `ejemplos/` | Conjuntos de datos de ejemplo y medida de la exactitud de cada algoritmo |
-| `entrenamodelosml/migraciones/` | Migraciones de la base de datos (Alembic), válidas para SQLite y MySQL/MariaDB |
+| `entrenamodelosml/migraciones/` | Migraciones de la base de datos (Alembic), válidas para SQLite y MySQL/MariaDB. Los nombres de tabla van con `t("...")` para que lleven el prefijo |
 | `web/` | Interfaz: HTML, CSS y JavaScript nativo (módulos ES), sin frameworks ni compilación |
 | `locales/` | Diccionarios clave-valor de la interfaz y de los errores de la API (`es.json`, `en.json`...) |
 | `tests/` | Pruebas de la API (pytest) y recorrido en navegador (`tests/e2e`, Playwright) |
@@ -35,6 +35,7 @@ La primera vez que se abre la web aparece el asistente para crear el administrad
 ```bash
 venv/bin/pytest -q                                   # SQLite
 EMML_PRUEBAS_BD_URL="mysql+pymysql://u:c@localhost/emml_pruebas?charset=utf8mb4" venv/bin/pytest -q   # MySQL
+EMML_PRUEBAS_PREFIJO=ml_ venv/bin/pytest -q           # las tablas con prefijo
 node tests/e2e/recorrido.mjs http://127.0.0.1:8000 capturas datos   # navegador, con base de datos vacía; «datos» es la carpeta de datos del servidor
 python tests/e2e/generar_muestras.py muestras && node tests/e2e/recorrido_fase2.mjs http://127.0.0.1:8000 capturas muestras   # editor de clases, con cámara y micrófono simulados
 node tests/e2e/recorrido_fase3.mjs http://127.0.0.1:8000 capturas   # entrenar, pausar, reanudar y cancelar desde la web (servidor con trabajadores)

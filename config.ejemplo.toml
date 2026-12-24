@@ -12,6 +12,10 @@ alta_alumnado = true
 # SQLite (por defecto): sqlite:////var/lib/entrenamodelosml/entrenamodelosml.sqlite
 # MySQL/MariaDB:        mysql+pymysql://usuario:clave@localhost/entrenamodelosml?charset=utf8mb4
 url = ""
+# Texto que se pone delante del nombre de todas las tablas, para compartir la base de datos con otras
+# aplicaciones: con "ml_", la tabla «usuarios» se llama «ml_usuarios». Minúsculas, números y _ (máximo 20).
+# Elígelo antes del primer arranque: si se cambia después, la plataforma empieza con tablas nuevas y vacías.
+prefijo = ""
 
 [datos]
 # Espacio máximo de cada proyecto (datos, papelera y modelos). El docente puede cambiarlo por proyecto.

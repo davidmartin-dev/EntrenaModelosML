@@ -88,6 +88,7 @@ With SQLite, the panel lets you migrate to MySQL or MariaDB:
    GRANT ALL ON entrenamodelosml.* TO 'emml'@'localhost';
    ```
 2. In *Database*, type the details and click *Test the connection* and then *Migrate*. The schema is created, all the tables are copied and it checks that no row is missing. SQLite is not touched.
-3. Put the line shown by the panel in `[base_datos]` in config.toml and restart the service.
+   If the database is shared with other applications, enter a table prefix (for example, `ml_`): see [MySQL without root](installation-existing-server.md#case-4-mysql-without-root-with-a-database-already-created).
+3. Put the lines shown by the panel in `[base_datos]` in config.toml and restart the service.
 
-Do it when there are no classes: whatever changes during the copy doesn't go to MySQL. From the console: `entrenamodelosml migrar-bd "mysql+pymysql://emml:a-password@localhost/entrenamodelosml?charset=utf8mb4"`.
+Do it when there are no classes: whatever changes during the copy doesn't go to MySQL. From the console: `entrenamodelosml migrar-bd "mysql+pymysql://emml:a-password@localhost/entrenamodelosml?charset=utf8mb4"` (with `--prefijo ml_` if needed).

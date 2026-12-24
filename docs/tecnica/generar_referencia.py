@@ -57,7 +57,8 @@ def modelo_datos() -> None:
               "Tablas de la base de datos (SQLAlchemy 2, `entrenamodelosml/modelos.py`). Funcionan igual en SQLite y ",
               "en MySQL/MariaDB; el esquema se crea y actualiza con Alembic (`entrenamodelosml bd-actualizar`). ",
               "Los archivos (ejemplos, modelos, cachés) no van en la base de datos sino en la carpeta de datos: ",
-              "ver [arquitectura.md](arquitectura.md#archivos).\n\n", "```mermaid\nerDiagram\n"]
+              "ver [arquitectura.md](arquitectura.md#archivos).\n\n",
+              "Si hay `prefijo` en `[base_datos]`, va delante de todos estos nombres (ADR 0017).\n\n", "```mermaid\nerDiagram\n"]
     tablas = [c for _, c in inspect.getmembers(modelos, inspect.isclass)
               if issubclass(c, modelos.Base) and c is not modelos.Base and hasattr(c, "__table__")]
     tablas.sort(key=lambda c: c.__table__.name)

@@ -14,6 +14,8 @@ class Config:
     idioma: str = "es"
     alta_alumnado: bool = True
     bd_url: str = ""
+    # Texto delante de los nombres de las tablas, para compartir la base de datos con otras aplicaciones.
+    bd_prefijo: str = ""
     cookie_segura: bool = True
     duracion_sesion_horas: int = 12
     intentos_max: int = 5
@@ -47,7 +49,9 @@ class Config:
 
     @property
     def url_bd(self) -> str:
-        return self.bd_url or f"sqlite:///{self.datos / 'entrenamodelosml.sqlite'}"
+        """URL de la base de datos; si hay prefijo de tablas, lo lleva (ver db.con_prefijo)."""
+        from .db import con_prefijo
+        return con_prefijo(self.bd_url or f"sqlite:///{self.datos / 'entrenamodelosml.sqlite'}", self.bd_prefijo)
 
     @property
     def carpeta_registros(self) -> Path:
@@ -69,6 +73,7 @@ def cargar(ruta: str | os.PathLike | None = None) -> Config:
         c.idioma = g.get("idioma", c.idioma)
         c.alta_alumnado = bool(g.get("alta_alumnado", c.alta_alumnado))
         c.bd_url = b.get("url", c.bd_url)
+        c.bd_prefijo = b.get("prefijo", c.bd_prefijo).strip()
         c.cookie_segura = bool(s.get("cookie_segura", c.cookie_segura))
         c.duracion_sesion_horas = int(s.get("duracion_sesion_horas", c.duracion_sesion_horas))
         c.intentos_max = int(s.get("intentos_max", c.intentos_max))
@@ -94,6 +99,7 @@ def cargar(ruta: str | os.PathLike | None = None) -> Config:
         c.modulos_instalar_dependencias = bool(mo.get("instalar_dependencias", c.modulos_instalar_dependencias))
     # Las variables de entorno tienen prioridad (útil en Docker).
     c.bd_url = os.environ.get("ENTRENAMODELOSML_BD_URL", c.bd_url)
+    c.bd_prefijo = os.environ.get("ENTRENAMODELOSML_BD_PREFIJO", c.bd_prefijo).strip()
     if os.environ.get("ENTRENAMODELOSML_DATOS"):
         c.datos = Path(os.environ["ENTRENAMODELOSML_DATOS"])
     if os.environ.get("ENTRENAMODELOSML_COOKIE_SEGURA"):

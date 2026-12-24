@@ -5,11 +5,13 @@ Hay dos formas de instalar la plataforma en el servidor del centro. Las dos deja
 - **[Instalación clásica](instalacion-clasica.md)**: Apache y systemd en Debian o Ubuntu.
 - **[Instalación con Docker](instalacion-docker.md)**: contenedores con Caddy.
 
+Si el servidor ya tiene Apache con otras webs, MySQL sin acceso a root o puertos ocupados, lee también **[Instalar en un servidor que ya está en uso](instalacion-servidor-existente.md)**.
+
 Para conocer la plataforma en un PC con Windows, sin servidor, está la [prueba rápida en Windows](prueba-windows.md). Es solo para probar: no sirve para el aula.
 
 | | Paquete clásico | Paquete Docker |
 |---|---|---|
-| Para quién | Un servidor Debian/Ubuntu dedicado | Un servidor que ya usa Docker, o para probar |
+| Para quién | Un servidor Debian/Ubuntu, dedicado o con otras webs | Un servidor que ya usa Docker, o para probar |
 | Servidor web | Apache con HTTPS | Caddy con HTTPS |
 | Base de datos | SQLite o MySQL/MariaDB local o externa | SQLite o MariaDB en contenedor (o MySQL externo) |
 | Servicios | systemd: `entrenamodelosml-web` y `entrenamodelosml-trabajador` | contenedores `api`, `trabajadores`, `caddy` y `mysql` |

@@ -5068,6 +5068,13 @@
       "maxLength": 200,
       "title": "Clave",
       "default": ""
+     },
+     "prefijo": {
+      "type": "string",
+      "maxLength": 20,
+      "pattern": "^([a-z][a-z0-9_]*)?$",
+      "title": "Prefijo",
+      "default": ""
      }
     },
     "type": "object",
