@@ -60,7 +60,11 @@ function pintarAjustesPie(p) {
   const opciones = (sel, valores, valor, texto) => {
     sel.replaceChildren(...valores.map(([v, n]) => new Option(n, v, false, v === valor)));
   };
-  opciones(document.getElementById("selector-idioma"), estado.servidor.idiomas.map((i) => [i.codigo, i.nombre]), estado.preferencias.idioma);
+  const selector = document.getElementById("selector-idioma");
+  opciones(selector, estado.servidor.idiomas.map((i) => [i.codigo, i.nombre]), estado.preferencias.idioma);
+  // Idioma traducido automáticamente y sin revisar: el título emergente lo avisa.
+  const elegido = estado.servidor.idiomas.find((i) => i.codigo === estado.preferencias.idioma);
+  selector.title = elegido && !elegido.revisado ? t("pie.aviso_traduccion") : "";
   opciones(document.getElementById("selector-base"), BASES.map((b) => [b, t("estilo.base_" + b)]), estado.preferencias.estilo_base);
   opciones(document.getElementById("selector-color"), COLORES.map((c) => [c, t("estilo.color_" + c)]), estado.preferencias.estilo_color);
 }
@@ -82,7 +86,8 @@ async function abrirPagina(pagina) {
     const cuerpo = document.createElement("div");
     cuerpo.className = "markdown";
     cuerpo.innerHTML = markdown(fuente);  // markdown() escapa el texto antes de dar formato
-    if (document.documentElement.lang !== "es") {
+    const idioma = estado.servidor?.idiomas?.find((i) => i.codigo === document.documentElement.lang);
+    if (document.documentElement.lang !== "es" && !idioma?.revisado) {
       const aviso = document.createElement("p");
       aviso.className = "aviso-traduccion";
       aviso.textContent = t("pie.aviso_traduccion");

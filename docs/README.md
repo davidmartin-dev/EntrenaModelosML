@@ -1,5 +1,7 @@
 # Documentación de EntrenaModelosML
 
+*English: [en/README.md](en/README.md).*
+
 ## Para usar la plataforma
 
 - [Manual del docente](manual-docente.md): grupos, proyectos, seguimiento y consejos para el aula.
@@ -20,3 +22,7 @@
 - [Guía de desarrollo](desarrollo.md): arrancar en local, pruebas y detalles de cada parte.
 - [Módulos de algoritmos](modulos.md), [algoritmos integrados](algoritmos.md) y [exportadores](exportadores.md).
 - [Decisiones de arquitectura (ADR)](adr/).
+
+## Idiomas
+
+- [Traducir la plataforma](traducir.md): revisar un idioma, añadir otro y la herramienta `herramientas/traducir.py`.

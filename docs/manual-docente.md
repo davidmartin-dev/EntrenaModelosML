@@ -32,7 +32,7 @@ Abre en el navegador la dirección que te dé quien administra la plataforma, po
 
 - La primera vez, cambia la contraseña con **Cambiar mi contraseña**.
 - Tras 5 intentos fallidos en 10 minutos, la cuenta se bloquea un rato.
-- El idioma (castellano, catalán, euskera, gallego o inglés), el tema (claro, oscuro o como el sistema) y los colores (monocromo o en color) se cambian abajo a la derecha. Lo que elijas ahí se guarda solo en ese navegador.
+- El idioma (castellano, catalán, euskera, gallego, inglés, alemán, francés, italiano o portugués), el tema (claro, oscuro o como el sistema) y los colores (monocromo o en color) se cambian abajo a la derecha. Lo que elijas ahí se guarda solo en ese navegador.
 - Con **Mi perfil** eliges el idioma y el estilo por defecto para tus sesiones y para el alumnado de tus grupos (si alguien elige otro en el pie, se usa el suyo).
 - En el pie están también «Acerca de EntrenaModelosML» y los «Términos de uso y privacidad», que conviene leer con la clase.
 

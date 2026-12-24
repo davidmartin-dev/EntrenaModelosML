@@ -124,8 +124,11 @@ def test_docente_renombra_proyecto(docente, nuevo_cliente):
 
 def test_perfil_docente_y_preferencias_del_alumnado(docente, nuevo_cliente):
     estado = docente.get("/api/estado").json()
-    assert estado["idiomas"][0] == {"codigo": "es", "nombre": "Español"}
-    assert {"codigo": "en", "nombre": "English"} in estado["idiomas"]
+    assert estado["idiomas"][0] == {"codigo": "es", "nombre": "Español", "revisado": True}
+    codigos = {i["codigo"]: i for i in estado["idiomas"]}
+    assert codigos["en"]["nombre"] == "English"
+    assert {"de", "fr", "it", "pt", "ca", "eu", "gl"} <= set(codigos)
+    assert codigos["de"]["revisado"] is False  # traducción automática: lleva el aviso
     assert docente.put("/api/sesion/perfil", json={"idioma": "xx"}).status_code == 422
     assert docente.put("/api/sesion/perfil", json={"estilo_base": "rosa"}).status_code == 422
     r = docente.put("/api/sesion/perfil", json={"idioma": "en", "estilo_base": "oscuro", "estilo_color": "color"})

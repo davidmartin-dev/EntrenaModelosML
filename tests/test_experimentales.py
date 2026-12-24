@@ -59,10 +59,10 @@ def test_manifiestos_experimentales_validos():
 
 
 @pytest.mark.parametrize("nombre", ["audio_sonidos", "comun_idf", "espdl", "espnn"])
-def test_textos_completos_en_los_cinco_idiomas(nombre):
+def test_textos_completos_en_los_nueve_idiomas(nombre):
     """Mismas claves y mismas variables ({clases}, {pines}…) en todos los idiomas."""
     textos = {f.stem: json.loads(f.read_text(encoding="utf-8")) for f in (RAIZ / nombre / "locales").glob("*.json")}
-    assert set(textos) == {"es", "en", "gl", "ca", "eu"}
+    assert set(textos) == {"es", "en", "gl", "ca", "eu", "de", "fr", "it", "pt"}
     for idioma, t in textos.items():
         assert set(t) == set(textos["es"]), idioma
         for clave, texto in t.items():

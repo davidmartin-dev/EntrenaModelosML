@@ -15,7 +15,8 @@ Para quien mantiene la plataforma o quiere ampliarla. Para instalarla, ver [../i
 | [crear-exportador.md](crear-exportador.md) | Guía paso a paso: escribir, probar e instalar un exportador |
 | [../desarrollo.md](../desarrollo.md) | Arrancar en local, pruebas y detalles de cada fase |
 | [../administracion.md](../administracion.md) | Panel de administración |
-| [../adr/](../adr) | Decisiones de arquitectura (ADR 0001 a 0011) |
+| [../traducir.md](../traducir.md) | Traducciones: herramienta, revisar un idioma y añadir otro |
+| [../adr/](../adr) | Decisiones de arquitectura (ADR 0001 a 0016) |
 
 `api.md`, `openapi.json` y `modelo-datos.md` se generan desde el código:
 

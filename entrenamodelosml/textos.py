@@ -15,11 +15,25 @@ IDIOMA_BASE = "es"
 RE_IDIOMA = re.compile(r"^[a-z]{2}(-[A-Z]{2})?$")
 
 
-def idiomas_interfaz(carpeta: Path) -> list[dict[str, str]]:
+def idiomas_revisados(carpeta: Path) -> set[str]:
+    """Idiomas que una persona ha revisado (herramientas/traducir.py revisado IDIOMA).
+
+    El estado está en /locales/estado/traducciones.json. Los demás llevan el aviso de traducción automática.
+    """
+    try:
+        estado = json.loads((Path(carpeta) / "estado" / "traducciones.json").read_text(encoding="utf-8"))
+        return {i for i, d in estado.get("idiomas", {}).items() if isinstance(d, dict) and d.get("revisado")}
+    except (OSError, ValueError, AttributeError):
+        return set()
+
+
+def idiomas_interfaz(carpeta: Path) -> list[dict]:
     """Idiomas de la interfaz: un .json por idioma en /locales con su nombre propio en «idioma.nombre».
 
-    Para añadir un idioma basta con copiar es.json con el código nuevo (p. ej. «pt.json») y traducirlo.
+    «revisado» dice si una persona ha revisado la traducción (el castellano siempre lo está).
+    Para añadir un idioma: python3 herramientas/traducir.py nuevo CODIGO (ver docs/traducir.md).
     """
+    revisados = idiomas_revisados(carpeta) | {IDIOMA_BASE}
     lista = []
     for f in sorted(Path(carpeta).glob("*.json")):
         if not RE_IDIOMA.match(f.stem):
@@ -28,7 +42,7 @@ def idiomas_interfaz(carpeta: Path) -> list[dict[str, str]]:
             nombre = json.loads(f.read_text(encoding="utf-8")).get("idioma.nombre", f.stem)
         except (OSError, ValueError):
             continue
-        lista.append({"codigo": f.stem, "nombre": nombre})
+        lista.append({"codigo": f.stem, "nombre": nombre, "revisado": f.stem in revisados})
     lista.sort(key=lambda i: (i["codigo"] != IDIOMA_BASE, i["nombre"].casefold()))
     return lista
 

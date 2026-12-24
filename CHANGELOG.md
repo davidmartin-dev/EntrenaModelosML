@@ -2,6 +2,15 @@
 
 ## 2.0 (en desarrollo)
 
+### Fase 7: alemán, francés, italiano y portugués; manuales en inglés
+
+- La interfaz, los módulos, los exportadores y las páginas del pie están en **alemán, francés, italiano y portugués**, además de castellano, inglés, catalán, euskera y gallego. Las descargas (bloques de TurboWarp y App Inventor, comentarios de los sketches, LEEME) salen en el idioma de quien descarga; hay una extensión `.aix` de App Inventor por cada uno de los nueve idiomas.
+- Las traducciones están hechas con IA y **pendientes de revisión**: la web lo avisa en las páginas del pie y en el selector de idioma hasta que un idioma se marca como revisado.
+- Herramienta **`herramientas/traducir.py`**: saca solo los textos nuevos o cambiados en castellano, comprueba los marcadores (`{n}`, `{{aix.x}}`, `[TEXTO]`) al importar, lleva el estado «pendiente de revisión» / «revisado» y crea idiomas nuevos. `tests/test_traducciones.py` la usa para comprobar que todo está traducido.
+- Guía para los centros que quieran revisar un idioma o añadir otro: `docs/traducir.md` (y `docs/en/translating.md`).
+- **Manuales en inglés** en `docs/en/`: manual del docente, guía del alumnado, actividades, instalación, administración y documentación técnica. Los manuales no se traducen a más idiomas.
+- Coma decimal en los textos de las descargas en todos los idiomas salvo el inglés; la clase de fondo de los detectores de sonido se reconoce también en los idiomas nuevos.
+
 ### Modelos de Espressif para ESP32-S3, ESP32-S31 y ESP32-P4 (experimentales)
 
 - **«Detector de sonidos para placas»** (`audio_sonidos`): reconoce sonidos que no son voz con pocos ejemplos. Con 10 clases de sonidos reales acierta el 96,8 % (915 KB) o el 94,2 % (180 KB); la CNN de espectrograma, el 87 %.
