@@ -1,0 +1,19 @@
+{
+  "nombre": "Kleines neuronales Netz",
+  "descripcion": "Ein Netz aus künstlichen Neuronen mit einer oder mehreren verborgenen Schichten, das die Spalten kombiniert, um die Klassen zu trennen. Braucht kein TensorFlow.",
+  "como_aprende": "Es beginnt mit zufälligen Gewichten und passt sie nach und nach an, indem es die Zeilen viele Male durchgeht, damit die richtige Klasse den höchsten Prozentwert erhält.",
+  "parametro.neuronas.etiqueta": "Neuronen pro Schicht",
+  "parametro.neuronas.ayuda": "Mehr Neuronen: Das Netz kann kompliziertere Zusammenhänge lernen, braucht aber mehr Zeilen.",
+  "parametro.capas.etiqueta": "Verborgene Schichten",
+  "parametro.capas.ayuda": "1 reicht fast immer. Mehr Schichten brauchen viel mehr Zeilen.",
+  "parametro.iteraciones.etiqueta": "Höchstens Durchgänge",
+  "parametro.iteraciones.ayuda": "Wie oft das Netz alle Zeilen durchgehen darf. Es hört früher auf, wenn es sich nicht mehr verbessert.",
+  "parametro.regularizacion.etiqueta": "Regularisierung",
+  "parametro.regularizacion.ayuda": "Höher: vorsichtigere Gewichte (weniger Auswendiglernen).",
+  "parametro.validacion.etiqueta": "Zum Validieren zurückgehaltene Beispiele",
+  "parametro.validacion.ayuda": "Sie werden beiseitegelegt, um die Treffer mit Beispielen zu messen, die das Modell nicht gesehen hat. Bei sehr wenigen Beispielen pro Klasse wird keines beiseitegelegt.",
+  "parametro.validacion.opcion.0": "Keine",
+  "parametro.validacion.opcion.20": "20 %",
+  "parametro.validacion.opcion.30": "30 %",
+  "saber_mas": "Ein **neuronales Netz** ist eine Kette einfacher Rechnungen: Jedes **Neuron** addiert die Spalten, multipliziert mit bestimmten **Gewichten**, und behält das Ergebnis, wenn es positiv ist. Mit vielen Neuronen kann das Netz Klassen trennen, die sich mit einer einzigen Regel nicht trennen lassen.\n\n## Wie es lernt\n1. Vor dem Lernen wird jede Spalte **normalisiert**: Ihr Mittelwert wird abgezogen und durch ihre Standardabweichung geteilt. So zählen eine Spalte in Grad und eine in Millimetern gleich viel. Die Normalisierung wird mit dem Modell gespeichert.\n2. Es beginnt mit zufälligen Gewichten.\n3. Es geht die Zeilen immer wieder durch. Jedes Mal vergleicht es seine Prozente mit der richtigen Klasse und korrigiert die Gewichte ein wenig (**Gradientenabstieg**).\n4. Es hört auf, wenn es sich nicht mehr verbessert oder die Höchstzahl an Durchgängen erreicht. Die Modellkarte sagt, wie viele es gemacht hat.\n\n## Wann man es nutzt\n- Mit genügend Zeilen (etwa 30 pro Klasse oder mehr) und Spalten, die zusammenwirken.\n- Zum Vergleich mit dem Baum: Das Netz lässt sich nicht als Fragen zeichnen, liefert aber meist sanftere Prozente.\n\n## Neuronen pro Schicht\n**16** (vorgeschlagen) passt gut bei wenigen Spalten. Bei vielen Spalten probiere 32 oder 64.\n\n## Verborgene Schichten (fortgeschritten)\n**1** reicht im Unterricht fast immer. Mehr Schichten brauchen viel mehr Zeilen.\n\n## Höchstens Durchgänge und Regularisierung (fortgeschritten)\n- Wenn die Modellkarte sagt, dass alle Durchgänge verbraucht wurden, erhöhe sie.\n- Wenn es bei deinen Zeilen sehr gut trifft, aber bei neuen Messungen versagt, erhöhe die Regularisierung (0,001 oder 0,01).\n\n## Zum Validieren zurückgehaltene Beispiele (fortgeschritten)\nVor dem Training werden 20 % der Zeilen jeder Klasse beiseitegelegt (oder 30 %, oder keine). Das Modell sieht sie nicht, und am Ende werden sie genutzt, um die Treffer auf der Modellkarte zu messen: Das ist der beste Hinweis darauf, wie es mit neuen Messungen funktionieren wird.\n- **Keine** nutzt alle Zeilen zum Lernen, aber die Treffer fallen zu optimistisch aus (die Modellkarte weist darauf hin).\n- Klassen mit weniger als 5 Zeilen legen keine beiseite.\n\n## Wenn es nicht trifft\n- Füge Zeilen hinzu und trainiere erneut.\n- Probiere den **Random Forest**, der bei wenigen Zeilen meist gewinnt.\n"
+}

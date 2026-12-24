@@ -1,0 +1,15 @@
+{
+  "nombre": "Random Forest",
+  "descripcion": "Trainiert viele Entscheidungsbäume, jeden mit einem anderen Teil der Zeilen und Spalten, und lässt sie abstimmen. Trifft meist besser als ein einzelner Baum.",
+  "como_aprende": "Jeder Baum lernt mit einer Zufallsauswahl der Zeilen und betrachtet bei jeder Frage nur einige Spalten. Die endgültige Klasse ist der Mittelwert der Stimmen aller Bäume.",
+  "parametro.arboles.etiqueta": "Bäume",
+  "parametro.arboles.ayuda": "Mehr Bäume: stabilere Ergebnisse, aber das Modell belegt mehr Platz und braucht länger.",
+  "parametro.profundidad.etiqueta": "Tiefe jedes Baums",
+  "parametro.profundidad.ayuda": "Höchstens aufeinanderfolgende Fragen in jedem Baum.",
+  "parametro.validacion.etiqueta": "Zum Validieren zurückgehaltene Beispiele",
+  "parametro.validacion.ayuda": "Sie werden beiseitegelegt, um die Treffer mit Beispielen zu messen, die das Modell nicht gesehen hat. Bei sehr wenigen Beispielen pro Klasse wird keines beiseitegelegt.",
+  "parametro.validacion.opcion.0": "Keine",
+  "parametro.validacion.opcion.20": "20 %",
+  "parametro.validacion.opcion.30": "30 %",
+  "saber_mas": "Ein **Random Forest** fasst viele verschiedene **Entscheidungsbäume** zusammen und lässt sie abstimmen. Jeder Baum irrt sich auf seine Weise, und zusammen gleichen sich die Fehler aus.\n\n## Wie er lernt\n1. Jeder Baum lernt mit einer Zufallsauswahl der Zeilen (manche doppelt, andere gar nicht).\n2. Bei jeder Frage kann jeder Baum nur zwischen einigen zufälligen Spalten wählen. So werden die Bäume unterschiedlich.\n3. Für eine neue Messung gibt jeder Baum seine Prozente ab, und der Wald bildet den Mittelwert.\n\n## Wann man ihn nutzt\n- Wenn ein einzelner Baum nicht ausreicht.\n- Bei mehreren Spalten, die zusammenwirken (zum Beispiel die drei Achsen eines Beschleunigungssensors).\n- Er ist schwerer zu erklären als ein Baum: Die Modellkarte zeigt statt der Zeichnung die **Wichtigkeit jeder Spalte**.\n\n## Bäume (fortgeschritten)\n- **50** (vorgeschlagen) reicht im Unterricht. Mit mehr als 100 verbessert er sich kaum.\n- Wenn das Modell auf einen **Arduino UNO R4** soll, geh auf 10 oder 20 Bäume und die Tiefe auf 5 herunter.\n\n## Tiefe jedes Baums (fortgeschritten)\n8 (vorgeschlagen) ergibt ziemlich detaillierte Bäume. Der Wald gleicht aus, dass jeder ein wenig auswendig lernt.\n\n## Zum Validieren zurückgehaltene Beispiele (fortgeschritten)\nVor dem Training werden 20 % der Zeilen jeder Klasse beiseitegelegt (oder 30 %, oder keine). Das Modell sieht sie nicht, und am Ende werden sie genutzt, um die Treffer auf der Modellkarte zu messen: Das ist der beste Hinweis darauf, wie es mit neuen Messungen funktionieren wird.\n- **Keine** nutzt alle Zeilen zum Lernen, aber die Treffer fallen zu optimistisch aus (die Modellkarte weist darauf hin).\n- Klassen mit weniger als 5 Zeilen legen keine beiseite.\n\n## Wenn er nicht trifft\n- Prüfe, ob nützliche Spalten fehlen oder ob Zeilen falsch beschriftet sind.\n- Probiere das **neuronale Netz**, das sanftere Zusammenhänge zwischen Spalten findet.\n"
+}

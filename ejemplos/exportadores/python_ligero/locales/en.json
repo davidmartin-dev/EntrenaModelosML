@@ -1,6 +1,7 @@
 {
   "nombre": "Minimal Python (installable example)",
   "descripcion": "Just the model and the numpy engine, with a one-line program to try it. It is an example exporter to learn how to install exporters.",
+  "saber_mas": "This exporter does not come with the platform: it is an **example of an installable exporter**.\n\n## What you download\n- `modelo.json`: the model in the common format.\n- `motor.py`: the engine that does the maths (it only needs numpy).\n- `usar.py` (if you tick it): recognises whatever you pass to it.\n\n## How to try it\n```\npip install numpy pillow\npython3 usar.py \"a sentence\"   # or the path of a photo or a .wav\n```",
   "opcion.ejemplo.etiqueta": "Include the example program",
   "opcion.ejemplo.ayuda": "Adds usar.py, which recognises whatever you pass on the command line.",
   "usar.cabecera": "Recognises with the «{proyecto}» model whatever you pass: python3 usar.py INPUT",

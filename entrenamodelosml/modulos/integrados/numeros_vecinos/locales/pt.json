@@ -1,0 +1,13 @@
+{
+  "nombre": "Vizinhos mais próximos",
+  "descripcion": "Guarda todas as linhas de exemplo e, para uma medida nova, vê a que classe pertencem as linhas mais parecidas.",
+  "como_aprende": "Não ajusta nada: memoriza as linhas normalizadas. Ao prever, mede a distância a cada uma e vota com as mais próximas.",
+  "parametro.vecinos.etiqueta": "Vizinhos que votam (k)",
+  "parametro.vecinos.ayuda": "Quantas linhas próximas decidem. Com mais vizinhos o modelo é mais tranquilo e é menos afetado por medidas estranhas.",
+  "parametro.validacion.etiqueta": "Exemplos reservados para validar",
+  "parametro.validacion.ayuda": "São postos de parte para medir os acertos com exemplos que o modelo não viu. Com muito poucos exemplos por classe não se põe nenhum de parte.",
+  "parametro.validacion.opcion.0": "Nenhum",
+  "parametro.validacion.opcion.20": "20 %",
+  "parametro.validacion.opcion.30": "30 %",
+  "saber_mas": "O algoritmo dos **vizinhos mais próximos** decide como o faria uma pessoa com uma tabela à frente: procura as linhas de exemplo mais parecidas com a medida nova e vê de que classe são.\n\n## Como aprende\n1. Antes de aprender, cada coluna é **normalizada**: subtrai-se a sua média e divide-se pelo seu desvio-padrão. Assim uma coluna em graus e outra em milímetros pesam o mesmo. A normalização é guardada com o modelo.\n2. Guarda todas as linhas. Não há treino propriamente dito, por isso é instantâneo.\n3. Para uma medida nova calcula a **distância** a cada linha (como com uma régua, mas em tantas dimensões quantas as colunas) e vota com as **k** mais próximas. As mais próximas votam com mais força.\n\n## Quando usar\n- Para perceber a ideia de **semelhança** entre medidas.\n- Com poucas colunas e umas dezenas ou centenas de linhas.\n- Com muitíssimas linhas torna-se lento e ocupa mais, porque as guarda todas.\n\n## Vizinhos que votam (k)\n- **3** (proposto) funciona bem na aula.\n- **1**: copia a classe da linha mais parecida; as linhas erradas afetam-no muito.\n- **Mais de 7**: decisões mais tranquilas, mas as classes com poucas linhas perdem.\n\n## Exemplos reservados para validar (avançado)\nAntes de treinar põe-se de parte 20 % das linhas de cada classe (ou 30 %, ou nenhuma). O modelo não as vê, e no fim usam-se para medir os acertos da ficha: é a melhor pista de como vai funcionar com medidas novas.\n- **Nenhum** usa todas as linhas para aprender, mas os acertos saem demasiado otimistas (a ficha avisa).\n- As classes com menos de 5 linhas não põem nenhuma de parte.\n\n## Se não acertar\n- Acrescenta linhas nas zonas onde se confunde (vê nos Testes).\n- Experimenta outro valor de k.\n"
+}

@@ -110,7 +110,8 @@ _TEXTOS_RESUMEN = None
 
 def _numero(n: float, idioma: str, decimales: int = 0) -> str:
     s = f"{n:,.{decimales}f}"
-    return s.replace(",", " ").replace(".", ",") if idioma.startswith("es") else s
+    # Coma decimal y espacio de millares en todos los idiomas de la plataforma salvo el inglés.
+    return s if idioma.startswith("en") else s.replace(",", " ").replace(".", ",")
 
 
 def datos_resumen(e: Exportacion) -> dict:

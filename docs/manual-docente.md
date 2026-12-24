@@ -32,7 +32,7 @@ Abre en el navegador la dirección que te dé quien administra la plataforma, po
 
 - La primera vez, cambia la contraseña con **Cambiar mi contraseña**.
 - Tras 5 intentos fallidos en 10 minutos, la cuenta se bloquea un rato.
-- El idioma (castellano, catalán, euskera, gallego o inglés), el tema (claro, oscuro o como el sistema) y los colores (monocromo o en color) se cambian abajo a la derecha. Lo que elijas ahí se guarda solo en ese navegador.
+- El idioma (castellano, catalán, euskera, gallego, inglés, alemán, francés, italiano o portugués), el tema (claro, oscuro o como el sistema) y los colores (monocromo o en color) se cambian abajo a la derecha. Lo que elijas ahí se guarda solo en ese navegador.
 - Con **Mi perfil** eliges el idioma y el estilo por defecto para tus sesiones y para el alumnado de tus grupos (si alguien elige otro en el pie, se usa el suyo).
 - En el pie están también «Acerca de EntrenaModelosML» y los «Términos de uso y privacidad», que conviene leer con la clase.
 
@@ -97,6 +97,10 @@ Al abrir un proyecto (icono de la carpeta) ves lo mismo que tu alumnado. Los cua
 
   ![Clases y ejemplos de textos](img/manual/21-clases-texto.png)
 
+- **Ejemplos de números** (proyectos de tipo *Números (sensores)*): cada ejemplo es una fila de medidas, por ejemplo de un acelerómetro. Se escriben o pegan, una fila por línea (separadas por comas, punto y coma o espacios; con punto y coma, la coma es decimal), o se suben archivos `.csv`. La primera fila fija cuántos números tiene cada fila; si el `.csv` trae una cabecera, da nombre a las columnas. Los nombres se cambian con el lápiz junto a **Columnas**.
+
+  ![Clases y filas de números](img/manual/25-clases-numeros.png)
+
 - **Mover y borrar:** se marcan ejemplos y se mueven a otra clase o se mandan a la **Papelera**. Desde la papelera se pueden restaurar o borrar del todo.
 - **Duplicados:** la plataforma descarta los ejemplos repetidos.
 - **Privacidad:** las fotos se guardan sin datos de ubicación ni de cámara.
@@ -121,6 +125,10 @@ Al abrir un proyecto (icono de la carpeta) ves lo mismo que tu alumnado. Los cua
 
   ![Ficha del modelo](img/manual/16-ficha-modelo.png)
 
+- En los proyectos de números, la ficha del **árbol de decisión** dibuja el árbol: las preguntas que hace a cada fila hasta llegar a una clase. Los árboles y los bosques muestran también la **importancia de cada columna**, cuánto la ha usado el modelo para decidir. Es la forma más directa de ver por dentro cómo decide un modelo (ver la [actividad 4](actividades/04-movimientos-sensores.md)).
+
+  ![Árbol de decisión en la ficha](img/manual/26-ficha-arbol.png)
+
 ### Paso 3: Pruebas
 
 Aquí se comprueba el modelo con ejemplos nuevos: archivos, la cámara (foto a foto o en vivo), el micrófono (un segundo o en continuo) o frases escritas, que también se pueden probar mientras se escribe. Lo que se prueba no se guarda en el proyecto.
@@ -128,6 +136,10 @@ Aquí se comprueba el modelo con ejemplos nuevos: archivos, la cámara (foto a f
 ![Pruebas con una imagen](img/manual/17-pruebas-imagen.png)
 
 ![Pruebas con texto](img/manual/22-pruebas-texto.png)
+
+En los proyectos de números se escriben filas nuevas (con varias líneas se prueba cada una) o se sube un `.csv`.
+
+![Pruebas con filas de números](img/manual/27-pruebas-numeros.png)
 
 Con **Comparar con otro modelo** se prueban dos modelos con las mismas entradas, por ejemplo dos algoritmos, o el mismo antes y después de añadir ejemplos.
 

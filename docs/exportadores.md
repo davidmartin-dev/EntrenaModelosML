@@ -10,11 +10,13 @@ misma respuesta que el servidor.
 | `turbowarp` | `turbowarp` | `.zip`: extensión `.js` autocontenida + proyecto `.sb3` de ejemplo | `motor.js` |
 | `appinventor` | `appinventor` | `.zip`: extensión `.aix` (según el idioma) + modelo `.json` + app `.aia` de ejemplo | `Motor.java` |
 | `esp32s3`, `esp32p4`, `unor4` | `arduino` | `.zip`: sketch de Arduino + `enviar.py` + `LEEME.md` con cómo compilarlo | `emml.h` (C++) y TensorFlow Lite Micro |
+| `micropython` | `micropython` | `.zip`: módulo de Python puro, `main.py` y `LEEME.md` para Thonny | el propio módulo |
 | `python` | `python` | `.zip`: paquete importable con el modelo y `motor.py`, ejemplos | `motor.py` (numpy) |
 | `html` | `html` | `.html` único que funciona sin conexión (cámara, micrófono, texto) | `motor.js` |
 
 Lo exportado sale en el idioma de quien descarga: los nombres de los bloques, los comentarios
-del sketch, los textos de la página, etc. están en `locales/` de cada exportador.
+del sketch, los textos de la página, etc. están en `locales/` de cada exportador. Están los nueve
+idiomas de la plataforma (ver [traducir.md](traducir.md)).
 
 Cada `LEEME.md` termina con un **resumen técnico** del modelo (`e.resumen()`, textos en
 `exportadores/locales/`): proyecto, tipo de datos, algoritmo y versión, preparación de la entrada,
@@ -263,7 +265,9 @@ make -C ports/unix BUILD=build-f32 PROG=micropython-f32 \
 La `.aix` es genérica (no lleva el modelo): `java/construir_aix.py` la compila con appinventor-sources
 y JDK 11 para cada idioma (los nombres de bloques salen de `locales/`) y deja
 `recursos/aix/entrenamodelosml-<idioma>.aix`. Hay que reconstruirla solo si cambia `Motor.java`,
-la plantilla del componente o sus textos.
+la plantilla del componente o sus textos. Las claves `aix.*` son nombres de bloques y de
+parámetros, así que sus traducciones deben ser identificadores de Java válidos (sin espacios ni
+tildes: en alemán `EineSekundeZuhoeren`, en portugués `confianca`).
 
 ## Paridad
 

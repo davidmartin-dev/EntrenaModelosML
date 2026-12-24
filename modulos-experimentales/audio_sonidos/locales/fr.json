@@ -1,0 +1,22 @@
+{
+  "nombre": "Détecteur de sons pour cartes",
+  "descripcion": "Expérimental. Reconnaît les sons de l'environnement (coups, verre, sonneries, aboiements, machines…) avec peu d'exemples et tient dans un ESP32-S3, ESP32-S31 ou ESP32-P4.",
+  "como_aprende": "Il utilise les premières couches de YAMNet, un réseau de Google qui sait déjà décrire les sons. Avec ces descriptions, il apprend seulement à distinguer tes classes.",
+  "parametro.tamano.etiqueta": "Taille du réseau",
+  "parametro.tamano.ayuda": "Combien de couches de YAMNet sont utilisées. Le moyen réussit mieux, surtout avec peu d'exemples ; le petit prend beaucoup moins de place et de temps sur la carte.",
+  "parametro.tamano.opcion.pequeno": "Petit (6 couches)",
+  "parametro.tamano.opcion.mediano": "Moyen (9 couches, recommandé)",
+  "parametro.aumentacion.etiqueta": "Augmentation de données",
+  "parametro.aumentacion.ayuda": "Crée des variantes de chaque exemple (avancé ou retardé, plus fort ou plus faible, avec un peu de bruit) pour que le modèle ne dépende pas des détails. Plus long la première fois.",
+  "parametro.aumentacion.opcion.0": "Sans variantes",
+  "parametro.aumentacion.opcion.2": "2 variantes par exemple",
+  "parametro.aumentacion.opcion.4": "4 variantes par exemple",
+  "parametro.validacion.etiqueta": "Exemples réservés pour valider",
+  "parametro.validacion.ayuda": "Ils sont mis de côté pour mesurer les réussites avec des exemples que le modèle n'a pas vus. Avec très peu d'exemples par classe, aucun n'est mis de côté.",
+  "parametro.validacion.opcion.0": "Aucun",
+  "parametro.validacion.opcion.20": "20 %",
+  "parametro.validacion.opcion.30": "30 %",
+  "parametro.regularizacion.etiqueta": "Régularisation",
+  "parametro.regularizacion.ayuda": "À quel point la dernière couche est freinée pour qu'elle ne mémorise pas les exemples. Avec une valeur élevée, les pourcentages sont plus bas.",
+  "saber_mas": "**Expérimental.** Pour les sons qui ne sont pas des mots : un coup à la porte, un verre qui se brise, une sonnette, un aboiement, une machine. Le résultat tient dans la carte et peut écouter sans arrêt.\n\n## Comment il apprend\n1. Chaque son de 1 s devient un **spectre** : 99 instants × 64 notes.\n2. Il passe par les premières couches de **YAMNet**, un réseau de Google entraîné avec des millions de vidéos. Pas besoin du réseau entier : avec 6 ou 9 couches sur 14, il décrit déjà bien le son, en 256 ou 512 nombres.\n3. Seule la **dernière couche** est entraînée ; elle apprend quels nombres comptent pour chaque classe.\n4. Le réseau est converti en **entiers de 8 bits** pour la carte.\n\n## Quelle taille choisir\nMesuré avec 400 sons réels de 10 types (coups, verre, applaudissements, chiens, sirènes, alarmes, clavier, eau, aspirateur et toux) :\n\n| | Réussites | Taille |\n|---|---:|---:|\n| Moyen | 97 % | 915 Ko |\n| Petit | 94 % | 180 Ko |\n| Reconnaisseur avec spectrogramme | 87 % | 12 Ko |\n\nAvec seulement 8 exemples par classe, la différence est plus grande. Avec tes sons, le résultat sera différent : regarde-le dans la fiche du modèle.\n\n## Conseils\n- Enregistre avec le micro et à l'endroit où tu vas l'utiliser.\n- Ajoute une classe **Fond** avec les bruits habituels de l'endroit. Sur la carte, cette classe ne déclenche pas d'alertes.\n- Pour les mots, utilise le reconnaisseur avec spectrogramme.\n\n## Sur la carte\nPour écouter sans arrêt, choisis **ESP-NN** ou **ESP-DL** avec l'entrée « Micro » : ils signalent quand chaque son commence et finit. Le moyen a besoin de PSRAM."
+}

@@ -24,7 +24,8 @@ Arriba tienes siempre los cuatro pasos. Puedes ir y volver entre ellos cuando qu
 - Añade **ejemplos** a cada clase:
   - en las imágenes, fotos con la **Cámara** o archivos;
   - en los sonidos, grabaciones con el **Micrófono** (cada segundo es un ejemplo);
-  - en los textos, frases, una por línea.
+  - en los textos, frases, una por línea;
+  - en los números, filas de medidas (por ejemplo, de un sensor), una por línea, o un archivo `.csv`. Todas las filas deben tener los mismos números, en el mismo orden.
 - Lo que no sirva, márcalo y mándalo a la **Papelera**. Desde allí se puede recuperar.
 
 > **El truco:** busca variedad. Fotos con fondos, luces y posiciones distintas; voces distintas; frases cortas y largas. Si quieres que reconozca cuándo no hay nada, crea una clase «nada» o «fondo».
@@ -41,7 +42,7 @@ Arriba tienes siempre los cuatro pasos. Puedes ir y volver entre ellos cuando qu
 
 ![Pruebas](img/manual/17-pruebas-imagen.png)
 
-Prueba con ejemplos **nuevos**, que el modelo no haya visto: una foto distinta, otra voz, una frase inventada. Mira la clase que elige y lo seguro que está (el porcentaje).
+Prueba con ejemplos **nuevos**, que el modelo no haya visto: una foto distinta, otra voz, una frase inventada, una fila medida de nuevo. Mira la clase que elige y lo seguro que está (el porcentaje).
 
 - Si se equivoca, vuelve a **1. Datos**, añade ejemplos parecidos a los que falla y entrena otra vez.
 - Con **Comparar con otro modelo** puedes ver si el modelo nuevo es mejor que el anterior.
@@ -50,7 +51,7 @@ Lo que pruebas aquí no se guarda en el proyecto.
 
 ### 4. Descargas: llévatelo
 
-Elige el modelo y descárgalo para lo que vayas a usar: **TurboWarp**, **App Inventor**, una **placa** (ESP32 o Arduino), **Python** o una **página web**. El botón **Instrucciones** te dice cómo usarlo. Funciona sin internet.
+Elige el modelo y descárgalo para lo que vayas a usar: **TurboWarp**, **App Inventor**, una **placa** (ESP32 o Arduino), **MicroPython**, **Python** o una **página web**. El botón **Instrucciones** te dice cómo usarlo. Funciona sin internet.
 
 ![Descargas](img/manual/19-descargas.png)
 

@@ -190,7 +190,9 @@ def test_textos_por_idioma_y_saber_mas(app, docente, nuevo_cliente):
     r = docente.get("/api/modulos/texto_naive_bayes/saber-mas?idioma=en").json()
     assert r["nombre"].startswith("Word count") and "## Smoothing" in r["markdown"]
     assert "## Suavizado" in docente.get("/api/modulos/texto_naive_bayes/saber-mas").json()["markdown"]
-    assert docente.get("/api/modulos/texto_naive_bayes/saber-mas?idioma=fr").json()["markdown"].startswith("Es el clasificador")
+    # Sin traducción (nl), el castellano; en francés, la traducción.
+    assert docente.get("/api/modulos/texto_naive_bayes/saber-mas?idioma=nl").json()["markdown"].startswith("Es el clasificador")
+    assert not docente.get("/api/modulos/texto_naive_bayes/saber-mas?idioma=fr").json()["markdown"].startswith("Es el clasificador")
     assert docente.get("/api/modulos/no_existe/saber-mas").status_code == 404
     assert nuevo_cliente().get("/api/modulos/texto_naive_bayes/saber-mas").status_code == 401
 

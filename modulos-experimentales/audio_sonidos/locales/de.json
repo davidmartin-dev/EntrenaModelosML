@@ -1,0 +1,22 @@
+{
+  "nombre": "Geräuscherkenner für Platinen",
+  "descripcion": "Experimentell. Erkennt Geräusche der Umgebung (Klopfen, Glas, Klingeln, Bellen, Maschinen …) mit wenigen Beispielen und passt auf einen ESP32-S3, ESP32-S31 oder ESP32-P4.",
+  "como_aprende": "Nutzt die ersten Schichten von YAMNet, einem Netz von Google, das Geräusche schon beschreiben kann. Mit diesen Beschreibungen lernt es nur noch, deine Klassen zu unterscheiden.",
+  "parametro.tamano.etiqueta": "Größe des Netzes",
+  "parametro.tamano.ayuda": "Wie viele Schichten von YAMNet verwendet werden. Das mittlere trifft besser, vor allem mit wenigen Beispielen; das kleine braucht auf der Platine viel weniger Platz und Zeit.",
+  "parametro.tamano.opcion.pequeno": "Klein (6 Schichten)",
+  "parametro.tamano.opcion.mediano": "Mittel (9 Schichten, empfohlen)",
+  "parametro.aumentacion.etiqueta": "Datenerweiterung",
+  "parametro.aumentacion.ayuda": "Erzeugt Varianten jedes Beispiels (früher oder später, lauter oder leiser, mit etwas Rauschen), damit das Modell nicht von Details abhängt. Dauert beim ersten Mal länger.",
+  "parametro.aumentacion.opcion.0": "Keine Varianten",
+  "parametro.aumentacion.opcion.2": "2 Varianten pro Beispiel",
+  "parametro.aumentacion.opcion.4": "4 Varianten pro Beispiel",
+  "parametro.validacion.etiqueta": "Zum Validieren zurückgehaltene Beispiele",
+  "parametro.validacion.ayuda": "Sie werden beiseitegelegt, um die Treffer mit Beispielen zu messen, die das Modell nicht gesehen hat. Bei sehr wenigen Beispielen pro Klasse wird keines beiseitegelegt.",
+  "parametro.validacion.opcion.0": "Keine",
+  "parametro.validacion.opcion.20": "20 %",
+  "parametro.validacion.opcion.30": "30 %",
+  "parametro.regularizacion.etiqueta": "Regularisierung",
+  "parametro.regularizacion.ayuda": "Wie stark die letzte Schicht gebremst wird, damit sie die Beispiele nicht auswendig lernt. Bei einem hohen Wert fallen die Prozente niedriger aus.",
+  "saber_mas": "**Experimentell.** Für Geräusche, die keine Wörter sind: ein Klopfen an der Tür, ein zerbrechendes Glas, eine Klingel, ein Bellen, eine Maschine. Das Ergebnis passt auf die Platine und kann ununterbrochen zuhören.\n\n## Wie es lernt\n1. Jedes Geräusch von 1 s wird zu einem **Spektrum**: 99 Momente × 64 Töne.\n2. Es läuft durch die ersten Schichten von **YAMNet**, einem Netz von Google, das mit Millionen von Videos trainiert wurde. Das ganze Netz ist nicht nötig: Mit 6 oder 9 von 14 Schichten beschreibt es das Geräusch schon gut, in 256 oder 512 Zahlen.\n3. Nur die **letzte Schicht** wird trainiert; sie lernt, welche Zahlen für jede Klasse wichtig sind.\n4. Das Netz wird für die Platine in **8-Bit-Ganzzahlen** umgewandelt.\n\n## Welche Größe wählen\nGemessen mit 400 echten Geräuschen von 10 Arten (Klopfen, Glas, Klatschen, Hunde, Sirenen, Alarme, Tastatur, Wasser, Staubsauger und Husten):\n\n| | Treffer | Größe |\n|---|---:|---:|\n| Mittel | 97 % | 915 KB |\n| Klein | 94 % | 180 KB |\n| Erkenner mit Spektrogramm | 87 % | 12 KB |\n\nMit nur 8 Beispielen pro Klasse ist der Unterschied größer. Mit deinen Geräuschen wird das Ergebnis anders sein: Schau es dir in der Modellkarte an.\n\n## Tipps\n- Nimm mit dem Mikrofon auf, und zwar an dem Ort, wo du es benutzen wirst.\n- Füge eine Klasse **Hintergrund** mit den normalen Geräuschen des Ortes hinzu. Auf der Platine löst diese Klasse keine Meldungen aus.\n- Für Wörter nimm den Erkenner mit Spektrogramm.\n\n## Auf der Platine\nZum ununterbrochenen Zuhören wähle **ESP-NN** oder **ESP-DL** mit dem Eingang „Mikrofon“: Sie melden, wann jedes Geräusch beginnt und endet. Das mittlere braucht PSRAM."
+}

@@ -1,0 +1,22 @@
+{
+  "nombre": "Impressão digital do som (MFCC + árvores)",
+  "descripcion": "Resume cada som em 78 números (o seu timbre médio e como muda) e decide com muitas árvores de decisão que votam. Rápido e sem redes neuronais; bom para sons muito diferentes entre si.",
+  "como_aprende": "Cada árvore faz perguntas do tipo «este número é maior do que…?» até chegar a uma classe. Cada árvore vê uma parte diferente dos exemplos e no fim votam todas.",
+  "parametro.clasificador.etiqueta": "Classificador",
+  "parametro.clasificador.opcion.bosque": "Floresta aleatória",
+  "parametro.clasificador.opcion.svm": "Máquina de vetores de suporte (SVM)",
+  "parametro.arboles.etiqueta": "Árvores da floresta",
+  "parametro.arboles.ayuda": "Mais árvores: mais estável, mas maior na placa.",
+  "parametro.profundidad.etiqueta": "Perguntas por árvore no máximo",
+  "parametro.aumentacion.etiqueta": "Aumento de dados",
+  "parametro.aumentacion.ayuda": "Cria variantes de cada exemplo (adiantado ou atrasado, mais forte ou mais fraco, com algum ruído) para que o modelo não dependa de pormenores. Demora mais na primeira vez.",
+  "parametro.aumentacion.opcion.0": "Sem variantes",
+  "parametro.aumentacion.opcion.2": "2 variantes por exemplo",
+  "parametro.aumentacion.opcion.4": "4 variantes por exemplo",
+  "parametro.validacion.etiqueta": "Exemplos reservados para validar",
+  "parametro.validacion.ayuda": "São postos de parte para medir os acertos com exemplos que o modelo não viu. Com muito poucos exemplos por classe não se põe nenhum de parte.",
+  "parametro.validacion.opcion.0": "Nenhum",
+  "parametro.validacion.opcion.20": "20 %",
+  "parametro.validacion.opcion.30": "30 %",
+  "saber_mas": "Resume cada som em **78 números** que descrevem o seu timbre e como muda, e decide com uma **floresta** de árvores de decisão que votam (ou com uma SVM). Não usa redes neuronais: treina em segundos e é fácil de explicar.\n\n## Como aprende\n1. Em cada pedacinho do som calculam-se os coeficientes **MFCC**: 13 números que descrevem o timbre (o que distingue um «a» de um «i», ou uma flauta de um tambor). Resumem-se com a sua média e quanto variam ao longo do segundo, e com a sua média em 4 troços seguidos, para saber algo sobre como o som muda: 13 × 6 = 78 números.\n2. **Floresta aleatória**: cada árvore faz perguntas do tipo «o número 5 é maior do que 2,3?» até chegar a uma classe. Cada árvore vê uma parte diferente dos exemplos e no fim votam todas.\n3. **SVM**: procura a fronteira que melhor separa as classes deixando a maior margem possível.\n\n## Quando usar\n- Sons muito diferentes entre si (palmas, assobio, sino) e poucos exemplos.\n- Para palavras parecidas costuma acertar menos do que o reconhecedor com espetrograma, porque resume o segundo inteiro e perde a ordem dos sons.\n\n## Classificador\n- **Floresta aleatória** (proposto): robusto e pode levar-se para as placas.\n- **SVM**: às vezes acerta mais com poucas classes muito separadas.\n\n## Árvores da floresta (avançado)\nMais árvores dão um resultado mais estável, mas o modelo ocupa mais na placa. Entre 30 e 100 está bem; acima de 100 quase nunca melhora.\n\n## Perguntas por árvore no máximo (avançado)\nA profundidade de cada árvore. **8** (proposto) é um equilíbrio. Mais profunda aprende pormenores dos teus exemplos (e pode memorizá-los); menos profunda é mais prudente e mais pequena.\n\n## Aumento de dados\nCria variantes de cada som: adiantado ou atrasado até 0,1 s, mais forte ou mais fraco e com um pouco de ruído. Assim o modelo não depende do momento exato em que o som começa nem do volume.\n- **2 variantes** é um bom meio-termo; **4** ajuda com poucos exemplos (menos de 20 por classe).\n- Na primeira vez demora mais; depois as variantes ficam guardadas e voltar a treinar é rápido.\n\n## Exemplos reservados para validar (avançado)\nAntes de treinar põe-se de parte 20 % dos exemplos de cada classe (ou 30 %, ou nenhum). O modelo não os vê, e no fim usam-se para medir os acertos da ficha: é a melhor pista de como vai funcionar com coisas novas.\n- **20 %** é o normal. **30 %** dá uma medida mais fiável se tiveres muitos exemplos.\n- **Nenhum** usa todos os exemplos para aprender, mas os acertos medem-se com os mesmos exemplos que já viu e saem demasiado otimistas (a ficha avisa).\n- As classes com menos de 5 exemplos não põem nenhum de parte.\n"
+}

@@ -1,0 +1,19 @@
+{
+  "nombre": "Versteht Sätze (mehrsprachiges Modell)",
+  "descripcion": "Nutzt ein Modell, das schon weiß, welche Sätze in 50 Sprachen dasselbe bedeuten. Erkennt Sätze mit Wörtern, die nicht in den Beispielen waren. Experimentell.",
+  "como_aprende": "Jeder Satz wird zu einer Liste von Zahlen, die seine Bedeutung zusammenfasst (ähnliche Sätze ergeben ähnliche Zahlen). Dann lernt es, welche Zahlen zu jeder Klasse gehören.",
+  "parametro.dimensiones.etiqueta": "Zahlen pro Satz",
+  "parametro.dimensiones.ayuda": "Mehr Zahlen verstehen die Sätze etwas besser, aber die Downloads werden größer: etwa 4 MB mit 64, 8 MB mit 128.",
+  "parametro.dimensiones.opcion.32": "32",
+  "parametro.dimensiones.opcion.64": "64",
+  "parametro.dimensiones.opcion.128": "128",
+  "parametro.dimensiones.opcion.256": "256",
+  "parametro.regularizacion.etiqueta": "Regularisierung",
+  "parametro.regularizacion.ayuda": "Höher: Das Modell vertraut jedem Beispiel weniger (nützlich bei wenigen Beispielen).",
+  "parametro.validacion.etiqueta": "Zum Validieren zurückgehaltene Beispiele",
+  "parametro.validacion.ayuda": "Sie werden beiseitegelegt, um die Treffer mit Beispielen zu messen, die das Modell nicht gesehen hat.",
+  "parametro.validacion.opcion.0": "Keine",
+  "parametro.validacion.opcion.20": "20 %",
+  "parametro.validacion.opcion.30": "30 %",
+  "saber_mas": "**Experimentelles Modul**: Es ist nicht in der Plattform enthalten. Die Administration installiert es unter *Verwaltung > Module* mit der .zip aus den Releases des Repositorys.\n\n## Wie es lernt\n1. Es zerlegt den Satz in Teilwörter („Verabschiedungen“ → „Ver“, „##abschied“, „##ungen“), wie die großen Sprachmodelle.\n2. Jedes Teilwort hat eine Liste von Zahlen, die vorher mit Millionen von Satzpaaren gleicher Bedeutung in 50 Sprachen gelernt wurde. Der Mittelwert der Listen fasst die Bedeutung des Satzes zusammen.\n3. Eine **logistische Regression** lernt, welche Listen zu jeder Klasse gehören.\n\nDeshalb versteht es Sätze mit Wörtern, die nicht in den Beispielen waren: Wenn du „Tschüss“ und „bis morgen“ beibringst, erkennt es auch „wir sehen uns später“. Und es kann Sprachen mischen.\n\n## Was nötig ist\n- Beim ersten Mal lädt es das Satzmodell (433 MB, Lizenz Apache 2.0) von Hugging Face herunter. Wenn der Server kein Internet hat, kann man es von Hand kopieren (das technische Handbuch erklärt es).\n- Es braucht weder PyTorch noch eine Grafikkarte.\n\n## Downloads\nTurboWarp, App Inventor, Python-Bibliothek und HTML-Seite. Es eignet sich nicht für Platinen: Die Tabelle der Teilwörter belegt etwa 4 MB.\n\n## Wann man es nutzt\nWenn es wenige Beispiele gibt oder die Sätze sehr unterschiedliche Wörter benutzen. Vergleiche es unter *Testen* mit **Wörter zählen (Naive Bayes)**."
+}

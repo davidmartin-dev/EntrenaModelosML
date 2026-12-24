@@ -1,0 +1,15 @@
+{
+  "nombre": "Foresta casuale",
+  "descripcion": "Addestra molti alberi di decisione, ognuno con una parte diversa delle righe e delle colonne, e li fa votare. Di solito indovina più di un solo albero.",
+  "como_aprende": "Ogni albero impara con un campione casuale delle righe e, a ogni domanda, guarda solo alcune colonne. La classe finale è la media dei voti di tutti gli alberi.",
+  "parametro.arboles.etiqueta": "Alberi",
+  "parametro.arboles.ayuda": "Più alberi: risultati più stabili, ma il modello occupa di più e ci mette di più.",
+  "parametro.profundidad.etiqueta": "Profondità di ogni albero",
+  "parametro.profundidad.ayuda": "Domande consecutive al massimo in ogni albero.",
+  "parametro.validacion.etiqueta": "Esempi riservati alla validazione",
+  "parametro.validacion.ayuda": "Vengono messi da parte per misurare i successi con esempi che il modello non ha visto. Con pochissimi esempi per classe non se ne mette da parte nessuno.",
+  "parametro.validacion.opcion.0": "Nessuno",
+  "parametro.validacion.opcion.20": "20 %",
+  "parametro.validacion.opcion.30": "30 %",
+  "saber_mas": "Una **foresta casuale** mette insieme molti **alberi di decisione** diversi e li fa votare. Ogni albero sbaglia a modo suo, e mettendoli insieme gli errori si compensano.\n\n## Come impara\n1. Ogni albero impara con un campione casuale delle righe (alcune ripetute, altre escluse).\n2. A ogni domanda, ogni albero può scegliere solo tra alcune colonne a caso. Così gli alberi vengono diversi.\n3. Per una misura nuova, ogni albero dà le sue percentuali e la foresta fa la media.\n\n## Quando usarlo\n- Quando un albero da solo non basta.\n- Con varie colonne che si combinano tra loro (per esempio i tre assi di un accelerometro).\n- È più difficile da spiegare di un albero: la scheda mostra l'**importanza di ogni colonna** invece del disegno.\n\n## Alberi (avanzato)\n- **50** (proposto) bastano in classe. Oltre 100 migliora appena.\n- Se il modello va su un **Arduino UNO R4**, scendi a 10 o 20 alberi e la profondità a 5.\n\n## Profondità di ogni albero (avanzato)\n8 (proposto) dà alberi piuttosto dettagliati. La foresta compensa il fatto che ognuno memorizzi un po'.\n\n## Esempi riservati alla validazione (avanzato)\nPrima di addestrare si mette da parte il 20 % delle righe di ogni classe (o il 30 %, o nessuna). Il modello non le vede, e alla fine si usano per misurare i successi della scheda: è il miglior indizio di come funzionerà con misure nuove.\n- **Nessuno** usa tutte le righe per imparare, ma i successi risultano troppo ottimisti (la scheda lo segnala).\n- Le classi con meno di 5 righe non ne mettono da parte nessuna.\n\n## Se non indovina\n- Controlla se mancano colonne utili o se ci sono righe etichettate male.\n- Prova la **rete neurale**, che trova relazioni più morbide tra le colonne.\n"
+}

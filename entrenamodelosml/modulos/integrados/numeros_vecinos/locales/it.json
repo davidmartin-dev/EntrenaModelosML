@@ -1,0 +1,13 @@
+{
+  "nombre": "Vicini più prossimi",
+  "descripcion": "Memorizza tutte le righe di esempio e, per una misura nuova, guarda a quale classe appartengono le righe più simili.",
+  "como_aprende": "Non regola nulla: memorizza le righe normalizzate. Per prevedere misura la distanza da ognuna e vota con le più vicine.",
+  "parametro.vecinos.etiqueta": "Vicini che votano (k)",
+  "parametro.vecinos.ayuda": "Quante righe vicine decidono. Con più vicini il modello è più tranquillo e le misure strane lo influenzano meno.",
+  "parametro.validacion.etiqueta": "Esempi riservati alla validazione",
+  "parametro.validacion.ayuda": "Vengono messi da parte per misurare i successi con esempi che il modello non ha visto. Con pochissimi esempi per classe non se ne mette da parte nessuno.",
+  "parametro.validacion.opcion.0": "Nessuno",
+  "parametro.validacion.opcion.20": "20 %",
+  "parametro.validacion.opcion.30": "30 %",
+  "saber_mas": "L'algoritmo dei **vicini più prossimi** decide come farebbe una persona con una tabella davanti: cerca le righe di esempio più simili alla misura nuova e guarda di che classe sono.\n\n## Come impara\n1. Prima di imparare, ogni colonna si **normalizza**: le si sottrae la media e la si divide per la deviazione standard. Così una colonna in gradi e un'altra in millimetri pesano uguale. La normalizzazione si salva con il modello.\n2. Memorizza tutte le righe. Non c'è un vero e proprio addestramento, per questo è istantaneo.\n3. Per una misura nuova calcola la **distanza** da ogni riga (come con un righello, ma in tante dimensioni quante sono le colonne) e vota con le **k** più vicine. Le più vicine votano con più forza.\n\n## Quando usarlo\n- Per capire l'idea di **somiglianza** tra misure.\n- Con poche colonne e qualche decina o centinaio di righe.\n- Con moltissime righe diventa lento e occupa di più, perché le memorizza tutte.\n\n## Vicini che votano (k)\n- **3** (proposto) va bene in classe.\n- **1**: copia la classe della riga più simile; le righe sbagliate lo influenzano molto.\n- **Più di 7**: decisioni più tranquille, ma le classi con poche righe perdono.\n\n## Esempi riservati alla validazione (avanzato)\nPrima di addestrare si mette da parte il 20 % delle righe di ogni classe (o il 30 %, o nessuna). Il modello non le vede, e alla fine si usano per misurare i successi della scheda: è il miglior indizio di come funzionerà con misure nuove.\n- **Nessuno** usa tutte le righe per imparare, ma i successi risultano troppo ottimisti (la scheda lo segnala).\n- Le classi con meno di 5 righe non ne mettono da parte nessuna.\n\n## Se non indovina\n- Aggiungi righe nelle zone in cui si confonde (guarda in Prove).\n- Prova un altro valore di k.\n"
+}

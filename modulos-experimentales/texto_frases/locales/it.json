@@ -1,0 +1,19 @@
+{
+  "nombre": "Capisce le frasi (modello multilingue)",
+  "descripcion": "Usa un modello che sa già quali frasi significano la stessa cosa in 50 lingue. Riconosce frasi con parole che non erano negli esempi. Sperimentale.",
+  "como_aprende": "Ogni frase diventa una lista di numeri che ne riassume il significato (frasi simili danno numeri simili). Poi impara quali numeri corrispondono a ogni classe.",
+  "parametro.dimensiones.etiqueta": "Numeri per frase",
+  "parametro.dimensiones.ayuda": "Più numeri capiscono un po' meglio le frasi, ma i download occupano di più: circa 4 MB con 64, 8 MB con 128.",
+  "parametro.dimensiones.opcion.32": "32",
+  "parametro.dimensiones.opcion.64": "64",
+  "parametro.dimensiones.opcion.128": "128",
+  "parametro.dimensiones.opcion.256": "256",
+  "parametro.regularizacion.etiqueta": "Regolarizzazione",
+  "parametro.regularizacion.ayuda": "Più alta: il modello si fida meno di ogni esempio (utile con pochi esempi).",
+  "parametro.validacion.etiqueta": "Esempi riservati alla validazione",
+  "parametro.validacion.ayuda": "Vengono messi da parte per misurare i successi con esempi che il modello non ha visto.",
+  "parametro.validacion.opcion.0": "Nessuno",
+  "parametro.validacion.opcion.20": "20 %",
+  "parametro.validacion.opcion.30": "30 %",
+  "saber_mas": "**Modulo sperimentale**: non è incluso nella piattaforma. L'amministratore lo installa da *Amministrazione > Moduli* con il .zip delle release del repository.\n\n## Come impara\n1. Spezza la frase in sottoparole («saluti» → «sal», «##uti»), come i grandi modelli linguistici.\n2. Ogni sottoparola ha una lista di numeri imparata in anticipo con milioni di coppie di frasi che significano la stessa cosa, in 50 lingue. La media delle liste riassume il significato della frase.\n3. Una **regressione logistica** impara quali liste corrispondono a ogni classe.\n\nPer questo capisce frasi con parole che non erano negli esempi: se insegni «ciao» e «a domani», riconosce anche «ci vediamo dopo». E può mescolare le lingue.\n\n## Cosa serve\n- La prima volta scarica il modello di frasi (433 MB, licenza Apache 2.0) da Hugging Face. Se il server non ha Internet, si può copiare a mano (lo spiega il manuale tecnico).\n- Non ha bisogno di PyTorch né di scheda grafica.\n\n## Download\nTurboWarp, App Inventor, libreria Python e pagina HTML. Non va bene per le schede: la tabella delle sottoparole occupa circa 4 MB.\n\n## Quando usarlo\nQuando ci sono pochi esempi o le frasi cambiano molto le parole. Confrontalo in *Prove* con **Conta delle parole (Naive Bayes)**."
+}

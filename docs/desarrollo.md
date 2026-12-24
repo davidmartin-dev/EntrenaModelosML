@@ -42,6 +42,7 @@ node tests/e2e/recorrido_fase4.mjs http://127.0.0.1:8000 capturas imagen_flores.
 node tests/e2e/recorrido_usabilidad.mjs http://127.0.0.1:8000 capturas imagen_flores.zip   # progreso al importar/exportar .zip y «Saber más...»
 node tests/e2e/recorrido_fase6.mjs http://127.0.0.1:8000 capturas /tmp/conjuntos   # Descargas de los siete destinos
 node tests/e2e/capturas_manual.mjs http://127.0.0.1:8000 docs/img/manual /tmp/conjuntos girasol.jpg   # capturas del manual (base de datos vacía; VIDEO_CAMARA=camara.y4m para la cámara simulada)
+node tests/e2e/idiomas.mjs http://127.0.0.1:8000 capturas de,fr,it,pt   # la web en otros idiomas: sin claves a la vista y con el aviso de traducción (base de datos vacía)
 node tests/e2e/recorrido_fase5.mjs http://127.0.0.1:8000 capturas /tmp/conjuntos entradas   # Pruebas de texto, imagen y audio con cámara y micrófono simulados; «entradas» tiene margarita.jpg, girasol.jpg, tulipan.jpg, si.wav, no.wav e izquierda.wav que no estén en los zip
 ```
 
@@ -135,4 +136,4 @@ Arriba aparece la cola de entrenamientos (los de sus proyectos para el docente, 
 
 ## Traducciones
 
-Toda cadena visible usa una clave de `locales/`. En HTML: `data-i18n="clave"` (también `data-i18n-placeholder`, `-title`, `-aria-label`). En JavaScript: `t("clave", {dato})`. La API devuelve errores como `{"detail": {"error": "error.clave"}}`. La prueba `tests/test_locales.py` comprueba que todos los idiomas tienen las mismas claves y que no falta ninguna usada en el código.
+Toda cadena visible usa una clave de `locales/`. En HTML: `data-i18n="clave"` (también `data-i18n-placeholder`, `-title`, `-aria-label`). En JavaScript: `t("clave", {dato})`. La API devuelve errores como `{"detail": {"error": "error.clave"}}`. La prueba `tests/test_locales.py` comprueba que todos los idiomas tienen las mismas claves y que no falta ninguna usada en el código; `tests/test_traducciones.py` ejecuta `herramientas/traducir.py comprobar` (traducciones completas, al día y con los mismos marcadores). Para cambiar un texto en castellano y llevar el cambio a los demás idiomas, revisar un idioma o añadir otro, ver [traducir.md](traducir.md).

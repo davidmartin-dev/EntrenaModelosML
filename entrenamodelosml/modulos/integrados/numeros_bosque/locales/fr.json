@@ -1,0 +1,15 @@
+{
+  "nombre": "Forêt aléatoire",
+  "descripcion": "Entraîne de nombreux arbres de décision, chacun avec une partie différente des lignes et des colonnes, et les fait voter. Réussit en général mieux qu'un seul arbre.",
+  "como_aprende": "Chaque arbre apprend avec un échantillon au hasard des lignes et, à chaque question, ne regarde que quelques colonnes. La classe finale est la moyenne des votes de tous les arbres.",
+  "parametro.arboles.etiqueta": "Arbres",
+  "parametro.arboles.ayuda": "Plus d'arbres : des résultats plus stables, mais le modèle prend plus de place et plus de temps.",
+  "parametro.profundidad.etiqueta": "Profondeur de chaque arbre",
+  "parametro.profundidad.ayuda": "Questions successives au maximum dans chaque arbre.",
+  "parametro.validacion.etiqueta": "Exemples réservés pour valider",
+  "parametro.validacion.ayuda": "Ils sont mis de côté pour mesurer les réussites avec des exemples que le modèle n'a pas vus. Avec très peu d'exemples par classe, aucun n'est mis de côté.",
+  "parametro.validacion.opcion.0": "Aucun",
+  "parametro.validacion.opcion.20": "20 %",
+  "parametro.validacion.opcion.30": "30 %",
+  "saber_mas": "Une **forêt aléatoire** réunit de nombreux **arbres de décision** différents et les fait voter. Chaque arbre se trompe à sa manière, et ensemble les erreurs se compensent.\n\n## Comment elle apprend\n1. Chaque arbre apprend avec un échantillon au hasard des lignes (certaines répétées, d'autres absentes).\n2. À chaque question, chaque arbre ne peut choisir qu'entre quelques colonnes tirées au hasard. Ainsi les arbres sont différents.\n3. Pour une nouvelle mesure, chaque arbre donne ses pourcentages et la forêt fait la moyenne.\n\n## Quand l'utiliser\n- Quand un seul arbre ne suffit pas.\n- Avec plusieurs colonnes qui se combinent (par exemple les trois axes d'un accéléromètre).\n- Elle est plus difficile à expliquer qu'un arbre : la fiche montre l'**importance de chaque colonne** au lieu du dessin.\n\n## Arbres (avancé)\n- **50** (proposé) suffit en classe. Au-delà de 100, elle progresse à peine.\n- Si le modèle va sur un **Arduino UNO R4**, descends à 10 ou 20 arbres et la profondeur à 5.\n\n## Profondeur de chaque arbre (avancé)\n8 (proposé) donne des arbres assez détaillés. La forêt compense le fait que chacun mémorise un peu.\n\n## Exemples réservés pour valider (avancé)\nAvant l'entraînement, on met de côté 20 % des lignes de chaque classe (ou 30 %, ou aucune). Le modèle ne les voit pas, et à la fin elles servent à mesurer les réussites de la fiche : c'est le meilleur indice de son comportement avec de nouvelles mesures.\n- **Aucun** utilise toutes les lignes pour apprendre, mais les réussites sont trop optimistes (la fiche le signale).\n- Les classes de moins de 5 lignes n'en mettent aucune de côté.\n\n## Si elle ne réussit pas\n- Vérifie s'il manque des colonnes utiles ou si des lignes sont mal étiquetées.\n- Essaie le **réseau de neurones**, qui trouve des relations plus douces entre colonnes.\n"
+}

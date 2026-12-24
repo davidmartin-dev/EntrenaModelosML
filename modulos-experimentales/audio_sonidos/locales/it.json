@@ -1,0 +1,22 @@
+{
+  "nombre": "Rilevatore di suoni per schede",
+  "descripcion": "Sperimentale. Riconosce i suoni dell'ambiente (colpi, vetri, campanelli, latrati, macchine…) con pochi esempi e sta in un ESP32-S3, ESP32-S31 o ESP32-P4.",
+  "como_aprende": "Usa i primi strati di YAMNet, una rete di Google che sa già descrivere i suoni. Con quelle descrizioni impara solo a distinguere le tue classi.",
+  "parametro.tamano.etiqueta": "Dimensione della rete",
+  "parametro.tamano.ayuda": "Quanti strati di YAMNet si usano. La media indovina di più, soprattutto con pochi esempi; la piccola occupa e impiega molto meno sulla scheda.",
+  "parametro.tamano.opcion.pequeno": "Piccola (6 strati)",
+  "parametro.tamano.opcion.mediano": "Media (9 strati, consigliata)",
+  "parametro.aumentacion.etiqueta": "Aumento dei dati",
+  "parametro.aumentacion.ayuda": "Crea varianti di ogni esempio (anticipato o ritardato, più forte o più piano, con un po' di rumore) perché il modello non dipenda dai dettagli. La prima volta ci mette di più.",
+  "parametro.aumentacion.opcion.0": "Senza varianti",
+  "parametro.aumentacion.opcion.2": "2 varianti per esempio",
+  "parametro.aumentacion.opcion.4": "4 varianti per esempio",
+  "parametro.validacion.etiqueta": "Esempi riservati alla validazione",
+  "parametro.validacion.ayuda": "Vengono messi da parte per misurare i successi con esempi che il modello non ha visto. Con pochissimi esempi per classe non se ne mette da parte nessuno.",
+  "parametro.validacion.opcion.0": "Nessuno",
+  "parametro.validacion.opcion.20": "20 %",
+  "parametro.validacion.opcion.30": "30 %",
+  "parametro.regularizacion.etiqueta": "Regolarizzazione",
+  "parametro.regularizacion.ayuda": "Quanto si frena l'ultimo strato perché non memorizzi gli esempi. Con un valore alto, le percentuali escono più basse.",
+  "saber_mas": "**Sperimentale.** Per suoni che non sono parole: un colpo alla porta, un vetro che si rompe, un campanello, un latrato, una macchina. Il risultato sta nella scheda e può ascoltare senza sosta.\n\n## Come impara\n1. Ogni suono di 1 s diventa uno **spettro**: 99 istanti × 64 note.\n2. Passa per i primi strati di **YAMNet**, una rete di Google addestrata con milioni di video. Non serve la rete intera: con 6 o 9 strati su 14 descrive già bene il suono, in 256 o 512 numeri.\n3. Si addestra solo l'**ultimo strato**, che impara quali numeri contano per ogni classe.\n4. La rete viene convertita in **interi a 8 bit** per la scheda.\n\n## Che dimensione scegliere\nMisurato con 400 suoni reali di 10 tipi (colpi, vetri, applausi, cani, sirene, allarmi, tastiera, acqua, aspirapolvere e tosse):\n\n| | Successi | Dimensione |\n|---|---:|---:|\n| Media | 97 % | 915 KB |\n| Piccola | 94 % | 180 KB |\n| Riconoscitore con spettrogramma | 87 % | 12 KB |\n\nCon solo 8 esempi per classe la differenza è maggiore. Con i tuoi suoni il risultato sarà diverso: guardalo nella scheda del modello.\n\n## Consigli\n- Registra con il microfono e nel posto dove lo userai.\n- Aggiungi una classe **Sfondo** con i rumori normali del posto. Sulla scheda, quella classe non dà avvisi.\n- Per le parole, usa il riconoscitore con spettrogramma.\n\n## Sulla scheda\nPer ascoltare senza sosta scegli **ESP-NN** o **ESP-DL** con l'ingresso «Microfono»: avvisano quando inizia e finisce ogni suono. La media ha bisogno di PSRAM."
+}

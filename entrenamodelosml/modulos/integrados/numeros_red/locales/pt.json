@@ -1,0 +1,19 @@
+{
+  "nombre": "Rede neuronal pequena",
+  "descripcion": "Uma rede de neurónios artificiais com uma ou várias camadas ocultas que combina as colunas para separar as classes. Não precisa de TensorFlow.",
+  "como_aprende": "Começa com pesos ao acaso e ajusta-os pouco a pouco, revendo as linhas muitas vezes, para que a classe correta tenha a percentagem mais alta.",
+  "parametro.neuronas.etiqueta": "Neurónios por camada",
+  "parametro.neuronas.ayuda": "Mais neurónios: a rede pode aprender relações mais complicadas, mas precisa de mais linhas.",
+  "parametro.capas.etiqueta": "Camadas ocultas",
+  "parametro.capas.ayuda": "1 chega quase sempre. Mais camadas precisam de muitas mais linhas.",
+  "parametro.iteraciones.etiqueta": "Revisões no máximo",
+  "parametro.iteraciones.ayuda": "Vezes que a rede pode rever todas as linhas. Para antes se já não melhorar.",
+  "parametro.regularizacion.etiqueta": "Regularização",
+  "parametro.regularizacion.ayuda": "Mais alta: pesos mais prudentes (memoriza menos).",
+  "parametro.validacion.etiqueta": "Exemplos reservados para validar",
+  "parametro.validacion.ayuda": "São postos de parte para medir os acertos com exemplos que o modelo não viu. Com muito poucos exemplos por classe não se põe nenhum de parte.",
+  "parametro.validacion.opcion.0": "Nenhum",
+  "parametro.validacion.opcion.20": "20 %",
+  "parametro.validacion.opcion.30": "30 %",
+  "saber_mas": "Uma **rede neuronal** é uma cadeia de contas simples: cada **neurónio** soma as colunas multiplicadas por uns **pesos** e fica com o resultado se for positivo. Juntando muitos neurónios, a rede consegue separar classes que não se separam com uma só regra.\n\n## Como aprende\n1. Antes de aprender, cada coluna é **normalizada**: subtrai-se a sua média e divide-se pelo seu desvio-padrão. Assim uma coluna em graus e outra em milímetros pesam o mesmo. A normalização é guardada com o modelo.\n2. Começa com pesos ao acaso.\n3. Revê as linhas uma e outra vez. De cada vez compara as suas percentagens com a classe correta e corrige um pouco os pesos (**descida do gradiente**).\n4. Para quando já não melhora ou chega ao número máximo de revisões. A ficha diz quantas fez.\n\n## Quando usar\n- Com bastantes linhas (cerca de 30 por classe ou mais) e colunas que se combinam entre si.\n- Para comparar com a árvore: a rede não se pode desenhar como perguntas, mas costuma dar percentagens mais suaves.\n\n## Neurónios por camada\n**16** (proposto) funciona bem com poucas colunas. Com muitas colunas, experimenta 32 ou 64.\n\n## Camadas ocultas (avançado)\n**1** chega quase sempre na aula. Mais camadas precisam de muitas mais linhas.\n\n## Revisões no máximo e regularização (avançado)\n- Se a ficha disser que usou todas as revisões, aumenta-as.\n- Se acertar muito com as tuas linhas mas falhar com medidas novas, aumenta a regularização (0,001 ou 0,01).\n\n## Exemplos reservados para validar (avançado)\nAntes de treinar põe-se de parte 20 % das linhas de cada classe (ou 30 %, ou nenhuma). O modelo não as vê, e no fim usam-se para medir os acertos da ficha: é a melhor pista de como vai funcionar com medidas novas.\n- **Nenhum** usa todas as linhas para aprender, mas os acertos saem demasiado otimistas (a ficha avisa).\n- As classes com menos de 5 linhas não põem nenhuma de parte.\n\n## Se não acertar\n- Acrescenta linhas e volta a treinar.\n- Experimenta a **floresta aleatória**, que costuma ganhar com poucas linhas.\n"
+}

@@ -1,0 +1,22 @@
+{
+  "nombre": "Detetor de sons para placas",
+  "descripcion": "Experimental. Reconhece sons do ambiente (pancadas, vidros, campainhas, latidos, máquinas…) com poucos exemplos e cabe num ESP32-S3, ESP32-S31 ou ESP32-P4.",
+  "como_aprende": "Usa as primeiras camadas da YAMNet, uma rede da Google que já sabe descrever sons. Com essas descrições aprende só a distinguir as tuas classes.",
+  "parametro.tamano.etiqueta": "Tamanho da rede",
+  "parametro.tamano.ayuda": "Quantas camadas da YAMNet são usadas. A média acerta mais, sobretudo com poucos exemplos; a pequena ocupa e demora muito menos na placa.",
+  "parametro.tamano.opcion.pequeno": "Pequena (6 camadas)",
+  "parametro.tamano.opcion.mediano": "Média (9 camadas, recomendada)",
+  "parametro.aumentacion.etiqueta": "Aumento de dados",
+  "parametro.aumentacion.ayuda": "Cria variantes de cada exemplo (adiantado ou atrasado, mais forte ou mais fraco, com algum ruído) para que o modelo não dependa de pormenores. Demora mais na primeira vez.",
+  "parametro.aumentacion.opcion.0": "Sem variantes",
+  "parametro.aumentacion.opcion.2": "2 variantes por exemplo",
+  "parametro.aumentacion.opcion.4": "4 variantes por exemplo",
+  "parametro.validacion.etiqueta": "Exemplos reservados para validar",
+  "parametro.validacion.ayuda": "São postos de parte para medir os acertos com exemplos que o modelo não viu. Com muito poucos exemplos por classe não se põe nenhum de parte.",
+  "parametro.validacion.opcion.0": "Nenhum",
+  "parametro.validacion.opcion.20": "20 %",
+  "parametro.validacion.opcion.30": "30 %",
+  "parametro.regularizacion.etiqueta": "Regularização",
+  "parametro.regularizacion.ayuda": "Quanto se trava a camada final para que não memorize os exemplos. Com um valor alto, as percentagens saem mais baixas.",
+  "saber_mas": "**Experimental.** Para sons que não são palavras: uma pancada na porta, um vidro a partir-se, uma campainha, um latido, uma máquina. O resultado cabe na placa e pode ouvir sem parar.\n\n## Como aprende\n1. Cada som de 1 s é convertido num **espetro**: 99 momentos × 64 notas.\n2. Passa pelas primeiras camadas da **YAMNet**, uma rede da Google treinada com milhões de vídeos. Não é preciso a rede inteira: com 6 ou 9 camadas de 14 já descreve bem o som, em 256 ou 512 números.\n3. Só se treina a **última camada**, que aprende que números importam em cada classe.\n4. A rede é convertida em **inteiros de 8 bits** para a placa.\n\n## Que tamanho escolher\nMedido com 400 sons reais de 10 tipos (pancadas, vidros, aplausos, cães, sirenes, alarmes, teclado, água, aspirador e tosse):\n\n| | Acertos | Tamanho |\n|---|---:|---:|\n| Média | 97 % | 915 KB |\n| Pequena | 94 % | 180 KB |\n| Reconhecedor com espetrograma | 87 % | 12 KB |\n\nCom só 8 exemplos por classe a diferença é maior. Com os teus sons o resultado será outro: vê-o na ficha do modelo.\n\n## Conselhos\n- Grava com o microfone e no sítio onde o vais usar.\n- Acrescenta uma classe **Fundo** com os ruídos normais do sítio. Na placa, essa classe não dá avisos.\n- Para palavras, usa o reconhecedor com espetrograma.\n\n## Na placa\nPara ouvir sem parar escolhe **ESP-NN** ou **ESP-DL** com a entrada «Microfone»: avisam quando começa e acaba cada som. A média precisa de PSRAM."
+}
