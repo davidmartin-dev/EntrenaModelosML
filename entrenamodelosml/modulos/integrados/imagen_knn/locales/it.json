@@ -1,0 +1,17 @@
+{
+  "nombre": "Somiglianza agli esempi (k vicini)",
+  "descripcion": "Non si addestra: memorizza com'è ogni foto e, davanti a una nuova, cerca le più simili e guarda di che classe sono. Istantaneo se hai già addestrato prima con MobileNet. Il modello cresce con il numero di foto.",
+  "como_aprende": "Ogni foto si trasforma in 1280 numeri con la rete di base. Per una foto nuova si cercano i k esempi con i numeri più simili e vince la classe che si ripete di più tra di essi.",
+  "parametro.vecinos.etiqueta": "Vicini consultati (k)",
+  "parametro.vecinos.ayuda": "Con 1 decide l'esempio più simile; con di più, votano in diversi e un esempio strano fa sbagliare di meno.",
+  "parametro.vecinos.opcion.1": "1",
+  "parametro.vecinos.opcion.3": "3",
+  "parametro.vecinos.opcion.5": "5",
+  "parametro.vecinos.opcion.9": "9",
+  "parametro.validacion.etiqueta": "Esempi riservati alla validazione",
+  "parametro.validacion.ayuda": "Vengono messi da parte per misurare i successi con esempi che il modello non ha visto. Con pochissimi esempi per classe non se ne mette da parte nessuno.",
+  "parametro.validacion.opcion.0": "Nessuno",
+  "parametro.validacion.opcion.20": "20 %",
+  "parametro.validacion.opcion.30": "30 %",
+  "saber_mas": "Non si addestra nel senso abituale: **memorizza** com'è ogni foto e, davanti a una nuova, cerca le foto più simili e guarda di che classe sono. È un buon modo per spiegare in classe che cosa significa «simile» per una macchina.\n\n## Come funziona\n1. Ogni foto si riassume in 1280 numeri con la stessa rete di base del riconoscitore MobileNet (se hai già addestrato con esso, non bisogna ricalcolarli ed è istantaneo).\n2. Per una foto nuova si calcola quanto i suoi numeri somigliano a quelli di ogni esempio memorizzato.\n3. Si prendono i **k** esempi più simili e vince la classe che si ripete di più tra di essi.\n\n## Quando usarlo\n- Per confrontarlo con MobileNet nella sezione Prove e vedere come funziona «ricordare» rispetto a «imparare».\n- Il modello cresce con ogni foto, perché le memorizza tutte: con molte foto diventa grande. Si può portare solo su **TurboWarp**.\n\n## Vicini consultati (k)\n- **1**: decide l'esempio più simile. Molto sensibile a una foto classificata male o strana.\n- **3** (proposto) o **5**: votano in diversi e un esempio strano non decide da solo.\n- **9**: più stabile, ma se alcune classi hanno poche foto le classi grandi vincono più votazioni.\nUsa un numero dispari per evitare pareggi tra due classi.\n\n## Esempi riservati alla validazione (avanzato)\nPrima di addestrare si mette da parte il 20 % degli esempi di ogni classe (o il 30 %, o nessuno). Il modello non li vede, e alla fine si usano per misurare i successi della scheda: è il miglior indizio di come funzionerà con cose nuove.\n- **20 %** è la norma. **30 %** dà una misura più affidabile se hai molti esempi.\n- **Nessuno** usa tutti gli esempi per imparare, ma i successi si misurano con gli stessi esempi che ha visto e risultano troppo ottimisti (la scheda lo segnala).\n- Le classi con meno di 5 esempi non ne mettono da parte nessuno.\n"
+}

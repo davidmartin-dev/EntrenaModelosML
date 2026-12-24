@@ -1,0 +1,15 @@
+{
+  "nombre": "Floresta aleatória",
+  "descripcion": "Treina muitas árvores de decisão, cada uma com uma parte diferente das linhas e das colunas, e põe-nas a votar. Costuma acertar mais do que uma só árvore.",
+  "como_aprende": "Cada árvore aprende com uma amostra ao acaso das linhas e, em cada pergunta, só olha para algumas colunas. A classe final é a média dos votos de todas as árvores.",
+  "parametro.arboles.etiqueta": "Árvores",
+  "parametro.arboles.ayuda": "Mais árvores: resultados mais estáveis, mas o modelo ocupa mais e demora mais.",
+  "parametro.profundidad.etiqueta": "Profundidade de cada árvore",
+  "parametro.profundidad.ayuda": "Perguntas seguidas no máximo em cada árvore.",
+  "parametro.validacion.etiqueta": "Exemplos reservados para validar",
+  "parametro.validacion.ayuda": "São postos de parte para medir os acertos com exemplos que o modelo não viu. Com muito poucos exemplos por classe não se põe nenhum de parte.",
+  "parametro.validacion.opcion.0": "Nenhum",
+  "parametro.validacion.opcion.20": "20 %",
+  "parametro.validacion.opcion.30": "30 %",
+  "saber_mas": "Uma **floresta aleatória** junta muitas **árvores de decisão** diferentes e põe-nas a votar. Cada árvore engana-se à sua maneira, e ao juntá-las os erros compensam-se.\n\n## Como aprende\n1. Cada árvore aprende com uma amostra ao acaso das linhas (algumas repetidas, outras de fora).\n2. Em cada pergunta, cada árvore só pode escolher entre algumas colunas ao acaso. Assim as árvores saem diferentes.\n3. Para uma medida nova, cada árvore dá as suas percentagens e a floresta faz a média.\n\n## Quando usar\n- Quando uma árvore sozinha fica aquém.\n- Com várias colunas que se combinam entre si (por exemplo, os três eixos de um acelerómetro).\n- É mais difícil de explicar do que uma árvore: a ficha mostra a **importância de cada coluna** em vez do desenho.\n\n## Árvores (avançado)\n- **50** (proposto) é suficiente na aula. Com mais de 100 quase não melhora.\n- Se o modelo for para um **Arduino UNO R4**, baixa para 10 ou 20 árvores e a profundidade para 5.\n\n## Profundidade de cada árvore (avançado)\n8 (proposto) dá árvores bastante pormenorizadas. A floresta compensa que cada uma memorize um pouco.\n\n## Exemplos reservados para validar (avançado)\nAntes de treinar põe-se de parte 20 % das linhas de cada classe (ou 30 %, ou nenhuma). O modelo não as vê, e no fim usam-se para medir os acertos da ficha: é a melhor pista de como vai funcionar com medidas novas.\n- **Nenhum** usa todas as linhas para aprender, mas os acertos saem demasiado otimistas (a ficha avisa).\n- As classes com menos de 5 linhas não põem nenhuma de parte.\n\n## Se não acertar\n- Verifica se faltam colunas úteis ou se há linhas mal etiquetadas.\n- Experimenta a **rede neuronal**, que encontra relações mais suaves entre colunas.\n"
+}

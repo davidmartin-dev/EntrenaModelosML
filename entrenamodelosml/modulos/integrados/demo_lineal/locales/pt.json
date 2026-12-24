@@ -1,0 +1,16 @@
+{
+  "nombre": "Classificador linear simples (módulo de teste)",
+  "descripcion": "Aprende uma pontuação por classe a partir de características muito simples: palavras nos textos, cores e formas pequenas nas imagens e a energia de cada banda de frequência nos sons. É rápido mas pouco preciso: usa-o para testar a plataforma.",
+  "como_aprende": "Em cada época olha para todos os exemplos, calcula quanto se engana e ajusta um pouco os pesos de cada característica para se enganar menos. Com mais épocas aprende mais, até deixar de melhorar.",
+  "parametro.epocas.etiqueta": "Épocas",
+  "parametro.epocas.ayuda": "Quantas vezes revê todos os exemplos.",
+  "parametro.tasa.etiqueta": "Taxa de aprendizagem",
+  "parametro.tasa.ayuda": "Tamanho de cada ajuste. Muito alta: salta sem aprender; muito baixa: aprende devagar.",
+  "parametro.validacion.etiqueta": "Exemplos reservados para validar",
+  "parametro.validacion.opcion.0": "Nenhum",
+  "parametro.validacion.opcion.20": "20 %",
+  "parametro.validacion.opcion.30": "30 %",
+  "parametro.espera_ms.etiqueta": "Espera por época (ms)",
+  "parametro.espera_ms.ayuda": "Abranda o treino para ver na aula como funcionam a fila, a pausa e o cancelamento.",
+  "saber_mas": "Um módulo de demonstração para verificar que a plataforma funciona e para mostrar na aula como funciona a fila de treinos. Não foi pensado para projetos reais: acerta pouco.\n\n## Como aprende\nCalcula características muito simples (palavras nos textos, cores e formas pequenas nas imagens, energia por bandas nos sons) e ajusta uma pontuação por classe com descida do gradiente: em cada época vê quanto se engana e corrige um pouco os pesos.\n\n## Épocas\nUma época é uma revisão completa de todos os exemplos. Com poucas épocas o modelo fica aquém; com demasiadas, quase não melhora, demora mais e pode começar a **memorizar** os exemplos em vez de aprender o geral.\n- Começa com o valor proposto (40).\n- Se os acertos da ficha forem baixos e o treino tiver sido muito rápido, experimenta o dobro.\n- Se duplicar as épocas não melhorar os acertos, volta ao valor anterior: o problema está nos dados.\n\n## Taxa de aprendizagem (avançado)\nÉ o tamanho de cada pequeno ajuste que a rede faz quando se engana. O valor proposto (0,5) funciona quase sempre.\n- **Muito alta** (por exemplo, 10 vezes mais): os acertos sobem e descem sem parar ou ficam presos.\n- **Muito baixa** (10 vezes menos): aprende muito devagar e precisa de muitas mais épocas.\n- Muda-a de 10 em 10 (0,01 → 0,001 → 0,0001), não aos poucos.\n\n## Espera por época (avançado)\nAcrescenta uma pausa artificial em cada época para que o treino dure o suficiente e se possam experimentar na aula a pausa, a retoma, o cancelamento e a estimativa de tempo.\n\n## Exemplos reservados para validar (avançado)\nAntes de treinar põe-se de parte 20 % dos exemplos de cada classe (ou 30 %, ou nenhum). O modelo não os vê, e no fim usam-se para medir os acertos da ficha: é a melhor pista de como vai funcionar com coisas novas.\n- **20 %** é o normal. **30 %** dá uma medida mais fiável se tiveres muitos exemplos.\n- **Nenhum** usa todos os exemplos para aprender, mas os acertos medem-se com os mesmos exemplos que já viu e saem demasiado otimistas (a ficha avisa).\n- As classes com menos de 5 exemplos não põem nenhum de parte.\n"
+}

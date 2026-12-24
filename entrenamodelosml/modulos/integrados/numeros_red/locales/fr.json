@@ -1,0 +1,19 @@
+{
+  "nombre": "Petit réseau de neurones",
+  "descripcion": "Un réseau de neurones artificiels avec une ou plusieurs couches cachées qui combine les colonnes pour séparer les classes. N'a pas besoin de TensorFlow.",
+  "como_aprende": "Il commence avec des poids au hasard et les ajuste petit à petit, en repassant les lignes de nombreuses fois, pour que la bonne classe obtienne le pourcentage le plus élevé.",
+  "parametro.neuronas.etiqueta": "Neurones par couche",
+  "parametro.neuronas.ayuda": "Plus de neurones : le réseau peut apprendre des relations plus compliquées, mais il lui faut plus de lignes.",
+  "parametro.capas.etiqueta": "Couches cachées",
+  "parametro.capas.ayuda": "1 suffit presque toujours. Plus de couches demandent beaucoup plus de lignes.",
+  "parametro.iteraciones.etiqueta": "Passages au maximum",
+  "parametro.iteraciones.ayuda": "Nombre de fois où le réseau peut repasser toutes les lignes. Il s'arrête avant s'il ne progresse plus.",
+  "parametro.regularizacion.etiqueta": "Régularisation",
+  "parametro.regularizacion.ayuda": "Plus élevée : des poids plus prudents (moins de mémorisation).",
+  "parametro.validacion.etiqueta": "Exemples réservés pour valider",
+  "parametro.validacion.ayuda": "Ils sont mis de côté pour mesurer les réussites avec des exemples que le modèle n'a pas vus. Avec très peu d'exemples par classe, aucun n'est mis de côté.",
+  "parametro.validacion.opcion.0": "Aucun",
+  "parametro.validacion.opcion.20": "20 %",
+  "parametro.validacion.opcion.30": "30 %",
+  "saber_mas": "Un **réseau de neurones** est une chaîne de calculs simples : chaque **neurone** additionne les colonnes multipliées par des **poids** et garde le résultat s'il est positif. En réunissant beaucoup de neurones, le réseau peut séparer des classes qu'une seule règle ne sépare pas.\n\n## Comment il apprend\n1. Avant d'apprendre, chaque colonne est **normalisée** : on lui soustrait sa moyenne et on la divise par son écart type. Ainsi une colonne en degrés et une autre en millimètres pèsent autant. La normalisation est enregistrée avec le modèle.\n2. Il commence avec des poids au hasard.\n3. Il repasse les lignes encore et encore. À chaque fois, il compare ses pourcentages avec la bonne classe et corrige un peu les poids (**descente de gradient**).\n4. Il s'arrête quand il ne progresse plus ou atteint le nombre maximum de passages. La fiche indique combien il en a fait.\n\n## Quand l'utiliser\n- Avec assez de lignes (environ 30 par classe ou plus) et des colonnes qui se combinent.\n- Pour comparer avec l'arbre : le réseau ne peut pas se dessiner sous forme de questions, mais il donne en général des pourcentages plus doux.\n\n## Neurones par couche\n**16** (proposé) va bien avec peu de colonnes. Avec beaucoup de colonnes, essaie 32 ou 64.\n\n## Couches cachées (avancé)\n**1** suffit presque toujours en classe. Plus de couches demandent beaucoup plus de lignes.\n\n## Passages au maximum et régularisation (avancé)\n- Si la fiche indique qu'il a utilisé tous les passages, augmente-les.\n- S'il réussit très bien avec tes lignes mais échoue avec de nouvelles mesures, augmente la régularisation (0,001 ou 0,01).\n\n## Exemples réservés pour valider (avancé)\nAvant l'entraînement, on met de côté 20 % des lignes de chaque classe (ou 30 %, ou aucune). Le modèle ne les voit pas, et à la fin elles servent à mesurer les réussites de la fiche : c'est le meilleur indice de son comportement avec de nouvelles mesures.\n- **Aucun** utilise toutes les lignes pour apprendre, mais les réussites sont trop optimistes (la fiche le signale).\n- Les classes de moins de 5 lignes n'en mettent aucune de côté.\n\n## S'il ne réussit pas\n- Ajoute des lignes et réentraîne.\n- Essaie la **forêt aléatoire**, qui gagne souvent avec peu de lignes.\n"
+}

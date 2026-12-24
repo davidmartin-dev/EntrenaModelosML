@@ -1,0 +1,10 @@
+{
+  "nombre": "Python minimal (exemple installable)",
+  "descripcion": "Seulement le modèle et le moteur numpy, avec un programme d'une ligne pour l'essayer. C'est un exportateur d'exemple pour apprendre à installer des exportateurs.",
+  "saber_mas": "Cet exportateur n'est pas fourni avec la plateforme : c'est un **exemple d'exportateur installable**.\n\n## Ce que tu télécharges\n- `modelo.json` : le modèle au format commun.\n- `motor.py` : le moteur qui fait les calculs (il n'a besoin que de numpy).\n- `usar.py` (si tu le coches) : reconnaît ce que tu lui donnes.\n\n## Comment l'essayer\n```\npip install numpy pillow\npython3 usar.py \"une phrase\"   # ou le chemin d'une photo ou d'un .wav\n```",
+  "opcion.ejemplo.etiqueta": "Inclure le programme d'exemple",
+  "opcion.ejemplo.ayuda": "Ajoute usar.py, qui reconnaît ce que tu lui passes en ligne de commande.",
+  "usar.cabecera": "Reconnaît avec le modèle de « {proyecto} » ce que tu lui passes : python3 usar.py ENTRÉE",
+  "usar.resultado": "Classe",
+  "leeme": "# {proyecto}\n\nModèle exporté avec l'exportateur d'exemple « Python minimal ».\n\n```\npip install numpy pillow\npython3 usar.py ENTRÉE\n```"
+}

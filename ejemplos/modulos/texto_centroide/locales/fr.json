@@ -1,0 +1,11 @@
+{
+  "nombre": "Phrase moyenne (exemple installable)",
+  "descripcion": "Résume chaque classe par sa « phrase moyenne » et choisit celle qui ressemble le plus à la nouvelle phrase. C'est un module d'exemple pour apprendre à installer des modules depuis le panneau.",
+  "como_aprende": "Compte les mots des phrases de chaque classe et fait la moyenne. Face à une nouvelle phrase, il mesure à quelle moyenne elle ressemble le plus.",
+  "parametro.validacion.etiqueta": "Exemples réservés pour valider",
+  "parametro.validacion.ayuda": "Ils sont mis de côté pour mesurer les réussites avec des exemples que le modèle n'a pas vus.",
+  "parametro.validacion.opcion.0": "Aucun",
+  "parametro.validacion.opcion.20": "20 %",
+  "parametro.validacion.opcion.30": "30 %",
+  "saber_mas": "Ce module n'est pas fourni avec la plateforme : c'est un **exemple de module installable**. L'administrateur le téléverse en .zip dans *Administration > Modules*, la plateforme le teste avec des données d'exemple et, s'il réussit le test, l'active.\n\n## Comment il apprend\n1. Il découpe chaque phrase en mots.\n2. Pour chaque classe, il calcule la « phrase moyenne » : combien de fois chaque mot apparaît en moyenne.\n3. Face à une nouvelle phrase, il mesure l'angle entre son vecteur de mots et chaque phrase moyenne (similarité cosinus). La plus proche gagne.\n\n## Quand l'utiliser\nPour comparer dans *Tests* avec **Compter les mots (Naive Bayes)** : ils réussissent souvent de façon semblable, mais celui-ci n'apprend pas quels mots sont les plus typiques de chaque classe.\n"
+}

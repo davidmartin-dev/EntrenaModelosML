@@ -1,0 +1,17 @@
+{
+  "nombre": "Ähnlichkeit mit den Beispielen (k Nachbarn)",
+  "descripcion": "Trainiert nicht: Es speichert, wie jedes Foto aussieht, sucht bei einem neuen die ähnlichsten und schaut, zu welcher Klasse sie gehören. Sofort fertig, wenn du vorher schon mit MobileNet trainiert hast. Das Modell wächst mit der Anzahl der Fotos.",
+  "como_aprende": "Jedes Foto wird mit dem Basisnetz in 1280 Zahlen umgewandelt. Für ein neues Foto werden die k Beispiele mit den ähnlichsten Zahlen gesucht, und es gewinnt die Klasse, die unter ihnen am häufigsten vorkommt.",
+  "parametro.vecinos.etiqueta": "Befragte Nachbarn (k)",
+  "parametro.vecinos.ayuda": "Bei 1 entscheidet das ähnlichste Beispiel; bei mehr stimmen mehrere ab und ein seltsames Beispiel führt seltener zu Fehlern.",
+  "parametro.vecinos.opcion.1": "1",
+  "parametro.vecinos.opcion.3": "3",
+  "parametro.vecinos.opcion.5": "5",
+  "parametro.vecinos.opcion.9": "9",
+  "parametro.validacion.etiqueta": "Zum Validieren zurückgehaltene Beispiele",
+  "parametro.validacion.ayuda": "Sie werden beiseitegelegt, um die Treffer mit Beispielen zu messen, die das Modell nicht gesehen hat. Bei sehr wenigen Beispielen pro Klasse wird keines beiseitegelegt.",
+  "parametro.validacion.opcion.0": "Keine",
+  "parametro.validacion.opcion.20": "20 %",
+  "parametro.validacion.opcion.30": "30 %",
+  "saber_mas": "Es trainiert nicht im üblichen Sinn: Es **speichert**, wie jedes Foto aussieht, sucht bei einem neuen die ähnlichsten Fotos und schaut, zu welcher Klasse sie gehören. Eine gute Möglichkeit, im Unterricht zu erklären, was „ähnlich“ für eine Maschine bedeutet.\n\n## Wie es funktioniert\n1. Jedes Foto wird mit demselben Basisnetz wie beim MobileNet-Erkenner in 1280 Zahlen zusammengefasst (wenn du schon damit trainiert hast, müssen sie nicht neu berechnet werden, und es geht sofort).\n2. Für ein neues Foto wird berechnet, wie ähnlich seine Zahlen denen jedes gespeicherten Beispiels sind.\n3. Die **k** ähnlichsten Beispiele werden genommen, und es gewinnt die Klasse, die unter ihnen am häufigsten vorkommt.\n\n## Wann man es nutzt\n- Um es im Bereich Testen mit MobileNet zu vergleichen und zu sehen, wie gut „sich erinnern“ gegenüber „lernen“ funktioniert.\n- Das Modell wächst mit jedem Foto, weil es alle speichert: Bei vielen Fotos wird es groß. Es kann nur nach **TurboWarp** übertragen werden.\n\n## Befragte Nachbarn (k)\n- **1**: Das ähnlichste Beispiel entscheidet. Sehr empfindlich gegenüber einem falsch zugeordneten oder seltsamen Foto.\n- **3** (vorgeschlagen) oder **5**: Mehrere stimmen ab, und ein seltsames Beispiel entscheidet nicht allein.\n- **9**: stabiler, aber wenn Klassen wenige Fotos haben, gewinnen die großen Klassen mehr Abstimmungen.\nNutze eine ungerade Zahl, um ein Unentschieden zwischen zwei Klassen zu vermeiden.\n\n## Zum Validieren zurückgehaltene Beispiele (fortgeschritten)\nVor dem Training werden 20 % der Beispiele jeder Klasse beiseitegelegt (oder 30 %, oder keine). Das Modell sieht sie nicht, und am Ende werden sie genutzt, um die Treffer auf der Modellkarte zu messen: Das ist der beste Hinweis darauf, wie es mit Neuem funktionieren wird.\n- **20 %** ist normal. **30 %** liefert eine verlässlichere Messung, wenn du viele Beispiele hast.\n- **Keine** nutzt alle Beispiele zum Lernen, aber die Treffer werden mit denselben Beispielen gemessen, die es gesehen hat, und fallen zu optimistisch aus (die Modellkarte weist darauf hin).\n- Klassen mit weniger als 5 Beispielen legen keines beiseite.\n"
+}

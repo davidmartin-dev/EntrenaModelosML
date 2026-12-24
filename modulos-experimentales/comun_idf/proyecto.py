@@ -47,7 +47,8 @@ IDF_MINIMO = {"esp32s3": "5.4", "esp32p4": "5.4", "esp32s31": "6.1"}
 NOMBRE_CHIP = {"esp32s3": "ESP32-S3", "esp32p4": "ESP32-P4", "esp32s31": "ESP32-S31"}
 # Clases que significan «no pasa nada»: no lanzan avisos con el micrófono.
 RE_FONDO = re.compile(r"^(fondo|fons|hondo|ruido|soroll|zarata|silenci|isiltasun|nada|res$|ezer|background|noise|"
-                      r"silence|nothing|none$)")
+                      r"silence|nothing|none$|hintergrund|rauschen|gerausch|stille|nichts|fond|bruit|rien$|sfondo|rumore|"
+                      r"niente|nulla|fundo)")
 
 
 def cadena_c(s: str) -> str:

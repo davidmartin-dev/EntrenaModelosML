@@ -1,0 +1,11 @@
+{
+  "nombre": "Mittlerer Satz (installierbares Beispiel)",
+  "descripcion": "Fasst jede Klasse in ihrem „mittleren Satz“ zusammen und wählt die Klasse, die dem neuen Satz am ähnlichsten ist. Es ist ein Beispielmodul, um das Installieren von Modulen über die Verwaltung zu lernen.",
+  "como_aprende": "Zählt die Wörter in den Sätzen jeder Klasse und bildet den Mittelwert. Bei einem neuen Satz misst es, welchem Mittelwert er am meisten ähnelt.",
+  "parametro.validacion.etiqueta": "Zum Validieren zurückgehaltene Beispiele",
+  "parametro.validacion.ayuda": "Sie werden beiseitegelegt, um die Treffer mit Beispielen zu messen, die das Modell nicht gesehen hat.",
+  "parametro.validacion.opcion.0": "Keine",
+  "parametro.validacion.opcion.20": "20 %",
+  "parametro.validacion.opcion.30": "30 %",
+  "saber_mas": "Dieses Modul ist nicht Teil der Plattform: Es ist ein **Beispiel für ein installierbares Modul**. Die Administration lädt es als .zip unter *Verwaltung > Module* hoch, die Plattform testet es mit Beispieldaten und aktiviert es, wenn es den Test besteht.\n\n## Wie es lernt\n1. Es zerlegt jeden Satz in Wörter.\n2. Für jede Klasse berechnet es den „mittleren Satz“: wie oft jedes Wort im Mittel vorkommt.\n3. Bei einem neuen Satz misst es den Winkel zwischen seinem Wortvektor und jedem mittleren Satz (Kosinus-Ähnlichkeit). Der ähnlichste gewinnt.\n\n## Wann man es nutzt\nZum Vergleichen unter *Testen* mit **Wörter zählen (Naive Bayes)**: Sie treffen meist ähnlich gut, aber dieses Modul lernt nicht, welche Wörter für jede Klasse typischer sind.\n"
+}

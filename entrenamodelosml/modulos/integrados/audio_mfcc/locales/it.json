@@ -1,0 +1,22 @@
+{
+  "nombre": "Impronta del suono (MFCC + alberi)",
+  "descripcion": "Riassume ogni suono in 78 numeri (il suo timbro medio e come cambia) e decide con molti alberi di decisione che votano. Veloce e senza reti neurali; buono per suoni molto diversi tra loro.",
+  "como_aprende": "Ogni albero fa domande del tipo «questo numero è maggiore di…?» finché arriva a una classe. Ogni albero vede una parte diversa degli esempi e alla fine votano tutti.",
+  "parametro.clasificador.etiqueta": "Classificatore",
+  "parametro.clasificador.opcion.bosque": "Foresta casuale",
+  "parametro.clasificador.opcion.svm": "Macchina a vettori di supporto (SVM)",
+  "parametro.arboles.etiqueta": "Alberi della foresta",
+  "parametro.arboles.ayuda": "Più alberi: più stabile ma più grande sulla scheda.",
+  "parametro.profundidad.etiqueta": "Domande per albero al massimo",
+  "parametro.aumentacion.etiqueta": "Aumento dei dati",
+  "parametro.aumentacion.ayuda": "Crea varianti di ogni esempio (anticipato o ritardato, più forte o più piano, con un po' di rumore) perché il modello non dipenda dai dettagli. La prima volta ci mette di più.",
+  "parametro.aumentacion.opcion.0": "Senza varianti",
+  "parametro.aumentacion.opcion.2": "2 varianti per esempio",
+  "parametro.aumentacion.opcion.4": "4 varianti per esempio",
+  "parametro.validacion.etiqueta": "Esempi riservati alla validazione",
+  "parametro.validacion.ayuda": "Vengono messi da parte per misurare i successi con esempi che il modello non ha visto. Con pochissimi esempi per classe non se ne mette da parte nessuno.",
+  "parametro.validacion.opcion.0": "Nessuno",
+  "parametro.validacion.opcion.20": "20 %",
+  "parametro.validacion.opcion.30": "30 %",
+  "saber_mas": "Riassume ogni suono in **78 numeri** che descrivono il suo timbro e come cambia, e decide con una **foresta** di alberi di decisione che votano (o con una SVM). Non usa reti neurali: si addestra in pochi secondi ed è facile da spiegare.\n\n## Come impara\n1. In ogni pezzetto del suono si calcolano i coefficienti **MFCC**: 13 numeri che descrivono il timbro (ciò che distingue una «a» da una «i», o un flauto da un tamburo). Si riassumono con la loro media e quanto variano in tutto il secondo, e con la loro media in 4 tratti consecutivi, per sapere qualcosa di come cambia il suono: 13 × 6 = 78 numeri.\n2. **Foresta casuale**: ogni albero fa domande del tipo «il numero 5 è maggiore di 2,3?» finché arriva a una classe. Ogni albero vede una parte diversa degli esempi e alla fine votano tutti.\n3. **SVM**: cerca il confine che separa meglio le classi lasciando il margine più ampio possibile.\n\n## Quando usarlo\n- Suoni molto diversi tra loro (battiti di mani, fischio, campana) e pochi esempi.\n- Con parole simili di solito indovina meno del riconoscitore con spettrogramma, perché riassume il secondo intero e perde l'ordine dei suoni.\n\n## Classificatore\n- **Foresta casuale** (proposto): robusto e si può portare sulle schede.\n- **SVM**: a volte indovina di più con poche classi molto separate.\n\n## Alberi della foresta (avanzato)\nPiù alberi danno un risultato più stabile, ma il modello occupa di più sulla scheda. Tra 30 e 100 va bene; oltre 100 non migliora quasi mai.\n\n## Domande per albero al massimo (avanzato)\nLa profondità di ogni albero. **8** (proposto) è un equilibrio. Più profondo impara dettagli dei tuoi esempi (e può memorizzarli); meno profondo è più prudente e più piccolo.\n\n## Aumento dei dati\nCrea varianti di ogni suono: anticipato o ritardato fino a 0,1 s, più forte o più piano e con un po' di rumore. Così il modello non dipende dal momento esatto in cui inizia il suono né dal volume.\n- **2 varianti** sono un buon compromesso; **4** aiutano con pochi esempi (meno di 20 per classe).\n- La prima volta ci mette di più; poi le varianti restano salvate e riaddestrare è rapido.\n\n## Esempi riservati alla validazione (avanzato)\nPrima di addestrare si mette da parte il 20 % degli esempi di ogni classe (o il 30 %, o nessuno). Il modello non li vede, e alla fine si usano per misurare i successi della scheda: è il miglior indizio di come funzionerà con cose nuove.\n- **20 %** è la norma. **30 %** dà una misura più affidabile se hai molti esempi.\n- **Nessuno** usa tutti gli esempi per imparare, ma i successi si misurano con gli stessi esempi che ha visto e risultano troppo ottimisti (la scheda lo segnala).\n- Le classi con meno di 5 esempi non ne mettono da parte nessuno.\n"
+}

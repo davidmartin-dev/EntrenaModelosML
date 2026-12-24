@@ -1,0 +1,19 @@
+{
+  "nombre": "Piccola rete neurale",
+  "descripcion": "Una rete di neuroni artificiali con uno o più strati nascosti che combina le colonne per separare le classi. Non ha bisogno di TensorFlow.",
+  "como_aprende": "Parte con pesi casuali e li regola a poco a poco, ripassando le righe molte volte, perché la classe giusta ottenga la percentuale più alta.",
+  "parametro.neuronas.etiqueta": "Neuroni per strato",
+  "parametro.neuronas.ayuda": "Più neuroni: la rete può imparare relazioni più complicate, ma ha bisogno di più righe.",
+  "parametro.capas.etiqueta": "Strati nascosti",
+  "parametro.capas.ayuda": "1 basta quasi sempre. Più strati richiedono molte più righe.",
+  "parametro.iteraciones.etiqueta": "Ripassi al massimo",
+  "parametro.iteraciones.ayuda": "Volte in cui la rete può ripassare tutte le righe. Si ferma prima se non migliora più.",
+  "parametro.regularizacion.etiqueta": "Regolarizzazione",
+  "parametro.regularizacion.ayuda": "Più alta: pesi più prudenti (meno memorizzazione).",
+  "parametro.validacion.etiqueta": "Esempi riservati alla validazione",
+  "parametro.validacion.ayuda": "Vengono messi da parte per misurare i successi con esempi che il modello non ha visto. Con pochissimi esempi per classe non se ne mette da parte nessuno.",
+  "parametro.validacion.opcion.0": "Nessuno",
+  "parametro.validacion.opcion.20": "20 %",
+  "parametro.validacion.opcion.30": "30 %",
+  "saber_mas": "Una **rete neurale** è una catena di calcoli semplici: ogni **neurone** somma le colonne moltiplicate per dei **pesi** e tiene il risultato se è positivo. Mettendo insieme molti neuroni la rete può separare classi che non si separano con una sola regola.\n\n## Come impara\n1. Prima di imparare, ogni colonna si **normalizza**: le si sottrae la media e la si divide per la deviazione standard. Così una colonna in gradi e un'altra in millimetri pesano uguale. La normalizzazione si salva con il modello.\n2. Parte con pesi casuali.\n3. Ripassa le righe più e più volte. Ogni volta confronta le sue percentuali con la classe giusta e corregge un po' i pesi (**discesa del gradiente**).\n4. Si ferma quando non migliora più o arriva al numero massimo di ripassi. La scheda dice quanti ne ha fatti.\n\n## Quando usarlo\n- Con abbastanza righe (circa 30 per classe o più) e colonne che si combinano tra loro.\n- Per confrontarla con l'albero: la rete non si può disegnare come domande, ma di solito dà percentuali più morbide.\n\n## Neuroni per strato\n**16** (proposto) va bene con poche colonne. Con molte colonne, prova 32 o 64.\n\n## Strati nascosti (avanzato)\n**1** basta quasi sempre in classe. Più strati richiedono molte più righe.\n\n## Ripassi al massimo e regolarizzazione (avanzato)\n- Se la scheda dice che ha usato tutti i ripassi, aumentali.\n- Se indovina molto con le tue righe ma sbaglia con misure nuove, alza la regolarizzazione (0,001 o 0,01).\n\n## Esempi riservati alla validazione (avanzato)\nPrima di addestrare si mette da parte il 20 % delle righe di ogni classe (o il 30 %, o nessuna). Il modello non le vede, e alla fine si usano per misurare i successi della scheda: è il miglior indizio di come funzionerà con misure nuove.\n- **Nessuno** usa tutte le righe per imparare, ma i successi risultano troppo ottimisti (la scheda lo segnala).\n- Le classi con meno di 5 righe non ne mettono da parte nessuna.\n\n## Se non indovina\n- Aggiungi righe e riaddestra.\n- Prova la **foresta casuale**, che di solito vince con poche righe.\n"
+}

@@ -1,0 +1,19 @@
+{
+  "nombre": "Comprend les phrases (modèle multilingue)",
+  "descripcion": "Utilise un modèle qui sait déjà quelles phrases veulent dire la même chose dans 50 langues. Reconnaît des phrases avec des mots qui n'étaient pas dans les exemples. Expérimental.",
+  "como_aprende": "Chaque phrase devient une liste de nombres qui résume son sens (des phrases semblables donnent des nombres semblables). Ensuite, il apprend quels nombres correspondent à chaque classe.",
+  "parametro.dimensiones.etiqueta": "Nombres par phrase",
+  "parametro.dimensiones.ayuda": "Plus de nombres comprennent un peu mieux les phrases, mais les téléchargements sont plus gros : environ 4 Mo avec 64, 8 Mo avec 128.",
+  "parametro.dimensiones.opcion.32": "32",
+  "parametro.dimensiones.opcion.64": "64",
+  "parametro.dimensiones.opcion.128": "128",
+  "parametro.dimensiones.opcion.256": "256",
+  "parametro.regularizacion.etiqueta": "Régularisation",
+  "parametro.regularizacion.ayuda": "Plus haute : le modèle se fie moins à chaque exemple (utile avec peu d'exemples).",
+  "parametro.validacion.etiqueta": "Exemples réservés pour valider",
+  "parametro.validacion.ayuda": "Ils sont mis de côté pour mesurer les réussites avec des exemples que le modèle n'a pas vus.",
+  "parametro.validacion.opcion.0": "Aucun",
+  "parametro.validacion.opcion.20": "20 %",
+  "parametro.validacion.opcion.30": "30 %",
+  "saber_mas": "**Module expérimental** : il n'est pas fourni avec la plateforme. L'administrateur l'installe depuis *Administration > Modules* avec le .zip des publications du dépôt.\n\n## Comment il apprend\n1. Il découpe la phrase en sous-mots (« salutations » → « salut », « ##ations »), comme les grands modèles de langage.\n2. Chaque sous-mot a une liste de nombres apprise à l'avance avec des millions de paires de phrases qui veulent dire la même chose, dans 50 langues. La moyenne des listes résume le sens de la phrase.\n3. Une **régression logistique** apprend quelles listes correspondent à chaque classe.\n\nC'est pourquoi il comprend des phrases avec des mots qui n'étaient pas dans les exemples : si tu enseignes « au revoir » et « à demain », il reconnaît aussi « on se voit plus tard ». Et il peut mélanger les langues.\n\n## Ce qu'il faut\n- La première fois, il télécharge le modèle de phrases (433 Mo, licence Apache 2.0) depuis Hugging Face. Si le serveur n'a pas Internet, on peut le copier à la main (le manuel technique l'explique).\n- Il n'a besoin ni de PyTorch ni de carte graphique.\n\n## Téléchargements\nTurboWarp, App Inventor, bibliothèque Python et page HTML. Il ne convient pas aux cartes : la table des sous-mots occupe environ 4 Mo.\n\n## Quand l'utiliser\nQuand il y a peu d'exemples ou que les phrases changent beaucoup de mots. Compare-le dans *Tests* avec **Compter les mots (Naive Bayes)**."
+}
