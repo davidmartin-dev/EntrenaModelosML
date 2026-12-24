@@ -2,7 +2,7 @@
 
 Se ejecuta en un proceso aparte (PyTorch no se carga en el servidor):
 
-    python cuantizar.py MODELO.json CALIBRACION.npz SALIDA/ esp32s3|esp32p4 RUTA_DE_motor.py [8|16]
+    python cuantizar.py MODELO.json CALIBRACION.npz SALIDA/ esp32s3|esp32s31|esp32p4 RUTA_DE_motor.py [8|16]
 
 Deja en SALIDA/: modelo.onnx, modelo.espdl e informe.json (forma de la entrada, normalización,
 diferencia entre ONNX y el motor de la plataforma y coincidencias del modelo cuantizado frente al
@@ -82,7 +82,9 @@ def a_onnx(red, entrada: list[int], n_salida: int):
             if n.get("b") is not None:
                 entradas.append(constante(n["b"], "b"))
             t, b, i, d = n["relleno"]
+            # ESP-DL exige «dilations» aunque sea el valor por defecto: sin él, la placa se reinicia.
             nodos.append(helper.make_node("Conv", entradas, [y], strides=list(n["paso"]), pads=[t, i, b, d],
+                                          dilations=[1, 1],
                                           kernel_shape=list(peso.shape[2:]),
                                           group=peso.shape[0] if op == "dwconv" else 1))
         elif op == "densa":
@@ -149,13 +151,16 @@ def main():
     motor = _motor(ruta_motor)
     portable = json.loads(Path(ruta_modelo).read_text(encoding="utf-8"))
     r = portable["rasgos"]
-    if r["tipo"] != "imagen" or not portable.get("red") or portable["cabeza"]["tipo"] != "ninguna":
-        raise SystemExit("ESP-DL solo admite redes de imagen completas")
+    if not portable.get("red") or portable["cabeza"]["tipo"] != "ninguna":
+        raise SystemExit("ESP-DL solo admite redes completas")
     red = motor.Red(portable["red"])
     h, w, c = red.entrada
-    escala, desplazamiento = float(r["escala"]), float(r["desplazamiento"])
-    pixeles = np.load(ruta_cal)["pixeles"].astype(np.float32).reshape(-1, h, w, c)
-    X = pixeles * np.float32(escala) + np.float32(desplazamiento)                    # lo que recibe la red
+    calibracion = np.load(ruta_cal)
+    if r["tipo"] == "imagen":                                                       # X: lo que recibe la red
+        X = calibracion["pixeles"].astype(np.float32).reshape(-1, h, w, c) * np.float32(r["escala"]) + \
+            np.float32(r["desplazamiento"])
+    else:                                                                           # sonido: espectros ya calculados
+        X = calibracion["rasgos"].astype(np.float32).reshape(-1, h, w, c)
     modelo = a_onnx({"nodos": red.nodos}, [h, w, c], len(portable["clases"]))
 
     import onnx
@@ -216,8 +221,7 @@ def main():
             onnx.save(modelo, salida / "modelo.onnx")
             q, coinciden = cuantizar(False)
     onnx.save(modelo, salida / "modelo.onnx")
-    informe = {"entrada": [h, w, c], "escala": escala, "desplazamiento": desplazamiento,
-               "diferencia_onnx": diferencia, "bits": bits, "mixto": mixto,
+    informe = {"entrada": [h, w, c], "diferencia_onnx": diferencia, "bits": bits, "mixto": mixto,
                "softmax": red.nodos[-1].get("act") == "softmax", "coinciden": coinciden,
                "imagenes": len(tensores), "diferencia": float(np.abs(q - ref).max()), "bytes": (salida / "modelo.espdl").stat().st_size}
     (salida / "informe.json").write_text(json.dumps(informe, indent=1))

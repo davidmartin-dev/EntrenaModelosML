@@ -1,12 +1,13 @@
 # Espectrograma log-mel (49 × 40, especificación de la fase 0) + CNN pequeña. int8 para ESP32-S3/P4.
 id = "audio_cnn"
 api = 1
-version = "1.0.0"
+version = "1.1.0"
 tipos = ["audio"]
 nivel = "principiante"
 orden = 1
 pausable = true
-destinos = ["esp32s3", "esp32p4", "turbowarp", "appinventor", "python", "html"]
+destinos = ["esp32s3", "esp32p4", "turbowarp", "appinventor", "python", "html", "esp32s3_espnn", "esp32s31_espnn", "esp32p4_espnn",
+            "esp32s3_espdl", "esp32s31_espdl", "esp32p4_espdl"]
 dependencias = ["numpy", "tensorflow", "ai_edge_litert"]
 licencia = "MIT"
 

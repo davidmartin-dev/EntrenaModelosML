@@ -79,7 +79,7 @@ todos los docentes de su centro.
 - **Exportadores**: se pueden deshabilitar (el destino lo atiende otro exportador o desaparece de
   *Descargas*) y eliminar los instalados. Si a uno le faltan paquetes de Python, sus destinos no
   aparecen hasta instalarlos con el botón de su fila (el diálogo dice cuánto disco ocuparán).
-- **Módulos experimentales** (2.0): «Entiende frases» y ESP-DL no vienen con la plataforma. Descarga
+- **Módulos experimentales** (2.0): «Entiende frases», «Detector de sonidos para placas», ESP-NN y ESP-DL no vienen con la plataforma. Descarga
   su .zip de las *releases* del repositorio (o créalo con `python modulos-experimentales/empaquetar.py`)
   y súbelo aquí. Llevan la etiqueta «Experimental» en el panel, al elegir algoritmo y en las
   descargas. ESP-DL necesita PyTorch (versión sin CUDA, unos 1,2 GB); «Entiende frases» descarga su

@@ -27,9 +27,10 @@ from .api import VERSION_API, Algoritmo
 
 CARPETA_INTEGRADOS = Path(__file__).parent / "integrados"
 TIPOS = {"texto", "imagen", "audio", "numeros"}
-# esp32s3_espdl y esp32p4_espdl: proyectos de ESP-IDF con ESP-DL (exportador experimental «espdl»).
+# *_espdl y *_espnn: proyectos de ESP-IDF con ESP-DL o con TensorFlow Lite Micro + ESP-NN
+# (exportadores experimentales «espdl» y «espnn»).
 DESTINOS = {"turbowarp", "appinventor", "esp32s3", "esp32p4", "unor4", "micropython", "python", "html",
-            "esp32s3_espdl", "esp32p4_espdl"}
+            "esp32s3_espnn", "esp32s31_espnn", "esp32p4_espnn", "esp32s3_espdl", "esp32s31_espdl", "esp32p4_espdl"}
 TIPOS_PARAMETRO = {"entero", "real", "opcion", "booleano"}
 NIVELES = {"principiante", "avanzado"}
 RE_ID = re.compile(r"^[a-z][a-z0-9_]{1,63}$")

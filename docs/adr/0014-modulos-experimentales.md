@@ -48,6 +48,9 @@ Dos mejoras pedían dependencias o tamaños que no deben cargar todas las instal
 
 ### ESP-DL (`espdl`)
 
+> La versión 0.2.0 añade audio y ESP32-S31 y corrige un fallo que reiniciaba la placa: ver el
+> [ADR 0016](0016-modelos-espressif.md).
+
 - Exportador con destinos propios `esp32s3_espdl` y `esp32p4_espdl` (los de Arduino siguen igual)
   para los algoritmos «CNN de imagen» y «MobileNet 96». Descarga un **proyecto de ESP-IDF** (no un
   sketch), con la red en `.espdl`, un programa que lee imágenes por el puerto serie (protocolo `#IMG`

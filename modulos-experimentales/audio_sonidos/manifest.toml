@@ -1,0 +1,61 @@
+# «Detector de sonidos para placas» (experimental): no viene con la plataforma. Se instala desde
+# Administración > Módulos con el .zip que crea `python modulos-experimentales/empaquetar.py`.
+#
+# Las primeras capas de YAMNet (Google, AudioSet) + una capa final con las clases del proyecto. Cabe en
+# ESP32-S3, ESP32-S31 y ESP32-P4 (YAMNet entera, `audio_yamnet`, no va a placas).
+id = "audio_sonidos"
+api = 1
+version = "0.1.0"
+experimental = true
+tipos = ["audio"]
+nivel = "principiante"
+orden = 4
+pausable = false
+destinos = ["esp32s3_espnn", "esp32s31_espnn", "esp32p4_espnn", "esp32s3_espdl", "esp32s31_espdl", "esp32p4_espdl",
+            "turbowarp", "appinventor", "python", "html"]
+dependencias = ["numpy", "sklearn", "tensorflow", "tf_keras", "ai_edge_litert"]
+licencia = "MIT (YAMNet: Apache 2.0)"
+autor = "EntrenaModelosML"
+habilitar_al_instalar = true
+
+[coste]
+fijo = 20.0
+por_ejemplo = 0.03
+
+[[parametros]]
+nombre = "tamano"
+tipo = "opcion"
+defecto = "mediano"
+opciones = [
+  { valor = "pequeno" },
+  { valor = "mediano" },
+]
+
+[[parametros]]
+nombre = "aumentacion"
+tipo = "opcion"
+defecto = "2"
+opciones = [
+  { valor = "0" },
+  { valor = "2" },
+  { valor = "4" },
+]
+
+[[parametros]]
+nombre = "regularizacion"
+tipo = "real"
+defecto = 10.0
+min = 0.01
+max = 10000.0
+avanzado = true
+
+[[parametros]]
+nombre = "validacion"
+tipo = "opcion"
+defecto = "20"
+avanzado = true
+opciones = [
+  { valor = "0" },
+  { valor = "20" },
+  { valor = "30" },
+]

@@ -2,6 +2,15 @@
 
 ## 2.0 (en desarrollo)
 
+### Modelos de Espressif para ESP32-S3, ESP32-S31 y ESP32-P4 (experimentales)
+
+- **«Detector de sonidos para placas»** (`audio_sonidos`): reconoce sonidos que no son voz con pocos ejemplos. Con 10 clases de sonidos reales acierta el 96,8 % (915 KB) o el 94,2 % (180 KB); la CNN de espectrograma, el 87 %.
+- **ESP-NN** (`espnn`): proyectos de ESP-IDF con TensorFlow Lite Micro acelerado para los tres chips, con imagen y audio. No instala nada en el servidor.
+- **ESP-DL** 0.2.0 (`espdl`): añade audio y ESP32-S31. **Arreglo**: con la 0.1.0 la placa se reiniciaba al cargar la red.
+- Escucha continua con micrófono (avisa del comienzo y del final de cada sonido) y autocomprobación de la red al arrancar la placa.
+- «Reconocedor de sonidos (espectrograma)» 1.1.0 guarda ejemplos para calibrar y se descarga también para estos destinos.
+- Evaluación de ESP-SR, ESP-WHO y lo demás que se descartó, en el ADR 0016. Sin probar en placa.
+
 ### Fase 6: varios centros y rol «director»
 
 - Una instalación puede dar servicio a **varios centros** (ADR 0015). Cada centro tiene sus cuentas, grupos y proyectos y no ve nada de los demás: lo de otro centro responde 404, como si no existiera. Con un solo centro todo sigue como en la 1.0.

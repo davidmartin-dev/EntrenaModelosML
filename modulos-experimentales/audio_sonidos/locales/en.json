@@ -1,0 +1,22 @@
+{
+  "nombre": "Sound detector for boards",
+  "descripcion": "Experimental. Recognises everyday sounds (knocks, glass, bells, barking, machines…) with few examples and fits in an ESP32-S3, ESP32-S31 or ESP32-P4.",
+  "como_aprende": "It uses the first layers of YAMNet, a Google network that already knows how to describe sounds. With those descriptions it only learns to tell your classes apart.",
+  "parametro.tamano.etiqueta": "Network size",
+  "parametro.tamano.ayuda": "How many YAMNet layers are used. The medium one is more accurate, especially with few examples; the small one takes much less space and time on the board.",
+  "parametro.tamano.opcion.pequeno": "Small (6 layers)",
+  "parametro.tamano.opcion.mediano": "Medium (9 layers, recommended)",
+  "parametro.aumentacion.etiqueta": "Data augmentation",
+  "parametro.aumentacion.ayuda": "Creates variants of each example (shifted in time, louder or quieter, with some noise) so the model doesn't rely on details. Slower the first time.",
+  "parametro.aumentacion.opcion.0": "No variants",
+  "parametro.aumentacion.opcion.2": "2 variants per example",
+  "parametro.aumentacion.opcion.4": "4 variants per example",
+  "parametro.validacion.etiqueta": "Examples kept for validation",
+  "parametro.validacion.ayuda": "Kept aside to measure accuracy on examples the model has not seen. With very few examples per class none are kept.",
+  "parametro.validacion.opcion.0": "None",
+  "parametro.validacion.opcion.20": "20%",
+  "parametro.validacion.opcion.30": "30%",
+  "parametro.regularizacion.etiqueta": "Regularisation",
+  "parametro.regularizacion.ayuda": "How much the final layer is held back so that it does not memorise the examples. With a high value, percentages come out lower.",
+  "saber_mas": "**Experimental.** For sounds that are not words: a knock on the door, breaking glass, a bell, a bark, a machine. The result fits on the board and can listen non-stop.\n\n## How it learns\n1. Each 1 s sound becomes a **spectrum**: 99 moments × 64 notes.\n2. It goes through the first layers of **YAMNet**, a Google network trained with millions of videos. The whole network is not needed: 6 or 9 of its 14 layers already describe the sound well, in 256 or 512 numbers.\n3. Only the **last layer** is trained: it learns which numbers matter for each class.\n4. The network is converted to **8-bit integers** for the board.\n\n## Which size to choose\nMeasured with 400 real sounds of 10 types (knocks, glass, clapping, dogs, sirens, alarms, keyboard, water, vacuum cleaner and coughing):\n\n| | Accuracy | Size |\n|---|---:|---:|\n| Medium | 97 % | 915 KB |\n| Small | 94 % | 180 KB |\n| Spectrogram recogniser | 87 % | 12 KB |\n\nWith only 8 examples per class the difference is larger. With your sounds the result will differ: see it in the model's card.\n\n## Tips\n- Record with the microphone and in the place where you will use it.\n- Add a **Background** class with the usual noises of the place. On the board, that class gives no alerts.\n- For words, use the spectrogram recogniser.\n\n## On the board\nTo listen non-stop choose **ESP-NN** or **ESP-DL** with the “Microphone” input: they tell you when each sound starts and ends. The medium size needs PSRAM."
+}

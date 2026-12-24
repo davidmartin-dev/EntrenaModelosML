@@ -1,0 +1,22 @@
+{
+  "nombre": "Detector de sons per a plaques",
+  "descripcion": "Experimental. Reconeix sons de l'entorn (cops, vidres, timbres, lladrucs, màquines…) amb pocs exemples i cap en un ESP32-S3, ESP32-S31 o ESP32-P4.",
+  "como_aprende": "Fa servir les primeres capes de YAMNet, una xarxa de Google que ja sap descriure sons. Amb aquestes descripcions només aprèn a distingir les teves classes.",
+  "parametro.tamano.etiqueta": "Mida de la xarxa",
+  "parametro.tamano.ayuda": "Quantes capes de YAMNet es fan servir. La mitjana encerta més, sobretot amb pocs exemples; la petita ocupa i triga molt menys a la placa.",
+  "parametro.tamano.opcion.pequeno": "Petita (6 capes)",
+  "parametro.tamano.opcion.mediano": "Mitjana (9 capes, recomanada)",
+  "parametro.aumentacion.etiqueta": "Augment de dades",
+  "parametro.aumentacion.ayuda": "Crea variants de cada exemple (avançat o endarrerit, més fort o més fluix, amb una mica de soroll) perquè el model no depengui de detalls. Triga més la primera vegada.",
+  "parametro.aumentacion.opcion.0": "Sense variants",
+  "parametro.aumentacion.opcion.2": "2 variants per exemple",
+  "parametro.aumentacion.opcion.4": "4 variants per exemple",
+  "parametro.validacion.etiqueta": "Exemples reservats per validar",
+  "parametro.validacion.ayuda": "S'aparten per mesurar els encerts amb exemples que el model no ha vist. Amb molt pocs exemples per classe no se n'aparta cap.",
+  "parametro.validacion.opcion.0": "Cap",
+  "parametro.validacion.opcion.20": "20 %",
+  "parametro.validacion.opcion.30": "30 %",
+  "parametro.regularizacion.etiqueta": "Regularització",
+  "parametro.regularizacion.ayuda": "Quant es frena la capa final perquè no memoritzi els exemples. Amb un valor alt, els percentatges surten més baixos.",
+  "saber_mas": "**Experimental.** Per a sons que no són paraules: un cop a la porta, un vidre que es trenca, un timbre, un lladruc, una màquina. El resultat cap a la placa i pot escoltar sense parar.\n\n## Com aprèn\n1. Cada so d'1 s es converteix en un **espectre**: 99 moments × 64 notes.\n2. Passa per les primeres capes de **YAMNet**, una xarxa de Google entrenada amb milions de vídeos. No cal la xarxa sencera: amb 6 o 9 capes de 14 ja descriu bé el so, en 256 o 512 nombres.\n3. Només s'entrena l'**última capa**, que aprèn quins nombres importen en cada classe.\n4. La xarxa es passa a **enters de 8 bits** per a la placa.\n\n## Quina mida triar\nMesurat amb 400 sons reals de 10 tipus (cops, vidres, aplaudiments, gossos, sirenes, alarmes, teclat, aigua, aspiradora i tos):\n\n| | Encerts | Mida |\n|---|---:|---:|\n| Mitjana | 97 % | 915 KB |\n| Petita | 94 % | 180 KB |\n| Reconeixedor amb espectrograma | 87 % | 12 KB |\n\nAmb només 8 exemples per classe la diferència és més gran. Amb els teus sons el resultat serà un altre: mira'l a la fitxa del model.\n\n## Consells\n- Grava amb el micròfon i al lloc on el faràs servir.\n- Afegeix una classe **Fons** amb els sorolls normals del lloc. A la placa, aquesta classe no dona avisos.\n- Per a paraules, fes servir el reconeixedor amb espectrograma.\n\n## A la placa\nPer escoltar sense parar tria **ESP-NN** o **ESP-DL** amb l'entrada «Micròfon»: avisen de quan comença i acaba cada so. La mitjana necessita PSRAM."
+}

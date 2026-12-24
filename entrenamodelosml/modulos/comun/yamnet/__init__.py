@@ -30,8 +30,11 @@ def embedding(ruta_pesos, audio):
     return np.asarray(emb).mean(axis=0)
 
 
-def portable_yamnet(ruta_pesos):
+def portable_yamnet(ruta_pesos, capas: int = 14, parche: int | None = None, cabeza=None):
     """Rasgos (parches log-mel) y red hasta los embeddings de YAMNet en formato portable.
+
+    `capas`: cuántas de las 14 capas se usan (con menos cabe en las placas). `parche`: tramas de cada
+    parche (96 = 0,96 s). `cabeza`: (W, b) de una capa final con softmax que se añade a la red.
 
     La red se reconstruye con las definiciones de yamnet.py y los pesos del modelo cargado:
     convolución, 13 convoluciones separables (con normalización por lotes y ReLU) y media.
@@ -50,7 +53,8 @@ def portable_yamnet(ruta_pesos):
         capa = m.get_layer(nombre)
         return {v.name.split("/")[-1].split(":")[0]: w for v, w in zip(capa.weights, capa.get_weights())}
 
-    g = portable._Grafo((p.patch_frames, p.patch_bands, 1))
+    parche = parche or p.patch_frames
+    g = portable._Grafo((parche, p.patch_bands, 1))
     x = 0
 
     def bn(x, nombre):
@@ -73,7 +77,7 @@ def portable_yamnet(ruta_pesos):
     def relu(x):
         return g.nuevo({"op": "act", "x": [x], "act": "relu"}, g.forma(x))
 
-    for n, (funcion, _, stride, _) in enumerate(_YAMNET_LAYER_DEFS, start=1):
+    for n, (funcion, _, stride, _) in enumerate(_YAMNET_LAYER_DEFS[:capas], start=1):
         nombre = f"layer{n}"
         if funcion.__name__ == "_conv":
             x = relu(bn(conv(x, f"{nombre}/conv", "conv", stride), f"{nombre}/conv/bn"))
@@ -81,6 +85,9 @@ def portable_yamnet(ruta_pesos):
             x = relu(bn(conv(x, f"{nombre}/depthwise_conv", "dwconv", stride), f"{nombre}/depthwise_conv/bn"))
             x = relu(bn(conv(x, f"{nombre}/pointwise_conv", "conv", 1), f"{nombre}/pointwise_conv/bn"))
     g.nuevo({"op": "media", "x": [x], "act": None}, (g.forma(x)[-1],))
+    if cabeza is not None:
+        W, b = (np.asarray(v, np.float32) for v in cabeza)
+        g.nuevo({"op": "densa", "x": [len(g.nodos)], "w": W, "b": b, "act": "softmax"}, (W.shape[1],))
     portable._simplificar(g)
     red = portable._tablas(g, "f16")
     ventana = int(round(p.sample_rate * p.stft_window_seconds))
@@ -89,7 +96,7 @@ def portable_yamnet(ruta_pesos):
         num_mel_bins=p.mel_bands, num_spectrogram_bins=fft // 2 + 1, sample_rate=p.sample_rate,
         lower_edge_hertz=p.mel_min_hz, upper_edge_hertz=p.mel_max_hz).numpy()
     rasgos = {"tipo": "yamnet", "ventana": ventana, "salto": int(round(p.sample_rate * p.stft_hop_seconds)),
-              "fft": fft, "eps": p.log_offset, "parche": p.patch_frames,
+              "fft": fft, "eps": p.log_offset, "parche": parche,
               "salto_parche": int(round(p.patch_hop_seconds / p.stft_hop_seconds)),
               "mel": portable.tabla(mel)}
     return rasgos, red
