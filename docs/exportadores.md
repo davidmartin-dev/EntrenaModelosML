@@ -280,25 +280,31 @@ hace lo mismo con los cuatro algoritmos de números y añade Java (con `EMML_JSO
 | C++ en float (texto, red de texto, MFCC + bosque/SVM, CNN) | ≤ 1,5e-7 |
 | C++ + TensorFlow Lite int8 (rasgos) | rasgos ≤ 2,5e-5; int8 frente a float: misma clase en el 100 % |
 
-## ESP-DL (2.0, experimental)
+## ESP-NN y ESP-DL (2.0, experimentales)
 
-No viene con la plataforma: se instala con el `.zip` de `modulos-experimentales/espdl` (ADR 0014) y
-sus dependencias (PyTorch sin CUDA, esp-ppq, onnx, onnxruntime: ~1,2 GB) desde el panel.
+No vienen con la plataforma: se instalan con los `.zip` de `modulos-experimentales/` (ADR 0014 y 0016).
 
-- Destinos `esp32s3_espdl` y `esp32p4_espdl`, solo para redes de imagen completas (`cabeza: ninguna`):
-  «CNN de imagen» y «MobileNet 96», que guardan `calibracion.npz` al entrenar.
-- `cuantizar.py` (proceso aparte): red portable → ONNX (opset 13, NCHW) → comprobación con
-  onnxruntime → `esp_ppq.api.espdl_quantize_onnx` (8 bits con igualación de capas, o 16 bits; si a
-  8 bits coincide menos del 90 %, las convoluciones en profundidad pasan a 16 bits) →
-  `informe.json` con la coincidencia de clases frente al motor en las imágenes de calibración. El
-  resultado se guarda en `<modelo>/espdl/<chip>_<bits>/` con una huella del modelo.
-- El `.zip` es un proyecto de ESP-IDF (≥ 5.4): `main/app_main.cpp`, `main/modelo.h`,
-  `main/modelo/modelo.espdl` (en la flash con `target_add_aligned_binary_data`),
-  `main/idf_component.yml` (`espressif/esp-dl`, y `espressif/esp32-camera` con cámara),
-  `sdkconfig.defaults[.chip]`, `partitions.csv`, `enviar.py`, `modelo.onnx` y el LEEME.
-- La consola va por USB Serial/JTAG en la XIAO ESP32S3 y la ESP32-S3-EYE, y por la UART0 en las
-  demás; el programa instala el controlador para leer bytes sin conversiones de fin de línea.
-- Comprobado: compila con ESP-IDF 5.5.2 (S3 con cámara, P4 por puerto serie). Sin probar en placa.
+| | `espnn` | `espdl` |
+|---|---|---|
+| Destinos | `esp32s3_espnn`, `esp32s31_espnn`, `esp32p4_espnn` | `esp32s3_espdl`, `esp32s31_espdl`, `esp32p4_espdl` |
+| Motor en la placa | TensorFlow Lite Micro + ESP-NN | ESP-DL 3 |
+| Red | `modelo_int8.tflite`, el de Arduino | `.espdl`, cuantizada en el servidor (8 o 16 bits) |
+| Dependencias en el servidor | ninguna | PyTorch sin CUDA, esp-ppq, onnx, onnxruntime (~1,2 GB) |
+
+- Algoritmos: «CNN de imagen», «MobileNet 96», «Reconocedor de sonidos (espectrograma)» y «Detector de sonidos para placas». Los de
+  imagen y audio guardan `calibracion.npz` al entrenar.
+- `cuantizar.py` de `espdl` (proceso aparte): red portable → ONNX (opset 13, NCHW) → comprobación con
+  onnxruntime → `esp_ppq.api.espdl_quantize_onnx` (si a 8 bits coincide menos del 90 %, las
+  convoluciones en profundidad pasan a 16 bits) → `informe.json`. Se guarda en
+  `<modelo>/espdl/<chip>_<bits>/` con una huella del modelo y del propio `cuantizar.py`.
+- Programa común (`modulos-experimentales/comun_idf/`): `app_main.cpp`, `red_espnn.cpp` o
+  `red_espdl.cpp`, `espectro.*` (mel trama a trama, FFT de esp-dsp), `microfono.h` (I2S o PDM),
+  `detector.h`, `camara.h` (solo ESP32-S3) y `prueba.h` (autocomprobación al arrancar).
+- Entradas: puerto serie (`enviar.py`, con `#IMG` y sonidos `.wav`), cámara (ESP32-S3) y micrófono.
+- ESP-IDF 5.4 o posterior; 6.1 para el ESP32-S31. En el ESP32-P4 hay que elegir la revisión del chip.
+- La consola va por USB Serial/JTAG en la XIAO ESP32S3 y la ESP32-S3-EYE, y por la UART0 en las demás.
+- Comprobado con ESP-IDF 6.1.1 (compila): ESP32-S3 con micrófono, puerto serie y cámara; ESP32-S31 y
+  ESP32-P4 con micrófono. Ejecutado en un ESP32-S3 simulado. **Sin probar en placa.**
 
 Pruebas: `tests/test_experimentales.py` (las de cuantizar se saltan sin `torch` y `esp_ppq`).
 

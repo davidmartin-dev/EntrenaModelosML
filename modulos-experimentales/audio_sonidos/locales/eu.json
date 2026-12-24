@@ -1,0 +1,22 @@
+{
+  "nombre": "Plaketarako soinu-detektagailua",
+  "descripcion": "Esperimentala. Inguruko soinuak (kolpeak, kristalak, txirrinak, zaunkak, makinak…) adibide gutxirekin ezagutzen ditu eta ESP32-S3, ESP32-S31 edo ESP32-P4 batean sartzen da.",
+  "como_aprende": "YAMNet-en lehen geruzak erabiltzen ditu, soinuak deskribatzen badakien Google-ren sare bat. Deskribapen horiekin zure klaseak bereizten bakarrik ikasten du.",
+  "parametro.tamano.etiqueta": "Sarearen tamaina",
+  "parametro.tamano.ayuda": "YAMNet-en zenbat geruza erabiltzen diren. Ertainak gehiago asmatzen du, batez ere adibide gutxirekin; txikiak askoz leku eta denbora gutxiago behar du plakan.",
+  "parametro.tamano.opcion.pequeno": "Txikia (6 geruza)",
+  "parametro.tamano.opcion.mediano": "Ertaina (9 geruza, gomendatua)",
+  "parametro.aumentacion.etiqueta": "Datuen areagotzea",
+  "parametro.aumentacion.ayuda": "Adibide bakoitzaren aldaerak sortzen ditu (aurreratuta edo atzeratuta, ozenago edo ahulago, zarata pixka batekin) ereduak xehetasunen mende egon ez dadin. Lehen aldian gehiago behar du.",
+  "parametro.aumentacion.opcion.0": "Aldaerarik gabe",
+  "parametro.aumentacion.opcion.2": "2 aldaera adibideko",
+  "parametro.aumentacion.opcion.4": "4 aldaera adibideko",
+  "parametro.validacion.etiqueta": "Balidatzeko gordetako adibideak",
+  "parametro.validacion.ayuda": "Ereduak ikusi ez dituen adibideekin asmatzeak neurtzeko gordetzen dira. Klaseko adibide oso gutxirekin, ez da bat ere gordetzen.",
+  "parametro.validacion.opcion.0": "Bat ere ez",
+  "parametro.validacion.opcion.20": "% 20",
+  "parametro.validacion.opcion.30": "% 30",
+  "parametro.regularizacion.etiqueta": "Erregularizazioa",
+  "parametro.regularizacion.ayuda": "Azken geruza zenbat eusten den adibideak buruz ikas ez ditzan. Balio altuarekin, ehunekoak txikiagoak dira.",
+  "saber_mas": "**Esperimentala.** Hitzak ez diren soinuetarako: ateko kolpe bat, hausten den kristala, txirrina, zaunka, makina bat. Emaitza plakan sartzen da eta etengabe entzun dezake.\n\n## Nola ikasten duen\n1. 1 s-ko soinu bakoitza **espektro** bihurtzen da: 99 une × 64 nota.\n2. **YAMNet**-en lehen geruzetatik pasatzen da, milioika bideorekin entrenatutako Google-ren sarea. Ez da sare osoa behar: 14 geruzetatik 6 edo 9rekin ondo deskribatzen du soinua, 256 edo 512 zenbakitan.\n3. **Azken geruza** bakarrik entrenatzen da: klase bakoitzean zein zenbakik axola duten ikasten du.\n4. Sarea **8 biteko osoetara** pasatzen da plakarako.\n\n## Zein tamaina aukeratu\n10 motatako 400 soinu errealekin neurtua (kolpeak, kristalak, txaloak, txakurrak, sirenak, alarmak, teklatua, ura, xurgagailua eta eztula):\n\n| | Asmatzeak | Tamaina |\n|---|---:|---:|\n| Ertaina | % 97 | 915 KB |\n| Txikia | % 94 | 180 KB |\n| Espektrogramadun ezagutzailea | % 87 | 12 KB |\n\nKlaseko 8 adibide bakarrik izanda aldea handiagoa da. Zure soinuekin emaitza bestelakoa izango da: begiratu ereduaren fitxan.\n\n## Aholkuak\n- Grabatu erabiliko duzun mikrofonoarekin eta lekuan.\n- Gehitu **Hondoa** klasea, lekuko ohiko zaratekin. Plakan, klase horrek ez du abisurik ematen.\n- Hitzetarako, erabili espektrogramadun ezagutzailea.\n\n## Plakan\nEtengabe entzuteko aukeratu **ESP-NN** edo **ESP-DL** «Mikrofonoa» sarrerarekin: soinu bakoitza noiz hasten eta amaitzen den abisatzen dute. Ertainak PSRAMa behar du."
+}

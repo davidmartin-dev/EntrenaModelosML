@@ -10,9 +10,12 @@
 import argparse
 import sys
 import time
+import wave
 
+TIPO = "{{=tipo}}"
 LADO = {{=lado}}
 CANALES = {{=canales}}
+FS = 16000
 CLASES = {{=clases_py}}
 
 
@@ -21,6 +24,27 @@ def imagen(ruta):
     from PIL import Image, ImageOps
     img = Image.open(ruta).convert("L" if CANALES == 1 else "RGB")
     return ImageOps.fit(img, (LADO, LADO)).tobytes()
+
+
+def sonido(ruta):
+    """{{enviar.doc_sonido}}"""
+    import numpy as np
+    with wave.open(ruta, "rb") as w:
+        canales, ancho, frecuencia = w.getnchannels(), w.getsampwidth(), w.getframerate()
+        datos = w.readframes(w.getnframes())
+    if ancho == 2:
+        x = np.frombuffer(datos, dtype="<i2").astype(np.float32) / 32768.0
+    elif ancho == 1:
+        x = (np.frombuffer(datos, dtype="u1").astype(np.float32) - 128) / 128.0
+    else:
+        x = np.frombuffer(datos, dtype="<i4").astype(np.float32) / 2147483648.0
+    if canales > 1:
+        x = x.reshape(-1, canales).mean(1)
+    if frecuencia != FS:
+        t = np.arange(int(len(x) * FS / frecuencia)) * frecuencia / FS
+        x = np.interp(t, np.arange(len(x)), x).astype(np.float32)
+    x = np.pad(x[:FS], (0, max(0, FS - len(x))))
+    return np.clip(np.round(x * 32768.0), -32768, 32767).astype("<i2").tobytes()
 
 
 def esperar_resultado(puerto, segundos=20):
@@ -51,8 +75,9 @@ def main():
     time.sleep(2.5)                     # {{enviar.reinicio}}
     puerto.reset_input_buffer()
     for archivo in a.archivos:
-        datos = imagen(archivo)
-        puerto.write(f"#IMG {len(datos)}\n".encode() + datos)
+        datos = sonido(archivo) if TIPO == "audio" else imagen(archivo)
+        orden = "#AUD" if TIPO == "audio" else "#IMG"
+        puerto.write(f"{orden} {len(datos)}\n".encode() + datos)
         clase, prob = esperar_resultado(puerto)
         print(f"{archivo}: {CLASES[clase]} ({prob[clase] * 100:.1f} %)")
         for c, v in zip(CLASES, prob):

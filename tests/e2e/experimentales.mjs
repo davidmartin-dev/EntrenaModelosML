@@ -32,7 +32,7 @@ const esperarTrabajo = async (id) => {
 // --- Administración: instalar los dos .zip ---------------------------------------------------
 await api("POST", "/api/instalacion/admin", { usuario: "admin", clave: "clave-admin" });
 await api("POST", "/api/admin/docentes", { usuario: "ana", clave: "clave-ana-1", nombre: "Ana" });
-for (const z of ["texto_frases-0.1.0.zip", "espdl-0.1.0.zip"]) {
+for (const z of ["texto_frases-0.1.0.zip", "espdl-0.2.0.zip"]) {
   const r = await api("POST", "/api/admin/paquetes", null, { archivo: { name: z, mimeType: "application/zip", buffer: readFileSync(`${dist}/${z}`) }, reemplazar: "false" });
   console.log("instalado:", JSON.stringify(r));
 }
