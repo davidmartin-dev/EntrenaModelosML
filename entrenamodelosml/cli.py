@@ -1,6 +1,8 @@
 """Órdenes de administración: `entrenamodelosml <orden>`.
 
   bd-actualizar          aplica las migraciones pendientes
+  probar-bd              comprueba la conexión y los permisos en la base de datos configurada
+  borrar-tablas          borra de la base de datos las tablas de la plataforma, y solo esas (pide --si)
   crear-admin USUARIO    crea un administrador (pide la contraseña o la lee de
                          ENTRENAMODELOSML_CLAVE_ADMIN, para los instaladores)
   recursos               muestra los recursos del servidor y el perfil recomendado (JSON)
@@ -26,16 +28,42 @@ import sys
 from sqlalchemy import select
 
 from .config import cargar
-from .db import actualizar_esquema, crear_motor, fabrica_sesiones
+from .db import ErrorBaseDatos, actualizar_esquema, borrar_tablas, con_prefijo, crear_motor, fabrica_sesiones
 from .modelos import Usuario
 from .seguridad import cifrar_clave
 
 
 def main(argv: list[str] | None = None) -> int:
+    try:
+        return _main(argv)
+    except ErrorBaseDatos as e:
+        print(f"Base de datos: {e}.", file=sys.stderr)
+        return 1
+
+
+def puerto_ocupado(host: str, puerto: int) -> bool:
+    import errno
+    import socket
+    familia, _, _, _, destino = socket.getaddrinfo(host, puerto, type=socket.SOCK_STREAM)[0]
+    with socket.socket(familia, socket.SOCK_STREAM) as s:
+        if os.name == "posix":  # como uvicorn: no molestan las conexiones que se están cerrando
+            s.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+        try:
+            s.bind(destino)
+        except OSError as e:
+            # En Windows un puerto reservado por otro programa da EACCES.
+            return e.errno == errno.EADDRINUSE or (os.name == "nt" and e.errno == errno.EACCES)
+    return False
+
+
+def _main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="entrenamodelosml")
     ap.add_argument("--config", help="ruta de config.toml")
     sub = ap.add_subparsers(dest="orden", required=True)
     sub.add_parser("bd-actualizar")
+    sub.add_parser("probar-bd")
+    bt = sub.add_parser("borrar-tablas")
+    bt.add_argument("--si", action="store_true", help="confirma el borrado (no se puede deshacer)")
     ca = sub.add_parser("crear-admin")
     ca.add_argument("usuario")
     ca.add_argument("--nombre", default="")
@@ -62,6 +90,7 @@ def main(argv: list[str] | None = None) -> int:
     cr.add_argument("--forzar", action="store_true", help="borra lo que haya en la base de datos y en datos/")
     mb = sub.add_parser("migrar-bd")
     mb.add_argument("url", help="p. ej. mysql+pymysql://usuario:clave@localhost/entrenamodelosml?charset=utf8mb4")
+    mb.add_argument("--prefijo", default="", help="texto delante de los nombres de las tablas en la base de datos nueva, p. ej. ml_")
     cd = sub.add_parser("caducidad")
     cd.add_argument("--revisar", action="store_true", help="solo enseña qué proyectos se archivarían o borrarían")
     a = ap.parse_args(argv)
@@ -71,6 +100,14 @@ def main(argv: list[str] | None = None) -> int:
     if a.orden == "bd-actualizar":
         actualizar_esquema(cfg.url_bd)
         print("Base de datos actualizada.")
+    elif a.orden == "probar-bd":
+        return _probar_bd(cfg)
+    elif a.orden == "borrar-tablas":
+        if not a.si:
+            print("Borra todas las cuentas, proyectos y modelos de la base de datos. Repite con --si para confirmarlo.",
+                  file=sys.stderr)
+            return 1
+        print("Tablas borradas:", ", ".join(borrar_tablas(cfg.url_bd)) or "ninguna")
     elif a.orden == "crear-admin":
         actualizar_esquema(cfg.url_bd)
         with fabrica_sesiones(crear_motor(cfg.url_bd))() as s:
@@ -104,6 +141,13 @@ def main(argv: list[str] | None = None) -> int:
         print(json.dumps({**r, "ram_gb": round(r["ram"] / 1024 ** 3, 1), "recomendacion": recomendacion(r)}, ensure_ascii=False))
     elif a.orden == "servir":
         import uvicorn
+
+        if puerto_ocupado(a.host, a.puerto):
+            libre = next((p for p in range(a.puerto + 1, min(a.puerto + 100, 65536)) if not puerto_ocupado(a.host, p)), None)
+            print(f"El puerto {a.puerto} ya lo usa otro programa."
+                  + (f" Arranca la plataforma en otro: entrenamodelosml servir --puerto {libre}" if libre else ""),
+                  file=sys.stderr)
+            return 1
 
         from .principal import crear_app
         app = crear_app(cfg, tareas_periodicas=True)
@@ -139,13 +183,14 @@ def main(argv: list[str] | None = None) -> int:
     elif a.orden == "migrar-bd":
         from . import copias
         actualizar_esquema(cfg.url_bd)
+        destino = con_prefijo(a.url, a.prefijo)
         try:
-            r = copias.migrar(cfg.url_bd, a.url, avance=lambda h, t, f: print(f"\r{f}: {h}/{t}", end="", flush=True))
+            r = copias.migrar(cfg.url_bd, destino, avance=lambda h, t, f: print(f"\r{f}: {h}/{t}", end="", flush=True))
         except Exception as e:
             print(f"\nNo se ha podido migrar: {e}", file=sys.stderr)
             return 1
         print(f"\nCopiadas y comprobadas {r['total']} filas. Pon en [base_datos] de config.toml:\n"
-              f'url = "{a.url}"\ny reinicia el servicio.')
+              f'{copias.lineas_config(destino)}\ny reinicia el servicio.')
     elif a.orden == "caducidad":
         from . import ajustes, caducidad
         actualizar_esquema(cfg.url_bd)
@@ -168,6 +213,23 @@ def main(argv: list[str] | None = None) -> int:
             except pesos.ErrorPesos as e:
                 print(f"{nombre}: {e}", file=sys.stderr)
                 return 1
+    return 0
+
+
+def _probar_bd(cfg) -> int:
+    from sqlalchemy.exc import SQLAlchemyError
+
+    from . import copias
+    from .db import comprobar_tablas_ajenas
+    try:
+        r = copias.probar_conexion(cfg.url_bd, permisos=True)
+    except SQLAlchemyError as e:
+        # Solo el mensaje de la base de datos: el completo puede llevar la consulta y la dirección.
+        print(f"Base de datos: {getattr(e, 'orig', None) or e}", file=sys.stderr)
+        return 1
+    comprobar_tablas_ajenas(cfg.url_bd)
+    print(f"Conexión y permisos correctos ({r['motor']} {r['version']}). "
+          + ("No hay datos de la plataforma." if r["vacia"] else "Ya hay datos de la plataforma."))
     return 0
 
 

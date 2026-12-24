@@ -2,7 +2,7 @@
 
 > English version of [instalacion-clasica.md](../instalacion-clasica.md). If the two differ, the Spanish version is the reference. The installer's questions and messages are in Spanish.
 
-For a Debian or Ubuntu server dedicated to the platform. Before you start, check the [requirements](installation.md#requirements).
+For a Debian or Ubuntu server. If it already has other websites on Apache, a MySQL server managed by someone else or ports in use, also follow [Installing on a server already in use](installation-existing-server.md). Before you start, check the [requirements](installation.md#requirements).
 
 ## Installing
 
@@ -31,7 +31,7 @@ What it does, step by step:
 4. Installs the program in the Python environment. If you ask for neural networks, it also installs TensorFlow for CPU, or for GPU if there is one.
 5. Writes `config.toml` with the recommended **resource profile** for the server. For example, 16 GB and 4 cores give the "medium" profile: 2 workers, 200 epochs at most and 500 MB per project.
 6. Creates the database and the administrator, and downloads the pretrained networks (MobileNet and YAMNet).
-7. Creates the systemd services and the Apache site with HTTPS. Apache serves the website and passes `/api/` to the Python server, on `127.0.0.1:8000`.
+7. Creates the systemd services and the Apache site with HTTPS. Apache serves the website and passes `/api/` to the Python server, on `127.0.0.1:8000` (or the next free port). Existing Apache sites are left alone.
 
 Options (also as `EMML_*` environment variables):
 
@@ -41,11 +41,16 @@ Options (also as `EMML_*` environment variables):
 | `--bd sqlite\|mysql` | Database. By default, MySQL if there is already a MySQL or MariaDB server; otherwise, SQLite |
 | `--dominio NAME` | Name used to connect from the classroom. By default, the computer's name |
 | `--https autofirmado\|letsencrypt\|no` | `autofirmado` (self-signed, the default) is fine for the school network: the browser asks you to accept it the first time. `letsencrypt` needs a public domain and ports 80 and 443 open (with `--correo`, the email address) |
+| `--certificado`, `--clave-certificado` | Uses a certificate the server already has (full path of the certificate and of its key) |
+| `--puerto-web N` | Website port. By default, 443 (80 without HTTPS) |
+| `--puerto-interno N` | Internal port between Apache and the platform. By default, 8000 or the next free one |
 | `--redes si\|no` | Installs TensorFlow for neural networks. Recommended with 8 GB of RAM or more |
 | `--gpu auto\|si\|no` | Uses the NVIDIA GPU if there is one |
 | `--admin USER` | First administrator. The password is taken from `EMML_CLAVE_ADMIN`; if it isn't set, it is asked for (or generated with `--si`) |
 | `--sin-pesos` | Doesn't download the pretrained networks (they are downloaded the first time they are used) |
 | `--mysql-base`, `--mysql-usuario`, `--mysql-clave`, `--mysql-servidor` | MySQL details (database, user, password, server). If the server is `localhost`, the installer creates the database and the user |
+| `--mysql-existente` | Uses a database and a user already created, without needing the MySQL root account |
+| `--mysql-prefijo TEXT` | Puts that text in front of every table name, to share the database (for example, `ml_`) |
 
 The installer can be run again: it keeps `config.toml`, the data and the database. Its log is in `/var/log/entrenamodelosml-instalacion.log`; only root can read it, because it may contain the generated password.
 
@@ -92,7 +97,7 @@ It doesn't touch `config.toml`, the data or the Apache site. If something fails,
 
 ```bash
 sudo ./instalacion/desinstalar.sh             # removes program, services and site; keeps data and configuration
-sudo ./instalacion/desinstalar.sh --purgar    # also DELETES data, backups, configuration, database and user
+sudo ./instalacion/desinstalar.sh --purgar    # also DELETES data, backups, configuration, database tables and user
 ```
 
 Without `--purgar`, running `instalar.sh` again brings the platform back with all its data.
@@ -118,7 +123,7 @@ If the platform was already installed with the self-signed certificate, you can 
 | What happens | What to do |
 | --- | --- |
 | The browser won't allow the camera or the microphone | Connect through `https://`, not `http://`. With the self-signed certificate, accept the warning the first time or install `/etc/entrenamodelosml/tls/certificado.pem` as a trusted certificate on the computers |
-| "The platform is not responding yet" at the end of the installation | `sudo journalctl -u entrenamodelosml-web -n 50`. If it says port 8000 is in use, another program is using it: change `PUERTO_INTERNO` in `instalar.sh` and run it again |
+| "The platform is not responding yet" at the end of the installation | `sudo journalctl -u entrenamodelosml-web -n 50`. If it says port 8000 is in use, another program is using it: run `instalar.sh` again and it will choose another one (see [ports in use](installation-existing-server.md#case-3-ports-in-use)) |
 | Apache gives "503 Service Unavailable" | The web service is stopped: `sudo systemctl restart entrenamodelosml-web` and look at its log |
 | A training stays "queued" | `sudo systemctl status entrenamodelosml-trabajador`. The administration panel (*Server* tab) shows whether the workers are sending signals |
 | I changed the workers in the panel and nothing changes | `sudo systemctl restart entrenamodelosml-trabajador` |

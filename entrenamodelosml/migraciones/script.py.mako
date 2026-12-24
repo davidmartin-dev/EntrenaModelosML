@@ -6,6 +6,9 @@ Fecha: ${create_date}
 """
 from alembic import op
 import sqlalchemy as sa
+
+# Los nombres de tabla van siempre con t("...") para que lleven el prefijo de la instalación.
+from entrenamodelosml.migraciones.nombres import MYSQL, t
 ${imports if imports else ""}
 
 revision = ${repr(up_revision)}

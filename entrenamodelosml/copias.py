@@ -26,12 +26,12 @@ import zipfile
 from datetime import date, datetime
 from pathlib import Path
 
-from sqlalchemy import Date, DateTime, func, insert, inspect, select, text
+from sqlalchemy import Column, Date, DateTime, ForeignKey, Integer, MetaData, String, Table, func, insert, select, text
 from sqlalchemy.engine import Engine
 
 from . import __version__
 from .config import Config
-from .db import actualizar_esquema, crear_motor
+from .db import actualizar_esquema, con_prefijo, crear_motor, prefijo_de, revision, separar_prefijo, tablas_existentes
 from .modelos import Base, ahora
 
 registro = logging.getLogger("entrenamodelosml.copias")
@@ -54,13 +54,6 @@ def carpeta(cfg: Config, centro_id: int | None = None) -> Path:
 def tablas() -> list:
     """Tablas de la plataforma en orden de dependencias (las referenciadas, antes)."""
     return list(Base.metadata.sorted_tables)
-
-
-def revision(motor: Engine) -> str | None:
-    if "alembic_version" not in inspect(motor).get_table_names():
-        return None
-    with motor.connect() as c:
-        return c.execute(text("SELECT version_num FROM alembic_version")).scalar()
 
 
 def _serializable(v):
@@ -152,7 +145,7 @@ def _escribir_lotes(motor: Engine, tabla, filas_json, avance=None) -> int:
 
 
 def _vacia(motor: Engine) -> bool:
-    nombres = set(inspect(motor).get_table_names())
+    nombres = tablas_existentes(motor)
     return all(t.name not in nombres or contar(motor, t) == 0 for t in tablas())
 
 
@@ -336,13 +329,41 @@ def _ajustar_secuencias(motor: Engine) -> None:
     return None
 
 
-def probar_conexion(url: str) -> dict:
-    """Conecta y dice si la base de datos está vacía. Lanza la excepción de SQLAlchemy si falla."""
+def probar_permisos(motor: Engine) -> None:
+    """Crea, cambia y borra dos tablas de prueba: si al usuario le falta algún permiso, falla aquí y no a
+    mitad de la instalación. No toca ninguna otra tabla."""
+    from alembic.migration import MigrationContext
+    from alembic.operations import Operations
+
+    meta = MetaData()
+    nombre = prefijo_de(motor) + "emml_prueba"
+    a = Table(nombre + "_a", meta, Column("id", Integer, primary_key=True), mysql_engine="InnoDB")
+    b = Table(nombre + "_b", meta, Column("id", Integer, primary_key=True), Column("a_id", ForeignKey(a.c.id)),
+              Column("texto", String(20), index=True), mysql_engine="InnoDB")
+    try:
+        meta.drop_all(motor)  # por si una prueba anterior no tenía permiso para borrarlas
+        meta.create_all(motor)
+        with motor.begin() as c:
+            Operations(MigrationContext.configure(c)).add_column(b.name, Column("otra", Integer))
+            c.execute(insert(a), [{"id": 1}])
+            c.execute(insert(b), [{"id": 1, "a_id": 1, "texto": "x"}])
+            c.execute(b.update().values(texto="y"))
+            c.execute(select(b)).all()
+            c.execute(b.delete())
+    finally:
+        meta.drop_all(motor)
+
+
+def probar_conexion(url: str, permisos: bool = False) -> dict:
+    """Conecta y dice si la base de datos está vacía. Lanza la excepción de SQLAlchemy si falla.
+    Con `permisos` comprueba también que el usuario puede crear y cambiar tablas."""
     motor = crear_motor(url)
     try:
         with motor.connect() as c:
             version = c.execute(text("SELECT VERSION()")).scalar() if motor.url.get_backend_name() != "sqlite" \
                 else c.execute(text("SELECT sqlite_version()")).scalar()
+        if permisos:
+            probar_permisos(motor)
         return {"version": str(version), "vacia": _vacia(motor), "motor": motor.url.get_backend_name()}
     finally:
         motor.dispose()
@@ -382,9 +403,16 @@ def migrar(origen_url: str, destino_url: str, avance=None) -> dict:
         destino.dispose()
 
 
-def url_mysql(servidor: str, puerto: int, base: str, usuario: str, clave: str) -> str:
+def url_mysql(servidor: str, puerto: int, base: str, usuario: str, clave: str, prefijo: str = "") -> str:
     from sqlalchemy.engine import URL
-    return URL.create("mysql+pymysql", username=usuario, password=clave, host=servidor, port=puerto,
+    url = URL.create("mysql+pymysql", username=usuario, password=clave, host=servidor, port=puerto,
                       database=base, query={"charset": "utf8mb4"}).render_as_string(hide_password=False)
+    return con_prefijo(url, prefijo)
+
+
+def lineas_config(url: str) -> str:
+    """Las líneas de [base_datos] de config.toml para una URL (el prefijo va en su propia línea)."""
+    limpia, prefijo = separar_prefijo(url)
+    return f'url = "{limpia.render_as_string(hide_password=False)}"\nprefijo = "{prefijo}"'
 
 

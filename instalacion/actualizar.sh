@@ -60,15 +60,17 @@ emml bd-actualizar
 bien "Esquema de la base de datos al día"
 
 paso "4/4 Servicios"
+PUERTO=$(sed -n 's/.*--puerto \([0-9]*\).*/\1/p' /etc/systemd/system/entrenamodelosml-web.service 2>/dev/null | head -1 || true)
+PUERTO=${PUERTO:-8000}
 for s in web trabajador; do
   sed -e "s|@APP@|$APP|g" -e "s|@CONF@|$CONF|g" -e "s|@DATOS@|$DATOS|g" -e "s|@USUARIO@|$USUARIO|g" \
-      -e "s|@PUERTO@|$(sed -n 's/.*--puerto \([0-9]*\).*/\1/p' /etc/systemd/system/entrenamodelosml-web.service 2>/dev/null || echo 8000)|g" \
+      -e "s|@PUERTO@|$PUERTO|g" \
       "$APP/instalacion/plantillas/entrenamodelosml-$s.service" > "/tmp/emml-$s.service"
 done
 for s in web trabajador; do mv "/tmp/emml-$s.service" "/etc/systemd/system/entrenamodelosml-$s.service"; done
 hay_systemd && systemctl daemon-reload
 arrancar_servicios
 trap - ERR
-for _ in $(seq 1 30); do curl -ksf https://127.0.0.1/api/estado >/dev/null 2>&1 || curl -sf http://127.0.0.1/api/estado >/dev/null 2>&1 && break; sleep 1; done
+for _ in $(seq 1 30); do curl -sf "http://127.0.0.1:$PUERTO/api/estado" >/dev/null 2>&1 && break; sleep 1; done
 echo
 echo "${VERDE}${NEGRITA}EntrenaModelosML actualizado${NORMAL} ($VIEJA → $NUEVA)."

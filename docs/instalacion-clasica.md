@@ -1,6 +1,6 @@
 # Instalación clásica (Apache + systemd)
 
-Para un servidor Debian o Ubuntu dedicado a la plataforma. Antes de empezar, mira los [requisitos](instalacion.md#requisitos).
+Para un servidor Debian o Ubuntu. Si ya tiene otras webs en Apache, un MySQL que administra otra persona o puertos ocupados, sigue también [Instalar en un servidor que ya está en uso](instalacion-servidor-existente.md). Antes de empezar, mira los [requisitos](instalacion.md#requisitos).
 
 ## Instalar
 
@@ -29,7 +29,7 @@ Lo que hace, paso a paso:
 4. Instala el programa en el entorno de Python. Si pides las redes, instala también TensorFlow para CPU, o para GPU si la hay.
 5. Escribe `config.toml` con el **perfil de recursos** recomendado para el servidor. Por ejemplo, 16 GB y 4 núcleos dan el perfil «medio»: 2 trabajadores, 200 épocas como máximo y 500 MB por proyecto.
 6. Crea la base de datos y el administrador, y descarga las redes preentrenadas (MobileNet y YAMNet).
-7. Crea los servicios systemd y el sitio de Apache con HTTPS. Apache sirve la web y pasa `/api/` al servidor de Python, en `127.0.0.1:8000`.
+7. Crea los servicios systemd y el sitio de Apache con HTTPS. Apache sirve la web y pasa `/api/` al servidor de Python, en `127.0.0.1:8000` (o el siguiente puerto libre). Los sitios de Apache que ya haya no se tocan.
 
 Opciones (también como variables de entorno `EMML_*`):
 
@@ -39,11 +39,16 @@ Opciones (también como variables de entorno `EMML_*`):
 | `--bd sqlite\|mysql` | Base de datos. Por defecto, MySQL si ya hay un servidor MySQL o MariaDB; si no, SQLite |
 | `--dominio NOMBRE` | Nombre con el que se entra desde el aula. Por defecto, el nombre del equipo |
 | `--https autofirmado\|letsencrypt\|no` | `autofirmado` (por defecto) vale para la red del centro: el navegador pide aceptarlo la primera vez. `letsencrypt` necesita un dominio público y los puertos 80 y 443 abiertos (con `--correo`) |
+| `--certificado`, `--clave-certificado` | Usa un certificado que ya tiene el servidor (ruta completa de los dos archivos) |
+| `--puerto-web N` | Puerto de la web. Por defecto, 443 (80 sin HTTPS) |
+| `--puerto-interno N` | Puerto interno entre Apache y la plataforma. Por defecto, 8000 o el siguiente libre |
 | `--redes si\|no` | Instala TensorFlow para las redes neuronales. Recomendado con 8 GB de RAM o más |
 | `--gpu auto\|si\|no` | Usa la GPU NVIDIA si la hay |
 | `--admin USUARIO` | Primer administrador. La contraseña se toma de `EMML_CLAVE_ADMIN`; si no está, se pregunta (o se genera con `--si`) |
 | `--sin-pesos` | No descarga las redes preentrenadas (se descargan la primera vez que se usan) |
 | `--mysql-base`, `--mysql-usuario`, `--mysql-clave`, `--mysql-servidor` | Datos de MySQL. Si el servidor es `localhost`, el instalador crea la base y el usuario |
+| `--mysql-existente` | Usa una base de datos y un usuario ya creados, sin necesitar el root de MySQL |
+| `--mysql-prefijo TEXTO` | Pone ese texto delante del nombre de cada tabla, para compartir la base de datos (por ejemplo, `ml_`) |
 
 El instalador se puede volver a ejecutar: conserva `config.toml`, los datos y la base de datos. Su registro queda en `/var/log/entrenamodelosml-instalacion.log`; solo lo puede leer root, porque puede llevar la contraseña generada.
 
@@ -90,7 +95,7 @@ No toca `config.toml`, los datos ni el sitio de Apache. Si algo falla, vuelve a 
 
 ```bash
 sudo ./instalacion/desinstalar.sh             # quita programa, servicios y sitio; conserva datos y configuración
-sudo ./instalacion/desinstalar.sh --purgar    # además BORRA datos, copias, configuración, base de datos y usuario
+sudo ./instalacion/desinstalar.sh --purgar    # además BORRA datos, copias, configuración, tablas de la base de datos y usuario
 ```
 
 Sin `--purgar`, volver a ejecutar `instalar.sh` recupera la plataforma con todos sus datos.
@@ -116,7 +121,7 @@ Si la plataforma ya estaba instalada con el certificado autofirmado, puedes volv
 | Qué pasa | Qué hacer |
 | --- | --- |
 | El navegador no deja usar la cámara ni el micrófono | Entra por `https://`, no por `http://`. Con el certificado autofirmado, acepta el aviso la primera vez o instala `/etc/entrenamodelosml/tls/certificado.pem` como certificado de confianza en los equipos |
-| «La plataforma todavía no responde» al final de la instalación | `sudo journalctl -u entrenamodelosml-web -n 50`. Si dice que el puerto 8000 está ocupado, otro programa lo usa: cambia `PUERTO_INTERNO` en `instalar.sh` y vuelve a ejecutarlo |
+| «La plataforma todavía no responde» al final de la instalación | `sudo journalctl -u entrenamodelosml-web -n 50`. Si dice que el puerto 8000 está ocupado, otro programa lo usa: vuelve a ejecutar `instalar.sh` y elegirá otro (ver [puertos ocupados](instalacion-servidor-existente.md#caso-3-puertos-ocupados)) |
 | Apache da «503 Service Unavailable» | El servicio web está parado: `sudo systemctl restart entrenamodelosml-web` y mira su registro |
 | Un entrenamiento se queda «en cola» | `sudo systemctl status entrenamodelosml-trabajador`. El panel de administración (pestaña *Servidor*) enseña si los trabajadores dan señales |
 | He cambiado los trabajadores en el panel y no cambia nada | `sudo systemctl restart entrenamodelosml-trabajador` |

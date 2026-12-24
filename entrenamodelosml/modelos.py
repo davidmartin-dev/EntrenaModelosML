@@ -6,6 +6,7 @@ from datetime import datetime, timezone
 
 from sqlalchemy import JSON, BigInteger, Boolean, DateTime, Float, ForeignKey, Index, Integer, String, Text, UniqueConstraint
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
+from sqlalchemy.sql.elements import quoted_name
 
 ROLES = ("admin", "director", "docente")
 NOMBRE_CENTRO_POR_DEFECTO = "Centro por defecto"
@@ -16,6 +17,11 @@ def ahora() -> datetime:
     return datetime.now(timezone.utc).replace(tzinfo=None)
 
 
+class NombreTabla(quoted_name):
+    """Nombre de una tabla de la plataforma. Es un texto normal, pero se distingue de los demás nombres
+    del SQL (hay columnas que se llaman igual que una tabla): `db.crear_motor` le pone delante el prefijo."""
+
+
 class Base(DeclarativeBase):
     pass
 
@@ -24,7 +30,7 @@ class Centro(Base):
     """Un centro educativo. Sus ajustes (JSON) mandan sobre los de la instalación en lo que se pueda
     fijar por centro: cuotas, caducidad y módulos y exportadores deshabilitados. Ver ADR 0015."""
 
-    __tablename__ = "centros"
+    __tablename__ = NombreTabla("centros", None)
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
     nombre: Mapped[str] = mapped_column(String(120))
@@ -34,7 +40,7 @@ class Centro(Base):
 
 
 class Usuario(Base):
-    __tablename__ = "usuarios"
+    __tablename__ = NombreTabla("usuarios", None)
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
     usuario: Mapped[str] = mapped_column(String(64), unique=True)
@@ -57,7 +63,7 @@ class Usuario(Base):
 class Grupo(Base):
     """Una clase o grupo de alumnos, gestionado por un docente."""
 
-    __tablename__ = "grupos"
+    __tablename__ = NombreTabla("grupos", None)
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
     nombre: Mapped[str] = mapped_column(String(120))
@@ -73,7 +79,7 @@ class Grupo(Base):
 
 
 class Proyecto(Base):
-    __tablename__ = "proyectos"
+    __tablename__ = NombreTabla("proyectos", None)
     # El nombre es único dentro de su centro (ADR 0015).
     __table_args__ = (UniqueConstraint("centro_id", "nombre_normalizado", name="uq_proyectos_centro_nombre"),)
 
@@ -106,7 +112,7 @@ class Sesion(Base):
     Solo se guarda la huella SHA-256 del token; el token va en una cookie HttpOnly.
     """
 
-    __tablename__ = "sesiones"
+    __tablename__ = NombreTabla("sesiones", None)
 
     token_hash: Mapped[str] = mapped_column(String(64), primary_key=True)
     usuario_id: Mapped[int | None] = mapped_column(ForeignKey("usuarios.id", ondelete="CASCADE"), nullable=True)
@@ -117,7 +123,7 @@ class Sesion(Base):
 
 
 class IntentoAcceso(Base):
-    __tablename__ = "intentos_acceso"
+    __tablename__ = NombreTabla("intentos_acceso", None)
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
     identidad: Mapped[str] = mapped_column(String(120), index=True)
@@ -130,7 +136,7 @@ class Clase(Base):
     """Una etiqueta del proyecto (p. ej. «perro»). Los ejemplos se guardan en
     datos/<id de la clase>/, así que renombrar no mueve archivos."""
 
-    __tablename__ = "clases"
+    __tablename__ = NombreTabla("clases", None)
     __table_args__ = (UniqueConstraint("proyecto_id", "nombre", name="uq_clases_nombre"),)
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
@@ -147,7 +153,7 @@ class Muestra(Base):
     en papelera/<id>.<ext>.
     """
 
-    __tablename__ = "muestras"
+    __tablename__ = NombreTabla("muestras", None)
     __table_args__ = (Index("ix_muestras_huella", "proyecto_id", "huella"),
                       Index("ix_muestras_clase", "clase_id", "en_papelera"))
 
@@ -180,7 +186,7 @@ ESTADOS_FINALES = ("terminado", "cancelado", "fallido")
 class Modulo(Base):
     """Módulo de algoritmo instalado. El código y el manifiesto están en su carpeta."""
 
-    __tablename__ = "modulos"
+    __tablename__ = NombreTabla("modulos", None)
 
     id: Mapped[str] = mapped_column(String(64), primary_key=True)
     version: Mapped[str] = mapped_column(String(32), default="")
@@ -197,7 +203,7 @@ class Modulo(Base):
 class Trabajo(Base):
     """Un trabajo de la cola: entrenar un modelo o probar un módulo."""
 
-    __tablename__ = "trabajos"
+    __tablename__ = NombreTabla("trabajos", None)
     __table_args__ = (Index("ix_trabajos_estado", "estado", "prioridad", "creado"),)
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
@@ -229,7 +235,7 @@ class Trabajo(Base):
 class Calibracion(Base):
     """Factor que corrige la fórmula de coste de cada módulo con la duración real."""
 
-    __tablename__ = "calibracion"
+    __tablename__ = NombreTabla("calibracion", None)
 
     modulo_id: Mapped[str] = mapped_column(String(64), primary_key=True)
     factor: Mapped[float] = mapped_column(Float, default=1.0)
@@ -239,7 +245,7 @@ class Calibracion(Base):
 class Modelo(Base):
     """Modelo entrenado. Sus archivos están en proyectos/<id>/modelos/<id del modelo>/."""
 
-    __tablename__ = "modelos"
+    __tablename__ = NombreTabla("modelos", None)
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
     proyecto_id: Mapped[int] = mapped_column(ForeignKey("proyectos.id", ondelete="CASCADE"), index=True)
@@ -262,7 +268,7 @@ class Ajuste(Base):
     """Ajuste que el administrador cambia desde el panel (perfil, cuotas, caducidad, copias...).
     Tiene prioridad sobre config.toml."""
 
-    __tablename__ = "ajustes"
+    __tablename__ = NombreTabla("ajustes", None)
 
     clave: Mapped[str] = mapped_column(String(64), primary_key=True)
     valor: Mapped[dict | list | str | int | float | bool | None] = mapped_column(JSON, nullable=True)
@@ -273,7 +279,7 @@ class Ajuste(Base):
 class Servicio(Base):
     """Señal de vida de los procesos de la plataforma (trabajadores), para el estado del servidor."""
 
-    __tablename__ = "servicios"
+    __tablename__ = NombreTabla("servicios", None)
 
     nombre: Mapped[str] = mapped_column(String(120), primary_key=True)
     tipo: Mapped[str] = mapped_column(String(32), default="trabajador")

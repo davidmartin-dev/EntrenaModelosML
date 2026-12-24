@@ -580,6 +580,8 @@ export function panelBaseDatos() {
         <label><span data-i18n="bd.base"></span><input name="base" value="entrenamodelosml" required pattern="[A-Za-z0-9_\\-$]+"></label>
         <label><span data-i18n="bd.usuario"></span><input name="usuario" required autocomplete="off"></label>
         <label><span data-i18n="bd.clave"></span><input name="clave" type="password" autocomplete="new-password"></label>
+        <label><span data-i18n="bd.prefijo"></span><input name="prefijo" maxlength="20" pattern="[a-z][a-z0-9_]*" placeholder="ml_" autocomplete="off" spellcheck="false"></label>
+        <p class="ayuda" data-i18n="bd.prefijo_ayuda"></p>
         <div class="botones"><button type="button" class="secundario" id="b-probar-bd" data-i18n="bd.probar"></button>
           <button type="submit" id="b-migrar" data-i18n="bd.migrar_boton"></button></div>
       </form>
@@ -593,7 +595,8 @@ export function panelBaseDatos() {
 
   const formulario = v.querySelector("#f-bd");
   const datos = () => ({ servidor: formulario.servidor.value.trim(), puerto: Number(formulario.puerto.value),
-    base: formulario.base.value.trim(), usuario: formulario.usuario.value.trim(), clave: formulario.clave.value });
+    base: formulario.base.value.trim(), usuario: formulario.usuario.value.trim(), clave: formulario.clave.value,
+    prefijo: formulario.prefijo.value.trim() });
 
   v.querySelector("#b-probar-bd").addEventListener("click", async () => {
     if (!formulario.reportValidity()) return;
@@ -626,6 +629,7 @@ export function panelBaseDatos() {
     v.querySelector("#bd-actual").textContent = b.motor === "sqlite"
       ? t("bd.actual_sqlite", { archivo: b.archivo, tamano: tamano(b.tamano) })
       : t("bd.actual_mysql", { motor: b.motor, usuario: b.usuario, servidor: b.servidor, base: b.base });
+    if (b.prefijo) v.querySelector("#bd-actual").textContent += " " + t("bd.actual_prefijo", { prefijo: b.prefijo });
     v.querySelector("#bd-migrar").hidden = b.motor !== "sqlite";
   };
   return v;

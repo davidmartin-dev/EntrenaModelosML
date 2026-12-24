@@ -89,6 +89,7 @@ def _base_datos(cfg: Config) -> dict:
             if ruta.exists() else 0
     else:
         info.update({"servidor": url.host or "", "base": url.database or "", "usuario": url.username or ""})
+    info["prefijo"] = cfg.bd_prefijo
     return info
 
 

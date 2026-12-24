@@ -20,6 +20,8 @@ Con MariaDB, pon en `.env` la línea `EMML_BD_URL=mysql+pymysql://entrenamodelos
 docker compose --profile mysql up -d --build
 ```
 
+Con una base de datos MySQL que ya existe y se comparte con otras aplicaciones, pon también `EMML_BD_PREFIJO` (ver [MySQL sin root](instalacion-servidor-existente.md#con-docker)).
+
 Con GPU NVIDIA hace falta NVIDIA Container Toolkit. Pon `EMML_VARIANTE=gpu` en `.env` y arranca con:
 
 ```bash

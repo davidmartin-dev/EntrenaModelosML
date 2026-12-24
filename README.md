@@ -32,7 +32,7 @@ Requisitos: Ubuntu 24.04 o más nuevo, o Debian 12 o más nuevo, con 8 GB de RAM
 | --- | --- |
 | Docentes | [Manual del docente](docs/manual-docente.md) · [Actividades de aula](docs/actividades/) |
 | Alumnado | [Guía rápida](docs/guia-alumnado.md) |
-| Administración | [Instalación](docs/instalacion.md) · [Actualizar a la 2.0](docs/actualizar-2.0.md) · [Varios centros](docs/multicentro.md) · [Prueba rápida en Windows](docs/prueba-windows.md) · [Panel de administración](docs/administracion.md) |
+| Administración | [Instalación](docs/instalacion.md) · [Servidor ya en uso](docs/instalacion-servidor-existente.md) · [Actualizar a la 2.0](docs/actualizar-2.0.md) · [Varios centros](docs/multicentro.md) · [Prueba rápida en Windows](docs/prueba-windows.md) · [Panel de administración](docs/administracion.md) |
 | Desarrollo | [Documentación técnica](docs/tecnica/) · [Guía de desarrollo](docs/desarrollo.md) · [Decisiones (ADR)](docs/adr/) |
 
 Todo el índice está en [docs/](docs/README.md). Los manuales están en castellano y en inglés: *English documentation in [docs/en/](docs/en/README.md).*

@@ -7,11 +7,13 @@ There are two ways of installing the platform on the school's server. Both leave
 - **[Classic installation](installation-classic.md)**: Apache and systemd on Debian or Ubuntu.
 - **[Docker installation](installation-docker.md)**: containers with Caddy.
 
+If the server already has Apache with other websites, MySQL without root access or ports in use, also read **[Installing on a server already in use](installation-existing-server.md)**.
+
 To get to know the platform on a Windows PC, without a server, there is the [quick test on Windows](../prueba-windows.en.md). It is only for trying it out: it is not suitable for the classroom.
 
 | | Classic package | Docker package |
 |---|---|---|
-| For whom | A dedicated Debian/Ubuntu server | A server that already uses Docker, or for testing |
+| For whom | A Debian/Ubuntu server, dedicated or with other websites | A server that already uses Docker, or for testing |
 | Web server | Apache with HTTPS | Caddy with HTTPS |
 | Database | SQLite or local or external MySQL/MariaDB | SQLite or MariaDB in a container (or external MySQL) |
 | Services | systemd: `entrenamodelosml-web` and `entrenamodelosml-trabajador` | containers `api`, `trabajadores`, `caddy` and `mysql` |

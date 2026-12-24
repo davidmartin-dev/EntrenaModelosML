@@ -228,7 +228,8 @@ def test_ajustes_y_limite_de_epocas(app, admin, proyecto, nuevo_cliente):
     assert r.status_code == 422
     # Los ajustes guardados mandan sobre config.toml al arrancar otra vez.
     from entrenamodelosml.principal import crear_app
-    cfg2 = Config(datos=app.state.config.datos, bd_url=app.state.config.bd_url, cookie_segura=False)
+    cfg2 = Config(datos=app.state.config.datos, bd_url=app.state.config.bd_url, bd_prefijo=app.state.config.bd_prefijo,
+                  cookie_segura=False)
     otra = crear_app(cfg2)
     assert cfg2.max_epocas == 7 and cfg2.trabajadores == 3 and cfg2.perfil == "pequeno"
     otra.state.motor.dispose()
