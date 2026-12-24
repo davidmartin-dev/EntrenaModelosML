@@ -1,7 +1,7 @@
 {
  "nombre": "Web orria (HTML)",
  "descripcion": "Konexiorik gabe eta ezer instalatu gabe dabilen orri bakarra: ireki klik bikoitzarekin eta probatu eredua kamerarekin, mikrofonoarekin edo teklatuarekin.",
- "saber_mas": "Dena barruan duen .html fitxategi bakar bat deskargatzen duzu: eredua, hura erabiltzen duen programa eta orria. Ez du internetik ez zerbitzaririk behar.\n\n## Nola erabili\n1. Ireki fitxategia klik bikoitzarekin (Chrome, Edge, Firefox edo Safari).\n2. Proiektu motaren arabera:\n   - **Testua**: idatzi eta emaitza aldatu egiten da idatzi ahala.\n   - **Irudiak**: piztu kamera eta sakatu «Atera argazkia» edo «Zuzenean», edo aukeratu edo arrastatu argazki bat.\n   - **Soinuak**: sakatu «Grabatu segundo 1» edo «Entzun etengabe», edo aukeratu edo arrastatu soinu bat.\n3. Barrek klase bakoitzaren konfiantza erakusten dute. Altuena da ezagutzen duena.\n\n## Partekatu\n- Posta elektronikoz bidal dezakezu, ikasgela birtual batera igo edo USB memoria batean kopiatu.\n- Argitaratutako web batetik kamera edo mikrofonoa erabiltzeko, helbideak https:// hasiera izan behar du. Ordenagailutik bertatik irekita, besterik gabe dabil.\n- Nabigatzaileak baimena eskatzen du kamera edo mikrofonoa lehen aldiz erabiltzean.\n\n## Jakin-minez daudenentzat\nKodea agerian dago: sakatu Ctrl+U ikusteko. Plataformaren Probak ataleko emaitza berberak ematen ditu.",
+ "saber_mas": "Dena barruan duen .html fitxategi bakar bat deskargatzen duzu: eredua, hura erabiltzen duen programa eta orria. Ez du internetik ez zerbitzaririk behar.\n\n## Nola erabili\n1. Ireki fitxategia klik bikoitzarekin (Chrome, Edge, Firefox edo Safari).\n2. Proiektu motaren arabera:\n   - **Testua**: idatzi eta emaitza aldatu egiten da idatzi ahala.\n   - **Irudiak**: piztu kamera eta sakatu «Atera argazkia» edo «Zuzenean», edo aukeratu edo arrastatu argazki bat.\n   - **Soinuak**: sakatu «Grabatu segundo 1» edo «Entzun etengabe», edo aukeratu edo arrastatu soinu bat.\n   - **Zenbakiak**: idatzi zenbaki bat zutabe bakoitzean edo itsatsi errenkada osoa, edo aukeratu edo arrastatu .csv bat bere errenkada guztiak ezagutzeko.\n3. Barrek klase bakoitzaren konfiantza erakusten dute. Altuena da ezagutzen duena.\n\n## Partekatu\n- Posta elektronikoz bidal dezakezu, ikasgela birtual batera igo edo USB memoria batean kopiatu.\n- Argitaratutako web batetik kamera edo mikrofonoa erabiltzeko, helbideak https:// hasiera izan behar du. Ordenagailutik bertatik irekita, besterik gabe dabil.\n- Nabigatzaileak baimena eskatzen du kamera edo mikrofonoa lehen aldiz erabiltzean.\n\n## Jakin-minez daudenentzat\nKodea agerian dago: sakatu Ctrl+U ikusteko. Plataformaren Probak ataleko emaitza berberak ematen ditu.",
  "titulo": "{proyecto}",
  "subtitulo": "EntrenaModelosML-rekin entrenatutako eredua. Klaseak: {clases}.",
  "entrada": "Probatu eredua",
@@ -25,5 +25,15 @@
  "camara_error": "Ezin da kamera erabili. Egiaztatu nabigatzaileak baimena duela.",
  "microfono_error": "Ezin da mikrofonoa erabili. Egiaztatu nabigatzaileak baimena duela.",
  "archivo_error": "Ezin da fitxategi hori irakurri.",
- "pie": "EntrenaModelosML-rekin egina. Konexiorik gabe dabil: ezer ez da ordenagailu honetatik ateratzen."
+ "pie": "EntrenaModelosML-rekin egina. Konexiorik gabe dabil: ezer ez da ordenagailu honetatik ateratzen.",
+ "numeros_ayuda": "Idatzi zenbaki bat zutabe bakoitzean: emaitza aldatu egiten da idatzi ahala.",
+ "numeros_pegar": "Edo itsatsi errenkada osoa (komaz bereizita, edo puntu eta komaz koma hamartarrarekin):",
+ "elegir_csv": "Aukeratu CSV bat…",
+ "arrastra_csv": "Edo arrastatu .csv bat hona: errenkada bakoitza ezagutzen da.",
+ "fila": "Errenkada",
+ "clase": "Klasea",
+ "confianza": "Konfiantza",
+ "fila_error": "Ez da baliozko zenbaki-errenkada bat.",
+ "fila_columnas": "Errenkadak {n} zenbaki izan behar ditu.",
+ "filas_malas": "Irakurri ezin izan diren errenkadak: {n}."
 }

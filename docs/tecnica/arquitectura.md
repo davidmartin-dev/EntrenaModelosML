@@ -56,7 +56,7 @@ Los procesos solo se comunican por la base de datos y la carpeta de datos (salvo
 
 1. El navegador pide `POST /api/proyectos/7/clases` con la cookie de sesión y la cabecera `X-EntrenaModelosML: 1`.
 2. El middleware rechaza con 403 cualquier petición que cambie algo sin esa cabecera (protección CSRF junto con `SameSite=Lax`).
-3. La dependencia de sesión (`dependencias.py`) busca la huella del token en `sesiones` y comprueba que esa sesión puede ver el proyecto: alumnado del proyecto, docente del grupo o administrador.
+3. La dependencia de sesión (`dependencias.py`) busca la huella del token en `sesiones`, y `permisos.py` comprueba que esa sesión puede ver el proyecto: alumnado del proyecto, docente del grupo, dirección del centro o administrador. Lo de otro centro responde 404 (ADR 0015).
 4. La ruta hace su trabajo y responde en JSON. Los errores son `{"detail": {"error": "error.clave", ...}}`, y la web los traduce con `locales/`.
 5. La web enseña siempre un aviso de éxito o de error.
 

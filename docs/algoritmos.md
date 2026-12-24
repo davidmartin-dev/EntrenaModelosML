@@ -1,11 +1,11 @@
 # Algoritmos integrados (fase 4)
 
-Diez módulos en `entrenamodelosml/modulos/integrados/`, más el módulo de prueba `demo_lineal`, que no se habilita al instalar. Todos aceptan un parámetro «Ejemplos reservados para validar» (0, 20 o 30 %; por defecto 20 %) y devuelven exactitud, aciertos por clase y matriz de confusión. Los parámetros marcados como avanzados solo se ven con «Mostrar opciones avanzadas».
+Catorce módulos en `entrenamodelosml/modulos/integrados/` (diez de la 1.0 y cuatro de números de la 2.0), más el módulo de prueba `demo_lineal`, que no se habilita al instalar. Todos aceptan un parámetro «Ejemplos reservados para validar» (0, 20 o 30 %; por defecto 20 %) y devuelven exactitud, aciertos por clase y matriz de confusión. Los parámetros marcados como avanzados solo se ven con «Mostrar opciones avanzadas».
 
 | Tipo | Módulo | Nombre en la web | Nivel | Pausa | Destinos (fase 6) | Necesita |
 | --- | --- | --- | --- | --- | --- | --- |
-| Texto | `texto_naive_bayes` | Cuenta de palabras (Naive Bayes) | principiante | no | TurboWarp, App Inventor, ESP32-S3/P4, UNO R4 | scikit-learn |
-| Texto | `texto_regresion` | Palabras importantes (regresión logística) | principiante | no | TurboWarp, App Inventor, ESP32-S3/P4, UNO R4 | scikit-learn |
+| Texto | `texto_naive_bayes` | Cuenta de palabras (Naive Bayes) | principiante | no | TurboWarp, App Inventor, ESP32-S3/P4, UNO R4, MicroPython | scikit-learn |
+| Texto | `texto_regresion` | Palabras importantes (regresión logística) | principiante | no | TurboWarp, App Inventor, ESP32-S3/P4, UNO R4, MicroPython | scikit-learn |
 | Texto | `texto_red` | Red neuronal de palabras | avanzado | sí | TurboWarp, App Inventor, ESP32-S3/P4 | TensorFlow |
 | Imagen | `imagen_mobilenet` | Reconocedor de imágenes (MobileNet) | principiante | sí | TurboWarp, App Inventor | TensorFlow |
 | Imagen | `imagen_knn` | Parecido a los ejemplos (k vecinos) | principiante | no | TurboWarp | TensorFlow |
@@ -14,6 +14,10 @@ Diez módulos en `entrenamodelosml/modulos/integrados/`, más el módulo de prue
 | Audio | `audio_cnn` | Reconocedor de sonidos (espectrograma) | principiante | sí | ESP32-S3/P4, TurboWarp, App Inventor | TensorFlow, ai-edge-litert |
 | Audio | `audio_mfcc` | Huella del sonido (MFCC + árboles) | principiante | no | ESP32-S3/P4, TurboWarp, App Inventor | scikit-learn |
 | Audio | `audio_yamnet` | Reconocedor de sonidos con YAMNet | avanzado | sí | TurboWarp | TensorFlow, tf-keras |
+| Números | `numeros_arbol` | Árbol de decisión (se dibuja en la ficha) | principiante | no | TurboWarp, App Inventor, ESP32-S3/P4, UNO R4, MicroPython, Python, HTML | scikit-learn |
+| Números | `numeros_vecinos` | Vecinos más cercanos (euclídea) | principiante | no | TurboWarp, App Inventor, ESP32-S3/P4, UNO R4, MicroPython, Python, HTML | — |
+| Números | `numeros_bosque` | Bosque aleatorio | avanzado | no | TurboWarp, App Inventor, ESP32-S3/P4, UNO R4, MicroPython, Python, HTML | scikit-learn |
+| Números | `numeros_red` | Red neuronal pequeña (MLP, sin TensorFlow) | avanzado | no | TurboWarp, App Inventor, ESP32-S3/P4, UNO R4, MicroPython, Python, HTML | scikit-learn |
 
 ## Instalación
 
@@ -33,6 +37,7 @@ Diez módulos en `entrenamodelosml/modulos/integrados/`, más el módulo de prue
 | `transferencia.py` | Embeddings en caché + capa final densa |
 | `entreno.py` | División en entrenamiento y validación, métricas, redes Keras con pausa (guardan la red y la época en el punto de control) y conversión a TFLite int8 |
 | `yamnet/` | Copia del código de YAMNet de tensorflow/models (Apache 2.0) |
+| `numeros.py` | Base de los algoritmos de números: lee las filas, normaliza cada columna (media y desviación, guardadas con el modelo), entrena el clasificador, mide y exporta. También el dibujo del árbol, la importancia de cada columna, los k vecinos euclídeos (calculados a mano, igual que en los motores) y el paso de un MLP de scikit-learn a red portable |
 
 - **Caché**: la primera vez se calculan los embeddings (unos 10 ms por imagen). Después, reentrenar con otros parámetros solo entrena la capa final. `imagen_knn` usa los mismos embeddings que `imagen_mobilenet`.
 - **Aumentación**: en imagen y audio, «2 variantes por ejemplo» triplica los ejemplos de entrenamiento. Las variantes nunca se usan para validar.

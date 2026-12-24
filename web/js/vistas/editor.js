@@ -11,13 +11,16 @@ import { botonIcono } from "../iconos.js";
 import { paginar } from "../listado.js";
 
 const MINIMO_RECOMENDADO = 10;
-const NOMBRES_FONDO = ["fondo", "otros", "otro", "ruido", "nada", "background", "other", "noise", "none"];
+const NOMBRES_FONDO = ["fondo", "otros", "otro", "ruido", "nada", "reposo", "quieto", "background", "other", "noise", "none", "rest", "idle", "still"];
 const ACEPTA = {
   imagen: "image/*,.zip",
   audio: "audio/*,.wav,.ogg,.webm,.mp3,.flac,.m4a,.zip",
   texto: ".txt,.csv,.zip,text/plain",
+  numeros: ".csv,.txt,.zip,text/csv,text/plain",
 };
+const CON_FORMULARIO = new Set(["texto", "numeros"]);
 const numero = (n) => Number(n).toLocaleString(document.documentElement.lang);
+const numeroFila = (x) => Number(x).toLocaleString(document.documentElement.lang, { maximumFractionDigits: 6 });
 
 // esDocente: muestra las acciones del docente (editar instrucciones, volver a la lista).
 export async function vistaEditor(proyecto, { esDocente = false } = {}) {
@@ -41,6 +44,8 @@ export async function vistaEditor(proyecto, { esDocente = false } = {}) {
       </div>
     </div>
     <p class="ayuda" id="ocupacion"></p>
+    ${tipo === "numeros" ? `<p class="ayuda columnas-proyecto"><span id="columnas"></span>
+      ${botonIcono("columnas", "renombrar", t("editor.cambiar_columnas"))}</p>` : ""}
     <ul class="consejos" id="consejos"></ul>
     <div class="panel-lateral editor">
       <aside class="tarjeta">
@@ -86,6 +91,11 @@ export async function vistaEditor(proyecto, { esDocente = false } = {}) {
   function pintarCabecera() {
     const r = estado.resumen;
     ocupacion.textContent = t("editor.ocupacion", { usado: tamano(r.ocupado), cuota: tamano(r.cuota) });
+    if (tipo === "numeros") {
+      columnasTexto.textContent = r.columnas?.length
+        ? t("editor.columnas", { n: r.columnas.length, nombres: r.columnas.join(", ") })
+        : t("editor.columnas_sin_definir");
+    }
     botonPapelera.textContent = t("editor.papelera_n", { n: numero(r.en_papelera) });
     botonPapelera.classList.toggle("activo", estado.papelera);
     const consejos = [];
@@ -102,6 +112,7 @@ export async function vistaEditor(proyecto, { esDocente = false } = {}) {
     consejosLista.replaceChildren(...consejos.map((c) => Object.assign(document.createElement("li"), { textContent: c })));
   }
   const ocupacion = v.querySelector("#ocupacion");
+  const columnasTexto = v.querySelector("#columnas");
   const consejosLista = v.querySelector("#consejos");
 
   // --- Lista de clases ---------------------------------------------------------------
@@ -179,6 +190,7 @@ export async function vistaEditor(proyecto, { esDocente = false } = {}) {
       imagen: `<button class="secundario" data-captura="camara">📷 ${esc(t("editor.camara"))}</button>`,
       audio: `<button class="secundario" data-captura="microfono">🎤 ${esc(t("editor.microfono"))}</button>`,
       texto: "",
+      numeros: "",
     };
     const contenido = html(`
       <div class="barra-titulo">
@@ -188,11 +200,12 @@ export async function vistaEditor(proyecto, { esDocente = false } = {}) {
           ${botonIcono("borrar-clase", "borrar", t("editor.borrar_clase"), { peligro: true })}
         </div>
       </div>
-      ${tipo === "texto" ? `
+      ${CON_FORMULARIO.has(tipo) ? `
       <form class="formulario" id="f-frases">
-        <label><span>${esc(t("editor.frases_etiqueta"))}</span>
-          <textarea name="texto" rows="4" required placeholder="${esc(t("editor.frases_ejemplo"))}"></textarea></label>
-        <div class="botonera">${botonIcono("anadir-frases", "anadir", t("editor.anadir_frases"), { tipo: "submit", clase: "principal" })}</div>
+        <label><span>${esc(t(tipo === "numeros" ? "editor.filas_etiqueta" : "editor.frases_etiqueta"))}</span>
+          <textarea name="texto" rows="4" required ${tipo === "numeros" ? 'class="monoespaciada"' : ""}
+            placeholder="${esc(t(tipo === "numeros" ? "editor.filas_ejemplo" : "editor.frases_ejemplo"))}"></textarea></label>
+        <div class="botonera">${botonIcono("anadir-frases", "anadir", t(tipo === "numeros" ? "editor.anadir_filas" : "editor.anadir_frases"), { tipo: "submit", clase: "principal" })}</div>
       </form>` : ""}
       <div class="zona-subida" id="zona-subida" tabindex="0">
         <p>${esc(t("editor.arrastra_aqui." + tipo))}</p>
@@ -287,6 +300,13 @@ export async function vistaEditor(proyecto, { esDocente = false } = {}) {
         <label><input type="checkbox" ${marcado ? "checked" : ""} aria-label="${esc(t("editor.seleccionar_ejemplo", { n: m.id }))}"></label>
         <button class="icono reproducir" data-reproducir="${m.id}" aria-label="${esc(t("editor.escuchar"))}">▶</button>
         <span class="nombre-ejemplo">${esc(m.origen === "archivo" || m.origen === "zip" ? m.nombre_original : `${t("origen_ejemplo." + m.origen)} ${m.id}`)}</span>${etiqueta}</li>`;
+    }
+    if (tipo === "numeros") {
+      const valores = (m.texto ?? "").split(",");
+      const nombres = estado.resumen.columnas ?? [];
+      const detalle = valores.map((x, i) => `${nombres[i] ?? i + 1}: ${numeroFila(x)}`).join("; ");
+      return `<li class="ejemplo frase fila-numeros ${marcado ? "marcado" : ""}" data-id="${m.id}" data-buscar="${esc(buscable(m))}" draggable="${!estado.papelera}" title="${esc(detalle)}">
+        <label><input type="checkbox" ${marcado ? "checked" : ""} aria-label="${esc(detalle)}"> <span>${valores.map((x) => `<span class="valor">${esc(numeroFila(x))}</span>`).join("")}</span></label>${etiqueta}</li>`;
     }
     return `<li class="ejemplo frase ${marcado ? "marcado" : ""}" data-id="${m.id}" data-buscar="${esc(buscable(m))}" draggable="${!estado.papelera}">
       <label><input type="checkbox" ${marcado ? "checked" : ""}> <span>${esc(m.texto)}</span></label>${etiqueta}</li>`;
@@ -447,6 +467,21 @@ export async function vistaEditor(proyecto, { esDocente = false } = {}) {
     }
   }
 
+  // Nombres de las columnas (proyectos de números). Sin filas también se puede cambiar su número.
+  async function cambiarColumnas() {
+    const actuales = estado.resumen.columnas ?? [];
+    const hayFilas = estado.clases.some((c) => c.num_ejemplos > 0) || estado.resumen.en_papelera > 0;
+    const d = await dialogo({ titulo: t("editor.cambiar_columnas"),
+      cuerpo: `<p class="ayuda">${esc(t(hayFilas ? "editor.columnas_ayuda_fijas" : "editor.columnas_ayuda", { n: actuales.length }))}</p>
+        <label class="formulario"><span>${esc(t("editor.columnas_nombres"))}</span>
+        <input name="nombres" required value="${esc(actuales.join(", "))}" placeholder="${esc(t("editor.columnas_ejemplo"))}"></label>` });
+    if (!d) return;
+    const nombres = d.nombres.split(/[,;]/).map((x) => x.trim()).filter(Boolean);
+    const r = await api.put(`${base}/columnas`, { nombres });
+    aviso(t("editor.columnas_guardadas", { nombres: r.columnas.join(", ") }));
+    await recargar();
+  }
+
   async function renombrar(c) {
     const d = await dialogo({ titulo: t("editor.renombrar_clase", { nombre: c.nombre }),
       cuerpo: `<label class="formulario"><span>${esc(t("editor.nombre_clase"))}</span><input name="nombre" required maxlength="60" value="${esc(c.nombre)}"></label>` });
@@ -495,6 +530,7 @@ export async function vistaEditor(proyecto, { esDocente = false } = {}) {
     } catch (e) { avisoError(e); }
   });
   v.querySelector("#b-importar").addEventListener("click", () => entradaImportar.click());
+  v.querySelector("[data-accion=columnas]")?.addEventListener("click", () => cambiarColumnas().catch(avisoError));
   // La exportación se descarga con fetch para poder avisar del resultado.
   v.querySelector("#b-exportar").addEventListener("click", async (e) => {
     const boton = e.currentTarget;

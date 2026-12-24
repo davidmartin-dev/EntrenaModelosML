@@ -39,3 +39,16 @@ Clases: yes (60), no (60), left (60), right (60).
 | Huella del sonido (MFCC + árboles) | `audio_mfcc` | 54% |  | 494 KB | 1 s |  |
 | Reconocedor de sonidos con YAMNet | `audio_yamnet` | 51% |  | 17 KB | 74 s |  |
 | Reconocedor de sonidos con YAMNet | `audio_yamnet` | 51% |  | 17 KB | 6 s | con caché |
+
+## Movimiento (simulado)
+
+Añadido el 2026-12-23 (versión 2.0, fase 1). Filas de acelerómetro **simuladas** con `ejemplos/numeros_movimiento/generar.py`, no medidas reales: sirven para probar la plataforma.
+
+Clases: andando (40), corriendo (40), quieto (40), saltando (40).
+
+| Algoritmo | Módulo | Exactitud | En 8 bits (placa) | Tamaño | Tiempo | Nota |
+| --- | --- | ---: | ---: | ---: | ---: | --- |
+| Árbol de decisión | `numeros_arbol` | 92% |  | 3 KB | 1 s |  |
+| Vecinos más cercanos | `numeros_vecinos` | 88% |  | 4 KB | 0 s |  |
+| Bosque aleatorio | `numeros_bosque` | 96% |  | 152 KB | 0 s |  |
+| Red neuronal pequeña | `numeros_red` | 92% |  | 18 KB | 0 s |  |

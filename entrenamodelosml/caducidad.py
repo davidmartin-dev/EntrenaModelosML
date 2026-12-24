@@ -5,6 +5,7 @@ después, se borran definitivamente con sus ejemplos y modelos.
   creación si nunca se entró). Archivar se puede deshacer.
 - Se borran los proyectos archivados desde hace `caducidad_borrar_dias`. No se puede deshacer.
 - 0 desactiva cada paso. Un proyecto con un entrenamiento en marcha o en cola no se toca.
+- Cada centro puede fijar sus propios días (ADR 0015); si no, valen los de la instalación.
 
 `revisar()` dice qué se haría; `aplicar()` lo hace. Las tareas periódicas lo aplican cada hora.
 """
@@ -19,7 +20,8 @@ from sqlalchemy.orm import Session
 
 from .almacen import borrar_carpeta_proyecto
 from .config import Config
-from .modelos import ESTADOS_ACTIVOS, Proyecto, Sesion, Trabajo, ahora
+from . import centros
+from .modelos import ESTADOS_ACTIVOS, Centro, Proyecto, Sesion, Trabajo, ahora
 
 registro = logging.getLogger("entrenamodelosml.caducidad")
 
@@ -30,23 +32,33 @@ def _ocupados(s: Session) -> set[int]:
 
 
 def revisar(cfg: Config, s: Session, momento: datetime | None = None,
-            archivar_dias: int | None = None, borrar_dias: int | None = None) -> dict:
-    """{"archivar": [Proyecto], "borrar": [Proyecto]} con los ajustes dados o los actuales."""
+            archivar_dias: int | None = None, borrar_dias: int | None = None,
+            centro_id: int | None = None) -> dict:
+    """{"archivar": [Proyecto], "borrar": [Proyecto]} con los ajustes dados para la instalación (o
+    los actuales). Los centros con días propios usan los suyos. `centro_id` limita a un centro."""
     momento = momento or ahora()
-    archivar_dias = cfg.caducidad_archivar_dias if archivar_dias is None else archivar_dias
-    borrar_dias = cfg.caducidad_borrar_dias if borrar_dias is None else borrar_dias
+    base_archivar = cfg.caducidad_archivar_dias if archivar_dias is None else archivar_dias
+    base_borrar = cfg.caducidad_borrar_dias if borrar_dias is None else borrar_dias
     ocupados = _ocupados(s)
     archivar, borrar = [], []
-    if archivar_dias:
-        limite = momento - timedelta(days=archivar_dias)
-        for p in s.scalars(select(Proyecto).where(Proyecto.archivado.is_(False))):
-            if p.id not in ocupados and (p.ultimo_acceso or p.creado) < limite:
-                archivar.append(p)
-    if borrar_dias:
-        limite = momento - timedelta(days=borrar_dias)
-        for p in s.scalars(select(Proyecto).where(Proyecto.archivado.is_(True))):
-            if p.id not in ocupados and (p.archivado_el or p.actualizado or p.creado) < limite:
-                borrar.append(p)
+    q = select(Centro).order_by(Centro.id)
+    if centro_id is not None:
+        q = q.where(Centro.id == centro_id)
+    for c in s.scalars(q):
+        propios = centros.ajustes(c)
+        dias_archivar = propios.get("caducidad_archivar_dias", base_archivar)
+        dias_borrar = propios.get("caducidad_borrar_dias", base_borrar)
+        del_centro = select(Proyecto).where(Proyecto.centro_id == c.id).order_by(Proyecto.id)
+        if dias_archivar:
+            limite = momento - timedelta(days=dias_archivar)
+            for p in s.scalars(del_centro.where(Proyecto.archivado.is_(False))):
+                if p.id not in ocupados and (p.ultimo_acceso or p.creado) < limite:
+                    archivar.append(p)
+        if dias_borrar:
+            limite = momento - timedelta(days=dias_borrar)
+            for p in s.scalars(del_centro.where(Proyecto.archivado.is_(True))):
+                if p.id not in ocupados and (p.archivado_el or p.actualizado or p.creado) < limite:
+                    borrar.append(p)
     return {"archivar": archivar, "borrar": borrar}
 
 

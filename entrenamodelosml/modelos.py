@@ -7,8 +7,9 @@ from datetime import datetime, timezone
 from sqlalchemy import JSON, BigInteger, Boolean, DateTime, Float, ForeignKey, Index, Integer, String, Text, UniqueConstraint
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
 
-ROLES = ("admin", "docente")
-TIPOS_PROYECTO = ("texto", "imagen", "audio")
+ROLES = ("admin", "director", "docente")
+NOMBRE_CENTRO_POR_DEFECTO = "Centro por defecto"
+TIPOS_PROYECTO = ("texto", "imagen", "audio", "numeros")
 
 
 def ahora() -> datetime:
@@ -19,6 +20,19 @@ class Base(DeclarativeBase):
     pass
 
 
+class Centro(Base):
+    """Un centro educativo. Sus ajustes (JSON) mandan sobre los de la instalación en lo que se pueda
+    fijar por centro: cuotas, caducidad y módulos y exportadores deshabilitados. Ver ADR 0015."""
+
+    __tablename__ = "centros"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    nombre: Mapped[str] = mapped_column(String(120))
+    activo: Mapped[bool] = mapped_column(Boolean, default=True)
+    ajustes: Mapped[dict | None] = mapped_column(JSON, nullable=True, default=dict)
+    creado: Mapped[datetime] = mapped_column(DateTime, default=ahora)
+
+
 class Usuario(Base):
     __tablename__ = "usuarios"
 
@@ -27,6 +41,8 @@ class Usuario(Base):
     nombre: Mapped[str] = mapped_column(String(120), default="")
     clave_hash: Mapped[str] = mapped_column(String(255))
     rol: Mapped[str] = mapped_column(String(16), default="docente")
+    # Centro del docente o director. El del administrador es su centro «de casa» (el de sus grupos).
+    centro_id: Mapped[int | None] = mapped_column(ForeignKey("centros.id"), nullable=True, index=True)
     activo: Mapped[bool] = mapped_column(Boolean, default=True)
     creado: Mapped[datetime] = mapped_column(DateTime, default=ahora)
     # Perfil: idioma y estilo por defecto del docente y del alumnado de sus grupos (None = el del servidor).
@@ -35,6 +51,7 @@ class Usuario(Base):
     estilo_color: Mapped[str | None] = mapped_column(String(10), nullable=True)
 
     grupos: Mapped[list["Grupo"]] = relationship(back_populates="docente")
+    centro: Mapped[Centro | None] = relationship()
 
 
 class Grupo(Base):
@@ -46,20 +63,24 @@ class Grupo(Base):
     nombre: Mapped[str] = mapped_column(String(120))
     docente_id: Mapped[int] = mapped_column(ForeignKey("usuarios.id"))
     codigo: Mapped[str] = mapped_column(String(16), unique=True)
+    centro_id: Mapped[int] = mapped_column(ForeignKey("centros.id"), index=True)
     activo: Mapped[bool] = mapped_column(Boolean, default=True)
     creado: Mapped[datetime] = mapped_column(DateTime, default=ahora)
 
     docente: Mapped[Usuario] = relationship(back_populates="grupos")
+    centro: Mapped[Centro] = relationship()
     proyectos: Mapped[list["Proyecto"]] = relationship(back_populates="grupo")
 
 
 class Proyecto(Base):
     __tablename__ = "proyectos"
-    __table_args__ = (UniqueConstraint("nombre_normalizado", name="uq_proyectos_nombre"),)
+    # El nombre es único dentro de su centro (ADR 0015).
+    __table_args__ = (UniqueConstraint("centro_id", "nombre_normalizado", name="uq_proyectos_centro_nombre"),)
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
     nombre: Mapped[str] = mapped_column(String(80))
-    nombre_normalizado: Mapped[str] = mapped_column(String(80))
+    nombre_normalizado: Mapped[str] = mapped_column(String(80), index=True)
+    centro_id: Mapped[int] = mapped_column(ForeignKey("centros.id"), index=True)
     clave_hash: Mapped[str] = mapped_column(String(255))
     tipo: Mapped[str] = mapped_column(String(16))
     grupo_id: Mapped[int | None] = mapped_column(ForeignKey("grupos.id"), nullable=True)
@@ -72,8 +93,11 @@ class Proyecto(Base):
     ultimo_acceso: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
     # Cuota de disco del proyecto en MB. Vacía: se usa la de config.toml.
     cuota_mb: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    # Proyectos de números: nombre de cada columna. Lo fija la primera fila que se añade.
+    columnas: Mapped[list | None] = mapped_column(JSON, nullable=True)
 
     grupo: Mapped[Grupo | None] = relationship(back_populates="proyectos")
+    centro: Mapped[Centro] = relationship()
 
 
 class Sesion(Base):

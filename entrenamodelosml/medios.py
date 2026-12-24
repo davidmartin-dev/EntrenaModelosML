@@ -6,6 +6,9 @@
 - Sonidos (ffmpeg): se convierten a WAV PCM de 16 bits, mono, 16 kHz, y se trocean
   en fragmentos de 1 segundo, que es lo que usan los modelos de audio.
 - Textos: una frase por línea, sin espacios repetidos y con 1000 caracteres como máximo.
+- Números: una fila de números por línea (CSV). Se aceptan como separador la coma, el punto y
+  coma, el tabulador o los espacios; con punto y coma o tabulador, la coma puede ser la coma
+  decimal («1,5;2»). Una primera línea con nombres se toma como nombres de las columnas.
 
 La huella (SHA-256 del resultado normalizado) sirve para detectar duplicados.
 """
@@ -14,6 +17,7 @@ from __future__ import annotations
 
 import hashlib
 import io
+import math
 import os
 import subprocess
 import tempfile
@@ -35,7 +39,10 @@ MAX_TEXTO = 1000
 EXT_IMAGEN = {".jpg", ".jpeg", ".png", ".webp", ".gif", ".bmp"}
 EXT_AUDIO = {".wav", ".ogg", ".oga", ".opus", ".webm", ".mp3", ".flac", ".m4a", ".mp4", ".aac"}
 EXT_TEXTO = {".txt", ".csv"}
-EXTENSIONES = {"imagen": EXT_IMAGEN, "audio": EXT_AUDIO, "texto": EXT_TEXTO}
+EXT_NUMEROS = {".csv", ".txt"}
+EXTENSIONES = {"imagen": EXT_IMAGEN, "audio": EXT_AUDIO, "texto": EXT_TEXTO, "numeros": EXT_NUMEROS}
+MAX_COLUMNAS = 256
+MAX_NOMBRE_COLUMNA = 40
 
 # Protección contra imágenes enormes (bombas de descompresión): 40 megapíxeles.
 Image.MAX_IMAGE_PIXELS = 40_000_000
@@ -59,6 +66,7 @@ class Normalizado:
     duracion: float | None = None
     texto: str | None = None
     miniatura: bytes | None = None
+    valores: list[float] | None = None
 
 
 def huella(datos: bytes) -> str:
@@ -159,6 +167,70 @@ def decodificar_texto(datos: bytes) -> str:
     raise ErrorMedio("archivo_no_valido")
 
 
+# --- Números -----------------------------------------------------------------------------
+
+def _separar(linea: str) -> list[str]:
+    if ";" in linea:
+        return [c.strip().replace(",", ".") for c in linea.split(";")]
+    if "\t" in linea:
+        return [c.strip().replace(",", ".") for c in linea.split("\t")]
+    if "," in linea:
+        return [c.strip() for c in linea.split(",")]
+    return linea.split()
+
+
+def _numero(celda: str) -> float | None:
+    try:
+        v = float(celda)
+    except ValueError:
+        return None
+    return v if math.isfinite(v) else None
+
+
+def formato_fila(valores: list[float]) -> str:
+    """Forma canónica de una fila: «1.5,2,-0.25» (hasta 10 cifras significativas)."""
+    return ",".join(f"{v:.10g}" for v in valores)
+
+
+def leer_fila(linea: str) -> list[float] | None:
+    """Números de una línea, o None si alguna celda no es un número."""
+    celdas = [c for c in _separar(linea.strip().strip("\ufeff"))]
+    if not celdas or any(c == "" for c in celdas):
+        return None
+    valores = [_numero(c) for c in celdas]
+    return None if any(v is None for v in valores) else valores
+
+
+@dataclass
+class Filas:
+    filas: list[Normalizado]
+    cabecera: list[str] | None          # nombres de las columnas, si la primera línea los traía
+    rechazadas: list[tuple[str, str]]   # (línea, motivo)
+
+
+def normalizar_filas(texto: str) -> Filas:
+    """Una fila de números por línea. Las líneas vacías se ignoran; la primera puede traer los
+    nombres de las columnas."""
+    salida, rechazadas, cabecera = [], [], None
+    lineas = [ln for ln in texto.replace("\r\n", "\n").replace("\r", "\n").split("\n") if ln.strip()]
+    for i, linea in enumerate(lineas):
+        valores = leer_fila(linea)
+        if valores is None:
+            celdas = _separar(linea.strip().strip("\ufeff"))
+            if i == 0 and celdas and all(c and _numero(c) is None for c in celdas):
+                cabecera = [limpiar_frase(c.strip('"'))[:MAX_NOMBRE_COLUMNA] for c in celdas]
+            else:
+                rechazadas.append((linea.strip()[:40], "fila_no_valida"))
+            continue
+        if len(valores) > MAX_COLUMNAS:
+            rechazadas.append((linea.strip()[:40], "demasiadas_columnas"))
+            continue
+        fila = formato_fila(valores)
+        salida.append(Normalizado(fila.encode("ascii"), ".csv", huella(fila.encode("ascii")), texto=fila,
+                                  valores=valores))
+    return Filas(salida, cabecera, rechazadas)
+
+
 def normalizar(tipo: str, nombre: str, datos: bytes) -> list[Normalizado]:
     """Normaliza un archivo según el tipo de proyecto. Puede devolver varios ejemplos."""
     extension = os.path.splitext(nombre)[1].lower()
@@ -168,4 +240,6 @@ def normalizar(tipo: str, nombre: str, datos: bytes) -> list[Normalizado]:
         return [normalizar_imagen(datos)]
     if tipo == "audio":
         return normalizar_audio(datos, extension)
+    if tipo == "numeros":
+        raise ValueError("los números se normalizan con normalizar_filas()")
     return normalizar_frases(decodificar_texto(datos))

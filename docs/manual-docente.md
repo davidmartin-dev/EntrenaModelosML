@@ -146,6 +146,7 @@ El modelo funciona fuera de la plataforma y sin conexión.
 | TurboWarp | Extensión con bloques («clase reconocida», «confianza»...) y un proyecto de ejemplo |
 | App Inventor | Extensión `.aix` y una app de ejemplo `.aia` para el móvil |
 | ESP32-S3, ESP32-P4, Arduino UNO R4 | Proyecto de Arduino para cargar en la placa (solo los modelos que caben; por ejemplo, MobileNet 96 para imágenes) |
+| MicroPython | Módulo de Python para ESP32 o Raspberry Pi Pico con MicroPython, que se carga con Thonny (números, y texto con *cuenta de palabras* o *palabras importantes*) |
 | Librería Python 3 | Para un programa en el ordenador o en una Raspberry Pi |
 | Página web (HTML) | Una página que se abre con doble clic y prueba el modelo con la cámara, el micrófono o el teclado |
 
@@ -166,6 +167,26 @@ Cada destino tiene un botón **Instrucciones** con los pasos para usarlo. Las de
 Desde **Mis grupos** puedes abrir cualquier proyecto para ayudar o revisar. Ves los modelos con sus fichas y quién los entrenó (*docente* o *alumnado*).
 
 ![Un proyecto abierto por el docente](img/manual/06-proyecto-desde-docente.png)
+
+### Si eres director o directora del centro
+
+Cuando el servidor da servicio a varios centros, cada centro tiene una cuenta de dirección. Con ella
+ves además **Mi centro** en el menú:
+
+- **Cuentas y proyectos**: das de alta a los docentes del centro, les restableces la contraseña o
+  desactivas su cuenta, y ves todos los proyectos del centro.
+- **Módulos y exportadores**: puedes deshabilitar en tu centro algoritmos o descargas que no
+  queréis usar (por ejemplo, los experimentales). Instalarlos o quitarlos es cosa de quien
+  administra el servidor.
+- **Caducidad y cuotas**: cuántos días sin uso esperan los proyectos antes de archivarse y
+  borrarse, y cuánto espacio usa el centro.
+- **Copias del centro**: una copia con los datos del centro para descargarla y guardarla.
+
+El **Panel** y **Mis grupos** te enseñan todo el centro. Nadie de otro centro ve nada del tuyo, ni
+tú del suyo. El alumnado entra igual que siempre; dos centros pueden tener proyectos con el mismo
+nombre.
+
+![Mi centro, vista de la dirección](img/manual/07-mi-centro.png)
 
 ## 5. Consejos para el aula
 

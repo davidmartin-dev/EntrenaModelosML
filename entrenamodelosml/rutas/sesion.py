@@ -14,11 +14,11 @@ from sqlalchemy.orm import Session
 from .. import __version__, paquetes
 from ..ejemplos import FACTOR_ZIP
 from ..textos import idiomas_interfaz
-from ..dependencias import COOKIE, Actual, actual, bd, docente, ip_cliente
+from ..dependencias import COOKIE, Actual, actual, bd, centro_activo, docente, ip_cliente
 from ..errores import ErrorApi
 from ..esquemas import CambioClavePropia, CambioPerfil, EntradaProyecto, EntradaUsuario, NuevoAdmin, SalidaUsuario
 from ..informes import salida_proyecto
-from ..modelos import Proyecto, Sesion, Usuario, ahora
+from ..modelos import NOMBRE_CENTRO_POR_DEFECTO, Centro, Proyecto, Sesion, Usuario, ahora
 from ..seguridad import (bloqueado, cifrar_clave, comprobar_clave, huella, normalizar_nombre, nuevo_token,
                          registrar_intento)
 
@@ -65,7 +65,13 @@ def crear_primer_admin(datos: NuevoAdmin, request: Request, respuesta: Response,
     """Solo funciona mientras no exista ningún administrador (asistente de primera instalación)."""
     if s.scalar(select(func.count()).select_from(Usuario)) > 0:
         raise ErrorApi(409, "ya_instalado")
-    u = Usuario(usuario=datos.usuario.lower(), nombre=datos.nombre, clave_hash=cifrar_clave(datos.clave), rol="admin")
+    centro = s.scalar(select(Centro).order_by(Centro.id))
+    if centro is None:
+        centro = Centro(nombre=NOMBRE_CENTRO_POR_DEFECTO, ajustes={})
+        s.add(centro)
+        s.flush()
+    u = Usuario(usuario=datos.usuario.lower(), nombre=datos.nombre, clave_hash=cifrar_clave(datos.clave), rol="admin",
+                centro_id=centro.id)
     s.add(u)
     s.flush()
     _abrir_sesion(request, respuesta, s, usuario_id=u.id)
@@ -78,7 +84,8 @@ def entrar_usuario(datos: EntradaUsuario, request: Request, respuesta: Response,
     identidad = f"usuario:{datos.usuario.lower()}"
     _comprobar_bloqueo(request, s, identidad)
     u = s.scalar(select(Usuario).where(Usuario.usuario == datos.usuario.lower()))
-    ok = comprobar_clave(u.clave_hash if u else None, datos.clave) and u is not None and u.activo
+    ok = comprobar_clave(u.clave_hash if u else None, datos.clave) and u is not None and u.activo \
+        and (u.rol == "admin" or centro_activo(u.centro))
     registrar_intento(s, identidad, ip_cliente(request), ok)
     registro.info("Acceso de usuario %s desde %s: %s", datos.usuario, ip_cliente(request), "correcto" if ok else "fallido")
     if not ok:
@@ -93,8 +100,18 @@ def entrar_proyecto(datos: EntradaProyecto, request: Request, respuesta: Respons
     nombre = normalizar_nombre(datos.nombre)
     identidad = f"proyecto:{nombre}"
     _comprobar_bloqueo(request, s, identidad)
-    p = s.scalar(select(Proyecto).where(Proyecto.nombre_normalizado == nombre))
-    ok = comprobar_clave(p.clave_hash if p else None, datos.clave) and p is not None and not p.archivado
+    # El nombre es único dentro de cada centro: vale el proyecto cuya clave coincide (ADR 0015).
+    candidatos = s.scalars(select(Proyecto).where(Proyecto.nombre_normalizado == nombre)
+                           .order_by(Proyecto.id)).all()
+    if not candidatos:
+        comprobar_clave(None, datos.clave)  # mismo tiempo de respuesta que con un proyecto
+    coinciden = [p for p in candidatos if comprobar_clave(p.clave_hash, datos.clave)
+                 and not p.archivado and centro_activo(p.centro)]
+    if len(coinciden) > 1:
+        registro.warning("Proyecto %s: mismo nombre y clave en varios centros", nombre)
+        raise ErrorApi(409, "proyecto_ambiguo")
+    p = coinciden[0] if coinciden else None
+    ok = p is not None
     registrar_intento(s, identidad, ip_cliente(request), ok)
     registro.info("Acceso al proyecto %s desde %s: %s", nombre, ip_cliente(request), "correcto" if ok else "fallido")
     if not ok:

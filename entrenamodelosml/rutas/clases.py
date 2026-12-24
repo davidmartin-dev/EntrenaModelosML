@@ -22,8 +22,9 @@ from .. import medios
 from ..operaciones import Avance
 from ..dependencias import Actual, actual, bd
 from ..informes import salida_proyecto
-from ..errores import ErrorApi, no_autenticado, no_encontrado, prohibido
-from ..modelos import Clase, Muestra, Proyecto, Usuario
+from .. import permisos
+from ..errores import ErrorApi, no_autenticado, no_encontrado
+from ..modelos import Clase, Muestra, Proyecto
 
 router = APIRouter(prefix="/api/proyectos/{pid}", tags=["clases y ejemplos"])
 registro = logging.getLogger("entrenamodelosml.datos")
@@ -60,23 +61,13 @@ class Mover(Seleccion):
 
 # --- Permisos ----------------------------------------------------------------------------
 
-def puede_ver(a: Actual, p: Proyecto) -> bool:
-    if a.proyecto is not None:
-        return a.proyecto.id == p.id
-    u: Usuario | None = a.usuario
-    if u is None:
-        return False
-    return u.rol == "admin" or (p.grupo is not None and p.grupo.docente_id == u.id)
-
-
 def proyecto_accesible(pid: int, a: Actual = Depends(actual), s: Session = Depends(bd)) -> Proyecto:
     if a.proyecto is None and a.usuario is None:
         raise no_autenticado()
     p = s.get(Proyecto, pid)
     if p is None:
         raise no_encontrado()
-    if not puede_ver(a, p):
-        raise prohibido()
+    permisos.proyecto_visible(a, p)
     return p
 
 
@@ -133,7 +124,8 @@ def listar_clases(request: Request, p: Proyecto = Depends(proyecto_accesible), s
     return {"clases": [_salida_clase(c, cuentas.get(c.id, 0)) for c in clases],
             "en_papelera": en_papelera, "ocupado": ej.bytes_ocupados(s, p.id), "cuota": ej.cuota_bytes(cfg, p),
             "max_archivo": cfg.max_archivo_mb * 1024 * 1024, "max_zip": cfg.max_archivo_mb * 1024 * 1024 * ej.FACTOR_ZIP,
-            "extensiones": sorted(medios.EXTENSIONES[p.tipo]), "tipo": p.tipo, "editable": not p.archivado}
+            "extensiones": sorted(medios.EXTENSIONES[p.tipo]), "tipo": p.tipo, "editable": not p.archivado,
+            "columnas": p.columnas}
 
 
 @router.post("/clases", status_code=201)
@@ -223,10 +215,32 @@ def subir_ejemplos(cid: int, request: Request, archivos: list[UploadFile] = File
 @router.post("/clases/{cid}/frases", status_code=201)
 def anadir_frases(cid: int, datos: Frases, request: Request, p: Proyecto = Depends(proyecto_editable),
                   s: Session = Depends(bd)):
-    if p.tipo != "texto":
+    if p.tipo not in ("texto", "numeros"):
         raise ErrorApi(409, "solo_texto")
     c = _clase(s, p, cid)
     return ej.anadir_frases(s, _cfg(request), p, c, datos.texto).como_dict()
+
+
+class Columnas(BaseModel):
+    nombres: list[str] = Field(min_length=1, max_length=medios.MAX_COLUMNAS)
+
+
+@router.put("/columnas")
+def cambiar_columnas(datos: Columnas, request: Request, p: Proyecto = Depends(proyecto_editable),
+                     s: Session = Depends(bd)):
+    """Nombres de las columnas de un proyecto de números. Su número solo se puede cambiar mientras
+    el proyecto no tenga filas (ni en la papelera)."""
+    if p.tipo != "numeros":
+        raise ErrorApi(409, "solo_numeros")
+    nombres = [medios.limpiar_frase(n)[:medios.MAX_NOMBRE_COLUMNA] for n in datos.nombres]
+    if any(not n for n in nombres) or len({n.casefold() for n in nombres}) != len(nombres):
+        raise ErrorApi(422, "columnas_no_validas")
+    hay_filas = s.scalar(select(func.count()).select_from(Muestra).where(Muestra.proyecto_id == p.id)) > 0
+    if hay_filas and len(nombres) != len(p.columnas or []):
+        raise ErrorApi(409, "columnas_fijas")
+    p.columnas = nombres
+    s.flush()
+    return {"columnas": p.columnas}
 
 
 @router.post("/importar", status_code=201)
@@ -285,7 +299,8 @@ def miniatura_de_ejemplo(mid: int, request: Request, p: Proyecto = Depends(proye
     return _enviar(ruta if ruta.exists() else ej.ruta_muestra(cfg, m))
 
 
-TIPOS_MIME = {".jpg": "image/jpeg", ".wav": "audio/wav", ".txt": "text/plain; charset=utf-8"}
+TIPOS_MIME = {".jpg": "image/jpeg", ".wav": "audio/wav", ".txt": "text/plain; charset=utf-8",
+              ".csv": "text/csv; charset=utf-8"}
 
 
 def _enviar(ruta: Path) -> FileResponse:

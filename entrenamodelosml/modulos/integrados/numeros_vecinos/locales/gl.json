@@ -1,0 +1,13 @@
+{
+  "nombre": "Veciños máis próximos",
+  "descripcion": "Garda todas as filas de exemplo e, para unha medida nova, mira a que clase pertencen as filas máis parecidas.",
+  "como_aprende": "Non axusta nada: memoriza as filas normalizadas. Ao predicir mide a distancia a cada unha e votan as máis próximas.",
+  "parametro.vecinos.etiqueta": "Veciños que votan (k)",
+  "parametro.vecinos.ayuda": "Cantas filas próximas deciden. Con máis veciños o modelo é máis tranquilo e afectan menos as medidas raras.",
+  "parametro.validacion.etiqueta": "Exemplos reservados para validar",
+  "parametro.validacion.ayuda": "Apártanse para medir os acertos con exemplos que o modelo non viu. Con moi poucos exemplos por clase non se aparta ningún.",
+  "parametro.validacion.opcion.0": "Ningún",
+  "parametro.validacion.opcion.20": "20 %",
+  "parametro.validacion.opcion.30": "30 %",
+  "saber_mas": "O algoritmo de **veciños máis próximos** decide como o faría unha persoa cunha táboa diante: busca as filas de exemplo que máis se parecen á medida nova e mira de que clase son.\n\n## Como aprende\n1. Antes de aprender, cada columna **normalízase**: réstaselle a súa media e divídese entre a súa desviación. Así unha columna en graos e outra en milímetros pesan o mesmo. A normalización gárdase co modelo.\n2. Garda todas as filas. Non hai adestramento propiamente dito, por iso é instantáneo.\n3. Para unha medida nova calcula a **distancia** a cada fila (como cunha regra, pero en tantas dimensións como columnas) e votan as **k** máis próximas. As máis próximas votan con máis forza.\n\n## Cando usalo\n- Para entender a idea de **parecido** entre medidas.\n- Con poucas columnas e unhas decenas ou centos de filas.\n- Con moitísimas filas vólvese lento e ocupa máis, porque as garda todas.\n\n## Veciños que votan (k)\n- **3** (proposto) vai ben na clase.\n- **1**: copia a clase da fila máis parecida; afectan moito as filas equivocadas.\n- **Máis de 7**: decisións máis tranquilas, pero as clases con poucas filas perden.\n\n## Exemplos reservados para validar (avanzado)\nAntes de adestrar apártase un 20 % das filas de cada clase (ou o 30 %, ou ningunha). O modelo non as ve, e ao final úsanse para medir os acertos da ficha: é a mellor pista de como funcionará con medidas novas.\n- **Ningún** usa todas as filas para aprender, pero os acertos saen demasiado optimistas (a ficha avísao).\n- As clases con menos de 5 filas non apartan ningunha.\n\n## Se non acerta\n- Engade filas nas zonas onde se confunde (mira en Probas).\n- Proba outro valor de k.\n"
+}

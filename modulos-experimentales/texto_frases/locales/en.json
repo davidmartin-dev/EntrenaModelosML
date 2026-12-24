@@ -1,0 +1,19 @@
+{
+  "nombre": "Understands sentences (multilingual model)",
+  "descripcion": "Uses a model that already knows which sentences mean the same in 50 languages. It recognises sentences with words that were not in the examples. Experimental.",
+  "como_aprende": "Each sentence becomes a list of numbers that sums up its meaning (similar sentences give similar numbers). Then it learns which numbers go with each class.",
+  "parametro.dimensiones.etiqueta": "Numbers per sentence",
+  "parametro.dimensiones.ayuda": "More numbers understand sentences a little better, but downloads are bigger: about 4 MB with 64, 8 MB with 128.",
+  "parametro.dimensiones.opcion.32": "32",
+  "parametro.dimensiones.opcion.64": "64",
+  "parametro.dimensiones.opcion.128": "128",
+  "parametro.dimensiones.opcion.256": "256",
+  "parametro.regularizacion.etiqueta": "Regularisation",
+  "parametro.regularizacion.ayuda": "Higher: the model trusts each example less (useful with few examples).",
+  "parametro.validacion.etiqueta": "Examples kept for validation",
+  "parametro.validacion.ayuda": "They are set aside to measure accuracy on examples the model has not seen.",
+  "parametro.validacion.opcion.0": "None",
+  "parametro.validacion.opcion.20": "20 %",
+  "parametro.validacion.opcion.30": "30 %",
+  "saber_mas": "**Experimental module**: it does not come with the platform. The administrator installs it from *Administration > Modules* with the .zip from the repository releases.\n\n## How it learns\n1. It splits the sentence into subwords («goodbyes» → «good», «##by», «##es»), like large language models.\n2. Each subword has a list of numbers learned beforehand from millions of pairs of sentences with the same meaning, in 50 languages. The average of the lists sums up the meaning of the sentence.\n3. A **logistic regression** learns which lists go with each class.\n\nThat is why it understands sentences with words that were not in the examples: if you teach «goodbye» and «see you tomorrow», it also recognises «catch you later». And it can mix languages.\n\n## What it needs\n- The first time it downloads the sentence model (433 MB, Apache 2.0 licence) from Hugging Face. If the server has no Internet access, it can be copied by hand (see the technical manual).\n- It does not need PyTorch or a graphics card.\n\n## Downloads\nTurboWarp, App Inventor, Python library and HTML page. Not for boards: the subword table takes about 4 MB.\n\n## When to use it\nWhen there are few examples or the sentences use very different words. Compare it in *Tests* with **Word count (Naive Bayes)**."
+}

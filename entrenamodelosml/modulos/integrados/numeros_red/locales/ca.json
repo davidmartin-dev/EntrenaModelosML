@@ -1,0 +1,19 @@
+{
+  "nombre": "Xarxa neuronal petita",
+  "descripcion": "Una xarxa de neurones artificials amb una o diverses capes ocultes que combina les columnes per separar les classes. No necessita TensorFlow.",
+  "como_aprende": "Comença amb pesos a l'atzar i els ajusta a poc a poc, repassant les files moltes vegades, perquè la classe correcta tregui el percentatge més alt.",
+  "parametro.neuronas.etiqueta": "Neurones per capa",
+  "parametro.neuronas.ayuda": "Més neurones: la xarxa pot aprendre relacions més complicades, però necessita més files.",
+  "parametro.capas.etiqueta": "Capes ocultes",
+  "parametro.capas.ayuda": "Amb 1 n'hi ha prou gairebé sempre. Més capes necessiten moltes més files.",
+  "parametro.iteraciones.etiqueta": "Repassos com a màxim",
+  "parametro.iteraciones.ayuda": "Vegades que la xarxa pot repassar totes les files. S'atura abans si ja no millora.",
+  "parametro.regularizacion.etiqueta": "Regularització",
+  "parametro.regularizacion.ayuda": "Més alta: pesos més prudents (menys memoritzar).",
+  "parametro.validacion.etiqueta": "Exemples reservats per validar",
+  "parametro.validacion.ayuda": "S'aparten per mesurar els encerts amb exemples que el model no ha vist. Amb molt pocs exemples per classe no se n'aparta cap.",
+  "parametro.validacion.opcion.0": "Cap",
+  "parametro.validacion.opcion.20": "20 %",
+  "parametro.validacion.opcion.30": "30 %",
+  "saber_mas": "Una **xarxa neuronal** és una cadena de comptes senzills: cada **neurona** suma les columnes multiplicades per uns **pesos** i es queda amb el resultat si és positiu. Ajuntant moltes neurones la xarxa pot separar classes que no se separen amb una sola regla.\n\n## Com aprèn\n1. Abans d'aprendre, cada columna es **normalitza**: se li resta la mitjana i es divideix per la desviació. Així una columna en graus i una altra en mil·límetres pesen el mateix. La normalització es desa amb el model.\n2. Comença amb pesos a l'atzar.\n3. Repassa les files una vegada i una altra. Cada vegada compara els seus percentatges amb la classe correcta i corregeix una mica els pesos (**descens del gradient**).\n4. S'atura quan ja no millora o arriba al nombre màxim de repassos. La fitxa diu quants n'ha fet.\n\n## Quan fer-lo servir\n- Amb força files (unes 30 per classe o més) i columnes que es combinen entre si.\n- Per comparar amb l'arbre: la xarxa no es pot dibuixar com a preguntes, però sol donar percentatges més suaus.\n\n## Neurones per capa\n**16** (proposat) va bé amb poques columnes. Amb moltes columnes, prova 32 o 64.\n\n## Capes ocultes (avançat)\nAmb **1** n'hi ha prou gairebé sempre a classe. Més capes necessiten moltes més files.\n\n## Repassos com a màxim i regularització (avançat)\n- Si la fitxa diu que ha fet servir tots els repassos, puja'ls.\n- Si encerta molt amb les teves files però falla amb mesures noves, puja la regularització (0,001 o 0,01).\n\n## Exemples reservats per validar (avançat)\nAbans d'entrenar s'aparta un 20 % de les files de cada classe (o el 30 %, o cap). El model no les veu, i al final es fan servir per mesurar els encerts de la fitxa: és la millor pista de com funcionarà amb mesures noves.\n- **Cap** fa servir totes les files per aprendre, però els encerts surten massa optimistes (la fitxa ho avisa).\n- Les classes amb menys de 5 files no n'aparten cap.\n\n## Si no encerta\n- Afegeix files i torna a entrenar.\n- Prova el **bosc aleatori**, que sol guanyar amb poques files.\n"
+}

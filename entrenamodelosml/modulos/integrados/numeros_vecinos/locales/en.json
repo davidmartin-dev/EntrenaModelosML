@@ -1,0 +1,13 @@
+{
+  "nombre": "Nearest neighbours",
+  "descripcion": "Keeps all the example rows and, for a new measurement, looks at which class the most similar rows belong to.",
+  "como_aprende": "It does not adjust anything: it memorises the normalised rows. When predicting it measures the distance to each one and the closest ones vote.",
+  "parametro.vecinos.etiqueta": "Neighbours that vote (k)",
+  "parametro.vecinos.ayuda": "How many nearby rows decide. With more neighbours the model is calmer and odd measurements affect it less.",
+  "parametro.validacion.etiqueta": "Examples kept for validation",
+  "parametro.validacion.ayuda": "They are set aside to measure accuracy with examples the model has not seen. With very few examples per class none are set aside.",
+  "parametro.validacion.opcion.0": "None",
+  "parametro.validacion.opcion.20": "20%",
+  "parametro.validacion.opcion.30": "30%",
+  "saber_mas": "The **nearest neighbours** algorithm decides as a person would with a table in front of them: it looks for the example rows that are most similar to the new measurement and checks which class they belong to.\n\n## How it learns\n1. Before learning, each column is **normalised**: its mean is subtracted and it is divided by its standard deviation. That way a column in degrees and another in millimetres weigh the same. The normalisation is saved with the model.\n2. It keeps all the rows. There is no real training, so it is instant.\n3. For a new measurement it computes the **distance** to each row (like with a ruler, but in as many dimensions as there are columns) and the **k** closest ones vote. The closest vote more strongly.\n\n## When to use it\n- To understand the idea of **similarity** between measurements.\n- With few columns and tens or hundreds of rows.\n- With a huge number of rows it becomes slow and takes more space, because it keeps them all.\n\n## Neighbours that vote (k)\n- **3** (suggested) works well in class.\n- **1**: copies the class of the most similar row; wrong rows affect it a lot.\n- **More than 7**: calmer decisions, but classes with few rows lose out.\n\n## Examples kept for validation (advanced)\nBefore training, 20% of the rows of each class are set aside (or 30%, or none). The model does not see them, and at the end they are used to measure the accuracy shown on the model card: it is the best hint of how it will work with new measurements.\n- **None** uses all rows to learn, but the accuracy comes out too optimistic (the card warns about it).\n- Classes with fewer than 5 rows do not set any aside.\n\n## If it does not get it right\n- Add rows in the areas where it gets confused (look in Tests).\n- Try another value of k.\n"
+}

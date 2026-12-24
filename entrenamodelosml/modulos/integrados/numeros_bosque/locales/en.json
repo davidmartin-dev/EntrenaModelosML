@@ -1,0 +1,15 @@
+{
+  "nombre": "Random forest",
+  "descripcion": "Trains many decision trees, each with a different part of the rows and columns, and makes them vote. It usually gets more right than a single tree.",
+  "como_aprende": "Each tree learns from a random sample of the rows and, at each question, only looks at some columns. The final class is the average of the votes of all the trees.",
+  "parametro.arboles.etiqueta": "Trees",
+  "parametro.arboles.ayuda": "More trees: more stable results, but the model takes more space and more time.",
+  "parametro.profundidad.etiqueta": "Depth of each tree",
+  "parametro.profundidad.ayuda": "Questions in a row at most in each tree.",
+  "parametro.validacion.etiqueta": "Examples kept for validation",
+  "parametro.validacion.ayuda": "They are set aside to measure accuracy with examples the model has not seen. With very few examples per class none are set aside.",
+  "parametro.validacion.opcion.0": "None",
+  "parametro.validacion.opcion.20": "20%",
+  "parametro.validacion.opcion.30": "30%",
+  "saber_mas": "A **random forest** combines many different **decision trees** and makes them vote. Each tree makes its own mistakes, and when they are combined the mistakes cancel out.\n\n## How it learns\n1. Each tree learns from a random sample of the rows (some repeated, some left out).\n2. At each question, each tree can only choose among some random columns. That makes the trees different.\n3. For a new measurement, each tree gives its percentages and the forest averages them.\n\n## When to use it\n- When a single tree falls short.\n- With several columns that combine with each other (for example, the three axes of an accelerometer).\n- It is harder to explain than a tree: the card shows the **importance of each column** instead of the drawing.\n\n## Trees (advanced)\n- **50** (suggested) is enough in class. Above 100 it hardly improves.\n- If the model goes to an **Arduino UNO R4**, lower it to 10 or 20 trees and the depth to 5.\n\n## Depth of each tree (advanced)\n8 (suggested) gives fairly detailed trees. The forest makes up for each one memorising a little.\n\n## Examples kept for validation (advanced)\nBefore training, 20% of the rows of each class are set aside (or 30%, or none). The model does not see them, and at the end they are used to measure the accuracy shown on the model card: it is the best hint of how it will work with new measurements.\n- **None** uses all rows to learn, but the accuracy comes out too optimistic (the card warns about it).\n- Classes with fewer than 5 rows do not set any aside.\n\n## If it does not get it right\n- Check whether useful columns are missing or some rows have the wrong label.\n- Try the **neural network**, which finds smoother relationships between columns.\n"
+}

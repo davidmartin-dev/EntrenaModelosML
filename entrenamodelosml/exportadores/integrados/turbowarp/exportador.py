@@ -12,7 +12,8 @@ from entrenamodelosml.exportadores.api import Base, identificador, motor
 TEXTOS_BLOQUES = ["sin_sandbox", "clase_de_texto", "reconocer_texto", "texto_defecto", "camara", "reconocer_camara",
                   "reconocer_disfraz", "reconocer_escenario", "reconocer_imagen", "reconocer_sonido",
                   "escuchar_segundo", "escuchar_sin_parar", "clase", "confianza", "es_clase",
-                  "cuando_clase", "encender", "apagar"]
+                  "cuando_clase", "encender", "apagar", "reconocer_lista", "clase_de_numeros",
+                  "reconocer_numeros", "columnas", "sin_lista"]
 
 
 def id_extension(nombre: str) -> str:
@@ -110,7 +111,7 @@ class _Bloques:
         self.bloques[padre]["inputs"][entrada] = [1, sombra]
 
 
-def _guion_principal(b: _Bloques, tipo: str, t) -> None:
+def _guion_principal(b: _Bloques, tipo: str, t, n_columnas: int = 0) -> None:
     e = b.ext
     bandera = b.nuevo("event_whenflagclicked", top=(40, 40))
     pasos = [bandera]
@@ -121,13 +122,14 @@ def _guion_principal(b: _Bloques, tipo: str, t) -> None:
     siempre = b.nuevo("control_forever")
     pasos.append(siempre)
     b.pila(pasos)
-    if tipo == "texto":
+    if tipo in ("texto", "numeros"):
         preguntar = b.nuevo("sensing_askandwait")
-        b.texto(preguntar, "QUESTION", t("ejemplo_pregunta"))
+        b.texto(preguntar, "QUESTION", t("ejemplo_pregunta_numeros", n=n_columnas) if tipo == "numeros"
+                else t("ejemplo_pregunta"))
         decir = b.nuevo("looks_sayforsecs")
-        clase = b.nuevo(f"{e}_claseDeTexto")
+        clase = b.nuevo(f"{e}_claseDeNumeros" if tipo == "numeros" else f"{e}_claseDeTexto")
         respuesta = b.nuevo("sensing_answer")
-        b.reportero(clase, "TEXTO", respuesta, "")
+        b.reportero(clase, "NUMEROS" if tipo == "numeros" else "TEXTO", respuesta, "")
         b.reportero(decir, "MESSAGE", clase, "")
         b.texto(decir, "SECS", 2)
         cuerpo = [preguntar, decir]
@@ -154,12 +156,26 @@ def _guion_evento(b: _Bloques, clase: str) -> None:
     b.pila([cuando, repetir])
 
 
+def _media(tabla: dict) -> list[float]:
+    import base64 as b64
+    import numpy as np
+    return np.frombuffer(b64.b64decode(tabla["b64"]), dtype="<f4").tolist()
+
+
 def proyecto_ejemplo(m: dict, ext_id: str, codigo: str, t) -> bytes:
     b = _Bloques(ext_id)
-    _guion_principal(b, m["tipo"], t)
+    columnas = m["rasgos"].get("columnas") or []
+    _guion_principal(b, m["tipo"], t, len(columnas))
     _guion_evento(b, m["clases"][0])
     comentario = {"c1": {"blockId": None, "x": 40, "y": 320, "width": 420, "height": 160, "minimized": False,
-                         "text": t(f"ejemplo_comentario_{m['tipo']}", clase=m["clases"][0])}}
+                         "text": t(f"ejemplo_comentario_{m['tipo']}", clase=m["clases"][0],
+                                   columnas=", ".join(columnas), lista=t("ejemplo_lista"))}}
+    listas = {}
+    if m["tipo"] == "numeros":
+        # Una lista con una fila (la media de los ejemplos) para probar «reconocer la lista».
+        media = m["rasgos"]["media"]
+        valores = media if isinstance(media, list) else _media(media)
+        listas = {"emmlLista1": [t("ejemplo_lista"), [float(f"{v:.4g}") for v in valores]]}
 
     def disfraz(nombre: str, svg: str, cx: int, cy: int) -> dict:
         md5 = hashlib.md5(svg.encode()).hexdigest()
@@ -170,7 +186,7 @@ def proyecto_ejemplo(m: dict, ext_id: str, codigo: str, t) -> bytes:
                  "comments": {}, "currentCostume": 0, "costumes": [disfraz(t("ejemplo_fondo"), FONDO, 240, 180)],
                  "sounds": [], "volume": 100, "layerOrder": 0, "tempo": 60, "videoTransparency": 50,
                  "videoState": "on" if m["tipo"] == "imagen" else "off", "textToSpeechLanguage": None}
-    objeto = {"isStage": False, "name": t("ejemplo_objeto"), "variables": {}, "lists": {}, "broadcasts": {},
+    objeto = {"isStage": False, "name": t("ejemplo_objeto"), "variables": {}, "lists": listas, "broadcasts": {},
               "blocks": b.bloques, "comments": comentario, "currentCostume": 0,
               "costumes": [disfraz(t("ejemplo_objeto"), OBJETO, 40, 40)], "sounds": [], "volume": 100,
               "layerOrder": 1, "visible": True, "x": 0, "y": 0, "size": 100, "direction": 90, "draggable": False,

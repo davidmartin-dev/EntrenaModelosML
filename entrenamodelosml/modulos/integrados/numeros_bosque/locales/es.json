@@ -1,0 +1,15 @@
+{
+  "nombre": "Bosque aleatorio",
+  "descripcion": "Entrena muchos árboles de decisión, cada uno con una parte distinta de las filas y de las columnas, y hace que voten. Suele acertar más que un solo árbol.",
+  "como_aprende": "Cada árbol aprende con una muestra al azar de las filas y, en cada pregunta, solo mira algunas columnas. La clase final es la media de los votos de todos los árboles.",
+  "parametro.arboles.etiqueta": "Árboles",
+  "parametro.arboles.ayuda": "Más árboles: resultados más estables, pero el modelo ocupa más y tarda más.",
+  "parametro.profundidad.etiqueta": "Profundidad de cada árbol",
+  "parametro.profundidad.ayuda": "Preguntas seguidas como máximo en cada árbol.",
+  "parametro.validacion.etiqueta": "Ejemplos reservados para validar",
+  "parametro.validacion.ayuda": "Se apartan para medir los aciertos con ejemplos que el modelo no ha visto. Con muy pocos ejemplos por clase no se aparta ninguno.",
+  "parametro.validacion.opcion.0": "Ninguno",
+  "parametro.validacion.opcion.20": "20 %",
+  "parametro.validacion.opcion.30": "30 %",
+  "saber_mas": "Un **bosque aleatorio** junta muchos **árboles de decisión** distintos y los pone a votar. Cada árbol se equivoca a su manera, y al juntarlos los errores se compensan.\n\n## Cómo aprende\n1. Cada árbol aprende con una muestra al azar de las filas (algunas repetidas, otras fuera).\n2. En cada pregunta, cada árbol solo puede elegir entre algunas columnas al azar. Así los árboles salen diferentes.\n3. Para una medida nueva, cada árbol da sus porcentajes y el bosque hace la media.\n\n## Cuándo usarlo\n- Cuando un árbol solo se queda corto.\n- Con varias columnas que se combinan entre sí (por ejemplo, los tres ejes de un acelerómetro).\n- Es más difícil de explicar que un árbol: la ficha muestra la **importancia de cada columna** en lugar del dibujo.\n\n## Árboles (avanzado)\n- **50** (propuesto) es suficiente en clase. Con más de 100 apenas mejora.\n- Si el modelo va a un **Arduino UNO R4**, baja a 10 o 20 árboles y la profundidad a 5.\n\n## Profundidad de cada árbol (avanzado)\n8 (propuesto) deja árboles bastante detallados. El bosque compensa que cada uno memorice un poco.\n\n## Ejemplos reservados para validar (avanzado)\nAntes de entrenar se aparta un 20 % de las filas de cada clase (o el 30 %, o ninguna). El modelo no las ve, y al final se usan para medir los aciertos de la ficha: es la mejor pista de cómo funcionará con medidas nuevas.\n- **Ninguno** usa todas las filas para aprender, pero los aciertos salen demasiado optimistas (la ficha lo avisa).\n- Las clases con menos de 5 filas no apartan ninguna.\n\n## Si no acierta\n- Revisa si faltan columnas útiles o si hay filas mal etiquetadas.\n- Prueba la **red neuronal**, que encuentra relaciones más suaves entre columnas.\n"
+}

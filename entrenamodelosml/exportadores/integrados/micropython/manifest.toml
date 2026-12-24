@@ -1,0 +1,17 @@
+# MicroPython (2.0, fase 4): el modelo en Python puro para ESP32 y Raspberry Pi Pico, y un main.py.
+id = "micropython"
+api = 1
+version = "2.0.0"
+destinos = ["micropython"]
+tipos = ["texto", "numeros"]
+extension = "zip"
+orden = 55
+licencia = "MIT"
+formatos = ["rasgos:vector", "rasgos:bolsa", "cabeza:ninguna", "cabeza:lineal", "cabeza:bosque", "cabeza:knn", "red"]
+
+[[opciones]]
+nombre = "motor"
+tipo = "opcion"
+defecto = "python"
+tipos = ["numeros"]
+opciones = [{ valor = "python" }, { valor = "emlearn" }]

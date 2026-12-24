@@ -1,0 +1,13 @@
+{
+  "nombre": "Veïns més propers",
+  "descripcion": "Desa totes les files d'exemple i, per a una mesura nova, mira a quina classe pertanyen les files més semblants.",
+  "como_aprende": "No ajusta res: memoritza les files normalitzades. En predir mesura la distància a cadascuna i voten les més properes.",
+  "parametro.vecinos.etiqueta": "Veïns que voten (k)",
+  "parametro.vecinos.ayuda": "Quantes files properes decideixen. Amb més veïns el model és més tranquil i l'afecten menys les mesures rares.",
+  "parametro.validacion.etiqueta": "Exemples reservats per validar",
+  "parametro.validacion.ayuda": "S'aparten per mesurar els encerts amb exemples que el model no ha vist. Amb molt pocs exemples per classe no se n'aparta cap.",
+  "parametro.validacion.opcion.0": "Cap",
+  "parametro.validacion.opcion.20": "20 %",
+  "parametro.validacion.opcion.30": "30 %",
+  "saber_mas": "L'algorisme de **veïns més propers** decideix com ho faria una persona amb una taula al davant: busca les files d'exemple que més s'assemblen a la mesura nova i mira de quina classe són.\n\n## Com aprèn\n1. Abans d'aprendre, cada columna es **normalitza**: se li resta la mitjana i es divideix per la desviació. Així una columna en graus i una altra en mil·límetres pesen el mateix. La normalització es desa amb el model.\n2. Desa totes les files. No hi ha entrenament pròpiament dit, per això és instantani.\n3. Per a una mesura nova calcula la **distància** a cada fila (com amb un regle, però en tantes dimensions com columnes) i voten les **k** més properes. Les més properes voten amb més força.\n\n## Quan fer-lo servir\n- Per entendre la idea de **semblança** entre mesures.\n- Amb poques columnes i unes desenes o centenars de files.\n- Amb moltíssimes files es torna lent i ocupa més, perquè les desa totes.\n\n## Veïns que voten (k)\n- **3** (proposat) va bé a classe.\n- **1**: copia la classe de la fila més semblant; l'afecten molt les files equivocades.\n- **Més de 7**: decisions més tranquil·les, però les classes amb poques files hi perden.\n\n## Exemples reservats per validar (avançat)\nAbans d'entrenar s'aparta un 20 % de les files de cada classe (o el 30 %, o cap). El model no les veu, i al final es fan servir per mesurar els encerts de la fitxa: és la millor pista de com funcionarà amb mesures noves.\n- **Cap** fa servir totes les files per aprendre, però els encerts surten massa optimistes (la fitxa ho avisa).\n- Les classes amb menys de 5 files no n'aparten cap.\n\n## Si no encerta\n- Afegeix files a les zones on es confon (mira-ho a Proves).\n- Prova un altre valor de k.\n"
+}

@@ -87,7 +87,14 @@ def main(argv: list[str] | None = None) -> int:
             print("La contraseña debe tener al menos 8 caracteres.", file=sys.stderr)
             return 1
         with fabrica_sesiones(crear_motor(cfg.url_bd))() as s:
-            s.add(Usuario(usuario=a.usuario.lower(), nombre=a.nombre, clave_hash=cifrar_clave(clave), rol="admin"))
+            from .modelos import NOMBRE_CENTRO_POR_DEFECTO, Centro
+            centro = s.scalar(select(Centro).order_by(Centro.id))
+            if centro is None:
+                centro = Centro(nombre=NOMBRE_CENTRO_POR_DEFECTO, ajustes={})
+                s.add(centro)
+                s.flush()
+            s.add(Usuario(usuario=a.usuario.lower(), nombre=a.nombre, clave_hash=cifrar_clave(clave), rol="admin",
+                          centro_id=centro.id))
             s.commit()
         print(f"Administrador {a.usuario} creado.")
     elif a.orden == "recursos":

@@ -1,0 +1,15 @@
+{
+  "nombre": "Bosque aleatorio",
+  "descripcion": "Adestra moitas árbores de decisión, cada unha cunha parte distinta das filas e das columnas, e fai que voten. Adoita acertar máis ca unha soa árbore.",
+  "como_aprende": "Cada árbore aprende cunha mostra ao chou das filas e, en cada pregunta, só mira algunhas columnas. A clase final é a media dos votos de todas as árbores.",
+  "parametro.arboles.etiqueta": "Árbores",
+  "parametro.arboles.ayuda": "Máis árbores: resultados máis estables, pero o modelo ocupa máis e tarda máis.",
+  "parametro.profundidad.etiqueta": "Profundidade de cada árbore",
+  "parametro.profundidad.ayuda": "Preguntas seguidas como máximo en cada árbore.",
+  "parametro.validacion.etiqueta": "Exemplos reservados para validar",
+  "parametro.validacion.ayuda": "Apártanse para medir os acertos con exemplos que o modelo non viu. Con moi poucos exemplos por clase non se aparta ningún.",
+  "parametro.validacion.opcion.0": "Ningún",
+  "parametro.validacion.opcion.20": "20 %",
+  "parametro.validacion.opcion.30": "30 %",
+  "saber_mas": "Un **bosque aleatorio** xunta moitas **árbores de decisión** distintas e pónas a votar. Cada árbore equivócase á súa maneira, e ao xuntalas os erros compénsanse.\n\n## Como aprende\n1. Cada árbore aprende cunha mostra ao chou das filas (algunhas repetidas, outras fóra).\n2. En cada pregunta, cada árbore só pode escoller entre algunhas columnas ao chou. Así as árbores saen diferentes.\n3. Para unha medida nova, cada árbore dá as súas porcentaxes e o bosque fai a media.\n\n## Cando usalo\n- Cando unha árbore soa se queda curta.\n- Con varias columnas que se combinan entre si (por exemplo, os tres eixes dun acelerómetro).\n- É máis difícil de explicar ca unha árbore: a ficha mostra a **importancia de cada columna** en lugar do debuxo.\n\n## Árbores (avanzado)\n- **50** (proposto) é suficiente na clase. Con máis de 100 apenas mellora.\n- Se o modelo vai a un **Arduino UNO R4**, baixa a 10 ou 20 árbores e a profundidade a 5.\n\n## Profundidade de cada árbore (avanzado)\n8 (proposto) deixa árbores bastante detalladas. O bosque compensa que cada unha memorice un pouco.\n\n## Exemplos reservados para validar (avanzado)\nAntes de adestrar apártase un 20 % das filas de cada clase (ou o 30 %, ou ningunha). O modelo non as ve, e ao final úsanse para medir os acertos da ficha: é a mellor pista de como funcionará con medidas novas.\n- **Ningún** usa todas as filas para aprender, pero os acertos saen demasiado optimistas (a ficha avísao).\n- As clases con menos de 5 filas non apartan ningunha.\n\n## Se non acerta\n- Revisa se faltan columnas útiles ou se hai filas mal etiquetadas.\n- Proba a **rede neuronal**, que atopa relacións máis suaves entre columnas.\n"
+}

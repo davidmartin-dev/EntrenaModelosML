@@ -24,6 +24,7 @@ export function aviso(texto, tipo = "info") {
 }
 
 export function avisoError(e) {
+  if (!e?.clave) console.error(e);   // fallo del propio programa, no de la API: que quede en la consola
   aviso(t(e.clave ?? "error.inesperado", e.datos ?? {}), "error");
 }
 

@@ -1,0 +1,39 @@
+# TensorFlow Lite Micro + ESP-NN (experimental): no viene con la plataforma. Se instala desde
+# Administración > Exportadores con el .zip que crea `python modulos-experimentales/empaquetar.py`.
+#
+# La misma red de 8 bits que el sketch de Arduino, pero con ESP-NN, las funciones de Espressif que
+# usan las instrucciones vectoriales. No necesita nada en el servidor (ni PyTorch).
+id = "espnn"
+api = 1
+version = "0.1.0"
+experimental = true
+destinos = ["esp32s3_espnn", "esp32s31_espnn", "esp32p4_espnn"]
+tipos = ["imagen", "audio"]
+extension = "zip"
+orden = 85
+licencia = "MIT (código); TensorFlow Lite Micro y ESP-NN: Apache 2.0"
+formatos = ["rasgos:imagen", "rasgos:log_mel", "rasgos:yamnet", "cabeza:ninguna", "red"]
+
+[[opciones]]
+nombre = "entrada"
+tipo = "opcion"
+defecto = "serie"
+opciones = [
+  { valor = "serie" },
+  { valor = "camara", destinos = ["esp32s3_espnn"], tipos = ["imagen"] },
+  { valor = "microfono", tipos = ["audio"] },
+]
+
+[[opciones]]
+nombre = "placa_s3"
+tipo = "opcion"
+defecto = "xiao_esp32s3"
+destinos = ["esp32s3_espnn"]
+opciones = [{ valor = "xiao_esp32s3" }, { valor = "esp32s3_eye" }, { valor = "esp32s3" }]
+
+[[opciones]]
+nombre = "revision_p4"
+tipo = "opcion"
+defecto = "v1"
+destinos = ["esp32p4_espnn"]
+opciones = [{ valor = "v1" }, { valor = "v3" }]

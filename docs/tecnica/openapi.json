@@ -294,19 +294,47 @@
      "administración"
     ],
     "summary": "Listar Docentes",
-    "description": "Cuentas con el número de grupos y proyectos y el total de recursos de sus proyectos.",
+    "description": "Cuentas con el número de grupos y proyectos y el total de recursos de sus proyectos.\nEl director ve las de su centro (sin los administradores); el administrador, todas o las de\n`?centro_id=`.",
     "operationId": "listar_docentes_api_admin_docentes_get",
+    "parameters": [
+     {
+      "name": "centro_id",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "integer"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Centro Id"
+      }
+     }
+    ],
     "responses": {
      "200": {
       "description": "Successful Response",
       "content": {
        "application/json": {
         "schema": {
+         "type": "array",
          "items": {
           "$ref": "#/components/schemas/SalidaDocente"
          },
-         "type": "array",
          "title": "Response Listar Docentes Api Admin Docentes Get"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
         }
        }
       }
@@ -320,14 +348,14 @@
     "summary": "Crear Docente",
     "operationId": "crear_docente_api_admin_docentes_post",
     "requestBody": {
+     "required": true,
      "content": {
       "application/json": {
        "schema": {
         "$ref": "#/components/schemas/NuevoDocente"
        }
       }
-     },
-     "required": true
+     }
     },
     "responses": {
      "201": {
@@ -458,17 +486,45 @@
     ],
     "summary": "Listar Todos Los Proyectos",
     "operationId": "listar_todos_los_proyectos_api_admin_proyectos_get",
+    "parameters": [
+     {
+      "name": "centro_id",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "integer"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Centro Id"
+      }
+     }
+    ],
     "responses": {
      "200": {
       "description": "Successful Response",
       "content": {
        "application/json": {
         "schema": {
+         "type": "array",
          "items": {
           "$ref": "#/components/schemas/SalidaProyecto"
          },
-         "type": "array",
          "title": "Response Listar Todos Los Proyectos Api Admin Proyectos Get"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
         }
        }
       }
@@ -1038,12 +1094,40 @@
     ],
     "summary": "Panel",
     "operationId": "panel_api_panel_get",
+    "parameters": [
+     {
+      "name": "centro_id",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "integer"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Centro Id"
+      }
+     }
+    ],
     "responses": {
      "200": {
       "description": "Successful Response",
       "content": {
        "application/json": {
         "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
        }
       }
      }
@@ -1474,6 +1558,57 @@
     },
     "responses": {
      "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/proyectos/{pid}/columnas": {
+   "put": {
+    "tags": [
+     "clases y ejemplos"
+    ],
+    "summary": "Cambiar Columnas",
+    "description": "Nombres de las columnas de un proyecto de números. Su número solo se puede cambiar mientras\nel proyecto no tenga filas (ni en la papelera).",
+    "operationId": "cambiar_columnas_api_proyectos__pid__columnas_put",
+    "parameters": [
+     {
+      "name": "pid",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Pid"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/Columnas"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
       "description": "Successful Response",
       "content": {
        "application/json": {
@@ -3295,6 +3430,85 @@
     }
    }
   },
+  "/api/admin/exportadores/{id_}/dependencias": {
+   "get": {
+    "tags": [
+     "administración"
+    ],
+    "summary": "Ver Dependencias Exportador",
+    "operationId": "ver_dependencias_exportador_api_admin_exportadores__id___dependencias_get",
+    "parameters": [
+     {
+      "name": "id_",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Id "
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   },
+   "post": {
+    "tags": [
+     "administración"
+    ],
+    "summary": "Instalar Dependencias Exportador",
+    "description": "Instala con pip los paquetes que necesita un exportador (p. ej. PyTorch para ESP-DL).",
+    "operationId": "instalar_dependencias_exportador_api_admin_exportadores__id___dependencias_post",
+    "parameters": [
+     {
+      "name": "id_",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Id "
+      }
+     }
+    ],
+    "responses": {
+     "202": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
   "/api/admin/modulos/{id_}/uso": {
    "get": {
     "tags": [
@@ -3625,10 +3839,668 @@
      }
     }
    }
+  },
+  "/api/centros": {
+   "get": {
+    "tags": [
+     "centros"
+    ],
+    "summary": "Listar",
+    "description": "Todos los centros (administrador) o el propio (director).",
+    "operationId": "listar_api_centros_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     }
+    }
+   },
+   "post": {
+    "tags": [
+     "centros"
+    ],
+    "summary": "Crear",
+    "operationId": "crear_api_centros_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/NuevoCentro"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/centros/{cid}": {
+   "get": {
+    "tags": [
+     "centros"
+    ],
+    "summary": "Ver",
+    "operationId": "ver_api_centros__cid__get",
+    "parameters": [
+     {
+      "name": "cid",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Cid"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   },
+   "patch": {
+    "tags": [
+     "centros"
+    ],
+    "summary": "Cambiar",
+    "operationId": "cambiar_api_centros__cid__patch",
+    "parameters": [
+     {
+      "name": "cid",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Cid"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/CambioCentro"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   },
+   "delete": {
+    "tags": [
+     "centros"
+    ],
+    "summary": "Borrar",
+    "description": "Solo un centro vacío (sin cuentas, grupos ni proyectos).",
+    "operationId": "borrar_api_centros__cid__delete",
+    "parameters": [
+     {
+      "name": "cid",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Cid"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/centros/{cid}/ajustes": {
+   "patch": {
+    "tags": [
+     "centros"
+    ],
+    "summary": "Cambiar Ajustes",
+    "description": "Cuotas (solo el administrador) y caducidad (también el director). null = la de la instalación.",
+    "operationId": "cambiar_ajustes_api_centros__cid__ajustes_patch",
+    "parameters": [
+     {
+      "name": "cid",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Cid"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/AjustesCentro"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/centros/{cid}/modulos": {
+   "get": {
+    "tags": [
+     "centros"
+    ],
+    "summary": "Ver Modulos",
+    "operationId": "ver_modulos_api_centros__cid__modulos_get",
+    "parameters": [
+     {
+      "name": "cid",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Cid"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/centros/{cid}/modulos/{id_}": {
+   "patch": {
+    "tags": [
+     "centros"
+    ],
+    "summary": "Cambiar Modulo",
+    "operationId": "cambiar_modulo_api_centros__cid__modulos__id___patch",
+    "parameters": [
+     {
+      "name": "cid",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Cid"
+      }
+     },
+     {
+      "name": "id_",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Id "
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/Habilitar"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/centros/{cid}/exportadores/{id_}": {
+   "patch": {
+    "tags": [
+     "centros"
+    ],
+    "summary": "Cambiar Exportador",
+    "operationId": "cambiar_exportador_api_centros__cid__exportadores__id___patch",
+    "parameters": [
+     {
+      "name": "cid",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Cid"
+      }
+     },
+     {
+      "name": "id_",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Id "
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/Habilitar"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/centros/{cid}/caducidad": {
+   "get": {
+    "tags": [
+     "centros"
+    ],
+    "summary": "Ver Caducidad",
+    "description": "Proyectos del centro que se archivarían o borrarían con sus ajustes actuales.",
+    "operationId": "ver_caducidad_api_centros__cid__caducidad_get",
+    "parameters": [
+     {
+      "name": "cid",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Cid"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/centros/{cid}/copias": {
+   "get": {
+    "tags": [
+     "centros"
+    ],
+    "summary": "Listar Copias",
+    "operationId": "listar_copias_api_centros__cid__copias_get",
+    "parameters": [
+     {
+      "name": "cid",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Cid"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   },
+   "post": {
+    "tags": [
+     "centros"
+    ],
+    "summary": "Crear Copia",
+    "operationId": "crear_copia_api_centros__cid__copias_post",
+    "parameters": [
+     {
+      "name": "cid",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Cid"
+      }
+     }
+    ],
+    "responses": {
+     "202": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/centros/{cid}/copias/{nombre}": {
+   "get": {
+    "tags": [
+     "centros"
+    ],
+    "summary": "Descargar Copia",
+    "operationId": "descargar_copia_api_centros__cid__copias__nombre__get",
+    "parameters": [
+     {
+      "name": "cid",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Cid"
+      }
+     },
+     {
+      "name": "nombre",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Nombre"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   },
+   "delete": {
+    "tags": [
+     "centros"
+    ],
+    "summary": "Borrar Copia",
+    "operationId": "borrar_copia_api_centros__cid__copias__nombre__delete",
+    "parameters": [
+     {
+      "name": "cid",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Cid"
+      }
+     },
+     {
+      "name": "nombre",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Nombre"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
   }
  },
  "components": {
   "schemas": {
+   "AjustesCentro": {
+    "properties": {
+     "cuota_centro_mb": {
+      "anyOf": [
+       {
+        "type": "integer",
+        "maximum": 100000000.0,
+        "minimum": 0.0
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Cuota Centro Mb"
+     },
+     "cuota_proyecto_mb": {
+      "anyOf": [
+       {
+        "type": "integer",
+        "maximum": 1000000.0,
+        "minimum": 10.0
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Cuota Proyecto Mb"
+     },
+     "caducidad_archivar_dias": {
+      "anyOf": [
+       {
+        "type": "integer",
+        "maximum": 3650.0,
+        "minimum": 0.0
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Caducidad Archivar Dias"
+     },
+     "caducidad_borrar_dias": {
+      "anyOf": [
+       {
+        "type": "integer",
+        "maximum": 3650.0,
+        "minimum": 0.0
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Caducidad Borrar Dias"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "title": "AjustesCentro",
+    "description": "Ajustes propios de un centro. None quita el ajuste del centro (vale el de la instalación).\nLas cuotas solo las cambia el administrador; la caducidad, también el director."
+   },
    "AltaAlumnado": {
     "properties": {
      "nombre": {
@@ -3648,7 +4520,8 @@
       "enum": [
        "texto",
        "imagen",
-       "audio"
+       "audio",
+       "numeros"
       ],
       "title": "Tipo"
      },
@@ -3799,6 +4672,36 @@
     ],
     "title": "Body_subir_ejemplos_api_proyectos__pid__clases__cid__ejemplos_post"
    },
+   "CambioCentro": {
+    "properties": {
+     "nombre": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 120,
+        "minLength": 2
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Nombre"
+     },
+     "activo": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Activo"
+     }
+    },
+    "type": "object",
+    "title": "CambioCentro"
+   },
    "CambioClase": {
     "properties": {
      "nombre": {
@@ -3865,6 +4768,7 @@
         "type": "string",
         "enum": [
          "admin",
+         "director",
          "docente"
         ]
        },
@@ -3886,6 +4790,17 @@
        }
       ],
       "title": "Clave"
+     },
+     "centro_id": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Centro Id"
      }
     },
     "type": "object",
@@ -4100,6 +5015,24 @@
     "type": "object",
     "title": "CambioProyecto"
    },
+   "Columnas": {
+    "properties": {
+     "nombres": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "maxItems": 256,
+      "minItems": 1,
+      "title": "Nombres"
+     }
+    },
+    "type": "object",
+    "required": [
+     "nombres"
+    ],
+    "title": "Columnas"
+   },
    "DatosMysql": {
     "properties": {
      "servidor": {
@@ -4216,6 +5149,19 @@
     "type": "object",
     "title": "HTTPValidationError"
    },
+   "Habilitar": {
+    "properties": {
+     "habilitado": {
+      "type": "boolean",
+      "title": "Habilitado"
+     }
+    },
+    "type": "object",
+    "required": [
+     "habilitado"
+    ],
+    "title": "Habilitar"
+   },
    "Instrucciones": {
     "properties": {
      "texto": {
@@ -4295,6 +5241,21 @@
     ],
     "title": "NuevoAdmin"
    },
+   "NuevoCentro": {
+    "properties": {
+     "nombre": {
+      "type": "string",
+      "maxLength": 120,
+      "minLength": 2,
+      "title": "Nombre"
+     }
+    },
+    "type": "object",
+    "required": [
+     "nombre"
+    ],
+    "title": "NuevoCentro"
+   },
    "NuevoDocente": {
     "properties": {
      "usuario": {
@@ -4320,10 +5281,22 @@
       "type": "string",
       "enum": [
        "admin",
+       "director",
        "docente"
       ],
       "title": "Rol",
       "default": "docente"
+     },
+     "centro_id": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Centro Id"
      }
     },
     "type": "object",
@@ -4378,7 +5351,8 @@
       "enum": [
        "texto",
        "imagen",
-       "audio"
+       "audio",
+       "numeros"
       ],
       "title": "Tipo"
      },
@@ -4461,6 +5435,17 @@
       "format": "date-time",
       "title": "Creado"
      },
+     "centro_id": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Centro Id"
+     },
      "idioma": {
       "anyOf": [
        {
@@ -4493,6 +5478,17 @@
        }
       ],
       "title": "Estilo Color"
+     },
+     "centro_nombre": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Centro Nombre"
      },
      "num_grupos": {
       "type": "integer",
@@ -4547,6 +5543,10 @@
       "type": "integer",
       "title": "Docente Id"
      },
+     "centro_id": {
+      "type": "integer",
+      "title": "Centro Id"
+     },
      "creado": {
       "type": "string",
       "format": "date-time",
@@ -4565,6 +5565,7 @@
      "codigo",
      "activo",
      "docente_id",
+     "centro_id",
      "creado"
     ],
     "title": "SalidaGrupo"
@@ -4593,6 +5594,17 @@
        }
       ],
       "title": "Grupo Id"
+     },
+     "centro_id": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Centro Id"
      },
      "creado_por": {
       "type": "string",
@@ -4635,6 +5647,20 @@
       ],
       "title": "Cuota Mb"
      },
+     "columnas": {
+      "anyOf": [
+       {
+        "items": {
+         "type": "string"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Columnas"
+     },
      "tiene_instrucciones": {
       "type": "boolean",
       "title": "Tiene Instrucciones",
@@ -4671,6 +5697,17 @@
        }
       ],
       "title": "Docente"
+     },
+     "centro_nombre": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Centro Nombre"
      },
      "preferencias": {
       "anyOf": [
@@ -4759,6 +5796,17 @@
       "type": "string",
       "format": "date-time",
       "title": "Creado"
+     },
+     "centro_id": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Centro Id"
      },
      "idioma": {
       "anyOf": [

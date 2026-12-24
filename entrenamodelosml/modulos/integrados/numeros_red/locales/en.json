@@ -1,0 +1,19 @@
+{
+  "nombre": "Small neural network",
+  "descripcion": "A network of artificial neurons with one or more hidden layers that combines the columns to separate the classes. It does not need TensorFlow.",
+  "como_aprende": "It starts with random weights and adjusts them little by little, going over the rows many times, so that the correct class gets the highest percentage.",
+  "parametro.neuronas.etiqueta": "Neurons per layer",
+  "parametro.neuronas.ayuda": "More neurons: the network can learn more complex relationships, but it needs more rows.",
+  "parametro.capas.etiqueta": "Hidden layers",
+  "parametro.capas.ayuda": "1 is almost always enough. More layers need many more rows.",
+  "parametro.iteraciones.etiqueta": "Passes at most",
+  "parametro.iteraciones.ayuda": "Times the network can go over all the rows. It stops earlier if it no longer improves.",
+  "parametro.regularizacion.etiqueta": "Regularisation",
+  "parametro.regularizacion.ayuda": "Higher: more cautious weights (less memorising).",
+  "parametro.validacion.etiqueta": "Examples kept for validation",
+  "parametro.validacion.ayuda": "They are set aside to measure accuracy with examples the model has not seen. With very few examples per class none are set aside.",
+  "parametro.validacion.opcion.0": "None",
+  "parametro.validacion.opcion.20": "20%",
+  "parametro.validacion.opcion.30": "30%",
+  "saber_mas": "A **neural network** is a chain of simple calculations: each **neuron** adds up the columns multiplied by some **weights** and keeps the result if it is positive. By combining many neurons the network can separate classes that a single rule cannot.\n\n## How it learns\n1. Before learning, each column is **normalised**: its mean is subtracted and it is divided by its standard deviation. That way a column in degrees and another in millimetres weigh the same. The normalisation is saved with the model.\n2. It starts with random weights.\n3. It goes over the rows again and again. Each time it compares its percentages with the correct class and corrects the weights a little (**gradient descent**).\n4. It stops when it no longer improves or reaches the maximum number of passes. The card says how many it did.\n\n## When to use it\n- With quite a few rows (about 30 per class or more) and columns that combine with each other.\n- To compare with the tree: the network cannot be drawn as questions, but it usually gives smoother percentages.\n\n## Neurons per layer\n**16** (suggested) works well with few columns. With many columns, try 32 or 64.\n\n## Hidden layers (advanced)\n**1** is almost always enough in class. More layers need many more rows.\n\n## Passes at most and regularisation (advanced)\n- If the card says it used all the passes, raise them.\n- If it gets your rows right but fails with new measurements, raise the regularisation (0.001 or 0.01).\n\n## Examples kept for validation (advanced)\nBefore training, 20% of the rows of each class are set aside (or 30%, or none). The model does not see them, and at the end they are used to measure the accuracy shown on the model card: it is the best hint of how it will work with new measurements.\n- **None** uses all rows to learn, but the accuracy comes out too optimistic (the card warns about it).\n- Classes with fewer than 5 rows do not set any aside.\n\n## If it does not get it right\n- Add rows and train again.\n- Try the **random forest**, which usually wins with few rows.\n"
+}

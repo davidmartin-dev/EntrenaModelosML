@@ -1,7 +1,7 @@
 {
  "nombre": "Web page (HTML)",
  "descripcion": "A single page that works offline without installing anything: double-click it and try the model with the camera, the microphone or the keyboard.",
- "saber_mas": "You download a single .html file with everything inside: the model, the program that uses it and the page. It needs no internet and no server.\n\n## How to use it\n1. Double-click the file (Chrome, Edge, Firefox or Safari).\n2. Depending on the project type:\n   - **Text**: type and the result changes as you type.\n   - **Images**: turn on the camera and press «Take photo» or «Live», or choose or drop a photo.\n   - **Sounds**: press «Record 1 second» or «Keep listening», or choose or drop a sound.\n3. The bars show the confidence of each class. The highest one is what it recognises.\n\n## Sharing it\n- You can email it, upload it to a virtual classroom or copy it to a USB stick.\n- To use the camera or the microphone from a published website, the address must start with https://. Opened from your own computer it just works.\n- The browser asks for permission the first time you use the camera or the microphone.\n\n## For the curious\nThe code is in plain sight: press Ctrl+U to see it. It gives the same results as the platform's Testing section.",
+ "saber_mas": "You download a single .html file with everything inside: the model, the program that uses it and the page. It needs no internet and no server.\n\n## How to use it\n1. Double-click the file (Chrome, Edge, Firefox or Safari).\n2. Depending on the project type:\n   - **Text**: type and the result changes as you type.\n   - **Images**: turn on the camera and press «Take photo» or «Live», or choose or drop a photo.\n   - **Sounds**: press «Record 1 second» or «Keep listening», or choose or drop a sound.\n   - **Numbers**: type a number in each column or paste the whole row, or choose or drag a .csv to recognise all its rows.\n3. The bars show the confidence of each class. The highest one is what it recognises.\n\n## Sharing it\n- You can email it, upload it to a virtual classroom or copy it to a USB stick.\n- To use the camera or the microphone from a published website, the address must start with https://. Opened from your own computer it just works.\n- The browser asks for permission the first time you use the camera or the microphone.\n\n## For the curious\nThe code is in plain sight: press Ctrl+U to see it. It gives the same results as the platform's Testing section.",
  "titulo": "{proyecto}",
  "subtitulo": "Model trained with EntrenaModelosML. Classes: {clases}.",
  "entrada": "Try the model",
@@ -25,5 +25,15 @@
  "camara_error": "The camera cannot be used. Check that the browser has permission.",
  "microfono_error": "The microphone cannot be used. Check that the browser has permission.",
  "archivo_error": "That file cannot be read.",
- "pie": "Made with EntrenaModelosML. Works offline: nothing leaves this computer."
+ "pie": "Made with EntrenaModelosML. Works offline: nothing leaves this computer.",
+ "numeros_ayuda": "Type a number in each column: the result changes as you type.",
+ "numeros_pegar": "Or paste the whole row (separated by commas, or by semicolons with decimal commas):",
+ "elegir_csv": "Choose a CSV…",
+ "arrastra_csv": "Or drag a .csv here: each row is recognised.",
+ "fila": "Row",
+ "clase": "Class",
+ "confianza": "Confidence",
+ "fila_error": "It is not a valid row of numbers.",
+ "fila_columnas": "The row must have {n} numbers.",
+ "filas_malas": "Rows that could not be read: {n}."
 }

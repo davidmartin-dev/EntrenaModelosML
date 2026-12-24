@@ -23,7 +23,8 @@ from ..dependencias import Actual, actual, admin, bd, docente
 from ..errores import ErrorApi, no_autenticado, no_encontrado, prohibido
 from ..modelos import ESTADOS_ACTIVOS, Grupo, Modelo, Modulo, Proyecto, Trabajo, Usuario, ahora
 from ..modulos import info_modulo, limitar_epocas, sincronizar, texto, textos_de, validar_parametros
-from .clases import proyecto_accesible, proyecto_editable, puede_ver
+from .. import centros, permisos
+from .clases import proyecto_accesible, proyecto_editable
 
 router = APIRouter(prefix="/api", tags=["entrenamiento"])
 registro = logging.getLogger("entrenamodelosml.entrenamiento")
@@ -51,12 +52,13 @@ def _autor(a: Actual) -> str:
     return a.usuario.usuario if a.usuario else "alumnado"
 
 
-def _algoritmo(s: Session, modulo_id: str, tipo: str, max_epocas: int = 0) -> tuple[Modulo, dict]:
+def _algoritmo(s: Session, modulo_id: str, p: Proyecto, max_epocas: int = 0) -> tuple[Modulo, dict]:
+    """Módulo habilitado en la instalación y en el centro del proyecto, para su tipo."""
     try:
         fila, manifiesto = info_modulo(s, modulo_id)
     except KeyError:
         raise ErrorApi(404, "modulo_no_disponible") from None
-    if not fila.habilitado or tipo not in manifiesto["tipos"]:
+    if not fila.habilitado or p.tipo not in manifiesto["tipos"] or fila.id in centros.modulos_deshabilitados(p.centro):
         raise ErrorApi(404, "modulo_no_disponible")
     return fila, limitar_epocas(manifiesto, max_epocas)
 
@@ -119,18 +121,30 @@ def _trabajo_permitido(s: Session, a: Actual, id_: int) -> Trabajo:
     if a.usuario is None and a.proyecto is None:
         raise no_autenticado()
     if t.proyecto_id is None:
-        if not (a.usuario and a.usuario.rol == "admin"):
-            raise prohibido()
-    elif not puede_ver(a, s.get(Proyecto, t.proyecto_id)):
-        raise prohibido()
+        if not permisos.es_admin(a.usuario):
+            raise prohibido()  # prueba de un módulo: solo el administrador
+    else:
+        permisos.proyecto_visible(a, s.get(Proyecto, t.proyecto_id))
     return t
 
 
-def salida_modelo(m: Modelo, nombres: dict[str, dict]) -> dict:
+def _destinos_con_exportador(request: Request, destinos, p: Proyecto | None = None) -> list[str]:
+    """Solo los destinos que algún exportador instalado y habilitado (en la instalación y en el
+    centro del proyecto) atiende; p. ej. ESP-DL solo si el administrador lo ha instalado."""
+    from .. import exportadores
+
+    cfg = request.app.state.config
+    hay = exportadores.por_destino(cfg.datos, centros.exportadores_deshabilitados(cfg, p.centro if p else None))
+    return [d for d in destinos or [] if d in hay]
+
+
+def salida_modelo(m: Modelo, nombres: dict[str, dict], request: Request | None = None,
+                  p: Proyecto | None = None) -> dict:
     return {"id": m.id, "nombre": m.nombre, "modulo_id": m.modulo_id,
             "modulo_nombre": nombres.get(m.modulo_id, {}).get("nombre", m.modulo_id),
             "modulo_version": m.modulo_version, "parametros": m.parametros, "clases": m.clases,
-            "metricas": m.metricas, "destinos": m.destinos, "bytes": m.bytes, "duracion": m.duracion,
+            "metricas": m.metricas,
+            "destinos": _destinos_con_exportador(request, m.destinos, p) if request is not None else m.destinos, "bytes": m.bytes, "duracion": m.duracion,
             "notas": m.notas, "creado_por": m.creado_por, "creado": m.creado, "trabajo_id": m.trabajo_id}
 
 
@@ -147,7 +161,10 @@ def _modelo(s: Session, p: Proyecto, mid: int) -> Modelo:
 def algoritmos(request: Request, p: Proyecto = Depends(proyecto_accesible), s: Session = Depends(bd)):
     """Módulos habilitados para el tipo del proyecto, con su formulario de parámetros."""
     lista, idioma = [], _idioma(request)
+    fuera = centros.modulos_deshabilitados(p.centro)
     for fila in s.scalars(select(Modulo).where(Modulo.habilitado.is_(True)).order_by(Modulo.id)):
+        if fila.id in fuera:
+            continue
         try:
             _, m = info_modulo(s, fila.id)
         except KeyError:
@@ -156,8 +173,10 @@ def algoritmos(request: Request, p: Proyecto = Depends(proyecto_accesible), s: S
             continue
         m = limitar_epocas(m, request.app.state.config.max_epocas)
         lista.append({"id": fila.id, "version": fila.version, **textos_de(m, idioma), "nivel": m["nivel"],
-                      "orden": m["orden"], "pausable": bool(m.get("pausable")), "destinos": m["destinos"]})
-    lista.sort(key=lambda x: (x["nivel"] != "principiante", x["orden"], x["nombre"]))
+                      "orden": m["orden"], "pausable": bool(m.get("pausable")),
+                      "destinos": _destinos_con_exportador(request, m["destinos"], p),
+                      "experimental": bool(m.get("experimental"))})
+    lista.sort(key=lambda x: (x["experimental"], x["nivel"] != "principiante", x["orden"], x["nombre"]))
     resumen = cola.resumen_datos(s, p.id)
     return {"algoritmos": lista, "clases": resumen, "problema": cola.comprobar_datos(resumen),
             "minimo_por_clase": cola.MINIMO_EJEMPLOS_CLASE}
@@ -179,7 +198,7 @@ def saber_mas(id_: str, request: Request, a: Actual = Depends(actual), s: Sessio
 @router.post("/proyectos/{pid}/estimar")
 def estimar(datos: Peticion, request: Request, p: Proyecto = Depends(proyecto_accesible), s: Session = Depends(bd)):
     """Duración prevista con estos parámetros y cuándo empezaría si se encolara ahora."""
-    _, manifiesto = _algoritmo(s, datos.modulo_id, p.tipo, request.app.state.config.max_epocas)
+    _, manifiesto = _algoritmo(s, datos.modulo_id, p, request.app.state.config.max_epocas)
     parametros = _parametros(manifiesto, datos.parametros)
     n = _ejemplos_utiles(cola.resumen_datos(s, p.id))
     segundos = cola.coste_bruto(manifiesto, n, parametros) * cola.factor_calibracion(s, datos.modulo_id)
@@ -192,7 +211,7 @@ def estimar(datos: Peticion, request: Request, p: Proyecto = Depends(proyecto_ac
 @router.post("/proyectos/{pid}/entrenar", status_code=201)
 def entrenar(datos: Peticion, request: Request, p: Proyecto = Depends(proyecto_editable), a: Actual = Depends(actual),
              s: Session = Depends(bd)):
-    fila, manifiesto = _algoritmo(s, datos.modulo_id, p.tipo, request.app.state.config.max_epocas)
+    fila, manifiesto = _algoritmo(s, datos.modulo_id, p, request.app.state.config.max_epocas)
     parametros = _parametros(manifiesto, datos.parametros)
     resumen = cola.resumen_datos(s, p.id)
     problema = cola.comprobar_datos(resumen)
@@ -260,8 +279,8 @@ def ver_cola(request: Request, yo: Usuario = Depends(docente), s: Session = Depe
 
     hace_una_hora = ahora() - timedelta(hours=1)
     q = select(Trabajo).where((Trabajo.estado.in_(ESTADOS_ACTIVOS)) | (Trabajo.terminado > hace_una_hora))
-    if yo.rol != "admin":
-        q = q.join(Proyecto, Proyecto.id == Trabajo.proyecto_id).join(Grupo).where(Grupo.docente_id == yo.id)
+    if not permisos.es_admin(yo):
+        q = q.where(Trabajo.proyecto_id.in_(permisos.filtrar_proyectos(select(Proyecto.id), yo)))
     ts = s.scalars(q.order_by(Trabajo.id)).all()
     prev, nombres = _previsiones(request, s), _nombres_modulos(s, _idioma(request))
     proyectos = {p.id: p for p in s.scalars(select(Proyecto).where(
@@ -281,13 +300,13 @@ def ver_cola(request: Request, yo: Usuario = Depends(docente), s: Session = Depe
 @router.get("/proyectos/{pid}/modelos")
 def listar_modelos(request: Request, p: Proyecto = Depends(proyecto_accesible), s: Session = Depends(bd)):
     nombres = _nombres_modulos(s, _idioma(request))
-    return [salida_modelo(m, nombres) for m in
+    return [salida_modelo(m, nombres, request, p) for m in
             s.scalars(select(Modelo).where(Modelo.proyecto_id == p.id).order_by(Modelo.id.desc()))]
 
 
 @router.get("/proyectos/{pid}/modelos/{mid}")
 def ver_modelo(mid: int, request: Request, p: Proyecto = Depends(proyecto_accesible), s: Session = Depends(bd)):
-    return salida_modelo(_modelo(s, p, mid), _nombres_modulos(s, _idioma(request)))
+    return salida_modelo(_modelo(s, p, mid), _nombres_modulos(s, _idioma(request)), request, p)
 
 
 @router.patch("/proyectos/{pid}/modelos/{mid}")
@@ -298,7 +317,7 @@ def cambiar_modelo(mid: int, datos: CambioModelo, request: Request, p: Proyecto 
         m.nombre = " ".join(datos.nombre.split())
     if datos.notas is not None:
         m.notas = datos.notas
-    return salida_modelo(m, _nombres_modulos(s, _idioma(request)))
+    return salida_modelo(m, _nombres_modulos(s, _idioma(request)), request, p)
 
 
 @router.delete("/proyectos/{pid}/modelos/{mid}", status_code=204)
@@ -319,10 +338,11 @@ def _salida_modulo(s: Session, fila: Modulo, activos: dict[str, int], idioma: st
         _, m = info_modulo(s, fila.id)
         extra = {"nombre": texto(m, "nombre", idioma, fila.id), "descripcion": texto(m, "descripcion", idioma), "tipos": m["tipos"],
                  "nivel": m["nivel"], "pausable": bool(m.get("pausable")), "destinos": m["destinos"],
-                 "autor": m.get("autor", ""), "licencia": m.get("licencia", "")}
+                 "autor": m.get("autor", ""), "licencia": m.get("licencia", ""),
+                 "experimental": bool(m.get("experimental"))}
     except KeyError:
         extra = {"nombre": fila.id, "descripcion": "", "tipos": [], "nivel": "", "pausable": False, "destinos": [],
-                 "autor": "", "licencia": ""}
+                 "autor": "", "licencia": "", "experimental": False}
     calib = cola.factor_calibracion(s, fila.id)
     return {"id": fila.id, "version": fila.version, "integrado": fila.integrado, "habilitado": fila.habilitado,
             "prueba": fila.prueba, "prueba_mensaje": fila.prueba_mensaje, "probado": fila.probado,

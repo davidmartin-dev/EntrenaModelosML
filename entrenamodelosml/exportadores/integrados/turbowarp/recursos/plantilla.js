@@ -22,6 +22,23 @@
     return ultima;
   }
 
+  // Fila de números desde una lista de Scratch (del objeto o del escenario) o desde un texto.
+  function filaDeLista(target, nombre) {
+    const lista = target.lookupVariableByNameAndType(String(nombre), "list");
+    if (!lista) throw new Error(T.sin_lista + " " + nombre);
+    return lista.value.map((v) => Number(String(v).trim().replace(",", ".")));
+  }
+
+  function reconocerFila(fila) {
+    try {
+      return reconocer(fila);
+    } catch (e) {
+      console.warn("EntrenaModelosML:", e.message);
+      ultima = { clase: "", confianza: 0, confianzas: {} };
+      return ultima;
+    }
+  }
+
   function claseValida(c) {
     return String(c);
   }
@@ -100,6 +117,16 @@
             arguments: { TEXTO: { type: Scratch.ArgumentType.STRING, defaultValue: T.texto_defecto } } },
           { opcode: "reconocerTexto", blockType: Scratch.BlockType.COMMAND, text: T.reconocer_texto,
             arguments: { TEXTO: { type: Scratch.ArgumentType.STRING, defaultValue: T.texto_defecto } } });
+      } else if (TIPO === "numeros") {
+        const defecto = modelo.entrada.columnas.map(() => "0").join(", ");
+        bloques.push(
+          { opcode: "reconocerLista", blockType: Scratch.BlockType.COMMAND, text: T.reconocer_lista,
+            arguments: { LISTA: { type: Scratch.ArgumentType.STRING, menu: "listas" } } },
+          { opcode: "claseDeNumeros", blockType: Scratch.BlockType.REPORTER, text: T.clase_de_numeros,
+            arguments: { NUMEROS: { type: Scratch.ArgumentType.STRING, defaultValue: defecto } } },
+          { opcode: "reconocerNumeros", blockType: Scratch.BlockType.COMMAND, text: T.reconocer_numeros,
+            arguments: { NUMEROS: { type: Scratch.ArgumentType.STRING, defaultValue: defecto } } },
+          { opcode: "columnas", blockType: Scratch.BlockType.REPORTER, text: T.columnas });
       } else if (TIPO === "imagen") {
         bloques.push(
           { opcode: "camara", blockType: Scratch.BlockType.COMMAND, text: T.camara,
@@ -134,6 +161,7 @@
         menus: {
           clases: { acceptReporters: true, items: clases.slice() },
           sonidos: { acceptReporters: true, items: "menuSonidos" },
+          listas: { acceptReporters: true, items: "menuListas" },
           estados: { acceptReporters: false, items: [{ text: T.encender, value: "on" }, { text: T.apagar, value: "off" }] },
         },
       };
@@ -144,6 +172,28 @@
       const sonidos = objeto ? (objeto.getSounds ? objeto.getSounds() : objeto.sprite.sounds) : [];
       return sonidos.length ? sonidos.map((s) => s.name) : [""];
     }
+
+    menuListas() {
+      const nombres = new Set();
+      const objeto = Scratch.vm.editingTarget;
+      for (const t of [objeto, Scratch.vm.runtime.getTargetForStage()]) {
+        if (!t) continue;
+        for (const v of Object.values(t.variables)) if (v.type === "list") nombres.add(v.name);
+      }
+      return nombres.size ? Array.from(nombres) : [""];
+    }
+
+    reconocerLista({ LISTA }, util) {
+      try {
+        reconocer(filaDeLista(util.target, LISTA));
+      } catch (e) {
+        console.warn("EntrenaModelosML:", e.message);
+      }
+    }
+
+    claseDeNumeros({ NUMEROS }) { return reconocerFila(String(NUMEROS)).clase; }
+    reconocerNumeros({ NUMEROS }) { reconocerFila(String(NUMEROS)); }
+    columnas() { return modelo.entrada.columnas.join(", "); }
 
     claseDeTexto({ TEXTO }) { return reconocer(String(TEXTO)).clase; }
     reconocerTexto({ TEXTO }) { reconocer(String(TEXTO)); }

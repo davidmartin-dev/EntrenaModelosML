@@ -23,7 +23,7 @@ from fastapi.responses import FileResponse
 from sqlalchemy.orm import Session
 from starlette.background import BackgroundTask
 
-from .. import cola, exportadores
+from .. import centros, cola, exportadores
 from ..dependencias import Actual, actual, bd
 from ..errores import ErrorApi, no_autenticado, no_encontrado
 from ..exportadores.api import ErrorExportacion, Exportacion
@@ -66,11 +66,13 @@ def destinos(mid: int, request: Request, p: Proyecto = Depends(proyecto_accesibl
     del_algoritmo = _destinos_del_algoritmo(s, m)
     idioma = _idioma(request)
     lista = []
-    for destino, (man, _) in exportadores.por_destino(request.app.state.config.datos,
-                                                         request.app.state.config.exportadores_deshabilitados).items():
+    cfg = request.app.state.config
+    for destino, (man, _) in exportadores.por_destino(cfg.datos,
+                                                         centros.exportadores_deshabilitados(cfg, p.centro)).items():
         if del_algoritmo is not None and destino in del_algoritmo and p.tipo in man["tipos"]:
             lista.append(exportadores.textos_de(man, destino, idioma, p.tipo))
-    orden = ["turbowarp", "appinventor", "esp32s3", "esp32p4", "unor4", "python", "html"]
+    orden = ["turbowarp", "appinventor", "esp32s3", "esp32p4", "unor4", "micropython", "python", "html",
+             "esp32s3_espnn", "esp32s31_espnn", "esp32p4_espnn", "esp32s3_espdl", "esp32s31_espdl", "esp32p4_espdl"]
     lista.sort(key=lambda d: orden.index(d["destino"]) if d["destino"] in orden else len(orden))
     return {"modelo_id": m.id, "disponible": del_algoritmo is not None, "destinos": lista}
 
@@ -100,7 +102,7 @@ def descargar(mid: int, destino: str, request: Request, opciones: str = "{}", op
     del_algoritmo = _destinos_del_algoritmo(s, m)
     if del_algoritmo is None:
         raise ErrorApi(409, "descarga_modulo_no_disponible", modelo=m.nombre)
-    elegido = exportadores.por_destino(cfg.datos, cfg.exportadores_deshabilitados).get(destino)
+    elegido = exportadores.por_destino(cfg.datos, centros.exportadores_deshabilitados(cfg, p.centro)).get(destino)
     if elegido is None or destino not in del_algoritmo or p.tipo not in elegido[0]["tipos"]:
         raise ErrorApi(404, "descarga_destino_no_valido")
     man, carpeta_exp = elegido

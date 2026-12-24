@@ -1,0 +1,4 @@
+# {{componentes.cabecera}}
+dependencies:
+  idf: "{{=idf_minimo}}"
+{{=componentes}}

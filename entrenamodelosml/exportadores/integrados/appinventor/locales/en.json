@@ -1,7 +1,7 @@
 {
  "nombre": "App Inventor",
  "descripcion": "Extension (.aix) and example app (.aia) to use the model on a phone, offline.",
- "saber_mas": "You download a .zip with three files: the extension (`.aix`), the model (`.json`) and an example app (`.aia`) that already uses them.\n\n## Try the example app\n1. In App Inventor: **Projects > Import project (.aia) from my computer** and choose the `.aia`.\n2. Connect the phone with **Connect > AI Companion** or build the `.apk` with **Build**.\n3. Depending on the project type, type a sentence, take a photo or press «Listen for 1 second».\n\n## Use the model in your app\n1. **Palette > Extension > Import extension**: choose the `.aix` (only the first time).\n2. Drag the **EntrenaModelosML** component onto the screen.\n3. Upload the `.json` in **Media** and choose it in the component's **ModelFile** property.\n4. Blocks:\n   - **RecognizeText**, **RecognizeImage** (the path of a photo from the Camera or the Image Picker), **RecognizeSound** (a .wav) and **ListenOneSecond** (uses the microphone).\n   - The result arrives in the **Recognized** event: the class, its confidence (%) and a dictionary with the confidence of each class.\n   - If something fails, the **Error** event fires with the reason.\n\n## Notes\n- Everything runs on the phone, without internet. Large image models take a few tenths of a second.\n- The first time the microphone is used, the phone asks for permission.\n- Block names come in the platform's language (Spanish or English).",
+ "saber_mas": "You download a .zip with three files: the extension (`.aix`), the model (`.json`) and an example app (`.aia`) that already uses them.\n\n## Try the example app\n1. In App Inventor: **Projects > Import project (.aia) from my computer** and choose the `.aia`.\n2. Connect the phone with **Connect > AI Companion** or build the `.apk` with **Build**.\n3. Depending on the project type, type a sentence, take a photo or press «Listen for 1 second».\n\n## Use the model in your app\n1. **Palette > Extension > Import extension**: choose the `.aix` (only the first time).\n2. Drag the **EntrenaModelosML** component onto the screen.\n3. Upload the `.json` in **Media** and choose it in the component's **ModelFile** property.\n4. Blocks:\n   - **RecognizeText**, **RecognizeImage** (the path of a photo from the Camera or the Image Picker), **RecognizeSound** (a .wav) and **ListenOneSecond** (uses the microphone).\n   - **RecognizeNumbers** takes a list with one number per column, in column order (the **Columns** property tells you which they are). The example app splits the text you type at the commas.\n   - The result arrives in the **Recognized** event: the class, its confidence (%) and a dictionary with the confidence of each class.\n   - If something fails, the **Error** event fires with the reason.\n\n## Notes\n- Everything runs on the phone, without internet. Large image models take a few tenths of a second.\n- The first time the microphone is used, the phone asks for permission.\n- Block names come in the platform's language (Spanish or English).",
  "leeme": "# {proyecto}: App Inventor\n\n- `{aix}`: the extension. Palette > Extension > Import extension.\n- `{modelo}`: the model. Upload it in Media and choose it in the component's ModelFile property.\n- `{aia}`: example app. Projects > Import project (.aia) from my computer.\n\nMade with EntrenaModelosML. Works offline.",
  "app_titulo": "{proyecto}",
  "app_instrucciones_texto": "Type a sentence and press Recognise.",
@@ -15,10 +15,10 @@
  "app_resultado": "Result",
  "app_escuchando": "Listening…",
  "app_comentario": "When the model recognises something, it shows the class and its confidence. Add here what you want your app to do.",
- "aix.descripcion": "Recognises texts, images and sounds with a model trained in EntrenaModelosML, offline. Upload the model (.json) to Media and choose it in ModelFile.",
+ "aix.descripcion": "Recognises texts, images, sounds and rows of numbers with a model trained in EntrenaModelosML, offline. Upload the model (.json) to Media and choose it in ArchivoModelo.",
  "aix.archivo_modelo_ayuda": "Model downloaded from EntrenaModelosML (.json, in the app's Media).",
  "aix.clases_ayuda": "List with the model's classes.",
- "aix.tipo_ayuda": "Model type: texto (text), imagen (image) or audio.",
+ "aix.tipo_ayuda": "Model type: texto (text), imagen (image), audio or numeros (numbers).",
  "aix.falta_modelo": "Choose the model file in the ModelFile property.",
  "aix.reconocer_texto_ayuda": "Recognises a text. The result arrives in the Recognized event.",
  "aix.reconocer_imagen_ayuda": "Recognises a photo (the path given by the Camera or the Image Picker). The result arrives in the Recognized event.",
@@ -45,5 +45,13 @@
  "aix.clase": "label",
  "aix.confianza": "confidence",
  "aix.confianzas": "confidences",
- "aix.mensaje": "message"
+ "aix.mensaje": "message",
+ "aix.reconocer_numeros_ayuda": "Recognises a row of numbers (a list, with the columns in the same order as in training). The result arrives in the Reconocido event.",
+ "aix.columnas_ayuda": "Column names of a number model, in order.",
+ "aix.fila_no_valida": "The list must have this many values:",
+ "aix.ReconocerNumeros": "RecognizeNumbers",
+ "aix.Columnas": "Columns",
+ "aix.numeros": "numbers",
+ "app_instrucciones_numeros": "Type the numbers separated by commas ({columnas}) and press Recognise.",
+ "app_pista_numeros": "{n} numbers, e.g. 1.5, 2, 3"
 }

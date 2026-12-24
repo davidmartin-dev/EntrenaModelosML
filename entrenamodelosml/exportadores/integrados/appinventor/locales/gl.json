@@ -1,7 +1,7 @@
 {
  "nombre": "App Inventor",
  "descripcion": "Extensión (.aix) e app de exemplo (.aia) para usar o modelo no móbil, sen conexión.",
- "saber_mas": "Descargas un .zip con tres ficheiros: a extensión (`.aix`), o modelo (`.json`) e unha app de exemplo (`.aia`) que xa o usa todo.\n\n## Probar a app de exemplo\n1. En App Inventor: **Proxectos > Importar proxecto (.aia) do meu ordenador** e escolle o `.aia`.\n2. Conecta o móbil con **Conectar > Compañeiro AI** ou xera o `.apk` con **Xerar**.\n3. Segundo o tipo de proxecto, escribe unha frase, fai unha foto ou preme «Escoitar 1 segundo».\n\n## Usar o modelo na túa app\n1. **Paleta > Extensión > Importar extensión**: escolle o `.aix` (só a primeira vez).\n2. Arrastra o compoñente **EntrenaModelosML** á pantalla.\n3. Sube o `.json` en **Medios** e escólleo na propiedade **ArchivoModelo** do compoñente.\n4. Bloques:\n   - **ReconocerTexto**, **ReconocerImagen** (a ruta dunha foto da Cámara ou do Selector de imaxes), **ReconocerSonido** (un .wav) e **EscucharUnSegundo** (usa o micrófono).\n   - O resultado chega no evento **Reconocido**: a clase, a súa confianza (%) e un dicionario coa confianza de cada clase.\n   - Se algo falla, salta o evento **Error** co motivo.\n\n## Notas\n- Todo funciona no móbil, sen internet. Os modelos de imaxes grandes tardan unhas décimas de segundo.\n- A primeira vez que se usa o micrófono, o móbil pide permiso.\n- Os nomes dos bloques saen en castelán (ou en inglés se a plataforma está en inglés). Os nomes dos menús de App Inventor dependen do idioma que teñas escollido nel.",
+ "saber_mas": "Descargas un .zip con tres ficheiros: a extensión (`.aix`), o modelo (`.json`) e unha app de exemplo (`.aia`) que xa o usa todo.\n\n## Probar a app de exemplo\n1. En App Inventor: **Proxectos > Importar proxecto (.aia) do meu ordenador** e escolle o `.aia`.\n2. Conecta o móbil con **Conectar > Compañeiro AI** ou xera o `.apk` con **Xerar**.\n3. Segundo o tipo de proxecto, escribe unha frase, fai unha foto ou preme «Escoitar 1 segundo».\n\n## Usar o modelo na túa app\n1. **Paleta > Extensión > Importar extensión**: escolle o `.aix` (só a primeira vez).\n2. Arrastra o compoñente **EntrenaModelosML** á pantalla.\n3. Sube o `.json` en **Medios** e escólleo na propiedade **ArchivoModelo** do compoñente.\n4. Bloques:\n   - **ReconocerTexto**, **ReconocerImagen** (a ruta dunha foto da Cámara ou do Selector de imaxes), **ReconocerSonido** (un .wav) e **EscucharUnSegundo** (usa o micrófono).\n   - **ReconocerNumeros** recibe unha lista cun número por columna, na orde das columnas (a propiedade **Columnas** di cales son). A app de exemplo parte polas comas o texto que escribes.\n   - O resultado chega no evento **Reconocido**: a clase, a súa confianza (%) e un dicionario coa confianza de cada clase.\n   - Se algo falla, salta o evento **Error** co motivo.\n\n## Notas\n- Todo funciona no móbil, sen internet. Os modelos de imaxes grandes tardan unhas décimas de segundo.\n- A primeira vez que se usa o micrófono, o móbil pide permiso.\n- Os nomes dos bloques saen en castelán (ou en inglés se a plataforma está en inglés). Os nomes dos menús de App Inventor dependen do idioma que teñas escollido nel.",
  "leeme": "# {proyecto}: App Inventor\n\n- `{aix}`: a extensión. Paleta > Extensión > Importar extensión.\n- `{modelo}`: o modelo. Súbeo en Medios e escólleo na propiedade ArchivoModelo do compoñente.\n- `{aia}`: app de exemplo. Proxectos > Importar proxecto (.aia) do meu ordenador.\n\nFeito con EntrenaModelosML. Funciona sen conexión.",
  "app_titulo": "{proyecto}",
  "app_instrucciones_texto": "Escribe unha frase e preme Recoñecer.",
@@ -15,10 +15,10 @@
  "app_resultado": "Resultado",
  "app_escuchando": "Escoitando…",
  "app_comentario": "Cando o modelo recoñece algo, amosa a clase e a súa confianza. Engade aquí o que queiras que faga a túa app.",
- "aix.descripcion": "Recoñece textos, imaxes e sons cun modelo adestrado en EntrenaModelosML, sen conexión. Sube o modelo (.json) aos Medios e escólleo en ArchivoModelo.",
+ "aix.descripcion": "Recoñece textos, imaxes, sons e filas de números cun modelo adestrado en EntrenaModelosML, sen conexión. Sube o modelo (.json) aos Medios e escólleo en ArchivoModelo.",
  "aix.archivo_modelo_ayuda": "Modelo descargado de EntrenaModelosML (.json, nos Medios da app).",
  "aix.clases_ayuda": "Lista coas clases do modelo.",
- "aix.tipo_ayuda": "Tipo de modelo: texto, imaxe ou audio.",
+ "aix.tipo_ayuda": "Tipo de modelo: texto, imagen (imaxe), audio ou numeros (números).",
  "aix.falta_modelo": "Escolle o ficheiro do modelo na propiedade ArchivoModelo.",
  "aix.reconocer_texto_ayuda": "Recoñece un texto. O resultado chega no evento Reconocido.",
  "aix.reconocer_imagen_ayuda": "Recoñece unha foto (a ruta que dá a Cámara ou o Selector de imaxes). O resultado chega no evento Reconocido.",
@@ -45,5 +45,13 @@
  "aix.clase": "clase",
  "aix.confianza": "confianza",
  "aix.confianzas": "confianzas",
- "aix.mensaje": "mensaje"
+ "aix.mensaje": "mensaje",
+ "aix.reconocer_numeros_ayuda": "Recoñece unha fila de números (unha lista, coas columnas na mesma orde ca ao adestrar). O resultado chega no evento Reconocido.",
+ "aix.columnas_ayuda": "Nomes das columnas dun modelo de números, en orde.",
+ "aix.fila_no_valida": "A lista ten que ter este número de valores:",
+ "aix.ReconocerNumeros": "ReconocerNumeros",
+ "aix.Columnas": "Columnas",
+ "aix.numeros": "numeros",
+ "app_instrucciones_numeros": "Escribe os números separados por comas ({columnas}) e preme Recoñecer.",
+ "app_pista_numeros": "{n} números, p. ex. 1.5, 2, 3"
 }

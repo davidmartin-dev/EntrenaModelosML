@@ -21,7 +21,7 @@ Todas las peticiones que cambian algo (POST, PUT, PATCH, DELETE) necesitan la ca
 | POST | `/api/admin/copias` | Crear Copia |
 | DELETE | `/api/admin/copias/{nombre}` | Borrar Copia |
 | GET | `/api/admin/copias/{nombre}` | Descargar Copia |
-| GET | `/api/admin/docentes` | Cuentas con el número de grupos y proyectos y el total de recursos de sus proyectos. |
+| GET | `/api/admin/docentes` | Cuentas con el número de grupos y proyectos y el total de recursos de sus proyectos. El director ve las de su centro (sin los administradores); el administrador, todas o las de `?centro_id=`. |
 | POST | `/api/admin/docentes` | Crear Docente |
 | PATCH | `/api/admin/docentes/{id_}` | Cambiar Docente |
 | GET | `/api/admin/docentes/{id_}/proyectos` | Proyectos De Docente |
@@ -29,6 +29,8 @@ Todas las peticiones que cambian algo (POST, PUT, PATCH, DELETE) necesitan la ca
 | GET | `/api/admin/exportadores` | Listar Exportadores |
 | DELETE | `/api/admin/exportadores/{id_}` | Eliminar Exportador |
 | PATCH | `/api/admin/exportadores/{id_}` | Cambiar Exportador |
+| GET | `/api/admin/exportadores/{id_}/dependencias` | Ver Dependencias Exportador |
+| POST | `/api/admin/exportadores/{id_}/dependencias` | Instala con pip los paquetes que necesita un exportador (p. ej. PyTorch para ESP-DL). |
 | DELETE | `/api/admin/modulos/{id_}` | Elimina un módulo instalado. Los modelos ya entrenados con él se conservan, pero no se podrán probar ni descargar hasta que se vuelva a instalar. |
 | GET | `/api/admin/modulos/{id_}/dependencias` | Ver Dependencias |
 | POST | `/api/admin/modulos/{id_}/dependencias` | Instala con pip los paquetes del módulo y, si todo va bien, encola su prueba. |
@@ -45,6 +47,25 @@ Todas las peticiones que cambian algo (POST, PUT, PATCH, DELETE) necesitan la ca
 | GET | `/api/proyecto/instrucciones` | Instrucciones Proyecto Abierto |
 | POST | `/api/proyectos/alta` | Alta Proyecto |
 
+## Centros
+
+| Método | Ruta | Qué hace |
+| --- | --- | --- |
+| GET | `/api/centros` | Todos los centros (administrador) o el propio (director). |
+| POST | `/api/centros` | Crear |
+| DELETE | `/api/centros/{cid}` | Solo un centro vacío (sin cuentas, grupos ni proyectos). |
+| GET | `/api/centros/{cid}` | Ver |
+| PATCH | `/api/centros/{cid}` | Cambiar |
+| PATCH | `/api/centros/{cid}/ajustes` | Cuotas (solo el administrador) y caducidad (también el director). null = la de la instalación. |
+| GET | `/api/centros/{cid}/caducidad` | Proyectos del centro que se archivarían o borrarían con sus ajustes actuales. |
+| GET | `/api/centros/{cid}/copias` | Listar Copias |
+| POST | `/api/centros/{cid}/copias` | Crear Copia |
+| DELETE | `/api/centros/{cid}/copias/{nombre}` | Borrar Copia |
+| GET | `/api/centros/{cid}/copias/{nombre}` | Descargar Copia |
+| PATCH | `/api/centros/{cid}/exportadores/{id_}` | Cambiar Exportador |
+| GET | `/api/centros/{cid}/modulos` | Ver Modulos |
+| PATCH | `/api/centros/{cid}/modulos/{id_}` | Cambiar Modulo |
+
 ## Clases y ejemplos
 
 | Método | Ruta | Qué hace |
@@ -58,6 +79,7 @@ Todas las peticiones que cambian algo (POST, PUT, PATCH, DELETE) necesitan la ca
 | GET | `/api/proyectos/{pid}/clases/{cid}/ejemplos` | Ejemplos De Clase |
 | POST | `/api/proyectos/{pid}/clases/{cid}/ejemplos` | Subir Ejemplos |
 | POST | `/api/proyectos/{pid}/clases/{cid}/frases` | Anadir Frases |
+| PUT | `/api/proyectos/{pid}/columnas` | Nombres de las columnas de un proyecto de números. Su número solo se puede cambiar mientras el proyecto no tenga filas (ni en la papelera). |
 | POST | `/api/proyectos/{pid}/ejemplos/mover` | Mover Ejemplos |
 | POST | `/api/proyectos/{pid}/ejemplos/papelera` | A La Papelera |
 | GET | `/api/proyectos/{pid}/ejemplos/{mid}/archivo` | Archivo De Ejemplo |

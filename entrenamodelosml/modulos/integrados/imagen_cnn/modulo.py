@@ -47,6 +47,9 @@ class Modulo(Algoritmo):
         control.paso(0.9, "Reduciendo el modelo a números de 8 bits para la placa")
         contenido = entreno.a_tflite_int8(red, X[pos_entreno][np.random.default_rng(0).permutation(len(pos_entreno))])
         (salida / "modelo_int8.tflite").write_bytes(contenido)
+        # Imágenes de calibración (píxeles de 0 a 255) para otros cuantizadores, como el de ESP-DL.
+        cal = X[pos_entreno][np.random.default_rng(1).permutation(len(pos_entreno))[:64]]
+        np.savez_compressed(salida / "calibracion.npz", pixeles=np.round(cal * 255).astype(np.uint8))
         pred8 = entreno.predecir_tflite(contenido, X[evaluar]).argmax(1)
         metricas["exactitud_int8"] = float((pred8 == y[evaluar]).mean()) if len(evaluar) else None
         metricas["tflite_kb"] = round(len(contenido) / 1024, 1)

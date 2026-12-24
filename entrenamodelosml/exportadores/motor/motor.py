@@ -16,6 +16,7 @@ from __future__ import annotations
 import base64
 import json
 import math
+import unicodedata
 import wave
 from pathlib import Path
 
@@ -25,7 +26,7 @@ VERSION_FORMATO = 1
 
 # --- Tablas ------------------------------------------------------------------------------
 
-_TIPOS = {"f32": "<f4", "f16": "<f2", "i32": "<i4", "i16": "<i2", "u8": "u1"}
+_TIPOS = {"f32": "<f4", "f16": "<f2", "i32": "<i4", "i16": "<i2", "i8": "i1", "u8": "u1"}
 
 
 def tabla(d) -> np.ndarray:
@@ -57,10 +58,107 @@ def tokenizar(texto: str) -> list[str]:
     return tokens
 
 
+# --- Frases (2.0): troceado en subpalabras como BERT multilingüe y media de vectores -------
+
+def _es_control(ch: str) -> bool:
+    return ch not in "\t\n\r" and unicodedata.category(ch) in ("Cc", "Cf", "Cn", "Co")
+
+
+def _es_cjk(cp: int) -> bool:
+    return (0x4E00 <= cp <= 0x9FFF or 0x3400 <= cp <= 0x4DBF or 0x20000 <= cp <= 0x2A6DF or 0x2A700 <= cp <= 0x2B73F
+            or 0x2B740 <= cp <= 0x2B81F or 0x2B820 <= cp <= 0x2CEAF or 0xF900 <= cp <= 0xFAFF or 0x2F800 <= cp <= 0x2FA1F)
+
+
+def _es_puntuacion(ch: str) -> bool:
+    return (ch.isascii() and not ch.isalnum() and 33 <= ord(ch) <= 126) or unicodedata.category(ch).startswith("P")
+
+
+def palabras_bert(texto: str) -> list[str]:
+    """Normaliza como BertNormalizer (limpia, separa ideogramas, quita tildes, minúsculas) y
+    separa por espacios y signos de puntuación (cada signo, una palabra)."""
+    limpio = []
+    for ch in texto:
+        cp = ord(ch)
+        if cp == 0 or cp == 0xFFFD or _es_control(ch):
+            continue
+        if ch.isspace():
+            limpio.append(" ")
+        elif _es_cjk(cp):
+            limpio.append(f" {ch} ")
+        else:
+            limpio.append(ch)
+    t = unicodedata.normalize("NFD", "".join(limpio))
+    t = "".join(c for c in t if unicodedata.category(c) != "Mn").lower()
+    palabras, actual = [], []
+    for ch in t:
+        if ch.isspace() or _es_puntuacion(ch):
+            if actual:
+                palabras.append("".join(actual))
+                actual = []
+            if not ch.isspace():
+                palabras.append(ch)
+        else:
+            actual.append(ch)
+    if actual:
+        palabras.append("".join(actual))
+    return palabras
+
+
+def subpalabras(texto: str, indice: dict, desconocida: int, max_caracteres: int = 100) -> list[int]:
+    """Números de las subpalabras (WordPiece: la más larga del vocabulario; «##» si sigue)."""
+    ids = []
+    for palabra in palabras_bert(texto):
+        if len(palabra) > max_caracteres:
+            ids.append(desconocida)
+            continue
+        trozos, inicio = [], 0
+        while inicio < len(palabra):
+            fin, hallado = len(palabra), None
+            while inicio < fin:
+                trozo = palabra[inicio:fin] if inicio == 0 else "##" + palabra[inicio:fin]
+                if trozo in indice:
+                    hallado = indice[trozo]
+                    break
+                fin -= 1
+            if hallado is None:
+                trozos = [desconocida]
+                break
+            trozos.append(hallado)
+            inicio = fin
+        ids.extend(trozos)
+    return ids
+
+
+def vector_frase(texto: str, r: dict) -> np.ndarray:
+    """Media de los vectores de las subpalabras (tabla int8 × escala de cada fila), con norma 1."""
+    ids = subpalabras(texto, r["_indice"], r["desconocida"], r.get("max_caracteres", 100))
+    x = np.zeros(r["dimension"], dtype=np.float64)
+    for i in ids:
+        x += r["_vectores"][i] * float(r["_escalas"][i])
+    if ids:
+        x /= len(ids)
+    n = math.sqrt(float(x @ x))
+    return x / n if n > 0 else x
+
+
 def _leer_texto(entrada) -> str:
     if isinstance(entrada, Path):
         return entrada.read_text(encoding="utf-8")
     return str(entrada)
+
+
+def _leer_numeros(entrada) -> np.ndarray:
+    """Fila de números: lista, texto («1.5,2,3» o «1,5;2;3») o ruta de un .csv de una línea."""
+    if isinstance(entrada, Path):
+        entrada = entrada.read_text(encoding="utf-8").strip().splitlines()[0]
+    if isinstance(entrada, str):
+        t = entrada.strip()
+        if ";" in t or "\t" in t:
+            celdas = [c.replace(",", ".") for c in t.replace("\t", ";").split(";")]
+        else:
+            celdas = t.split(",") if "," in t else t.split()
+        entrada = [float(c) for c in celdas]
+    return np.asarray(entrada, dtype=np.float32)
 
 
 # --- Imagen ------------------------------------------------------------------------------
@@ -348,8 +446,15 @@ class Modelo:
         if self.rasgos["tipo"] == "bolsa":
             self.rasgos["_indice"] = {w: i for i, w in enumerate(self.rasgos["vocabulario"])}
             self.rasgos["_idf"] = tabla(self.rasgos.get("idf"))
+        if self.rasgos["tipo"] == "frases":
+            self.rasgos["_indice"] = {w: i for i, w in enumerate(self.rasgos["vocabulario"])}
+            self.rasgos["_vectores"] = tabla(self.rasgos["vectores"]).astype(np.float64)
+            self.rasgos["_escalas"] = tabla(self.rasgos["escalas"]).astype(np.float64)
         if self.rasgos["tipo"] == "yamnet":
             self.rasgos["_mel"] = tabla(self.rasgos["mel"])
+        if self.rasgos["tipo"] == "vector":
+            self.rasgos["_media"] = tabla(self.rasgos["media"])
+            self.rasgos["_escala"] = tabla(self.rasgos["escala"])
 
     @staticmethod
     def _preparar_cabeza(c: dict) -> dict:
@@ -377,6 +482,8 @@ class Modelo:
                 n = math.sqrt(sum(v * v for v in cuenta.values()))
                 cuenta = {i: v / n for i, v in cuenta.items()}
             return cuenta
+        if tipo == "frases":
+            return vector_frase(_leer_texto(entrada), r)
         if tipo == "secuencia":
             ids = [r["vocabulario"].get(t, r["desconocida"]) for t in tokenizar(_leer_texto(entrada))][:r["largo"]]
             return np.array(ids + [r["relleno"]] * (r["largo"] - len(ids)), dtype=np.float32)
@@ -389,6 +496,11 @@ class Modelo:
             return mfcc(_leer_audio(entrada), r)
         if tipo == "yamnet":
             return parches_yamnet(_leer_audio(entrada), r, r["_mel"])
+        if tipo == "vector":
+            x = _leer_numeros(entrada)
+            if x.shape != (r["dimension"],):
+                raise ValueError(f"la fila debe tener {r['dimension']} números")
+            return ((x - r["_media"]) / r["_escala"]).astype(np.float32)
         raise ValueError(f"rasgos desconocidos: {tipo}")
 
     def probabilidades(self, entrada) -> list[float]:
@@ -406,6 +518,12 @@ class Modelo:
             else:
                 z = np.asarray(x, dtype=np.float32) @ c["w"] + c["b"]
             p = _softmax(z)
+        elif tipo == "knn" and c.get("metrica") == "euclidea":
+            d = np.sqrt(((c["memoria"].astype(np.float64) - np.asarray(x, dtype=np.float64)) ** 2).sum(1))
+            p = np.zeros(len(self.clases))
+            for j in np.argsort(d, kind="stable")[:min(c["k"], len(d))]:
+                p[c["etiquetas"][j]] += 1.0 / (d[j] + 1e-6)
+            p /= p.sum()
         elif tipo == "knn":
             e = np.asarray(x, dtype=np.float32)
             e = e / max(float(np.linalg.norm(e)), 1e-9)
@@ -427,7 +545,8 @@ class Modelo:
         return [float(v) for v in p]
 
     def predecir(self, entrada):
-        """(clase, confianza de 0 a 1, {clase: confianza}) para un texto, una imagen o un sonido."""
+        """(clase, confianza de 0 a 1, {clase: confianza}) para un texto, una imagen, un sonido o
+        una fila de números."""
         p = self.probabilidades(entrada)
         mejor = max(range(len(p)), key=p.__getitem__)
         return self.clases[mejor], p[mejor], dict(zip(self.clases, p))

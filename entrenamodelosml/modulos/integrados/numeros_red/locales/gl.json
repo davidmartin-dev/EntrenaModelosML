@@ -1,0 +1,19 @@
+{
+  "nombre": "Rede neuronal pequena",
+  "descripcion": "Unha rede de neuronas artificiais cunha ou varias capas ocultas que combina as columnas para separar as clases. Non necesita TensorFlow.",
+  "como_aprende": "Comeza con pesos ao chou e axústaos pouco a pouco, repasando as filas moitas veces, para que a clase correcta saque a porcentaxe máis alta.",
+  "parametro.neuronas.etiqueta": "Neuronas por capa",
+  "parametro.neuronas.ayuda": "Máis neuronas: a rede pode aprender relacións máis complicadas, pero necesita máis filas.",
+  "parametro.capas.etiqueta": "Capas ocultas",
+  "parametro.capas.ayuda": "Con 1 abonda case sempre. Máis capas necesitan moitas máis filas.",
+  "parametro.iteraciones.etiqueta": "Repasos como máximo",
+  "parametro.iteraciones.ayuda": "Veces que a rede pode repasar todas as filas. Para antes se xa non mellora.",
+  "parametro.regularizacion.etiqueta": "Regularización",
+  "parametro.regularizacion.ayuda": "Máis alta: pesos máis prudentes (menos memorizar).",
+  "parametro.validacion.etiqueta": "Exemplos reservados para validar",
+  "parametro.validacion.ayuda": "Apártanse para medir os acertos con exemplos que o modelo non viu. Con moi poucos exemplos por clase non se aparta ningún.",
+  "parametro.validacion.opcion.0": "Ningún",
+  "parametro.validacion.opcion.20": "20 %",
+  "parametro.validacion.opcion.30": "30 %",
+  "saber_mas": "Unha **rede neuronal** é unha cadea de contas sinxelas: cada **neurona** suma as columnas multiplicadas por uns **pesos** e quédase co resultado se é positivo. Xuntando moitas neuronas a rede pode separar clases que non se separan cunha soa regra.\n\n## Como aprende\n1. Antes de aprender, cada columna **normalízase**: réstaselle a súa media e divídese entre a súa desviación. Así unha columna en graos e outra en milímetros pesan o mesmo. A normalización gárdase co modelo.\n2. Comeza con pesos ao chou.\n3. Repasa as filas unha e outra vez. Cada vez compara as súas porcentaxes coa clase correcta e corrixe un pouco os pesos (**descenso de gradiente**).\n4. Para cando xa non mellora ou chega ao número máximo de repasos. A ficha di cantos fixo.\n\n## Cando usalo\n- Con bastantes filas (unhas 30 por clase ou máis) e columnas que se combinan entre si.\n- Para comparar coa árbore: a rede non se pode debuxar como preguntas, pero adoita dar porcentaxes máis suaves.\n\n## Neuronas por capa\n**16** (proposto) vai ben con poucas columnas. Con moitas columnas, proba 32 ou 64.\n\n## Capas ocultas (avanzado)\nCon **1** abonda case sempre na clase. Máis capas necesitan moitas máis filas.\n\n## Repasos como máximo e regularización (avanzado)\n- Se a ficha di que usou todos os repasos, súbeos.\n- Se acerta moito coas túas filas pero falla con medidas novas, sube a regularización (0,001 ou 0,01).\n\n## Exemplos reservados para validar (avanzado)\nAntes de adestrar apártase un 20 % das filas de cada clase (ou o 30 %, ou ningunha). O modelo non as ve, e ao final úsanse para medir os acertos da ficha: é a mellor pista de como funcionará con medidas novas.\n- **Ningún** usa todas as filas para aprender, pero os acertos saen demasiado optimistas (a ficha avísao).\n- As clases con menos de 5 filas non apartan ningunha.\n\n## Se non acerta\n- Engade filas e volve adestrar.\n- Proba o **bosque aleatorio**, que adoita gañar con poucas filas.\n"
+}

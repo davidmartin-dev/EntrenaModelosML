@@ -70,13 +70,19 @@ export async function vistaPruebas(proyecto) {
       ${m.id === seleccionado ? "selected" : ""} ${!m.disponible || m.id === excluido ? "disabled" : ""}>
       ${esc(nombreModelo(m))}${m.disponible ? "" : ` — ${esc(t("pruebas.no_disponible"))}`}</option>`).join("");
 
-  const entradaTexto = `
+  const conTexto = tipo === "texto" || tipo === "numeros";
+  const columnas = info.columnas ?? [];
+  const entradaTexto = tipo === "numeros" ? `
+    <label for="p-texto" class="etiqueta-campo">${esc(t("pruebas.escribe_fila", { n: columnas.length }))}</label>
+    ${columnas.length ? `<p class="ayuda">${esc(t("pruebas.columnas", { nombres: columnas.join(", ") }))}</p>` : ""}
+    <textarea id="p-texto" rows="3" maxlength="20000" class="monoespaciada" placeholder="${esc(t("pruebas.escribe_fila_ayuda"))}"></textarea>` : `
     <label for="p-texto" class="etiqueta-campo">${esc(t("pruebas.escribe"))}</label>
-    <textarea id="p-texto" rows="3" maxlength="20000" placeholder="${esc(t("pruebas.escribe_ayuda"))}"></textarea>
+    <textarea id="p-texto" rows="3" maxlength="20000" placeholder="${esc(t("pruebas.escribe_ayuda"))}"></textarea>`;
+  const botonesTexto = `
     <label class="casilla"><input type="checkbox" id="p-al-escribir" checked><span>${esc(t("pruebas.al_escribir"))}</span></label>
     <div class="botonera">
       <button type="button" id="b-probar-texto">${esc(t("pruebas.probar"))}</button>
-      <button type="button" class="secundario" data-accion="elegir">${esc(t("pruebas.subir_txt"))}</button>
+      <button type="button" class="secundario" data-accion="elegir">${esc(t(tipo === "numeros" ? "pruebas.subir_csv" : "pruebas.subir_txt"))}</button>
     </div>`;
   const entradaArchivos = `
     <div class="zona-subida" id="zona-prueba">
@@ -98,9 +104,9 @@ export async function vistaPruebas(proyecto) {
       ${disponibles.length < 2 ? `<p class="ayuda">${esc(t("pruebas.comparar_ayuda"))}</p>` : ""}
       <label id="campo-modelo-2" ${comparar ? "" : "hidden"}><span class="etiqueta-campo">${esc(t("pruebas.modelo_2"))}</span>
         <select id="p-modelo-2"></select></label>
-      ${tipo === "texto" ? entradaTexto : entradaArchivos}
+      ${conTexto ? entradaTexto + botonesTexto : entradaArchivos}
       <input type="file" id="p-archivos" multiple accept="${esc(info.extensiones.join(","))}" hidden>
-      ${tipo === "texto" ? "" : formatosAdmitidos(info.extensiones, info.max_archivo)}
+      ${conTexto ? "" : formatosAdmitidos(info.extensiones, info.max_archivo)}
       <p class="ayuda">${esc(t("pruebas.no_se_guarda", { max: info.max_entradas }))}</p>
     </div>`;
 
@@ -162,6 +168,11 @@ export async function vistaPruebas(proyecto) {
   function vistaEntrada(entrada, previa) {
     const nombre = entrada.fragmento != null
       ? t("pruebas.segundo_n", { nombre: entrada.nombre, n: entrada.fragmento + 1 }) : (entrada.nombre ?? "");
+    if (tipo === "numeros") {
+      const valores = entrada.texto.split(",").map((x) => Number(x).toLocaleString(document.documentElement.lang, { maximumFractionDigits: 6 }));
+      return `<p class="frase-prueba fila-numeros">${valores.map((x, i) => `<span class="valor" title="${esc(columnas[i] ?? "")}">${esc(x)}</span>`).join("")}</p>
+      ${entrada.nombre ? `<span class="ayuda">${esc(entrada.nombre)}</span>` : ""}`;
+    }
     if (tipo === "texto") return `<blockquote class="frase-prueba">${esc(entrada.texto)}</blockquote>
       ${entrada.nombre ? `<span class="ayuda">${esc(entrada.nombre)}</span>` : ""}`;
     if (tipo === "imagen") return `${previa ? `<img src="${esc(previa)}" alt="${esc(nombre)}" class="miniatura-prueba">` : ""}
@@ -237,17 +248,18 @@ export async function vistaPruebas(proyecto) {
     ocupado = true;
     try {
       const r = await api.archivos(`${base}/probar`, f);
-      const previas = tipo === "texto" ? [] : archivos.map((a) => URL.createObjectURL(a));
+      const previas = conTexto ? [] : archivos.map((a) => URL.createObjectURL(a));
       anadirTarjetas(r, previas, { vivo });
       if (!vivo) ultima = { texto, archivos };
       for (const m of r.modelos.filter((x) => x.error)) aviso(t("pruebas.error_modelo", { mensaje: m.error }), "error");
-      if (r.rechazadas.length) {
+      if (r.rechazadas.length && !vivo) {
         aviso(t("pruebas.rechazadas", { n: r.rechazadas.length, detalle: r.rechazadas.map((x) => `${x.nombre}: ${t(x.error)}`).join("; ") }), "error");
       }
       if (r.recortadas) aviso(t("pruebas.recortadas", { max: info.max_entradas }));
       if (!vivo && !repetir && r.modelos.some((m) => !m.error)) aviso(t("pruebas.probadas", { n: r.resultados.length }));
       return r;
     } catch (e) {
+      if (vivo && tipo === "numeros") return null; // fila a medio escribir
       if (e.datos?.rechazadas?.length) {
         aviso(t("pruebas.rechazadas", { n: e.datos.rechazadas.length, detalle: e.datos.rechazadas.map((x) => `${x.nombre}: ${t(x.error)}`).join("; ") }), "error");
       } else avisoError(e);
@@ -282,7 +294,7 @@ export async function vistaPruebas(proyecto) {
   }
 
   // Texto escrito: con el botón o mientras se escribe (en vivo).
-  if (tipo === "texto") {
+  if (conTexto) {
     const area = cajaProbar.querySelector("#p-texto");
     const alEscribir = cajaProbar.querySelector("#p-al-escribir");
     let espera;

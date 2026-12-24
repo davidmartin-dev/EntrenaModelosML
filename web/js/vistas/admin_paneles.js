@@ -13,6 +13,15 @@ const porcentaje = (x) => `${numero(x * 100)} %`;
 const idioma = () => document.documentElement.lang;
 const espera = (ms) => new Promise((r) => setTimeout(r, ms));
 
+// Cuerpo del diálogo de «Instalar dependencias»: qué se instala, la orden de pip y, si el manifiesto lo
+// dice, cuánto disco ocupará (PyTorch para ESP-DL, por ejemplo).
+function cuerpoDependencias(r, texto) {
+  const orden = ["pip install", ...(r.opciones ?? []), ...r.paquetes].join(" ");
+  const espacio = r.espacio_mb
+    ? `<p class="texto-aviso">${esc(t("paquetes.espacio", { tamano: tamano(r.espacio_mb * 1024 * 1024) }))}</p>` : "";
+  return `<p>${esc(texto)}</p>${espacio}<pre class="bloque-codigo">${esc(orden)}</pre>`;
+}
+
 // Barra de progreso con texto (reutiliza el medidor de la cuota).
 function medidor(fraccion, texto, { aviso: limiteAviso = 0.75, peligro = 0.9 } = {}) {
   const f = Math.max(0, Math.min(1, fraccion || 0));
@@ -78,7 +87,7 @@ export function panelModulos() {
     const filas = modulos.map((m) => {
       const faltan = m.prueba === "fallido" && /^faltan los paquetes/.test(m.prueba_mensaje ?? "");
       return `<tr data-id="${esc(m.id)}" class="${m.habilitado ? "" : "archivado"}">
-        <td><strong>${esc(m.nombre)}</strong><br><span class="ayuda">${esc(m.id)} · v${esc(m.version)} · ${esc(t(m.integrado ? "modulos.integrado" : "modulos.instalado"))}</span></td>
+        <td><strong>${esc(m.nombre)}</strong>${m.experimental ? ` <span class="etiqueta etiqueta-experimental" title="${esc(t("experimental.ayuda"))}">${esc(t("experimental.etiqueta"))}</span>` : ""}<br><span class="ayuda">${esc(m.id)} · v${esc(m.version)} · ${esc(t(m.integrado ? "modulos.integrado" : "modulos.instalado"))}</span></td>
         <td>${esc((m.tipos ?? []).map((x) => t("tipo." + x)).join(", "))}</td>
         <td>${esc(t(m.habilitado ? "modulos.habilitado" : "modulos.deshabilitado"))}</td>
         <td class="envolver"><span class="estado estado-prueba-${esc(m.prueba)}">${esc(t("modulos.prueba_" + m.prueba))}</span>
@@ -106,13 +115,16 @@ export function panelModulos() {
     exportadores = r.exportadores;
     v.querySelector("#exportadores-ayuda").textContent = t("exportadores.ayuda", { carpeta: r.carpeta });
     const filas = exportadores.map((x) => `<tr data-id="${esc(x.id)}" class="${x.habilitado && !x.error ? "" : "archivado"}">
-        <td><strong>${esc(x.nombre)}</strong><br><span class="ayuda">${esc(x.id)}${x.version ? ` · v${esc(x.version)}` : ""} · ${esc(t(x.integrado ? "modulos.integrado" : "modulos.instalado"))}${x.sustituye_integrado ? ` · ${esc(t("exportadores.sustituye"))}` : ""}</span>
-          ${x.error ? `<br><span class="ayuda texto-peligro">${esc(x.error)}</span>` : ""}</td>
+        <td><strong>${esc(x.nombre)}</strong>${x.experimental ? ` <span class="etiqueta etiqueta-experimental" title="${esc(t("experimental.ayuda"))}">${esc(t("experimental.etiqueta"))}</span>` : ""}<br><span class="ayuda">${esc(x.id)}${x.version ? ` · v${esc(x.version)}` : ""} · ${esc(t(x.integrado ? "modulos.integrado" : "modulos.instalado"))}${x.sustituye_integrado ? ` · ${esc(t("exportadores.sustituye"))}` : ""}</span>
+          ${x.error ? `<br><span class="ayuda texto-peligro">${esc(x.error)}</span>` : ""}
+          ${x.faltan?.length ? `<br><span class="ayuda texto-aviso">${esc(t("exportadores.faltan", { paquetes: x.faltan.join(", ") }))}</span>` : ""}
+          ${x.instalacion?.estado === "instalando" ? `<br><span class="ayuda">${esc(t("paquetes.instalando_dependencias"))}</span>` : ""}</td>
         <td class="envolver">${esc(x.destinos.map((d) => t("destino." + d)).join(", "))}</td>
         <td>${esc(x.tipos.map((d) => t("tipo." + d)).join(", "))}</td>
         <td>${esc(t(x.habilitado ? "modulos.habilitado" : "modulos.deshabilitado"))}
           ${x.atiende.length ? `<br><span class="ayuda">${esc(t("exportadores.atiende", { destinos: x.atiende.map((d) => t("destino." + d)).join(", ") }))}</span>` : ""}</td>
         <td class="acciones">
+          ${x.faltan?.length && x.instalacion?.estado !== "instalando" ? botonIcono("dependencias", "descargar", t("paquetes.instalar_dependencias")) : ""}
           ${botonIcono("habilitar", x.habilitado ? "desactivar" : "activar", t(x.habilitado ? "modulos.deshabilitar" : "modulos.habilitar"), { peligro: x.habilitado })}
           ${x.instalado ? botonIcono("eliminar", "borrar", t("exportadores.eliminar"), { peligro: true }) : ""}
         </td></tr>`).join("");
@@ -157,7 +169,7 @@ export function panelModulos() {
         case "dependencias": {
           const r = await api.get(`${ruta}/dependencias`);
           const ok = await dialogo({ titulo: t("paquetes.instalar_dependencias"),
-            cuerpo: `<p>${esc(t("paquetes.confirmar_dependencias", { nombre: m.nombre }))}</p><pre class="bloque-codigo">pip install ${esc(r.paquetes.join(" "))}</pre>`,
+            cuerpo: cuerpoDependencias(r, t("paquetes.confirmar_dependencias", { nombre: m.nombre })),
             aceptar: "paquetes.instalar" });
           if (!ok) return;
           await api.post(`${ruta}/dependencias`);
@@ -195,6 +207,24 @@ export function panelModulos() {
         if (!ok) return;
         await api.delete(ruta);
         aviso(t("exportadores.eliminado", { nombre: x.nombre }));
+      } else if (boton.dataset.accion === "dependencias") {
+        const r = await api.get(`${ruta}/dependencias`);
+        const ok = await dialogo({ titulo: t("paquetes.instalar_dependencias"),
+          cuerpo: cuerpoDependencias(r, t("paquetes.confirmar_dependencias_exportador", { nombre: x.nombre })),
+          aceptar: "paquetes.instalar" });
+        if (!ok) return;
+        await api.post(`${ruta}/dependencias`);
+        aviso(t("paquetes.dependencias_en_curso", { nombre: x.nombre }));
+        await pintarExportadores();
+        for (;;) {
+          await espera(2000);
+          const e = await api.get(`${ruta}/dependencias`);
+          if (e.instalacion?.estado !== "instalando") {
+            if (e.instalacion?.estado === "correcto") aviso(t("paquetes.dependencias_instaladas", { nombre: x.nombre }));
+            else aviso(t("paquetes.dependencias_fallidas", { nombre: x.nombre, salida: (e.instalacion?.salida ?? "").slice(-300) }), "error");
+            break;
+          }
+        }
       } else return;
       await pintarExportadores();
     } catch (e) { avisoError(e); }

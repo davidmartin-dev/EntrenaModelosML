@@ -27,7 +27,7 @@ from sqlalchemy.orm import Session
 from .almacen import carpeta_proyecto, leer_instrucciones
 from .config import Config
 from .errores import ErrorApi
-from .medios import EXTENSIONES, ErrorMedio, normalizar
+from .medios import EXTENSIONES, ErrorMedio, decodificar_texto, normalizar, normalizar_filas
 from .modelos import Clase, Muestra, Proyecto, ahora
 from .seguridad import normalizar_nombre
 
@@ -150,7 +150,10 @@ def bytes_ocupados(s: Session, proyecto_id: int) -> int:
 
 
 def cuota_bytes(cfg: Config, p: Proyecto) -> int:
-    return (p.cuota_mb or cfg.cuota_proyecto_mb) * 1024 * 1024
+    """La del proyecto, si no la de su centro, si no la de la instalación."""
+    from .centros import cuota_proyecto_mb
+
+    return cuota_proyecto_mb(cfg, p) * 1024 * 1024
 
 
 # --- Alta de ejemplos --------------------------------------------------------------------
@@ -163,6 +166,10 @@ class _Alta:
         self.resultado = Resultado()
         self.ocupado = bytes_ocupados(s, p.id)
         self.cuota = cuota_bytes(cfg, p)
+        # Cuota total del centro (0 = sin límite): lo que ocupan todos sus proyectos.
+        from . import centros
+        self.cuota_centro = centros.cuota_centro_mb(p.centro) * centros.MB
+        self.ocupado_centro = centros.ocupado(s, p.centro_id) if self.cuota_centro else 0
         self.huellas = set(s.scalars(select(Muestra.huella).where(Muestra.proyecto_id == p.id)))
         self.max_archivo = cfg.max_archivo_mb * 1024 * 1024
 
@@ -171,6 +178,11 @@ class _Alta:
             self.resultado.rechazar(nombre, "archivo_demasiado_grande")
             return
         try:
+            if self.p.tipo == "numeros":
+                if os.path.splitext(nombre)[1].lower() not in EXTENSIONES["numeros"]:
+                    raise ErrorMedio("tipo_de_archivo")
+                self.filas(clase, decodificar_texto(contenido), nombre)
+                return
             normalizados = normalizar(self.p.tipo, nombre, contenido)
         except ErrorMedio as e:
             self.resultado.rechazar(nombre, e.motivo)
@@ -179,8 +191,31 @@ class _Alta:
             self._guardar(clase, nombre, n, contenido if self.cfg.guardar_originales else None)
 
     def frases(self, clase: Clase, texto: str) -> None:
+        if self.p.tipo == "numeros":
+            self.filas(clase, texto, "")
+            return
         for n in normalizar("texto", "frases.txt", texto.encode("utf-8")):
             self._guardar(clase, "", n, None)
+
+    def filas(self, clase: Clase, texto: str, nombre: str) -> None:
+        """Filas de números. La primera fila del proyecto fija el número de columnas (y sus nombres,
+        si el CSV trae cabecera); las que no lo cumplen se rechazan."""
+        r = normalizar_filas(texto)
+        for linea, motivo in r.rechazadas:
+            self.resultado.rechazar(linea, motivo)
+        columnas = self.p.columnas
+        if r.cabecera and (not columnas or (len(columnas) == len(r.cabecera) and not self._hay_filas())):
+            columnas = self.p.columnas = r.cabecera
+        for n in r.filas:
+            if not columnas:
+                columnas = self.p.columnas = [f"x{i + 1}" for i in range(len(n.valores))]
+            if len(n.valores) != len(columnas):
+                self.resultado.rechazar(n.texto[:40], "columnas_distintas")
+                continue
+            self._guardar(clase, nombre, n, None)
+
+    def _hay_filas(self) -> bool:
+        return self.s.scalar(select(func.count()).select_from(Muestra).where(Muestra.proyecto_id == self.p.id)) > 0
 
     def _guardar(self, clase: Clase, nombre: str, n, original: bytes | None) -> None:
         if n.huella in self.huellas:
@@ -189,6 +224,9 @@ class _Alta:
         tam = len(n.contenido) + len(n.miniatura or b"") + len(original or b"")
         if self.ocupado + tam > self.cuota:
             self.resultado.rechazar(nombre or (n.texto or "")[:40], "cuota_superada")
+            return
+        if self.cuota_centro and self.ocupado_centro + tam > self.cuota_centro:
+            self.resultado.rechazar(nombre or (n.texto or "")[:40], "cuota_centro_superada")
             return
         m = Muestra(proyecto_id=self.p.id, clase_id=clase.id, extension=n.extension, huella=n.huella, bytes=tam,
                     ancho=n.ancho, alto=n.alto, duracion=n.duracion, texto=n.texto, origen=self.origen,
@@ -203,6 +241,7 @@ class _Alta:
             _escribir(carpeta_proyecto(self.cfg.datos, self.p.id) / "originales" / f"{m.id}{ext}", original)
         self.huellas.add(n.huella)
         self.ocupado += tam
+        self.ocupado_centro += tam
         self.resultado.anadidas += 1
 
 
@@ -318,6 +357,8 @@ def exportar_zip(s: Session, cfg: Config, p: Proyecto, avance=None) -> Path:
         cabecera = {"formato": FORMATO_EXPORTACION, "aplicacion": "EntrenaModelosML", "nombre": p.nombre,
                     "tipo": p.tipo, "exportado": ahora().isoformat(timespec="seconds"),
                     "clases": [{"nombre": c.nombre, "orden": c.orden} for c in clases]}
+        if p.columnas:
+            cabecera["columnas"] = list(p.columnas)
         zf.writestr("proyecto.json", json.dumps(cabecera, ensure_ascii=False, indent=2))
         instrucciones = leer_instrucciones(cfg.datos, p.id)
         if instrucciones:
@@ -335,7 +376,7 @@ def exportar_zip(s: Session, cfg: Config, p: Proyecto, avance=None) -> Path:
                 ruta = ruta_muestra(cfg, m)
                 if ruta.exists():
                     # Las imágenes y sonidos ya están comprimidos: se guardan sin volver a comprimir.
-                    tipo = zipfile.ZIP_DEFLATED if m.extension == ".txt" else zipfile.ZIP_STORED
+                    tipo = zipfile.ZIP_DEFLATED if m.extension in (".txt", ".csv") else zipfile.ZIP_STORED
                     zf.write(ruta, f"{carpeta}/{m.id}{m.extension}", compress_type=tipo)
     return Path(temporal.name)
 

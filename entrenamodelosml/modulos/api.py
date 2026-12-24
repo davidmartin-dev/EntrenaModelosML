@@ -61,11 +61,12 @@ PAUSADO = _Pausado()
 class Datos:
     """Ejemplos del proyecto en el momento de encolar el entrenamiento."""
 
-    tipo: str                              # texto | imagen | audio
+    tipo: str                              # texto | imagen | audio | numeros
     clases: list[str]
     ejemplos: list[tuple[Path, int]]       # (ruta del archivo, índice de la clase)
     idioma: str = "es"
     cache: Path | None = None              # carpeta para guardar rasgos ya calculados (ver comun/cache.py)
+    columnas: list[str] | None = None      # proyectos de números: nombre de cada columna
 
     @property
     def etiquetas(self) -> list[int]:
@@ -123,7 +124,8 @@ class Algoritmo:
 
     def predecir(self, carpeta: Path, entradas: list) -> list[list[float]]:
         """Probabilidades por clase para cada entrada: una ruta (Path) de archivo o, en los
-        proyectos de texto, también el texto mismo (str)."""
+        proyectos de texto, también el texto mismo (str); en los de números, también la fila
+        (lista de números)."""
         raise NotImplementedError
 
     def cargar(self, carpeta: Path):
@@ -143,6 +145,17 @@ class Algoritmo:
 
 def leer_texto(ruta: Path) -> str:
     return Path(ruta).read_text(encoding="utf-8")
+
+
+def leer_numeros(entrada) -> list[float]:
+    """Fila de un proyecto de números: una lista de números o la ruta de su archivo .csv."""
+    if isinstance(entrada, (list, tuple)):
+        return [float(v) for v in entrada]
+    if isinstance(entrada, str) and not entrada.endswith(".csv"):
+        texto = entrada
+    else:
+        texto = Path(entrada).read_text(encoding="utf-8")
+    return [float(v) for v in texto.strip().split(",")]
 
 
 def leer_imagen(ruta: Path, lado: int = 96, gris: bool = False):
@@ -230,5 +243,14 @@ def datos_de_prueba(tipo: str, carpeta: Path, por_clase: int = 12) -> Datos:
                 ruta.write_bytes(b.getvalue())
                 ejemplos.append((ruta, c))
         return Datos("audio", ["grave", "agudo"], ejemplos)
+    if tipo == "numeros":
+        # Dos nubes de puntos en 3 dimensiones, separadas en la primera columna.
+        for c in range(2):
+            for i in range(por_clase):
+                fila = [c * 4.0 + azar.normal(0, 0.6), azar.normal(10, 2), azar.normal(-1, 0.5)]
+                ruta = carpeta / f"{c}_{i}.csv"
+                ruta.write_text(",".join(f"{v:.6g}" for v in fila), encoding="utf-8")
+                ejemplos.append((ruta, c))
+        return Datos("numeros", ["quieto", "en marcha"], ejemplos, columnas=["aceleracion", "temperatura", "giro"])
     raise ValueError(tipo)
 

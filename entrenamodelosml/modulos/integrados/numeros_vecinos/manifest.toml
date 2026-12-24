@@ -1,0 +1,34 @@
+# k vecinos más cercanos (distancia euclídea).
+id = "numeros_vecinos"
+api = 1
+version = "1.0.0"
+tipos = ["numeros"]
+nivel = "principiante"
+orden = 2
+pausable = false
+destinos = ["turbowarp", "appinventor", "esp32s3", "esp32p4", "unor4", "micropython", "python", "html"]
+dependencias = ["numpy", "sklearn"]
+licencia = "MIT"
+
+[coste]
+fijo = 0.3
+por_ejemplo = 0.0002
+
+[[parametros]]
+nombre = "vecinos"
+tipo = "entero"
+defecto = 3
+min = 1
+max = 25
+avanzado = false
+
+[[parametros]]
+nombre = "validacion"
+tipo = "opcion"
+defecto = "20"
+avanzado = true
+opciones = [
+  { valor = "0" },
+  { valor = "20" },
+  { valor = "30" },
+]

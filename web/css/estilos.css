@@ -295,6 +295,12 @@ h1 .etiqueta { font-size: 0.85rem; vertical-align: middle; }
 .ejemplos-texto { display: grid; gap: 0.25rem; }
 .ejemplo.frase { padding: 0.35rem 0.5rem; border-color: var(--borde); }
 .ejemplo.frase label { display: flex; gap: 0.5rem; align-items: baseline; cursor: pointer; }
+.ejemplos-numeros { display: grid; gap: 0.25rem; }
+.fila-numeros .valor { display: inline-block; min-width: 4.5em; margin-right: 0.5em; font-variant-numeric: tabular-nums;
+  font-family: ui-monospace, "Cascadia Mono", Menlo, Consolas, monospace; }
+.fila-numeros .valor:last-child { margin-right: 0; }
+textarea.monoespaciada, .entrada-filas { font-family: ui-monospace, "Cascadia Mono", Menlo, Consolas, monospace; }
+.columnas-proyecto { display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap; }
 .rechazados { max-height: 50vh; overflow-y: auto; padding-left: 1.25rem; }
 .importar-proyecto { margin-top: 1.25rem; }
 .importar-proyecto summary { cursor: pointer; font-weight: 600; }
@@ -352,6 +358,7 @@ h1 .boton-icono, h2 .boton-icono { margin-left: 0.25rem; }
 .opcion-algoritmo input { margin-top: 0.3rem; }
 .opcion-algoritmo .ayuda { display: block; }
 .etiqueta-nivel { font-size: 0.75rem; padding: 0.05rem 0.5rem; font-weight: 500; }
+.etiqueta-experimental { font-size: 0.75rem; padding: 0.05rem 0.5rem; font-weight: 600; background: color-mix(in srgb, var(--aviso) 15%, var(--superficie)); color: var(--aviso); border: 1px dashed var(--aviso); }
 .casilla { display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap; }
 .casilla .ayuda { flex-basis: 100%; }
 .campos-parametros { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 0.75rem; }
@@ -391,6 +398,15 @@ h1 .boton-icono, h2 .boton-icono { margin-left: 0.25rem; }
 .datos-ficha dd { margin: 0; }
 .barras-clase { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.35rem; }
 .barras-clase li { display: grid; grid-template-columns: minmax(80px, 160px) 1fr 3.5rem; gap: 0.6rem; align-items: center; }
+/* Árbol de decisión de la ficha: cada pregunta con sus dos ramas, unidas por líneas. */
+.arbol, .arbol ul { list-style: none; margin: 0; padding: 0; }
+.arbol ul { margin-left: 0.9rem; padding-left: 0.9rem; border-left: 2px solid var(--borde); }
+.arbol li { position: relative; padding: 0.2rem 0; white-space: nowrap; }
+.arbol ul > li::before { content: ""; position: absolute; left: -0.9rem; top: 0.95rem; width: 0.7rem; border-top: 2px solid var(--borde); }
+.pregunta-arbol { display: inline-block; padding: 0.1rem 0.45rem; border: 1px solid var(--borde); border-radius: 6px; font-weight: 600; }
+.rama-arbol { display: inline-block; min-width: 1.8rem; margin-right: 0.35rem; color: var(--texto-suave); font-size: 0.85em; }
+.hoja-arbol { display: inline-block; padding: 0.1rem 0.45rem; border-radius: 6px; background: var(--primario-claro); font-weight: 600; }
+.hoja-arbol small { font-weight: normal; color: var(--texto-suave); margin-left: 0.35rem; }
 .barra-nombre { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .barra-pista { height: 14px; background: var(--fondo); border-radius: 4px; overflow: hidden; }
 .barra-valor { display: block; height: 100%; background: var(--primario); border-radius: 0 4px 4px 0; }
@@ -585,3 +601,8 @@ ul.listado > li:hover { background: var(--primario-claro); }
 :root[data-color="color"] main[data-paso="pruebas"] { --acento: var(--paso-pruebas); --primario-claro: var(--paso-pruebas-fondo); }
 :root[data-color="color"] main[data-paso="descargas"] { --acento: var(--paso-descargas); --primario-claro: var(--paso-descargas-fondo); }
 :root[data-color="color"] main[data-paso] .tarjeta, :root[data-color="color"] main[data-paso] .tarjeta.destino { --acento: inherit; }
+
+/* Centros (2.0, fase 6): uso del disco del centro en la tabla de centros. */
+.celda-medidor { min-width: 10rem; }
+.celda-medidor .medidor { height: 8px; margin-bottom: 0.2rem; }
+.selector-centro { display: flex; align-items: center; gap: 0.5rem; }

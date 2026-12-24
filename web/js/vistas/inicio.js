@@ -6,7 +6,8 @@ import { alEnviar, html } from "../ui.js";
 const OPCIONES_TIPO = `
   <option value="texto" data-i18n="tipo.texto">Textos</option>
   <option value="imagen" data-i18n="tipo.imagen">Imágenes</option>
-  <option value="audio" data-i18n="tipo.audio">Sonidos</option>`;
+  <option value="audio" data-i18n="tipo.audio">Sonidos</option>
+  <option value="numeros" data-i18n="tipo.numeros">Números (sensores)</option>`;
 
 async function entrar() {
   await recargarSesion();

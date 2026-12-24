@@ -8,13 +8,16 @@ Tablas de la base de datos (SQLAlchemy 2, `entrenamodelosml/modelos.py`). Funcio
 erDiagram
     proyectos ||--o{ clases : "proyecto_id"
     usuarios ||--o{ grupos : "docente_id"
+    centros ||--o{ grupos : "centro_id"
     proyectos ||--o{ modelos : "proyecto_id"
     proyectos ||--o{ muestras : "proyecto_id"
     clases ||--o{ muestras : "clase_id"
+    centros ||--o{ proyectos : "centro_id"
     grupos ||--o{ proyectos : "grupo_id"
     usuarios ||--o{ sesiones : "usuario_id"
     proyectos ||--o{ sesiones : "proyecto_id"
     proyectos ||--o{ trabajos : "proyecto_id"
+    centros ||--o{ usuarios : "centro_id"
 ```
 
 ## `ajustes` (Ajuste)
@@ -39,6 +42,19 @@ Factor que corrige la fórmula de coste de cada módulo con la duración real.
 | `factor` | FLOAT | no |  |
 | `muestras` | INTEGER | no |  |
 
+## `centros` (Centro)
+
+Un centro educativo. Sus ajustes (JSON) mandan sobre los de la instalación en lo que se pueda
+fijar por centro: cuotas, caducidad y módulos y exportadores deshabilitados. Ver ADR 0015.
+
+| Columna | Tipo | Nulo | Notas |
+| --- | --- | --- | --- |
+| `id` | INTEGER | no | clave primaria |
+| `nombre` | VARCHAR(120) | no |  |
+| `activo` | BOOLEAN | no |  |
+| `ajustes` | JSON | sí |  |
+| `creado` | DATETIME | no |  |
+
 ## `clases` (Clase)
 
 Una etiqueta del proyecto (p. ej. «perro»). Los ejemplos se guardan en
@@ -62,6 +78,7 @@ Una clase o grupo de alumnos, gestionado por un docente.
 | `nombre` | VARCHAR(120) | no |  |
 | `docente_id` | INTEGER | no | → `usuarios.id` |
 | `codigo` | VARCHAR(16) | no | única |
+| `centro_id` | INTEGER | no | → `centros.id`, índice |
 | `activo` | BOOLEAN | no |  |
 | `creado` | DATETIME | no |  |
 
@@ -363,7 +380,8 @@ would always install :paramref:`_orm.registry.constructor` for
 | --- | --- | --- | --- |
 | `id` | INTEGER | no | clave primaria |
 | `nombre` | VARCHAR(80) | no |  |
-| `nombre_normalizado` | VARCHAR(80) | no |  |
+| `nombre_normalizado` | VARCHAR(80) | no | índice |
+| `centro_id` | INTEGER | no | → `centros.id`, índice |
 | `clave_hash` | VARCHAR(255) | no |  |
 | `tipo` | VARCHAR(16) | no |  |
 | `grupo_id` | INTEGER | sí | → `grupos.id` |
@@ -374,6 +392,7 @@ would always install :paramref:`_orm.registry.constructor` for
 | `actualizado` | DATETIME | no |  |
 | `ultimo_acceso` | DATETIME | sí |  |
 | `cuota_mb` | INTEGER | sí |  |
+| `columnas` | JSON | sí |  |
 
 ## `servicios` (Servicio)
 
@@ -549,6 +568,7 @@ would always install :paramref:`_orm.registry.constructor` for
 | `nombre` | VARCHAR(120) | no |  |
 | `clave_hash` | VARCHAR(255) | no |  |
 | `rol` | VARCHAR(16) | no |  |
+| `centro_id` | INTEGER | sí | → `centros.id`, índice |
 | `activo` | BOOLEAN | no |  |
 | `creado` | DATETIME | no |  |
 | `idioma` | VARCHAR(8) | sí |  |

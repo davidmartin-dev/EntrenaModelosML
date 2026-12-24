@@ -26,5 +26,7 @@
  "resumen.generado": "EntrenaModelosML-k sortua, {fecha}.",
  "resumen.para_aprender": "Ikasteko",
  "resumen.para_validar": "Balidatzeko",
- "resumen.nota_validacion": "«Balidatzeko» zehaztasuna neurtzeko alde batera utzitako adibideak dira: ereduak ez du haietatik ikasten. «Ikasteko» algoritmoak erabili dituenak dira (algoritmo batzuek haien aldaerak ere sortzen dituzte)."
+ "resumen.nota_validacion": "«Balidatzeko» zehaztasuna neurtzeko alde batera utzitako adibideak dira: ereduak ez du haietatik ikasten. «Ikasteko» algoritmoak erabili dituenak dira (algoritmo batzuek haien aldaerak ere sortzen dituzte).",
+ "resumen.tipo.numeros": "Zenbakiak (sentsoreak)",
+ "resumen.rasgos.vector": "{n} zenbakiko errenkada ({columnas}); zutabe bakoitza adibideen batezbestekoarekin eta desbideratzearekin normalizatzen da"
 }

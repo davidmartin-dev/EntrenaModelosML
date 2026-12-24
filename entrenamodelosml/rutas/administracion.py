@@ -23,7 +23,8 @@ from sqlalchemy.orm import Session
 
 from .. import ajustes, caducidad, copias, exportadores, paquetes, sistema
 from .. import modulos as mods
-from ..dependencias import admin, bd
+from .. import permisos
+from ..dependencias import admin, bd, gestor
 from ..errores import ErrorApi, no_encontrado
 from ..modelos import ESTADOS_ACTIVOS, Modelo, Modulo, Trabajo, Usuario
 from . import entrenamiento
@@ -47,8 +48,9 @@ def _hay_tarea(tipo: str) -> bool:
         return any(t["tipo"] == tipo and t["estado"] == "en_curso" for t in _tareas.values())
 
 
-def lanzar_tarea(tipo: str, funcion, autor: str) -> str:
-    """Ejecuta funcion(avance) en un hilo. avance(hechos, total, fase) actualiza el progreso."""
+def lanzar_tarea(tipo: str, funcion, autor: str, centro_id: int | None = None) -> str:
+    """Ejecuta funcion(avance) en un hilo. avance(hechos, total, fase) actualiza el progreso.
+    Las tareas de un centro (`centro_id`) también las ve su director."""
     if _hay_tarea(tipo):
         raise ErrorApi(409, "tarea_en_curso")
     id_ = secrets.token_hex(8)
@@ -57,7 +59,8 @@ def lanzar_tarea(tipo: str, funcion, autor: str) -> str:
         for k in [k for k, t in _tareas.items() if t["estado"] != "en_curso"][:-20]:
             del _tareas[k]
         _tareas[id_] = {"id": id_, "tipo": tipo, "estado": "en_curso", "hechos": 0, "total": 0,
-                        "fase": "", "resultado": None, "error": "", "autor": autor}
+                        "fase": "", "resultado": None, "error": "", "autor": autor,
+                        "centro_id": centro_id}
 
     def avance(hechos, total, fase=""):
         with _cerrojo:
@@ -78,10 +81,10 @@ def lanzar_tarea(tipo: str, funcion, autor: str) -> str:
 
 
 @router.get("/tareas/{id_}")
-def ver_tarea(id_: str, _: Usuario = Depends(admin)):
+def ver_tarea(id_: str, yo: Usuario = Depends(gestor)):
     with _cerrojo:
         t = _tareas.get(id_)
-        if t is None:
+        if t is None or not (permisos.es_admin(yo) or (t["centro_id"] is not None and t["centro_id"] == yo.centro_id)):
             raise no_encontrado()
         return dict(t)
 
@@ -201,8 +204,13 @@ def ver_dependencias(id_: str, _: Usuario = Depends(admin), s: Session = Depends
     if fila is None:
         raise no_encontrado()
     manifiesto = mods.leer_manifiesto(Path(fila.ruta)) if fila.ruta else {}
-    return {"paquetes": _paquetes_pip_de(s, id_), "faltan": mods.dependencias_que_faltan(manifiesto),
-            "instalacion": paquetes.estado_pip(id_)}
+    try:
+        opciones = paquetes.opciones_pip(manifiesto)
+    except paquetes.ErrorPaquete as e:
+        raise ErrorApi(422, e.clave, **e.datos) from None
+    return {"paquetes": _paquetes_pip_de(s, id_), "opciones": opciones,
+            "espacio_mb": manifiesto.get("espacio_dependencias_mb"),
+            "faltan": mods.dependencias_que_faltan(manifiesto), "instalacion": paquetes.estado_pip(id_)}
 
 
 @router.post("/modulos/{id_}/dependencias", status_code=202)
@@ -227,7 +235,8 @@ def instalar_dependencias(id_: str, request: Request, yo: Usuario = Depends(admi
                 entrenamiento.probar_modulo(id_, request, yo, s2)
 
     try:
-        paquetes.instalar_dependencias(cfg, id_, lista, al_terminar)
+        opciones = paquetes.opciones_pip(mods.leer_manifiesto(Path(s.get(Modulo, id_).ruta)))
+        paquetes.instalar_dependencias(cfg, id_, lista, al_terminar, opciones)
     except paquetes.ErrorPaquete as e:
         raise ErrorApi(409, e.clave, **e.datos) from None
     registro.info("%s instala las dependencias de %s: %s", yo.usuario, id_, " ".join(lista))
@@ -241,9 +250,11 @@ def _salida_exportador(cfg, id_: str, carpeta: Path, idioma: str) -> dict:
     try:
         m = exportadores.leer_manifiesto(carpeta)
         d.update(version=m["version"], nombre=exportadores.texto(m, "nombre", idioma, id_),
-                 descripcion=exportadores.texto(m, "descripcion", idioma), destinos=m["destinos"], tipos=m["tipos"])
+                 descripcion=exportadores.texto(m, "descripcion", idioma), destinos=m["destinos"], tipos=m["tipos"],
+                 experimental=bool(m.get("experimental")), faltan=mods.dependencias_que_faltan(m))
     except mods.ErrorManifiesto as e:
-        d.update(version="", nombre=id_, descripcion="", destinos=[], tipos=[], error="; ".join(e.problemas))
+        d.update(version="", nombre=id_, descripcion="", destinos=[], tipos=[], error="; ".join(e.problemas), faltan=[])
+    d["instalacion"] = paquetes.estado_pip("exportador:" + id_)
     d["sustituye_integrado"] = instalado and (exportadores.CARPETA_INTEGRADOS / id_ / "manifest.toml").exists()
     return d
 
@@ -280,6 +291,45 @@ def cambiar_exportador(id_: str, datos: CambioExportador, request: Request, yo: 
     return _salida_exportador(cfg, id_, carpeta, request.query_params.get("idioma", "es")[:5])
 
 
+def _manifiesto_exportador(cfg, id_: str) -> dict:
+    carpeta = exportadores.carpetas(cfg.datos).get(id_)
+    if carpeta is None:
+        raise no_encontrado()
+    try:
+        return exportadores.leer_manifiesto(carpeta)
+    except mods.ErrorManifiesto:
+        raise ErrorApi(409, "modulo_roto") from None
+
+
+@router.get("/exportadores/{id_}/dependencias")
+def ver_dependencias_exportador(id_: str, request: Request, _: Usuario = Depends(admin)):
+    m = _manifiesto_exportador(_cfg(request), id_)
+    try:
+        lista, opciones = paquetes.paquetes_pip(m), paquetes.opciones_pip(m)
+    except paquetes.ErrorPaquete as e:
+        raise ErrorApi(422, e.clave, **e.datos) from None
+    return {"paquetes": lista, "opciones": opciones, "espacio_mb": m.get("espacio_dependencias_mb"), "faltan": mods.dependencias_que_faltan(m),
+            "instalacion": paquetes.estado_pip("exportador:" + id_)}
+
+
+@router.post("/exportadores/{id_}/dependencias", status_code=202)
+def instalar_dependencias_exportador(id_: str, request: Request, yo: Usuario = Depends(admin)):
+    """Instala con pip los paquetes que necesita un exportador (p. ej. PyTorch para ESP-DL)."""
+    cfg = _cfg(request)
+    if not cfg.modulos_instalar_dependencias:
+        raise ErrorApi(403, "dependencias_desactivadas")
+    m = _manifiesto_exportador(cfg, id_)
+    try:
+        lista, opciones = paquetes.paquetes_pip(m), paquetes.opciones_pip(m)
+        if not lista:
+            raise ErrorApi(409, "sin_dependencias")
+        paquetes.instalar_dependencias(cfg, "exportador:" + id_, lista, None, opciones)
+    except paquetes.ErrorPaquete as e:
+        raise ErrorApi(409, e.clave, **e.datos) from None
+    registro.info("%s instala las dependencias del exportador %s: %s", yo.usuario, id_, " ".join(lista))
+    return {"paquetes": lista, "instalacion": paquetes.estado_pip("exportador:" + id_)}
+
+
 @router.delete("/exportadores/{id_}", status_code=204)
 def eliminar_exportador(id_: str, request: Request, yo: Usuario = Depends(admin), s: Session = Depends(bd)):
     cfg = _cfg(request)
@@ -302,8 +352,9 @@ def uso_modulo(id_: str, _: Usuario = Depends(admin), s: Session = Depends(bd)):
 
 # --- Caducidad de proyectos --------------------------------------------------------------------
 
-def _resumen_proyecto(p) -> dict:
+def resumen_proyecto(p) -> dict:
     return {"id": p.id, "nombre": p.nombre, "grupo": p.grupo.nombre if p.grupo else "",
+            "centro": p.centro.nombre if p.centro else "",
             "ultimo_acceso": p.ultimo_acceso, "creado": p.creado, "archivado_el": p.archivado_el}
 
 
@@ -315,8 +366,8 @@ def ver_caducidad(request: Request, archivar_dias: int | None = None, borrar_dia
         if v is not None and not 0 <= v <= 3650:
             raise ErrorApi(422, "ajuste_no_valido", ajuste="caducidad")
     r = caducidad.revisar(_cfg(request), s, archivar_dias=archivar_dias, borrar_dias=borrar_dias)
-    return {"archivar": [_resumen_proyecto(p) for p in r["archivar"]],
-            "borrar": [_resumen_proyecto(p) for p in r["borrar"]]}
+    return {"archivar": [resumen_proyecto(p) for p in r["archivar"]],
+            "borrar": [resumen_proyecto(p) for p in r["borrar"]]}
 
 
 @router.post("/caducidad/aplicar")

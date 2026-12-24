@@ -57,7 +57,10 @@ class Modulo(Algoritmo):
         red.save(salida / "red.keras")
         metricas = entreno.resultado(y[evaluar], predichas, datos.clases, not len(valid_idx))
         control.paso(0.9, "Reduciendo el modelo a números de 8 bits para la placa")
-        contenido = entreno.a_tflite_int8(red, Xn[pos_entreno][np.random.default_rng(0).permutation(len(pos_entreno))])
+        representativos = Xn[pos_entreno][np.random.default_rng(0).permutation(len(pos_entreno))]
+        contenido = entreno.a_tflite_int8(red, representativos)
+        # Entradas de la red para que ESP-DL (exportador experimental) ajuste sus enteros.
+        np.savez_compressed(salida / "calibracion.npz", rasgos=representativos[:64].astype(np.float16))
         (salida / "modelo_int8.tflite").write_bytes(contenido)
         pred8 = entreno.predecir_tflite(contenido, Xn[evaluar]).argmax(1)
         metricas["exactitud_int8"] = float((pred8 == y[evaluar]).mean()) if len(evaluar) else None

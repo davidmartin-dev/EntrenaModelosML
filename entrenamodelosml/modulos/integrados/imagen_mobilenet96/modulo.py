@@ -37,6 +37,8 @@ class Modulo(Algoritmo):
         representativas = np.stack([imagen.abrir(datos.ejemplos[i][0], LADO) for i in muestras])
         contenido = entreno.a_tflite_int8(red, representativas)
         (salida / "modelo_int8.tflite").write_bytes(contenido)
+        # Imágenes de calibración (píxeles de 0 a 255) para otros cuantizadores, como el de ESP-DL.
+        np.savez_compressed(salida / "calibracion.npz", pixeles=np.asarray(representativas[:64]).round().astype(np.uint8))
         control.paso(0.95, "Midiendo los aciertos del modelo de 8 bits")
         evaluar = info["valid_idx"] if len(info["valid_idx"]) else info["entreno_idx"]
         X = np.stack([imagen.abrir(datos.ejemplos[i][0], LADO) for i in evaluar])

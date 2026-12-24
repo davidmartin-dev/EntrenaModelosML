@@ -97,6 +97,9 @@ public class Motor {
     } else if (tipo.equals("i16")) {
       t.i = new int[n];
       for (int k = 0; k < n; k++) t.i[k] = (short) ((b[2 * k] & 0xff) | ((b[2 * k + 1] & 0xff) << 8));
+    } else if (tipo.equals("i8")) {
+      t.i = new int[n];
+      for (int k = 0; k < n; k++) t.i[k] = b[k];
     } else if (tipo.equals("u8")) {
       t.i = new int[n];
       for (int k = 0; k < n; k++) t.i[k] = b[k] & 0xff;
@@ -112,6 +115,108 @@ public class Motor {
 
   private static JSONObject objeto(JSONObject o, String clave) throws JSONException {
     return o.isNull(clave) ? null : o.optJSONObject(clave);
+  }
+
+  // --- Frases (2.0): subpalabras como BERT multilingüe y media de vectores ----------------
+
+  private static boolean esControl(int cp) {
+    if (cp == '\t' || cp == '\n' || cp == '\r') return false;
+    int t = Character.getType(cp);
+    return t == Character.CONTROL || t == Character.FORMAT || t == Character.UNASSIGNED || t == Character.PRIVATE_USE;
+  }
+
+  private static boolean esEspacio(int cp) {
+    return cp == '\t' || cp == '\n' || cp == '\r' || cp == 0x0b || cp == 0x0c || Character.isSpaceChar(cp);
+  }
+
+  private static boolean esCJK(int c) {
+    return (c >= 0x4E00 && c <= 0x9FFF) || (c >= 0x3400 && c <= 0x4DBF) || (c >= 0x20000 && c <= 0x2A6DF)
+        || (c >= 0x2A700 && c <= 0x2B73F) || (c >= 0x2B740 && c <= 0x2B81F) || (c >= 0x2B820 && c <= 0x2CEAF)
+        || (c >= 0xF900 && c <= 0xFAFF) || (c >= 0x2F800 && c <= 0x2FA1F);
+  }
+
+  private static boolean esPuntuacion(int cp) {
+    if (cp >= 33 && cp <= 126 && !Character.isLetterOrDigit(cp)) return true;
+    int t = Character.getType(cp);
+    return t == Character.CONNECTOR_PUNCTUATION || t == Character.DASH_PUNCTUATION || t == Character.START_PUNCTUATION
+        || t == Character.END_PUNCTUATION || t == Character.INITIAL_QUOTE_PUNCTUATION
+        || t == Character.FINAL_QUOTE_PUNCTUATION || t == Character.OTHER_PUNCTUATION;
+  }
+
+  /** Normaliza como BertNormalizer y separa por espacios y signos (cada signo, una palabra). */
+  public static List<String> palabrasBert(String texto) {
+    StringBuilder limpio = new StringBuilder();
+    for (int k = 0; k < texto.length(); ) {
+      int cp = texto.codePointAt(k);
+      k += Character.charCount(cp);
+      if (cp == 0 || cp == 0xFFFD || esControl(cp)) continue;
+      if (esEspacio(cp)) limpio.append(' ');
+      else if (esCJK(cp)) limpio.append(' ').appendCodePoint(cp).append(' ');
+      else limpio.appendCodePoint(cp);
+    }
+    String nfd = java.text.Normalizer.normalize(limpio, java.text.Normalizer.Form.NFD);
+    StringBuilder sin = new StringBuilder();
+    for (int k = 0; k < nfd.length(); ) {
+      int cp = nfd.codePointAt(k);
+      k += Character.charCount(cp);
+      if (Character.getType(cp) != Character.NON_SPACING_MARK) sin.appendCodePoint(cp);
+    }
+    String t = sin.toString().toLowerCase(java.util.Locale.ROOT);
+    List<String> palabras = new ArrayList<String>();
+    StringBuilder actual = new StringBuilder();
+    for (int k = 0; k < t.length(); ) {
+      int cp = t.codePointAt(k);
+      k += Character.charCount(cp);
+      boolean espacio = esEspacio(cp);
+      if (espacio || esPuntuacion(cp)) {
+        if (actual.length() > 0) {
+          palabras.add(actual.toString());
+          actual.setLength(0);
+        }
+        if (!espacio) palabras.add(new String(Character.toChars(cp)));
+      } else {
+        actual.appendCodePoint(cp);
+      }
+    }
+    if (actual.length() > 0) palabras.add(actual.toString());
+    return palabras;
+  }
+
+  /** Números de las subpalabras (WordPiece: la más larga del vocabulario; «##» si sigue). */
+  public static List<Integer> subpalabras(String texto, Map<String, Integer> indice, int desconocida, int maxCaracteres) {
+    List<Integer> ids = new ArrayList<Integer>();
+    for (String palabra : palabrasBert(texto)) {
+      int[] letras = new int[palabra.codePointCount(0, palabra.length())];
+      for (int k = 0, j = 0; k < palabra.length(); j++) {
+        letras[j] = palabra.codePointAt(k);
+        k += Character.charCount(letras[j]);
+      }
+      if (letras.length > maxCaracteres) {
+        ids.add(desconocida);
+        continue;
+      }
+      List<Integer> trozos = new ArrayList<Integer>();
+      int inicio = 0;
+      while (inicio < letras.length) {
+        int fin = letras.length;
+        Integer hallado = null;
+        while (inicio < fin) {
+          String trozo = (inicio == 0 ? "" : "##") + new String(letras, inicio, fin - inicio);
+          hallado = indice.get(trozo);
+          if (hallado != null) break;
+          fin--;
+        }
+        if (hallado == null) {
+          trozos.clear();
+          trozos.add(desconocida);
+          break;
+        }
+        trozos.add(hallado);
+        inicio = fin;
+      }
+      ids.addAll(trozos);
+    }
+    return ids;
   }
 
   // --- Texto ------------------------------------------------------------------------------
@@ -625,6 +730,8 @@ public class Motor {
   private Tabla idf, mel, w, b, memoria, etiquetas, media, escala, vectores, coef, sesgo, probA, probB;
   private int[] clasesVistas, nVectores;
   private List<Tabla[]> arboles;
+  private Tabla vMedia, vEscala;
+  private Tabla fVectores, fEscalas;
   private float[][] banco;
 
   public Motor(String json) throws JSONException {
@@ -650,8 +757,17 @@ public class Motor {
         String k = it.next();
         indice.put(k, v.getInt(k));
       }
+    } else if (tipoRasgos.equals("frases")) {
+      indice = new HashMap<String, Integer>();
+      JSONArray v = rasgos.getJSONArray("vocabulario");
+      for (int k = 0; k < v.length(); k++) indice.put(v.getString(k), k);
+      fVectores = tabla(rasgos.getJSONObject("vectores"));
+      fEscalas = tabla(rasgos.getJSONObject("escalas"));
     } else if (tipoRasgos.equals("yamnet")) {
       mel = tabla(rasgos.getJSONObject("mel"));
+    } else if (tipoRasgos.equals("vector")) {
+      vMedia = tabla(rasgos.getJSONObject("media"));
+      vEscala = tabla(rasgos.getJSONObject("escala"));
     }
     JSONObject red = objeto(d, "red");
     if (red != null) {
@@ -710,6 +826,42 @@ public class Motor {
     }
   }
 
+  /** Cuántos números lleva cada fila (0 si no es un modelo de números). */
+  public int dimension() {
+    return tipoRasgos.equals("vector") ? rasgos.optInt("dimension") : 0;
+  }
+
+  /** Nombres de las columnas de un modelo de números (vacío si no lo es). */
+  public String[] columnas() throws JSONException {
+    if (!tipoRasgos.equals("vector")) return new String[0];
+    JSONArray c = rasgos.getJSONArray("columnas");
+    String[] s = new String[c.length()];
+    for (int k = 0; k < s.length; k++) s[k] = c.getString(k);
+    return s;
+  }
+
+  /**
+   * Fila de números en texto, como la plataforma: «1.5,2,3» (comas o espacios) o, con punto y coma
+   * o tabuladores, coma decimal: «1,5;2;3».
+   */
+  public static float[] leerNumeros(String texto) {
+    String t = texto.trim().split("\\r?\\n")[0].trim();
+    String[] celdas;
+    if (t.indexOf(';') >= 0 || t.indexOf('\t') >= 0) {
+      celdas = t.replace('\t', ';').split(";", -1);
+      for (int k = 0; k < celdas.length; k++) celdas[k] = celdas[k].replace(',', '.');
+    } else {
+      celdas = t.indexOf(',') >= 0 ? t.split(",", -1) : t.split("\\s+");
+    }
+    float[] v = new float[celdas.length];
+    for (int k = 0; k < celdas.length; k++) {
+      double d = Double.parseDouble(celdas[k].trim());
+      if (Double.isNaN(d) || Double.isInfinite(d)) throw new NumberFormatException(celdas[k]);
+      v[k] = (float) d;
+    }
+    return v;
+  }
+
   /** Lado de las imágenes que espera el modelo (0 si no es de imágenes). */
   public int lado() {
     return tipoRasgos.equals("imagen") ? rasgos.optInt("lado") : 0;
@@ -717,7 +869,8 @@ public class Motor {
 
   /**
    * Probabilidad de cada clase. entrada: String (texto), Imagen o float[] lado×lado×c ya preparada
-   * (imagen), o float[] con 1 s de sonido a 16 kHz (audio).
+   * (imagen), float[] con 1 s de sonido a 16 kHz (audio), o una fila de números (float[], double[],
+   * una lista de números o un texto «1.5, 2, 3»).
    */
   public double[] probabilidades(Object entrada) throws JSONException {
     int nc = clases.length;
@@ -736,6 +889,22 @@ public class Motor {
         n = Math.sqrt(n);
         for (Map.Entry<Integer, Double> e : disperso.entrySet()) e.setValue(e.getValue() / n);
       }
+    } else if (tipoRasgos.equals("frases")) {
+      int d = rasgos.getInt("dimension");
+      List<Integer> ids = subpalabras((String) entrada, indice, rasgos.getInt("desconocida"), rasgos.optInt("max_caracteres", 100));
+      double[] s = new double[d];
+      for (int id : ids) {
+        double e = fEscalas.f[id];
+        for (int k = 0; k < d; k++) s[k] += fVectores.i[id * d + k] * e;
+      }
+      double n = 0;
+      for (int k = 0; k < d; k++) {
+        if (!ids.isEmpty()) s[k] /= ids.size();
+        n += s[k] * s[k];
+      }
+      n = Math.sqrt(n);
+      x = new float[d];
+      for (int k = 0; k < d; k++) x[k] = (float) (n > 0 ? s[k] / n : s[k]);
     } else if (tipoRasgos.equals("secuencia")) {
       int largo = rasgos.getInt("largo");
       x = new float[largo];
@@ -768,6 +937,25 @@ public class Motor {
         for (int k = 0; k < s.length; k++) suma[k] += s[k] / parches.size();
       }
       x = suma;
+    } else if (tipoRasgos.equals("vector")) {
+      float[] v;
+      if (entrada instanceof String) v = leerNumeros((String) entrada);
+      else if (entrada instanceof double[]) {
+        double[] dd = (double[]) entrada;
+        v = new float[dd.length];
+        for (int k = 0; k < dd.length; k++) v[k] = (float) dd[k];
+      } else if (entrada instanceof List) {
+        List<?> l = (List<?>) entrada;
+        v = new float[l.size()];
+        for (int k = 0; k < v.length; k++) {
+          Object o = l.get(k);
+          v[k] = o instanceof Number ? ((Number) o).floatValue() : (float) Double.parseDouble(o.toString().trim().replace(',', '.'));
+        }
+      } else v = (float[]) entrada;
+      int dim = rasgos.getInt("dimension");
+      if (v.length != dim) throw new JSONException("la fila debe tener " + dim + " números");
+      x = new float[dim];
+      for (int k = 0; k < dim; k++) x[k] = (v[k] - vMedia.f[k]) / vEscala.f[k];
     } else {
       throw new JSONException("rasgos desconocidos: " + tipoRasgos);
     }
@@ -790,6 +978,33 @@ public class Motor {
         }
       }
       p = softmax(z);
+    } else if (tipoCabeza.equals("knn") && "euclidea".equals(cabeza.optString("metrica"))) {
+      int N = memoria.forma[0], D = memoria.forma[1];
+      final double[] dist = new double[N];
+      Integer[] orden = new Integer[N];
+      for (int j = 0; j < N; j++) {
+        double s = 0;
+        for (int i = 0; i < D; i++) {
+          double e = (double) memoria.f[j * D + i] - (double) x[i];
+          s += e * e;
+        }
+        dist[j] = Math.sqrt(s);
+        orden[j] = j;
+      }
+      Arrays.sort(orden, new java.util.Comparator<Integer>() {
+        @Override
+        public int compare(Integer a1, Integer a2) {
+          return dist[a1] != dist[a2] ? Double.compare(dist[a1], dist[a2]) : a1 - a2;
+        }
+      });
+      int k = Math.min(cabeza.getInt("k"), N);
+      double total = 0;
+      for (int j = 0; j < k; j++) {
+        double v = 1.0 / (dist[orden[j]] + 1e-6);
+        p[etiquetas.i[orden[j]]] += v;
+        total += v;
+      }
+      for (int c = 0; c < nc; c++) p[c] /= total;
     } else if (tipoCabeza.equals("knn")) {
       int N = memoria.forma[0], D = memoria.forma[1];
       double norma = 0;

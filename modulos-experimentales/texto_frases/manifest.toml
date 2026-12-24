@@ -1,0 +1,50 @@
+# «Entiende frases» (experimental, 2.0 fase 5): no viene con la plataforma. Se instala desde
+# Administración > Módulos con el .zip de las releases (o `python modulos-experimentales/empaquetar.py`).
+id = "texto_frases"
+api = 1
+version = "0.1.0"
+experimental = true
+tipos = ["texto"]
+nivel = "principiante"
+orden = 5
+pausable = false
+destinos = ["turbowarp", "appinventor", "python", "html"]
+dependencias = ["numpy", "sklearn"]
+licencia = "MIT (código); Apache 2.0 (modelo de frases)"
+autor = "EntrenaModelosML"
+habilitar_al_instalar = true
+
+[coste]
+fijo = 4.0
+por_ejemplo = 0.002
+
+[[parametros]]
+nombre = "dimensiones"
+tipo = "opcion"
+defecto = "64"
+avanzado = true
+opciones = [
+  { valor = "32" },
+  { valor = "64" },
+  { valor = "128" },
+  { valor = "256" },
+]
+
+[[parametros]]
+nombre = "regularizacion"
+tipo = "real"
+defecto = 0.1
+min = 0.001
+max = 10.0
+avanzado = true
+
+[[parametros]]
+nombre = "validacion"
+tipo = "opcion"
+defecto = "20"
+avanzado = true
+opciones = [
+  { valor = "0" },
+  { valor = "20" },
+  { valor = "30" },
+]

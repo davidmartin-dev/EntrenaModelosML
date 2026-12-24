@@ -1,6 +1,8 @@
-// Panel de seguimiento: resumen para docentes (sus grupos) y administración (todo el centro).
+// Panel de seguimiento: resumen para docentes (sus grupos), dirección (su centro) y administración
+// (toda la instalación o el centro que elija).
 // Se actualiza solo cada 30 segundos mientras está a la vista.
 import { api } from "../api.js";
+import { estado } from "../app.js";
 import { t } from "../i18n.js";
 import { botonIcono, enlaceIcono } from "../iconos.js";
 import { instruccionesDocente } from "../instrucciones.js";
@@ -55,21 +57,31 @@ function contenido(d) {
     tile(t("panel.conectados_ahora"), numero(d.proyectos_con_sesion), t("panel.proyectos_con_sesion")),
     tile(t("panel.recursos"), numero(r.textos + r.imagenes + r.audios), resumenRecursos(r)),
   ];
-  if (d.rol === "admin") {
+  const global = d.rol === "admin" && !d.centro;
+  if (d.centro || d.rol === "admin") {
     tiles.unshift(tile(t("panel.docentes"), numero(d.docentes), t("panel.conectados_n", { n: d.docentes_con_sesion })));
-    tiles.push(tile(t("panel.intentos_fallidos"), numero(d.intentos_fallidos_24h), t("panel.ultimas_24h")));
   }
+  if (global) tiles.push(tile(t("panel.intentos_fallidos"), numero(d.intentos_fallidos_24h), t("panel.ultimas_24h")));
   const sinActividad = t("panel.sin_actividad", { dias: d.dias_inactivo });
   const partes = [`<div class="tiles">${tiles.join("")}</div>`];
-  if (d.rol === "admin") {
+  if (global) {
     partes.push(`<section class="tarjeta">${medidorDisco(d.disco, r.bytes)}</section>`);
+  } else if (d.centro) {
+    const cuota = d.centro.cuota_centro_mb * 1024 * 1024;
+    const f = cuota ? Math.min(1, d.centro.ocupado / cuota) : 0;
+    const nivel = f >= 0.9 ? "peligro" : f >= 0.75 ? "aviso" : "normal";
+    partes.push(`<section class="tarjeta"><div class="medidor-caja">
+      <div class="medidor-texto"><span>${esc(t("centros.uso_centro", { nombre: d.centro.nombre }))}</span>
+        <strong>${esc(cuota ? t("centros.uso_de", { usado: tamano(d.centro.ocupado), cuota: tamano(cuota) }) : t("centros.uso_sin_limite", { usado: tamano(d.centro.ocupado) }))}</strong></div>
+      ${cuota ? `<div class="medidor medidor-${nivel}" role="meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(f * 100)}"
+        aria-label="${esc(t("centros.uso"))}"><span style="width:${Math.max(f * 100, 1).toFixed(1)}%"></span></div>` : ""}</div></section>`);
   }
   partes.push(`<div class="rejilla-paneles">
     ${listaProyectos(t("panel.actividad_reciente"), d.actividad_reciente, (p) => fechaHora(p.ultimo_acceso), t("panel.sin_actividad_reciente"))}
     ${listaProyectos(`${sinActividad} (${numero(d.num_sin_actividad)})`, d.sin_actividad,
       (p) => (p.ultimo_acceso ? fechaHora(p.ultimo_acceso) : t("panel.nunca")), t("panel.todos_activos"))}
     ${listaProyectos(t("panel.mas_espacio"), d.mas_pesados, (p) => tamano(p.recursos.bytes), t("panel.sin_datos"))}
-    ${d.rol === "admin" ? `<section class="tarjeta lista-panel"><h2>${esc(t("panel.fallos_por_cuenta"))}</h2>${
+    ${global ? `<section class="tarjeta lista-panel"><h2>${esc(t("panel.fallos_por_cuenta"))}</h2>${
       d.identidades_con_fallos.length
         ? `<div class="tabla-desplazable"><table class="tabla compacta"><tbody>${d.identidades_con_fallos.map((f) =>
           `<tr><td>${esc(identidad(f.identidad))}</td><td class="num">${numero(f.fallos)}</td></tr>`).join("")}</tbody></table></div>`
@@ -84,14 +96,34 @@ export async function vistaPanel() {
       <h1 data-i18n="panel.titulo"></h1>
       <span class="ayuda" id="panel-hora"></span>
     </div>
+    <div id="panel-centro"></div>
     <div id="panel-cola"></div>
     <div id="panel-cuerpo"><p class="cargando" data-i18n="comun.cargando"></p></div>`);
   const cuerpo = v.querySelector("#panel-cuerpo");
   const hora = v.querySelector("#panel-hora");
   let datos = null;
+  let centroId = sessionStorage.getItem("emml-panel-centro") ?? "";
+
+  // El administrador con varios centros elige ver toda la instalación o un centro.
+  if (estado.sesion.usuario.rol === "admin") {
+    const centros = await api.get("/api/centros").catch(() => []);
+    if (centros.length > 1) {
+      if (!centros.some((c) => String(c.id) === centroId)) centroId = "";
+      const selector = html(`<label class="selector-centro"><span>${esc(t("centros.centro"))}</span><select>
+        <option value="">${esc(t("centros.todos"))}</option>
+        ${centros.map((c) => `<option value="${c.id}" ${String(c.id) === centroId ? "selected" : ""}>${esc(c.nombre)}</option>`).join("")}
+        </select></label>`).firstElementChild;
+      selector.querySelector("select").addEventListener("change", (ev) => {
+        centroId = ev.target.value;
+        sessionStorage.setItem("emml-panel-centro", centroId);
+        pintar().catch(avisoError);
+      });
+      v.querySelector("#panel-centro").append(selector);
+    } else centroId = "";
+  }
 
   async function pintar() {
-    datos = await api.get("/api/panel");
+    datos = await api.get(`/api/panel${centroId ? `?centro_id=${centroId}` : ""}`);
     cuerpo.replaceChildren(html(contenido(datos)));
     hora.textContent = t("panel.actualizado", { hora: new Date().toLocaleTimeString(document.documentElement.lang, { hour: "2-digit", minute: "2-digit" }) });
   }
