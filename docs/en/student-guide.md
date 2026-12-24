@@ -26,7 +26,8 @@ The four steps are always at the top. You can go back and forth between them whe
 - Add **examples** to each class:
   - for images, photos with the **Camera** or files;
   - for sounds, recordings with the **Microphone** (each second is one example);
-  - for texts, sentences, one per line.
+  - for texts, sentences, one per line;
+  - for numbers, rows of measurements (for example, from a sensor), one per line, or a `.csv` file. Every row must have the same numbers, in the same order.
 - Anything that isn't useful, tick it and send it to the **Bin**. It can be recovered from there.
 
 > **The trick:** look for variety. Photos with different backgrounds, lighting and positions; different voices; short and long sentences. If you want it to recognise when there is nothing, create a "nothing" or "background" class.
@@ -43,7 +44,7 @@ The four steps are always at the top. You can go back and forth between them whe
 
 ![Tests](../img/manual/17-pruebas-imagen.png)
 
-Test with **new** examples the model hasn't seen: a different photo, another voice, a made-up sentence. Look at the class it chooses and how sure it is (the percentage).
+Test with **new** examples the model hasn't seen: a different photo, another voice, a made-up sentence, a newly measured row. Look at the class it chooses and how sure it is (the percentage).
 
 - If it gets it wrong, go back to **1. Data**, add examples similar to the ones it fails on and train again.
 - With **Compare with another model** you can see whether the new model is better than the previous one.
@@ -52,7 +53,7 @@ What you test here is not saved in the project.
 
 ### 4. Downloads: take it with you
 
-Choose the model and download it for what you are going to use: **TurboWarp**, **App Inventor**, a **board** (ESP32 or Arduino), **Python** or a **web page**. The **Instructions** button tells you how to use it. It works without internet.
+Choose the model and download it for what you are going to use: **TurboWarp**, **App Inventor**, a **board** (ESP32 or Arduino), **MicroPython**, **Python** or a **web page**. The **Instructions** button tells you how to use it. It works without internet.
 
 ![Downloads](../img/manual/19-descargas.png)
 

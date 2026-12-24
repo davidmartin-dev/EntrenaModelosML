@@ -292,12 +292,24 @@ def restaurar(cfg: Config, ruta: Path, forzar: bool = False, avance=None) -> dic
                     c.execute(t.delete())
         lista = tablas()
         resumen = {}
+        # Copia de antes de los centros (1.x): todo pasa al «Centro por defecto», como en la migración 0008.
+        sin_centros = "bd/centros.jsonl" not in nombres and any(f"bd/{t}.jsonl" in nombres for t in ("usuarios", "grupos", "proyectos"))
+        if sin_centros:
+            centros = next(t for t in lista if t.name == "centros")
+            with motor.begin() as c:
+                c.execute(insert(centros), [{"id": 1, "nombre": "Centro por defecto", "activo": True, "ajustes": {},
+                                             "creado": ahora()}])
+            resumen["centros"] = 1
         for i, t in enumerate(lista):
             archivo = f"bd/{t.name}.jsonl"
             if archivo not in nombres:
                 continue
+            con_centro = sin_centros and "centro_id" in t.c
             with z.open(archivo) as f:
-                resumen[t.name] = _escribir_lotes(motor, t, (json.loads(linea) for linea in f if linea.strip()))
+                filas_json = (json.loads(linea) for linea in f if linea.strip())
+                if con_centro:
+                    filas_json = ({**fila, "centro_id": fila.get("centro_id") or 1} for fila in filas_json)
+                resumen[t.name] = _escribir_lotes(motor, t, filas_json)
             if avance:
                 avance(i + 1, len(lista), "base_datos")
         base = Path(cfg.datos)

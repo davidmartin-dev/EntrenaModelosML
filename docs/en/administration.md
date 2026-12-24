@@ -10,7 +10,7 @@ Teachers, heads and administrators with their resources (texts, images, sounds, 
 
 ## Schools
 
-One installation can serve several schools (ADR 0015). Each school has its own accounts, groups and projects and sees nothing of the others. After installation there is a single school, the "Default school" (rename it), and everything works as in 1.0: while there is only one school, no selector appears.
+One installation can serve several schools (ADR 0015). Each school has its own accounts, groups and projects and sees nothing of the others. After installation there is a single school, the "Centro por defecto" ("default school"; rename it), and everything works as in 1.0: while there is only one school, no selector appears.
 
 - **Create, rename, activate or deactivate and delete** schools. Deactivating a school stops its teachers, its head and its students from signing in, without deleting anything. Only an empty school can be deleted.
 - **Quotas** (disk icon): total space for the school (0 = no limit) and default quota for its projects (empty = the server's). When the school's space is full, new examples are rejected with the message "The school's space is full".

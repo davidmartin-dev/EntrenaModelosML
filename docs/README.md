@@ -6,7 +6,7 @@
 
 - [Manual del docente](manual-docente.md): grupos, proyectos, seguimiento y consejos para el aula.
 - [Guía rápida para el alumnado](guia-alumnado.md): para repartir o imprimir.
-- [Actividades de aula](actividades/): tres actividades listas para usar (textos, imágenes y sonidos).
+- [Actividades de aula](actividades/): cuatro actividades listas para usar (textos, imágenes, sonidos y números).
 
 ## Para instalarla y administrarla
 
@@ -14,7 +14,9 @@
   - [Instalación clásica](instalacion-clasica.md): Apache y systemd.
   - [Instalación con Docker](instalacion-docker.md): Caddy y contenedores.
 - [Prueba rápida en Windows](prueba-windows.md) ([en](prueba-windows.en.md), [gl](prueba-windows.gl.md), [eu](prueba-windows.eu.md), [ca](prueba-windows.ca.md)): para conocer la plataforma en un PC, sin instalarla. No sirve para el aula.
-- [Panel de administración](administracion.md): cuentas, módulos, servidor, caducidad, copias y base de datos.
+- [Panel de administración](administracion.md): cuentas, centros, módulos, servidor, caducidad, copias y base de datos.
+- [Varios centros en un servidor](multicentro.md): planificar y poner en marcha una instalación compartida.
+- [Actualizar de la 1.0 a la 2.0](actualizar-2.0.md).
 
 ## Para desarrollarla y ampliarla
 

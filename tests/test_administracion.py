@@ -2,13 +2,14 @@
 caducidad, copias de seguridad, migración de base de datos y tareas periódicas."""
 
 import io
+import json
 import time
 import zipfile
 from datetime import datetime, timedelta
 from pathlib import Path
 
 import pytest
-from sqlalchemy import func, select, update
+from sqlalchemy import func, select, text, update
 
 from entrenamodelosml import cola, copias, exportadores, paquetes, periodicas
 from entrenamodelosml.config import Config
@@ -314,6 +315,33 @@ def test_copia_y_restauracion(app, admin, proyecto, tmp_path_factory):
         copias.restaurar(cfg2, ruta)
     copias.restaurar(cfg2, ruta, forzar=True)
     assert _contar(cfg2.url_bd) == _contar(cfg.url_bd)
+
+
+def test_copia_de_la_1_0_se_restaura_en_la_2_0(app, admin, proyecto, tmp_path_factory):
+    """Una copia de antes de los centros (sin centros.jsonl ni centro_id) va al «Centro por defecto»."""
+    cfg = app.state.config
+    ruta = copias.crear(cfg, app.state.motor)
+    vieja = tmp_path_factory.mktemp("copia10") / "copia-1.0.zip"
+    with zipfile.ZipFile(ruta) as z, zipfile.ZipFile(vieja, "w") as nueva:
+        for n in z.namelist():
+            if n == "bd/centros.jsonl":
+                continue
+            datos = z.read(n)
+            if n in ("bd/usuarios.jsonl", "bd/grupos.jsonl", "bd/proyectos.jsonl"):
+                filas = [json.loads(linea) for linea in datos.decode().splitlines() if linea.strip()]
+                datos = "".join(json.dumps({k: v for k, v in f.items() if k != "centro_id"}) + "\n" for f in filas).encode()
+            nueva.writestr(n, datos)
+    cfg2 = Config(datos=tmp_path_factory.mktemp("restaurada10"))
+    r = copias.restaurar(cfg2, vieja)
+    assert r["filas"]["centros"] == 1 and r["filas"]["proyectos"] == 1
+    motor = crear_motor(cfg2.url_bd)
+    try:
+        with motor.connect() as c:
+            assert c.execute(text("SELECT nombre FROM centros")).scalars().all() == ["Centro por defecto"]
+            for tabla in ("usuarios", "grupos", "proyectos"):
+                assert set(c.execute(text(f"SELECT centro_id FROM {tabla}")).scalars()) == {1}, tabla
+    finally:
+        motor.dispose()
 
 
 def test_copias_desde_el_panel(app, admin):

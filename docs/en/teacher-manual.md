@@ -99,6 +99,10 @@ When you open a project (folder icon) you see the same as your students. The fou
 
   ![Classes and text examples](../img/manual/21-clases-texto.png)
 
+- **Number examples** (*Numbers (sensors)* projects): each example is a row of measurements, for example from an accelerometer. Type or paste them, one row per line (separated by commas, semicolons or spaces; with semicolons, the comma is the decimal mark), or upload `.csv` files. The first row sets how many numbers each row has; if the `.csv` has a header, it names the columns. Rename them with the pencil next to **Columns**.
+
+  ![Classes and rows of numbers](../img/manual/25-clases-numeros.png)
+
 - **Move and delete:** tick examples and move them to another class or send them to the **Bin**. From the bin they can be restored or deleted completely.
 - **Duplicates:** the platform discards repeated examples.
 - **Privacy:** photos are saved without location or camera data.
@@ -123,6 +127,10 @@ When you open a project (folder icon) you see the same as your students. The fou
 
   ![Model card](../img/manual/16-ficha-modelo.png)
 
+- In number projects, the **decision tree** card draws the tree: the questions it asks each row until it reaches a class. Trees and forests also show the **importance of each column**, how much the model used it to decide. It is the most direct way to see inside how a model decides (see [activity 4](activities/04-movement-sensors.md)).
+
+  ![Decision tree in the model card](../img/manual/26-ficha-arbol.png)
+
 ### Step 3: Tests
 
 Here the model is checked with new examples: files, the camera (photo by photo or live), the microphone (one second or continuously) or typed sentences, which can also be tested while typing. What is tested is not saved in the project.
@@ -130,6 +138,10 @@ Here the model is checked with new examples: files, the camera (photo by photo o
 ![Testing with an image](../img/manual/17-pruebas-imagen.png)
 
 ![Testing with text](../img/manual/22-pruebas-texto.png)
+
+In number projects, type new rows (with several lines, each one is tested) or upload a `.csv`.
+
+![Testing with rows of numbers](../img/manual/27-pruebas-numeros.png)
 
 With **Compare with another model**, two models are tested with the same inputs, for example two algorithms, or the same one before and after adding examples.
 

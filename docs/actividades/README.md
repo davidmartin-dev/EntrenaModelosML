@@ -1,14 +1,15 @@
 # Actividades de aula
 
-Tres actividades preparadas para la plataforma, de menos a más difícil. Cada una dice el nivel, la duración, lo que hace falta, los pasos para el alumnado, las preguntas para la puesta en común y cómo evaluarla.
+Cuatro actividades preparadas para la plataforma, de menos a más difícil. Cada una dice el nivel, la duración, lo que hace falta, los pasos para el alumnado, las preguntas para la puesta en común y cómo evaluarla.
 
 | Actividad | Datos | Destino | Nivel | Sesiones |
 | --- | --- | --- | --- | --- |
 | [1. Un asistente que entiende](01-asistente-texto.md) | Textos | TurboWarp | 1º-2º ESO | 2 |
 | [2. ¿A qué contenedor va?](02-reciclaje-imagenes.md) | Imágenes (cámara) | Página web o App Inventor | 2º-4º ESO | 3 |
 | [3. Un robot que obedece a la voz](03-ordenes-voz.md) | Sonidos (micrófono) | TurboWarp o ESP32-S3 | 4º ESO, Bachillerato, FP | 3-4 |
+| [4. ¿Qué estoy haciendo?](04-movimientos-sensores.md) | Números (acelerómetro) | MicroPython en ESP32 o Pico | 3º-4º ESO, Bachillerato, FP | 3 |
 
-Las tres trabajan las mismas ideas, cada vez con más profundidad:
+Las cuatro trabajan las mismas ideas, cada vez con más profundidad:
 
 - Un modelo aprende de **ejemplos**, no de reglas que alguien escribe.
 - Lo que no está en los ejemplos, el modelo no lo sabe: **variedad** y **sesgo**.

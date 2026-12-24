@@ -99,6 +99,7 @@ Los manuales solo se mantienen en castellano y en inglés. La versión inglesa e
 | `administracion.md` | `en/administration.md` |
 | `modulos.md`, `algoritmos.md`, `exportadores.md`, `desarrollo.md` | `en/modules.md`, `en/algorithms.md`, `en/exporters.md`, `en/development.md` |
 | `tecnica/arquitectura.md`, `cola.md`, `crear-algoritmo.md`, `crear-exportador.md` | `en/technical/architecture.md`, `queue.md`, `create-algorithm.md`, `create-exporter.md` |
+| `multicentro.md`, `actualizar-2.0.md` | `en/multi-school.md`, `en/upgrading-2.0.md` |
 | `traducir.md` | `en/translating.md` |
 
 Las referencias generadas (`tecnica/api.md`, `tecnica/modelo-datos.md`) y los ADR quedan solo en castellano. Las capturas de pantalla son las del castellano (`docs/img/manual/`).

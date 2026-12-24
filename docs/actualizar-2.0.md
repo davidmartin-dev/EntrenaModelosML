@@ -1,0 +1,87 @@
+# Actualizar de la 1.0 a la 2.0
+
+La 2.0 se instala encima de la 1.0 sin perder nada: cuentas, contraseñas, grupos, proyectos, ejemplos, modelos y descargas siguen igual. La base de datos se actualiza sola. Esta guía dice qué cambia, cómo actualizar y cómo volver atrás si hiciera falta.
+
+## Qué trae la 2.0
+
+- **Proyectos de números** (sensores), con cuatro algoritmos nuevos: árbol de decisión, bosque aleatorio, vecinos más cercanos y red neuronal pequeña. Vienen habilitados.
+- **Descargas nuevas:** MicroPython (ESP32 y Raspberry Pi Pico) y código C a medida para las placas, más pequeño y rápido.
+- **Varios centros** en el mismo servidor, con el rol **director/a**. Con un solo centro todo sigue como en la 1.0 (ver [multicentro.md](multicentro.md)).
+- **Nueve idiomas** en la interfaz y en las descargas: llegan el alemán, el francés, el italiano y el portugués. Los manuales, en castellano y en inglés.
+- **Módulos experimentales** opcionales («Entiende frases», «Detector de sonidos para placas», ESP-NN y ESP-DL). No se instalan solos: ver [administracion.md](administracion.md#módulos).
+
+La lista completa está en el [CHANGELOG](../CHANGELOG.md).
+
+Los requisitos no cambian: el mismo sistema, la misma memoria y las mismas dependencias de Python.
+
+## Antes de actualizar
+
+1. Avisa al profesorado: la plataforma se para uno o dos minutos. Mejor fuera del horario de clase y sin entrenamientos en marcha (*Panel → Cola*).
+2. Haz una copia de seguridad y guárdala fuera del servidor. `actualizar.sh` hace otra por su cuenta, pero conviene tener una a mano:
+
+   ```bash
+   sudo /opt/entrenamodelosml/instalacion/copia.sh exportar /media/usb        # instalación clásica
+   docker compose exec api entrenamodelosml copia crear                       # Docker
+   ```
+
+## Actualizar
+
+**Instalación clásica** (desde la carpeta donde descargaste el código):
+
+```bash
+cd EntrenaModelosML
+git fetch --tags && git checkout v2.0.0
+sudo ./instalacion/actualizar.sh
+```
+
+**Docker:**
+
+```bash
+cd EntrenaModelosML
+git fetch --tags && git checkout v2.0.0
+docker compose up -d --build
+```
+
+Al arrancar, la base de datos pasa por dos migraciones:
+
+- la 0007 añade las columnas de los proyectos de números;
+- la 0008 crea la tabla de centros y lleva todas las cuentas, grupos y proyectos a un centro llamado **«Centro por defecto»**.
+
+Entra como administrador y comprueba la versión en *Administración → Servidor* (debe empezar por 2.0).
+
+## Después de actualizar
+
+1. **Pon nombre al centro:** *Administración → Centros*, lápiz en «Centro por defecto». El nombre solo lo ven la administración y la dirección.
+2. Si el servidor va a dar servicio a **otros centros**, créalos y dales una cuenta de dirección (ver [multicentro.md](multicentro.md)). Si no, no hay que hacer nada más: un solo centro funciona igual que en la 1.0.
+3. Revisa en *Administración → Módulos* que los algoritmos de números están habilitados (vienen así) y, si quieres, instala módulos experimentales.
+4. Opcional: en *Mi perfil*, cada docente puede elegir uno de los idiomas nuevos.
+
+Los modelos entrenados con la 1.0 se siguen probando y descargando, también en los idiomas nuevos. No hace falta volver a entrenarlos.
+
+## Copias de la 1.0
+
+Una copia hecha con la 1.0 se puede restaurar en una 2.0 vacía (`copia.sh restaurar`, o `entrenamodelosml copia restaurar` en Docker). Todo lo que trae pasa al «Centro por defecto». Al revés no: una copia de la 2.0 no se restaura en la 1.0.
+
+## Volver a la 1.0
+
+Si algo fuera mal, se vuelve a la 1.0 con la copia de antes de actualizar. `actualizar.sh` la guarda en `/var/lib/entrenamodelosml/copias` con la fecha y la hora de la actualización. La base de datos de la 2.0 no sirve para la 1.0, así que hay que empezar con una base de datos vacía:
+
+1. Vuelve al código de la 1.0: `git checkout v1.0.0`.
+2. Aparta la base de datos de la 2.0:
+   - SQLite: para los servicios y renombra `/var/lib/entrenamodelosml/entrenamodelosml.sqlite` (y los archivos `-wal` y `-shm`, si los hay);
+   - MySQL o MariaDB: crea una base de datos nueva vacía y cámbiala en `config.toml`.
+3. Instala la 1.0 encima (`sudo ./instalacion/actualizar.sh --sin-copia`) y restaura la copia previa: `sudo /opt/entrenamodelosml/instalacion/copia.sh restaurar copia-AAAAMMDD-HHMMSS.zip`.
+
+Lo que se hizo con la 2.0 después de actualizar (proyectos de números, otros centros) se pierde al volver.
+
+## Cómo se ha probado
+
+Con una instalación de la 1.0.0 con datos (administración, una docente, un grupo, un proyecto de textos con un modelo entrenado), actualizada a la 2.0 con SQLite:
+
+- entran la administración, la docente y el alumnado con sus contraseñas de la 1.0;
+- todo queda en el «Centro por defecto» y los algoritmos nuevos aparecen habilitados;
+- el modelo de la 1.0 se prueba y se descarga para TurboWarp, HTML, Python y MicroPython (en alemán);
+- se crean proyectos de números y se vuelve a entrenar;
+- una copia de la 1.0 se restaura en una 2.0 vacía, y la vuelta a la 1.0 con la copia previa funciona.
+
+Sin probar: la actualización con MySQL o MariaDB, y en Docker.
