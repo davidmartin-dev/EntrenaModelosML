@@ -272,7 +272,7 @@ def registrar_peticion(carpeta: Path, metodo: str, ruta: str | None, estado: int
     datos = {"perfil": "desconocido", **datos, "ip": ip}
     if not correcto and "usuario_id" not in datos and estado not in (401, 404):
         # Intentos ya bloqueados o mal formados de quien no ha entrado: que no llenen el disco.
-        if _repetido((tipo, ip, estado), AGRUPAR_FALLOS_ANONIMOS):
+        if _repetido((str(carpeta), tipo, ip, estado), AGRUPAR_FALLOS_ANONIMOS):
             return
     elif correcto and tipo in AGRUPAR:
         quien = (datos["perfil"], datos.get("usuario"), datos.get("proyecto_id"), datos.get("elemento"), ip)
