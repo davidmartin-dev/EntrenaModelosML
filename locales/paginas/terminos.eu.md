@@ -9,6 +9,7 @@
 
 - **Non dauden datuak**: igotzen den guztia (adibideak, ereduak, jarraibideak) ikastetxeko zerbitzarian bakarrik gordetzen da. Plataformak ez die daturik bidaltzen hirugarrenei, eta ez du analisi- edo publizitate-zerbitzu externorik erabiltzen.
 - **Zer gordetzen den**: proiektu bakoitzaren izena eta pasahitza (pasahitza zifratuta), proiektuaren adibideak eta ereduak, irakasleen erabiltzaileak eta huts egindako sarbideen erregistro tekniko bat zerbitzaria babesteko.
+- **Jarduera-erregistroa**: zerbitzariaren segurtasunerako, erabiltzaile bakoitzak zer egiten duen gordetzen da (sarrerak, aldaketak, entrenamenduak, probak eta deskargak), data eta IP helbidearekin. Ez ditu pasahitzak ezta adibideen edukia ere jasotzen. Administrazioak eta, bere ikastetxean, zuzendaritzak kontsulta dezakete, eta denbora baten ondoren ezabatzen da (urtebete, administrazioak besterik adierazi ezean).
 - **Cookieak**: saioa irekita mantentzeko cookie tekniko bat bakarrik. Hizkuntza- eta estilo-hobespenak nabigatzailean bertan gordetzen dira.
 - **Probatzen dena ez da gordetzen**: «Probak» atalean bidaltzen dena unean bertan erabiltzen da eta baztertu egiten da.
 - **Tratamenduaren arduraduna**: zerbitzaria kudeatzen duen ikastetxea. Zure datuak kontsultatzeko, zuzentzeko edo ezabatzeko, jo zure irakaslearengana edo ikastetxeko administraziora.

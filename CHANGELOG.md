@@ -1,5 +1,18 @@
 # Cambios
 
+## 2.0.0rc3 — tercera candidata para el piloto (25 de diciembre de 2026)
+
+Un panel de auditoría y detalles de la interfaz. Para pasar de la rc1 o la rc2 a la rc3, ver [docs/actualizar-2.0.md](docs/actualizar-2.0.md#entre-versiones-de-prueba). No hay migraciones de la base de datos.
+
+- **Auditoría**, pestaña nueva en *Administración*: qué ha hecho cada usuario, cuándo y desde qué IP, con filtros por perfil, usuario, centro, grupo, módulo, actividad y fechas, y de 10 a 1000 registros. La dirección tiene el mismo panel en *Mi centro*, solo con lo de su centro. Ver [la guía](docs/administracion.md#auditoría).
+- La actividad se guarda en archivos de texto, uno por mes (`registros/auditoria-AAAA-MM.log`), sin contraseñas ni contenido de los ejemplos. Se conserva 12 meses (`[auditoria] conservar_meses`). La página de *Términos y privacidad* lo explica.
+- **Tablas ordenables** por cualquier columna, sin recargar la página: administración, centros, grupos, modelos y entrenamientos. El orden se recuerda hasta cerrar la sesión.
+- **Mensajes** arriba a la derecha y con color según el tipo: azul para la información, amarillo para los avisos y rojo para los errores.
+- La **versión** se ve junto al nombre, también antes de entrar.
+- **Arreglo:** *Cancelar* no cerraba las ventanas con campos obligatorios vacíos, como la de cambiar la contraseña.
+- **Arreglo:** en esas ventanas, Intro equivalía a cancelar, y Escape podía repetir la respuesta anterior.
+- **Arreglo:** las pestañas de *Mi centro* se salían de la pantalla en un móvil.
+
 ## 2.0.0rc2 — segunda candidata para el piloto (24 de diciembre de 2026)
 
 Para instalarla en servidores que ya tienen otras webs o servicios. Para pasar de la rc1 a la rc2, ver [docs/actualizar-2.0.md](docs/actualizar-2.0.md#entre-versiones-de-prueba).

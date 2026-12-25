@@ -82,7 +82,7 @@ cd EntrenaModelosML && git pull
 sudo ./instalacion/actualizar.sh
 ```
 
-Si `git pull` responde «You are not currently on a branch», el código está en una versión concreta. Elige la nueva por su etiqueta, por ejemplo `git fetch --tags && git checkout v2.0.0rc2`, y ejecuta después `actualizar.sh`.
+Si `git pull` responde «You are not currently on a branch», el código está en una versión concreta. Elige la nueva por su etiqueta, por ejemplo `git fetch --tags && git checkout v2.0.0rc3`, y ejecuta después `actualizar.sh`.
 
 Esto hace, en orden:
 
@@ -135,6 +135,6 @@ Si la plataforma ya estaba instalada con el certificado autofirmado, puedes volv
 
 Registros:
 
-- La plataforma escribe en el diario de systemd (`journalctl -u entrenamodelosml-web` y `-u entrenamodelosml-trabajador`) y en `/var/lib/entrenamodelosml/registros/entrenamodelosml.log`.
+- La plataforma escribe en el diario de systemd (`journalctl -u entrenamodelosml-web` y `-u entrenamodelosml-trabajador`) y en `/var/lib/entrenamodelosml/registros/entrenamodelosml.log`. La actividad de los usuarios va aparte, en `registros/auditoria-AAAA-MM.log` (ver [Auditoría](administracion.md#auditoría)).
 - La instalación queda en `/var/log/entrenamodelosml-instalacion.log`.
 - Apache escribe en `/var/log/apache2/entrenamodelosml-*.log`.

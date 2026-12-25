@@ -9,6 +9,7 @@
 
 - **Où sont les données** : tout ce qui est envoyé (exemples, modèles, instructions) n'est enregistré que sur le serveur de l'établissement. La plateforme n'envoie pas de données à des tiers et n'utilise pas de services externes d'analyse ou de publicité.
 - **Ce qui est enregistré** : le nom et le mot de passe de chaque projet (le mot de passe, chiffré), les exemples et modèles du projet, les comptes des enseignants, et un journal technique des connexions échouées pour protéger le serveur.
+- **Journal d'activité** : pour la sécurité du serveur, on enregistre ce que fait chaque utilisateur (connexions, modifications, entraînements, tests et téléchargements), avec la date et l'adresse IP. Il ne contient ni mots de passe ni le contenu des exemples. Il est consulté par l'administration et, pour son établissement, par la direction, et il est supprimé après un certain temps (un an si l'administration n'indique pas une autre durée).
 - **Cookies** : un seul cookie technique pour garder la session ouverte. Les préférences de langue et de style sont enregistrées dans le navigateur lui-même.
 - **Ce qui est testé n'est pas enregistré** : ce qui est envoyé dans la section « Tests » est utilisé sur le moment puis supprimé.
 - **Responsable du traitement** : l'établissement scolaire qui gère le serveur. Pour consulter, corriger ou supprimer tes données, adresse-toi à ton enseignant ou à l'administration de l'établissement.

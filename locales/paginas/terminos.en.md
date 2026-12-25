@@ -9,6 +9,7 @@
 
 - **Where the data is**: everything uploaded (examples, models, instructions) is stored only on the school's server. The platform sends no data to third parties and uses no external analytics or advertising services.
 - **What is stored**: each project's name and password (the password encrypted), the project's examples and models, teacher accounts, and a technical log of failed sign-ins to protect the server.
+- **Activity log**: for the security of the server, a record is kept of what each user does (sign-ins, changes, training, tests and downloads), with the date and the IP address. It does not include passwords or the content of the examples. It can be viewed by the administrators and, for their own school, by the head of school, and it is deleted after some time (one year unless the administrators set another period).
 - **Cookies**: only one technical cookie to keep the session open. Language and style preferences are stored in the browser itself.
 - **What you test is not stored**: whatever you send in the "Tests" section is used at that moment and then discarded.
 - **Data controller**: the school that manages the server. To view, correct or delete your data, contact your teacher or the school administration.

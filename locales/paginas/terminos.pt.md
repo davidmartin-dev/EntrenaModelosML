@@ -9,6 +9,7 @@
 
 - **Onde estão os dados**: tudo o que se carrega (exemplos, modelos, instruções) fica guardado só no servidor da escola. A plataforma não envia dados a terceiros nem usa serviços externos de análise ou publicidade.
 - **O que se guarda**: o nome e a palavra-passe de cada projeto (a palavra-passe, cifrada), os exemplos e modelos do projeto, as contas dos docentes e um registo técnico de acessos falhados para proteger o servidor.
+- **Registo de atividade**: para a segurança do servidor guarda-se o que cada utilizador faz (entradas, alterações, treinos, testes e transferências), com a data e o endereço IP. Não inclui palavras-passe nem o conteúdo dos exemplos. É consultado pela administração e, na sua escola, pela direção, e é eliminado passado algum tempo (um ano, se a administração não indicar outro).
 - **Cookies**: só um cookie técnico para manter a sessão aberta. As preferências de idioma e estilo ficam guardadas no próprio navegador.
 - **O que se testa não se guarda**: o que se envia na secção «Testes» é usado no momento e descartado.
 - **Responsável pelo tratamento**: a escola que gere o servidor. Para consultar, corrigir ou apagar os teus dados, fala com o teu docente ou com a administração da escola.

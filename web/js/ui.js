@@ -42,6 +42,10 @@ export function dialogo({ titulo, cuerpo = "", aceptar = "comun.aceptar", peligr
   const boton = document.getElementById("dialogo-aceptar");
   boton.textContent = t(aceptar);
   boton.classList.toggle("peligro", peligro);
+  // Cancelar no envía el formulario: así no exige rellenar los campos obligatorios e Intro acepta.
+  botonCancelar.onclick = () => d.close("cancelar");
+  // returnValue se conserva de una vez a otra: sin vaciarlo, Escape repetiría un «aceptar» anterior.
+  d.returnValue = "";
   d.showModal();
   return new Promise((resolver) => {
     d.addEventListener("close", () => {

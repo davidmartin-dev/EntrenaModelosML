@@ -1,12 +1,13 @@
 // Centros (2.0, fase 6). El administrador los gestiona en la pestaña «Centros» de Administración; el
 // director gestiona el suyo en «Mi centro»: cuentas y proyectos, módulos y exportadores, caducidad y
-// cuotas, y copias del centro. El administrador abre la misma vista desde la lista de centros.
+// cuotas, copias del centro y auditoría. El administrador abre la misma vista desde la lista de centros.
 import { api } from "../api.js";
 import { estado } from "../app.js";
 import { t } from "../i18n.js";
 import { botonIcono, enlaceIcono } from "../iconos.js";
-import { paginar } from "../listado.js";
+import { ordenar, paginar } from "../listado.js";
 import { seccionDocentes } from "./admin.js";
+import { panelAuditoria } from "./auditoria.js";
 import { alEnviar, aviso, avisoError, dialogo, esc, fechaHora, html, tamano } from "../ui.js";
 
 const numero = (n) => Number(n).toLocaleString(document.documentElement.lang);
@@ -48,7 +49,7 @@ export function panelCentros() {
         <td>${esc(t(c.activo ? "admin.activo" : "admin.inactivo"))}</td>
         <td class="num">${numero(c.directores)}</td><td class="num">${numero(c.docentes)}</td>
         <td class="num">${numero(c.grupos)}</td><td class="num">${numero(c.proyectos)}</td>
-        <td class="celda-medidor">${usoCentro(c)}</td>
+        <td class="celda-medidor" data-orden="${c.uso.bytes}">${usoCentro(c)}</td>
         <td class="acciones">
           ${enlaceIcono(`#/centro/${c.id}`, "centro", t("centros.gestionar"))}
           ${botonIcono("renombrar", "renombrar", t("centros.renombrar"))}
@@ -126,7 +127,7 @@ async function editarCuotas(c) {
 
 // --- Vista de un centro: «Mi centro» del director, o un centro abierto por el administrador ---------
 
-const PESTANAS = ["cuentas", "modulos", "ajustes", "copias"];
+const PESTANAS = ["cuentas", "modulos", "ajustes", "copias", "auditoria"];
 
 export async function vistaCentro(cid) {
   const centro = await api.get(`/api/centros/${cid}`);
@@ -134,13 +135,13 @@ export async function vistaCentro(cid) {
     <div class="barra-titulo"><h1>${esc(centro.nombre)}</h1>
       ${esAdmin() ? `<a href="#/admin" class="boton secundario">${esc(t("centros.volver"))}</a>` : ""}</div>
     ${centro.activo ? "" : `<p class="texto-aviso">${esc(t("centros.inactivo_aviso"))}</p>`}
-    <div class="pestanas" role="tablist" aria-label="${esc(centro.nombre)}">
+    <div class="pestanas pestanas-admin" role="tablist" aria-label="${esc(centro.nombre)}">
       ${PESTANAS.map((p) => `<button type="button" class="pestana" role="tab" id="pestana-c-${p}" data-pestana="${p}" aria-controls="panel-c-${p}">${esc(t("centros.pestana." + p))}</button>`).join("")}
     </div>
     ${PESTANAS.map((p) => `<div class="panel-pestana" role="tabpanel" id="panel-c-${p}" aria-labelledby="pestana-c-${p}" hidden></div>`).join("")}
   </div>`).firstElementChild;
   const paneles = { cuentas: () => seccionDocentes({ centroId: cid }), modulos: () => panelModulosCentro(cid),
-    ajustes: () => panelAjustesCentro(cid), copias: () => panelCopiasCentro(cid) };
+    ajustes: () => panelAjustesCentro(cid), copias: () => panelCopiasCentro(cid), auditoria: () => panelAuditoria({ centroId: cid }) };
   const cargados = new Map();
   const clave = "emml-pestana-centro";
 
@@ -317,7 +318,7 @@ function panelCopiasCentro(cid) {
     const r = await api.get(`/api/centros/${cid}/copias`);
     boton.disabled = r.en_curso;
     const filas = r.copias.map((c) => `<tr data-nombre="${esc(c.nombre)}"><td>${esc(c.nombre)}</td>
-      <td>${esc(fechaHora(new Date(c.fecha).toISOString().slice(0, 19)))}</td><td class="num">${esc(tamano(c.tamano))}</td>
+      <td data-orden="${esc(c.fecha)}">${esc(fechaHora(new Date(c.fecha).toISOString().slice(0, 19)))}</td><td class="num" data-orden="${c.tamano}">${esc(tamano(c.tamano))}</td>
       <td class="acciones">${c.en_curso ? esc(t("copias.en_curso")) : `
         ${enlaceIcono(`/api/centros/${cid}/copias/${encodeURIComponent(c.nombre)}`, "descargar", t("copias.descargar"))}
         ${botonIcono("borrar", "borrar", t("copias.borrar"), { peligro: true })}`}</td></tr>`).join("");
@@ -325,6 +326,7 @@ function panelCopiasCentro(cid) {
       <div class="tabla-desplazable"><table class="tabla"><thead><tr>
       <th>${esc(t("copias.copia"))}</th><th>${esc(t("copias.fecha"))}</th><th class="num">${esc(t("recursos.espacio"))}</th><th class="acciones"></th>
       </tr></thead><tbody>${filas}</tbody></table></div>`) : html(`<p class="vacio">${esc(t("copias.ninguna"))}</p>`));
+    if (r.copias.length) ordenar(caja.querySelector("table"), { clave: "centro-copias" });
   }
 
   caja.addEventListener("click", async (ev) => {

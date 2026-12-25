@@ -22,7 +22,7 @@ from .. import medios
 from ..operaciones import Avance
 from ..dependencias import Actual, actual, bd
 from ..informes import salida_proyecto
-from .. import permisos
+from .. import auditoria, permisos
 from ..errores import ErrorApi, no_autenticado, no_encontrado
 from ..modelos import Clase, Muestra, Proyecto
 
@@ -68,6 +68,7 @@ def proyecto_accesible(pid: int, a: Actual = Depends(actual), s: Session = Depen
     if p is None:
         raise no_encontrado()
     permisos.proyecto_visible(a, p)
+    auditoria.anotar_proyecto(p)
     return p
 
 
@@ -130,6 +131,7 @@ def listar_clases(request: Request, p: Proyecto = Depends(proyecto_accesible), s
 
 @router.post("/clases", status_code=201)
 def nueva_clase(datos: NuevaClase, p: Proyecto = Depends(proyecto_editable), s: Session = Depends(bd)):
+    auditoria.anotar(elemento=datos.nombre)
     try:
         c = ej.crear_clase(s, p.id, datos.nombre)
     except IntegrityError:
@@ -142,6 +144,7 @@ def renombrar_clase(cid: int, datos: CambioClase, p: Proyecto = Depends(proyecto
                     s: Session = Depends(bd)):
     c = _clase(s, p, cid)
     nombre = ej.limpiar_nombre_clase(datos.nombre)
+    auditoria.anotar(elemento=f"{c.nombre} → {nombre}")
     otra = ej.clase_por_nombre(s, p.id, nombre)
     if otra is not None and otra.id != c.id:
         raise ErrorApi(409, "clase_existe")
@@ -156,6 +159,7 @@ def ordenar_clases(datos: OrdenClases, p: Proyecto = Depends(proyecto_editable),
     clases = {c.id: c for c in s.scalars(select(Clase).where(Clase.proyecto_id == p.id))}
     if set(datos.ids) != set(clases):
         raise ErrorApi(422, "orden_no_valido")
+    auditoria.anotar(campos=["orden"])
     for i, cid in enumerate(datos.ids, start=1):
         clases[cid].orden = i
 
@@ -163,7 +167,9 @@ def ordenar_clases(datos: OrdenClases, p: Proyecto = Depends(proyecto_editable),
 @router.delete("/clases/{cid}")
 def borrar_clase(cid: int, request: Request, p: Proyecto = Depends(proyecto_editable), s: Session = Depends(bd)):
     c = _clase(s, p, cid)
+    auditoria.anotar(elemento=c.nombre)
     n = ej.borrar_clase(s, _cfg(request), c)
+    auditoria.anotar(n=n)
     registro.info("Proyecto %s: clase %s borrada (%d ejemplos a la papelera)", p.nombre, c.nombre, n)
     return {"a_papelera": n}
 
@@ -183,6 +189,7 @@ def subir_ejemplos(cid: int, request: Request, archivos: list[UploadFile] = File
                    origen: str = Form("archivo"), op: str = Form(""), p: Proyecto = Depends(proyecto_editable),
                    s: Session = Depends(bd)):
     c = _clase(s, p, cid)
+    auditoria.anotar(elemento=c.nombre)
     cfg = _cfg(request)
     origen = origen if origen in ORIGENES else "archivo"
     limite = cfg.max_archivo_mb * 1024 * 1024
@@ -207,6 +214,7 @@ def subir_ejemplos(cid: int, request: Request, archivos: list[UploadFile] = File
         _sumar(resultado, r)
     if leidos:
         _sumar(resultado, ej.anadir_archivos(s, cfg, p, c, leidos, origen))
+    auditoria.anotar(n=resultado.anadidas)
     registro.info("Proyecto %s, clase %s: %d añadidos, %d duplicados, %d rechazados", p.nombre, c.nombre,
                   resultado.anadidas, resultado.duplicadas, len(resultado.rechazadas))
     return resultado.como_dict()
@@ -218,7 +226,9 @@ def anadir_frases(cid: int, datos: Frases, request: Request, p: Proyecto = Depen
     if p.tipo not in ("texto", "numeros"):
         raise ErrorApi(409, "solo_texto")
     c = _clase(s, p, cid)
-    return ej.anadir_frases(s, _cfg(request), p, c, datos.texto).como_dict()
+    resultado = ej.anadir_frases(s, _cfg(request), p, c, datos.texto)
+    auditoria.anotar(elemento=c.nombre, n=resultado.anadidas)
+    return resultado.como_dict()
 
 
 class Columnas(BaseModel):
@@ -239,6 +249,7 @@ def cambiar_columnas(datos: Columnas, request: Request, p: Proyecto = Depends(pr
     if hay_filas and len(nombres) != len(p.columnas or []):
         raise ErrorApi(409, "columnas_fijas")
     p.columnas = nombres
+    auditoria.anotar(campos=["columnas"])
     s.flush()
     return {"columnas": p.columnas}
 
@@ -254,9 +265,11 @@ def importar(request: Request, archivo: UploadFile = File(...), op: str = Form("
         raise ErrorApi(413, "zip_demasiado_grande")
     avance = Avance(cfg, op)
     try:
-        return ej.importar_zip(s, cfg, p, contenido, None, avance=avance).como_dict()
+        resultado = ej.importar_zip(s, cfg, p, contenido, None, avance=avance)
     finally:
         avance.terminar()
+    auditoria.anotar(elemento=archivo.filename or "", n=resultado.anadidas)
+    return resultado.como_dict()
 
 
 def _sumar(total: ej.Resultado, parcial: ej.Resultado) -> None:
@@ -270,13 +283,17 @@ def _sumar(total: ej.Resultado, parcial: ej.Resultado) -> None:
 def mover_ejemplos(datos: Mover, request: Request, p: Proyecto = Depends(proyecto_editable),
                    s: Session = Depends(bd)):
     destino = _clase(s, p, datos.clase_id)
-    ej.mover(s, _cfg(request), [m for m in _muestras(s, p, datos.ids) if not m.en_papelera], destino)
+    muestras = [m for m in _muestras(s, p, datos.ids) if not m.en_papelera]
+    auditoria.anotar(elemento=destino.nombre, n=len(muestras))
+    ej.mover(s, _cfg(request), muestras, destino)
 
 
 @router.post("/ejemplos/papelera", status_code=204)
 def a_la_papelera(datos: Seleccion, request: Request, p: Proyecto = Depends(proyecto_editable),
                   s: Session = Depends(bd)):
-    ej.enviar_a_papelera(s, _cfg(request), _muestras(s, p, datos.ids))
+    muestras = _muestras(s, p, datos.ids)
+    auditoria.anotar(n=len(muestras))
+    ej.enviar_a_papelera(s, _cfg(request), muestras)
 
 
 @router.get("/ejemplos/{mid}/archivo")
@@ -322,18 +339,23 @@ def ver_papelera(p: Proyecto = Depends(proyecto_accesible), s: Session = Depends
 @router.post("/papelera/restaurar")
 def restaurar(datos: Seleccion, request: Request, p: Proyecto = Depends(proyecto_editable),
               s: Session = Depends(bd)):
-    return {"clases_creadas": ej.restaurar(s, _cfg(request), p, _muestras(s, p, datos.ids))}
+    muestras = _muestras(s, p, datos.ids)
+    auditoria.anotar(n=len(muestras))
+    return {"clases_creadas": ej.restaurar(s, _cfg(request), p, muestras)}
 
 
 @router.post("/papelera/borrar", status_code=204)
 def borrar_de_la_papelera(datos: Seleccion, request: Request, p: Proyecto = Depends(proyecto_editable),
                           s: Session = Depends(bd)):
-    ej.borrar_definitivamente(s, _cfg(request), [m for m in _muestras(s, p, datos.ids) if m.en_papelera])
+    muestras = [m for m in _muestras(s, p, datos.ids) if m.en_papelera]
+    auditoria.anotar(n=len(muestras))
+    ej.borrar_definitivamente(s, _cfg(request), muestras)
 
 
 @router.delete("/papelera")
 def vaciar_papelera(request: Request, p: Proyecto = Depends(proyecto_editable), s: Session = Depends(bd)):
     ms = s.scalars(select(Muestra).where(Muestra.proyecto_id == p.id, Muestra.en_papelera.is_(True))).all()
+    auditoria.anotar(n=len(ms))
     ej.borrar_definitivamente(s, _cfg(request), list(ms))
     registro.info("Proyecto %s: papelera vaciada (%d ejemplos)", p.nombre, len(ms))
     return {"borrados": len(ms)}

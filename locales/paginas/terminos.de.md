@@ -9,6 +9,7 @@
 
 - **Wo die Daten sind**: Alles, was hochgeladen wird (Beispiele, Modelle, Anleitungen), wird nur auf dem Server der Schule gespeichert. Die Plattform sendet keine Daten an Dritte und nutzt keine externen Analyse- oder Werbedienste.
 - **Was gespeichert wird**: Name und Passwort jedes Projekts (das Passwort verschlüsselt), die Beispiele und Modelle des Projekts, die Konten der Lehrkräfte und ein technisches Protokoll fehlgeschlagener Anmeldungen zum Schutz des Servers.
+- **Aktivitätsprotokoll**: Zur Sicherheit des Servers wird gespeichert, was jeder Benutzer tut (Anmeldungen, Änderungen, Trainings, Tests und Downloads), mit Datum und IP-Adresse. Passwörter und der Inhalt der Beispiele sind nicht enthalten. Einsehen können es die Administration und, für die eigene Schule, die Schulleitung. Es wird nach einiger Zeit gelöscht (nach einem Jahr, wenn die Administration nichts anderes festlegt).
 - **Cookies**: nur ein technisches Cookie, um die Sitzung offen zu halten. Die Einstellungen zu Sprache und Design werden im Browser selbst gespeichert.
 - **Was getestet wird, wird nicht gespeichert**: Was im Bereich „Testen“ gesendet wird, wird sofort verwendet und verworfen.
 - **Verantwortlich für die Verarbeitung**: die Schule, die den Server verwaltet. Um deine Daten einzusehen, zu berichtigen oder zu löschen, wende dich an deine Lehrkraft oder an die Verwaltung der Schule.

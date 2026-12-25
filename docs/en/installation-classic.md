@@ -84,7 +84,7 @@ cd EntrenaModelosML && git pull
 sudo ./instalacion/actualizar.sh
 ```
 
-If `git pull` answers "You are not currently on a branch", the code is on a specific version. Choose the new one by its tag, for example `git fetch --tags && git checkout v2.0.0rc2`, and then run `actualizar.sh`.
+If `git pull` answers "You are not currently on a branch", the code is on a specific version. Choose the new one by its tag, for example `git fetch --tags && git checkout v2.0.0rc3`, and then run `actualizar.sh`.
 
 This does, in order:
 
@@ -137,6 +137,6 @@ If the platform was already installed with the self-signed certificate, you can 
 
 Logs:
 
-- The platform writes to the systemd journal (`journalctl -u entrenamodelosml-web` and `-u entrenamodelosml-trabajador`) and to `/var/lib/entrenamodelosml/registros/entrenamodelosml.log`.
+- The platform writes to the systemd journal (`journalctl -u entrenamodelosml-web` and `-u entrenamodelosml-trabajador`) and to `/var/lib/entrenamodelosml/registros/entrenamodelosml.log`. User activity goes separately, in `registros/auditoria-YYYY-MM.log` (see [Audit log](administration.md#audit-log)).
 - The installation log is in `/var/log/entrenamodelosml-instalacion.log`.
 - Apache writes to `/var/log/apache2/entrenamodelosml-*.log`.

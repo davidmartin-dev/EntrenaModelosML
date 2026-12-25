@@ -19,6 +19,7 @@ export async function recargarSesion() {
 }
 
 export async function salir() {
+  olvidarPreferencias(); // también antes de la petición, por si se recarga la página sin esperar la respuesta
   await api.delete("/api/sesion");
   olvidarPreferencias();
   estado.sesion = { tipo: null };
@@ -131,6 +132,7 @@ export async function mostrar() {
 async function iniciar() {
   try {
     estado.servidor = await api.get("/api/estado");
+    document.getElementById("version").textContent = `v${estado.servidor.version}`;
     definirIdiomas(estado.servidor.idiomas.map((i) => i.codigo));
     await recargarSesion();
     await aplicarPreferencias();

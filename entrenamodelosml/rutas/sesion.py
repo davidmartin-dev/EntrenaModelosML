@@ -11,7 +11,7 @@ from fastapi import APIRouter, Depends, Request, Response
 from sqlalchemy import delete, func, select
 from sqlalchemy.orm import Session
 
-from .. import __version__, paquetes
+from .. import __version__, auditoria, paquetes
 from ..ejemplos import FACTOR_ZIP
 from ..textos import idiomas_interfaz
 from ..dependencias import COOKIE, Actual, actual, bd, centro_activo, docente, ip_cliente
@@ -75,6 +75,8 @@ def crear_primer_admin(datos: NuevoAdmin, request: Request, respuesta: Response,
     s.add(u)
     s.flush()
     _abrir_sesion(request, respuesta, s, usuario_id=u.id)
+    auditoria.anotar_actor(usuario=u)
+    auditoria.anotar_cuenta(u)
     registro.info("Primer administrador creado: %s", u.usuario)
     return SalidaUsuario.model_validate(u)
 
@@ -82,8 +84,11 @@ def crear_primer_admin(datos: NuevoAdmin, request: Request, respuesta: Response,
 @router.post("/sesion/usuario")
 def entrar_usuario(datos: EntradaUsuario, request: Request, respuesta: Response, s: Session = Depends(bd)):
     identidad = f"usuario:{datos.usuario.lower()}"
+    auditoria.anotar(usuario=datos.usuario)
     _comprobar_bloqueo(request, s, identidad)
     u = s.scalar(select(Usuario).where(Usuario.usuario == datos.usuario.lower()))
+    if u is not None:
+        auditoria.anotar_actor(usuario=u)  # también si la contraseña no es: el intento es sobre esa cuenta
     ok = comprobar_clave(u.clave_hash if u else None, datos.clave) and u is not None and u.activo \
         and (u.rol == "admin" or centro_activo(u.centro))
     registrar_intento(s, identidad, ip_cliente(request), ok)
@@ -99,6 +104,7 @@ def entrar_usuario(datos: EntradaUsuario, request: Request, respuesta: Response,
 def entrar_proyecto(datos: EntradaProyecto, request: Request, respuesta: Response, s: Session = Depends(bd)):
     nombre = normalizar_nombre(datos.nombre)
     identidad = f"proyecto:{nombre}"
+    auditoria.anotar(perfil="alumnado", usuario=" ".join(datos.nombre.split()))
     _comprobar_bloqueo(request, s, identidad)
     # El nombre es único dentro de cada centro: vale el proyecto cuya clave coincide (ADR 0015).
     candidatos = s.scalars(select(Proyecto).where(Proyecto.nombre_normalizado == nombre)
@@ -111,6 +117,8 @@ def entrar_proyecto(datos: EntradaProyecto, request: Request, respuesta: Respons
         registro.warning("Proyecto %s: mismo nombre y clave en varios centros", nombre)
         raise ErrorApi(409, "proyecto_ambiguo")
     p = coinciden[0] if coinciden else None
+    if p is not None or len(candidatos) == 1:
+        auditoria.anotar_actor(proyecto=p or candidatos[0])
     ok = p is not None
     registrar_intento(s, identidad, ip_cliente(request), ok)
     registro.info("Acceso al proyecto %s desde %s: %s", nombre, ip_cliente(request), "correcto" if ok else "fallido")
@@ -132,7 +140,7 @@ def quien_soy(request: Request, a: Actual = Depends(actual)):
 
 
 @router.delete("/sesion", status_code=204)
-def salir(request: Request, respuesta: Response, s: Session = Depends(bd)):
+def salir(request: Request, respuesta: Response, a: Actual = Depends(actual), s: Session = Depends(bd)):
     token = request.cookies.get(COOKIE)
     if token:
         s.execute(delete(Sesion).where(Sesion.token_hash == huella(token)))
@@ -157,6 +165,7 @@ def cambiar_perfil(datos: CambioPerfil, u: Usuario = Depends(docente), s: Sessio
     if datos.idioma is not None and datos.idioma not in {i["codigo"] for i in _idiomas()}:
         raise ErrorApi(422, "datos_no_validos", campo="idioma")
     u = s.merge(u)
+    auditoria.anotar(campos=sorted(datos.model_fields_set))
     u.idioma, u.estilo_base, u.estilo_color = datos.idioma, datos.estilo_base, datos.estilo_color
     s.flush()
     return SalidaUsuario.model_validate(u)

@@ -1,6 +1,6 @@
 <!-- Generado por docs/tecnica/generar_referencia.py: no lo edites a mano. -->
 
-# API de EntrenaModelosML 2.0.0rc2
+# API de EntrenaModelosML 2.0.0rc3
 
 La especificación completa está en [openapi.json](openapi.json). Con el servidor en marcha se puede explorar y probar en `/api/docs`.
 
@@ -46,6 +46,13 @@ Todas las peticiones que cambian algo (POST, PUT, PATCH, DELETE) necesitan la ca
 | GET | `/api/proyecto` | Proyecto Abierto |
 | GET | `/api/proyecto/instrucciones` | Instrucciones Proyecto Abierto |
 | POST | `/api/proyectos/alta` | Alta Proyecto |
+
+## Auditoría
+
+| Método | Ruta | Qué hace |
+| --- | --- | --- |
+| GET | `/api/auditoria` | Los sucesos más recientes que cumplen los filtros. `tipo` admite un suceso o una categoría; `centro_id=0`, los que no son de ningún centro (el director siempre recibe los de su centro); `hasta` no se incluye; `limite` es 10, 20, 50, 100, 200, 500 o 1000. |
+| GET | `/api/auditoria/opciones` | Valores para los filtros: tipos de suceso por categoría y los usuarios, grupos y módulos actuales. |
 
 ## Centros
 

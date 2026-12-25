@@ -9,6 +9,7 @@
 
 - **Dove sono i dati**: tutto ciò che si carica (esempi, modelli, istruzioni) si salva solo sul server della scuola. La piattaforma non invia dati a terzi né usa servizi esterni di analisi o pubblicità.
 - **Cosa si salva**: il nome e la password di ogni progetto (la password, cifrata), gli esempi e i modelli del progetto, gli account dei docenti e un registro tecnico degli accessi falliti per proteggere il server.
+- **Registro delle attività**: per la sicurezza del server si salva ciò che fa ogni utente (accessi, modifiche, addestramenti, prove e download), con la data e l'indirizzo IP. Non include le password né il contenuto degli esempi. Lo consultano l'amministrazione e, per la propria scuola, il dirigente, e si elimina dopo un certo tempo (un anno se l'amministrazione non ne indica un altro).
 - **Cookie**: solo un cookie tecnico per mantenere aperta la sessione. Le preferenze di lingua e stile si salvano nel browser stesso.
 - **Ciò che si prova non si salva**: ciò che si invia nella sezione «Prove» si usa sul momento e si scarta.
 - **Titolare del trattamento**: la scuola che gestisce il server. Per consultare, correggere o cancellare i tuoi dati, rivolgiti al tuo docente o all'amministrazione della scuola.

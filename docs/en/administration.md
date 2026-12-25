@@ -4,6 +4,8 @@
 
 Only accounts with the administrator role see it, under *Administration*. It is organised in tabs. The head of each school has their own view, *My school* (see below).
 
+Every table can be sorted by clicking a column heading; another click reverses the order. The order, the search and the page are remembered until you sign out.
+
 ## Accounts and projects
 
 Teachers, heads and administrators with their resources (texts, images, sounds, space), creating accounts, resetting passwords, activating and deactivating, and the list of all projects. With more than one school, the *School* column appears and, when creating an account, the school selector. The *Change the role or the school* button appoints heads or moves an account to another school (only if it has no groups).
@@ -28,12 +30,13 @@ One installation can serve several schools (ADR 0015). Each school has its own a
 
 ## My school (head)
 
-Accounts with the *Head* role see *My school* in the menu, with four tabs:
+Accounts with the *Head* role see *My school* in the menu, with five tabs:
 
 - **Accounts and projects**: the school's teachers (create, reset password, activate and deactivate) and all the school's projects. The head doesn't appoint administrators or other heads.
 - **Modules and exporters**: those the administration has enabled on the server. The ones disabled here disappear from the *Build model* step or the *Downloads* step in the school's projects. What the administration hasn't enabled can't be enabled here.
 - **Expiry and quotas**: the school's own days for archiving and deleting unused projects (otherwise, the server's apply), with the list of affected projects; and the space used compared with the quota.
 - **School backups**: a backup with only the school's accounts, groups, projects, examples and models. The last 5 are kept. It is restored with the same command as the other backups, on an empty installation (for example, to move the school to its own server); afterwards an administrator is created with `entrenamodelosml crear-admin`. It doesn't include administrator passwords.
+- **Audit log**: the school's activity, with the same filters as the administration (see [Audit log](#audit-log)).
 
 The head's **Dashboard** summarises their school: accounts, groups, projects, used space and the training queue of its projects. The head also sees and manages the groups and projects of all the teachers in the school.
 
@@ -92,3 +95,59 @@ With SQLite, the panel lets you migrate to MySQL or MariaDB:
 3. Put the lines shown by the panel in `[base_datos]` in config.toml and restart the service.
 
 Do it when there are no classes: whatever changes during the copy doesn't go to MySQL. From the console: `entrenamodelosml migrar-bd "mysql+pymysql://emml:a-password@localhost/entrenamodelosml?charset=utf8mb4"` (with `--prefijo ml_` if needed).
+
+## Audit log
+
+What each user has done, when and from which IP address. The administration sees the whole installation; the head of a school, in *My school → Audit log*, only their school.
+
+### Searching
+
+The most recent records that match **all** the filters are shown. With no filters, the latest ones.
+
+| Filter | What it searches |
+| --- | --- |
+| Profile | Administrator, head of school, teacher, students, system (automatic tasks and console) or unknown (someone who never signed in) |
+| User | Part of the user name, ignoring case and accents. Students have no account: their "user" is the name of the project |
+| School | One of them, or *None (whole server)* for what belongs to no school. Administration only |
+| Group | Part of the group's name |
+| Module | Part of the name or the `id` of the algorithm or exporter |
+| Activity | A specific event (*Model deleted*) or a whole category (*Training and models (all)*) |
+| From, To | Both days included, in your computer's time |
+| Maximum records | 10, 20, 50, 100, 200, 500 or 1000. If there are more, it says so above the table |
+
+The column headings sort the records shown. The filters are remembered until you sign out. What was attempted but not carried out appears in red as *Not done*, with the reason.
+
+### What is recorded
+
+| Category | Events |
+| --- | --- |
+| Sign-ins | Sign-ins, failed sign-ins, sign-outs, password and profile changes, access not allowed |
+| Accounts, schools and groups | Creating, changing and deleting |
+| Projects | Creating, opening (teachers, heads and administrators), changing, archiving, restoring, deleting and exporting |
+| Classes and examples | Creating, changing and deleting classes; adding, moving, binning, restoring and deleting examples, with the number of examples |
+| Training and models | Requesting, pausing, resuming, cancelling and how each training ends; changing, deleting, testing and downloading models |
+| Modules and exporters | Installing, removing, enabling, disabling and checking; installing their packages |
+| Server and backups | Settings, expiry, backups and database migration |
+
+- Passwords, the content of the examples and what is tested are **not stored**. For a change, the log says which field changed, not its value.
+- Viewing lists and details is not recorded. Consecutive tests of the same model are grouped (one per minute), and so are repeated openings of a project (one every 10 minutes).
+- Heads also see what the administration does in their school. A failed sign-in with a project name that exists in several schools can't be attributed to any of them: only the administration sees it.
+- A record keeps the names used at the time, even if the account or the group no longer exists.
+
+### The files
+
+The records are text files in `<data>/registros/`, one per month: `auditoria-YYYY-MM.log`. Each line is one event in JSON, with the time in UTC, so any tool can read them:
+
+```bash
+grep '"tipo":"sesion_fallida"' /var/lib/entrenamodelosml/registros/auditoria-2026-12.log
+jq -r 'select(.usuario=="ana") | [.momento,.tipo,.proyecto] | @tsv' auditoria-2026-12.log
+```
+
+They can't be changed or deleted from the panel. 12 full months are kept besides the current one; this is changed in `config.toml` and takes effect after a restart:
+
+```toml
+[auditoria]
+conservar_meses = 12   # 0 = forever
+```
+
+They contain user names and IP addresses, which are personal data: don't keep them longer than needed, and say so on the *Terms and privacy* page (it already has a section; if you change the period, change it there too). Backups don't include them: to keep them separately, copy the files. The audit log starts when 2.0.0rc3 is installed; there are no earlier records.

@@ -310,10 +310,10 @@ export async function vistaModelo(proyecto) {
         <th class="num">${esc(t("modelo.tamano"))}</th><th class="acciones"></th></tr></thead><tbody>
         ${ms.map((m) => `<tr data-id="${m.id}">
           <td><strong>${esc(m.nombre)}</strong>${m.notas ? `<br><span class="ayuda">${esc(m.notas.slice(0, 80))}</span>` : ""}</td>
-          <td>${esc(fechaHora(m.creado))}</td><td>${esc(m.modulo_nombre)}</td>
-          <td class="num">${esc(porcentaje(m.metricas.exactitud))}</td>
+          <td data-orden="${esc(m.creado)}">${esc(fechaHora(m.creado))}</td><td>${esc(m.modulo_nombre)}</td>
+          <td class="num" data-orden="${m.metricas.exactitud ?? ""}">${esc(porcentaje(m.metricas.exactitud))}</td>
           <td class="num">${numero(m.clases.reduce((a, c) => a + c.ejemplos, 0))}</td>
-          <td class="num">${esc(tamano(m.bytes))}</td>
+          <td class="num" data-orden="${m.bytes}">${esc(tamano(m.bytes))}</td>
           <td class="acciones">${botonIcono("ficha", "ficha", t("modelo.ver_ficha"))}${botonIcono("probar", "probar_modelo", t("modelo.probar"))}${botonIcono("descargar", "descargar", t("modelo.descargar"))}
             ${editable ? botonIcono("renombrar", "renombrar", t("modelo.renombrar")) + botonIcono("borrar", "borrar", t("modelo.borrar"), { peligro: true }) : ""}</td>
         </tr>`).join("")}</tbody></table></div>`
@@ -326,9 +326,9 @@ export async function vistaModelo(proyecto) {
     cajaHistorial.innerHTML = h.length ? `<div class="tabla-desplazable"><table class="tabla compacta"><thead><tr><th>${esc(t("modelo.creado"))}</th>
       <th>${esc(t("modelo.algoritmo"))}</th><th>${esc(t("admin.estado"))}</th><th class="num">${esc(t("modelo.duracion"))}</th>
       <th>${esc(t("modelo.creado_por"))}</th></tr></thead><tbody>${h.map((tr) => `<tr>
-        <td>${esc(fechaHora(tr.creado))}</td><td>${esc(tr.modulo_nombre)}</td>
+        <td data-orden="${esc(tr.creado)}">${esc(fechaHora(tr.creado))}</td><td>${esc(tr.modulo_nombre)}</td>
         <td>${etiquetaEstado(tr.estado)}${tr.estado === "fallido" ? `<br><span class="ayuda">${esc(tr.mensaje)}</span>` : ""}</td>
-        <td class="num">${tr.segundos ? esc(duracion(tr.segundos, { aproximada: false })) : "—"}</td><td>${esc(tr.creado_por)}</td>
+        <td class="num" data-orden="${tr.segundos || ""}">${tr.segundos ? esc(duracion(tr.segundos, { aproximada: false })) : "—"}</td><td>${esc(tr.creado_por)}</td>
       </tr>`).join("")}</tbody></table></div>` : `<p class="vacio">${esc(t("modelo.sin_historial"))}</p>`;
     if (h.length) paginar(cajaHistorial.querySelector("table"), { clave: "entrenamientos" });
   }

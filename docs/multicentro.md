@@ -13,8 +13,8 @@ Con un solo centro no hace falta nada de esto: la plataforma funciona como en la
 
 | Quién | Qué ve y qué hace |
 | --- | --- |
-| Administración | Todo: centros, cuotas, módulos y exportadores, servidor, copias completas, migración de la base de datos |
-| Dirección | Su centro: docentes, grupos y proyectos, módulos y exportadores del centro, caducidad, copias del centro |
+| Administración | Todo: centros, cuotas, módulos y exportadores, servidor, copias completas, migración de la base de datos, auditoría de todos los centros |
+| Dirección | Su centro: docentes, grupos y proyectos, módulos y exportadores del centro, caducidad, copias del centro, auditoría del centro |
 | Docente | Sus grupos y proyectos |
 | Alumnado | Su proyecto |
 
@@ -40,6 +40,7 @@ Con un solo centro no hace falta nada de esto: la plataforma funciona como en la
 3. **Elige los algoritmos y descargas** del centro en *Mi centro → Módulos y exportadores*. Por ejemplo, deshabilita las descargas para placas si el centro no tiene.
 4. **Decide la caducidad** en *Mi centro → Caducidad y cuotas*: cuántos días sin uso pasan antes de archivar y de borrar los proyectos. Si no fijas nada, valen los días del servidor.
 5. **Descarga una copia del centro** al final de cada trimestre (*Mi centro → Copias del centro*) y guárdala fuera del servidor.
+6. **Consulta quién ha hecho qué** en *Mi centro → Auditoría*: entradas, cambios, entrenamientos y descargas de tu centro, con filtros por persona, grupo, actividad y fechas (ver [Auditoría](administracion.md#auditoría)).
 
 ## Situaciones frecuentes
 

@@ -130,6 +130,8 @@ RUTAS: dict[tuple[str, str], str] = {
     ("POST", "/api/grupos"): "listado",
     ("POST", "/api/admin/docentes"): "listado",
     ("GET", "/api/admin/tareas/{id_}"): "listado",
+    ("GET", "/api/auditoria"): "listado",  # ver tests/test_auditoria.py
+    ("GET", "/api/auditoria/opciones"): "listado",
     # Solo el administrador
     ("POST", "/api/centros"): "instalacion",
     ("GET", "/api/admin/modulos"): "instalacion",

@@ -2,7 +2,8 @@
 //
 // El listado se pinta entero (todas las filas en el HTML) y aquí solo se ocultan las que no tocan:
 // así la selección de elementos y las búsquedas funcionan sin volver a pedir ni pintar nada.
-// Las preferencias de cada listado (tamaño de página, búsqueda y página) se guardan en la sesión
+// Las tablas se ordenan pulsando los títulos de las columnas, también sin volver a pedirlas.
+// Las preferencias de cada listado (tamaño de página, búsqueda, página y orden) se guardan en la sesión
 // del navegador con la clave del listado y se borran al salir.
 import { t } from "./i18n.js";
 import { esc } from "./ui.js";
@@ -28,6 +29,73 @@ function guardar(clave, prefs) {
 // Se llama al cerrar la sesión.
 export function olvidarPreferencias() {
   for (const k of Object.keys(sessionStorage)) if (k.startsWith("emml-")) sessionStorage.removeItem(k);
+}
+
+// Valor por el que se ordena una celda: data-orden (fechas, tamaños, porcentajes...) o, si no lo lleva,
+// el número entero de las celdas .num y el texto de las demás.
+function valorCelda(celda) {
+  if (!celda) return "";
+  if (celda.dataset.orden !== undefined) {
+    const v = celda.dataset.orden;
+    return v !== "" && !Number.isNaN(Number(v)) ? Number(v) : v;
+  }
+  const texto = celda.textContent.trim();
+  if (!celda.classList.contains("num")) return texto;
+  const cifras = texto.replace(/\D/g, "");
+  return cifras === "" ? "" : Number(cifras) * (/^[-−]/.test(texto) ? -1 : 1);
+}
+
+// Los valores vacíos («Nunca», «—») van siempre al final.
+function comparar(a, b, desc) {
+  if (a === "" || b === "") return (a === "") - (b === "");
+  const c = typeof a === "number" && typeof b === "number" ? a - b
+    : String(a).localeCompare(String(b), document.documentElement.lang, { numeric: true, sensitivity: "base" });
+  return desc ? -c : c;
+}
+
+/**
+ * Ordena una tabla ya pintada al pulsar los títulos de sus columnas (otra pulsación invierte el orden).
+ * La elección se recuerda con la clave del listado hasta cerrar la sesión. No hace falta llamarla en las
+ * tablas de paginar(). Una columna sin título, o con data-sin-orden en su <th>, no ordena.
+ */
+export function ordenar(tabla, { clave, alOrdenar } = {}) {
+  const cabeceras = [...(tabla.tHead?.rows[0]?.cells ?? [])];
+  const cuerpo = tabla.tBodies[0];
+  if (!cuerpo) return;
+  const original = [...cuerpo.rows].filter((f) => !f.classList.contains("fila-detalle"));
+  const detalles = new Map(original.map((f) => {
+    const extra = [];
+    for (let s = f.nextElementSibling; s?.classList.contains("fila-detalle"); s = s.nextElementSibling) extra.push(s);
+    return [f, extra];
+  }));
+
+  function aplicar({ col, desc }) {
+    cabeceras.forEach((th, i) => {
+      if (i === col) th.setAttribute("aria-sort", desc ? "descending" : "ascending");
+      else th.removeAttribute("aria-sort");
+    });
+    const valores = new Map(original.map((f) => [f, valorCelda(f.cells[col])]));
+    const filas = [...original].sort((a, b) => comparar(valores.get(a), valores.get(b), desc));
+    cuerpo.append(...filas.flatMap((f) => [f, ...detalles.get(f)]));
+    alOrdenar?.(filas);
+  }
+
+  cabeceras.forEach((th, col) => {
+    if (!th.textContent.trim() || th.dataset.sinOrden !== undefined) return;
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "ordenar";
+    b.title = t("listado.ordenar");
+    b.append(...th.childNodes);
+    th.append(b);
+    b.addEventListener("click", () => {
+      const orden = { col, desc: th.getAttribute("aria-sort") === "ascending" };
+      guardar(clave, { ...leer(clave), orden });
+      aplicar(orden);
+    });
+  });
+  const { orden } = leer(clave);
+  if (orden && cabeceras[orden.col]?.querySelector(".ordenar")) aplicar(orden);
 }
 
 // Botones de página: primera, anterior, una ventana de páginas alrededor de la actual, siguiente y última.
@@ -59,14 +127,14 @@ function botonesPaginas(actual, total) {
  */
 export function paginar(lista, { clave, items, texto, alCambiar } = {}) {
   const selector = items ?? (lista.tagName === "TABLE" ? ":scope > tbody > tr:not(.fila-detalle)" : ":scope > li");
-  const elementos = [...lista.querySelectorAll(selector)];
+  let elementos = [...lista.querySelectorAll(selector)];
   const detalles = new Map(elementos.map((el) => {
     const extra = [];
     for (let s = el.nextElementSibling; s && s.classList.contains("fila-detalle"); s = s.nextElementSibling) extra.push(s);
     return [el, extra];
   }));
   const textos = new Map(elementos.map((el) => [el, normalizar(texto ? texto(el) : (el.dataset.buscar ?? el.textContent))]));
-  const prefs = leer(clave);
+  let prefs = leer(clave);
   lista.classList.add("listado");
 
   const ancla = lista.closest(".tabla-desplazable") ?? lista;
@@ -135,7 +203,18 @@ export function paginar(lista, { clave, items, texto, alCambiar } = {}) {
     nav.querySelector(".pagina.actual")?.focus();
   });
 
-  aplicar();
+  // Con un orden guardado, ordenar() ya llama a aplicar().
+  let pintado = false;
+  if (lista.tagName === "TABLE") {
+    ordenar(lista, { clave, alOrdenar: (filas) => {
+      elementos = filas;
+      prefs = { ...leer(clave), pagina: pintado ? 1 : prefs.pagina };
+      aplicar();
+      pintado = true;
+    } });
+  }
+  if (!pintado) aplicar();
+  pintado = true;
   // Si el listado se ha repintado mientras se escribía en su búsqueda, el foco vuelve a ella.
   if (enfocado === clave) {
     buscador.focus();

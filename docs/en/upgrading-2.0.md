@@ -53,15 +53,17 @@ Sign in as administrator and check the version in *Administration → Server* (i
 
 ## Between pre-releases
 
-To go from 2.0.0rc1 to 2.0.0rc2, from the code folder:
+To go from 2.0.0rc1 or 2.0.0rc2 to 2.0.0rc3, from the code folder:
 
 ```bash
-git fetch --tags && git checkout v2.0.0rc2
+git fetch --tags && git checkout v2.0.0rc3
 sudo ./instalacion/actualizar.sh          # classic installation
 docker compose up -d --build              # Docker, from the docker/ folder
 ```
 
 `git pull` doesn't work if the code is on a tag ("You are not currently on a branch"). The data and `config.toml` are kept. There are no new migrations.
+
+From rc3 on, user activity is recorded (see [Audit log](administration.md#audit-log)). It is kept for a year; for another period, add `[auditoria]` and `conservar_meses` to `config.toml`. If you had changed the *Terms and privacy* page (`locales/paginas/terminos.*.md`), add the "Activity log" section.
 
 `actualizar.sh` doesn't touch Apache. If another website on the server stopped showing when you installed rc1, see the troubleshooting table in [installation-existing-server.md](installation-existing-server.md#common-problems).
 

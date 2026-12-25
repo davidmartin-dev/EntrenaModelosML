@@ -10,7 +10,7 @@ import logging
 import threading
 from datetime import datetime
 
-from . import ajustes, caducidad, copias
+from . import ajustes, auditoria, caducidad, copias
 from .config import Config
 from .modelos import ahora
 
@@ -41,10 +41,16 @@ def vuelta(cfg: Config, fabrica, motor, estado: dict) -> None:
         estado["caducidad"] = momento
         with fabrica() as s:
             caducidad.aplicar(cfg, s, momento)
+    auditoria.podar(cfg.carpeta_registros, cfg.auditoria_conservar_meses, momento)
     # Las copias llevan la hora local del servidor (la que ve el administrador).
     local = datetime.now()
     if toca_copia(cfg, local, _ultima_copia(cfg)):
-        copias.crear(cfg, motor)
+        try:
+            ruta = copias.crear(cfg, motor)
+        except Exception:
+            auditoria.registrar(cfg.carpeta_registros, "copia_creada", False, error="error.inesperado")
+            raise
+        auditoria.registrar(cfg.carpeta_registros, "copia_creada", elemento=ruta.name)
         copias.podar(cfg, cfg.copias_conservar)
 
 
