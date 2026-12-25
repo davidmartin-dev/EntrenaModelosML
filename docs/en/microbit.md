@@ -40,11 +40,30 @@ Each row sums up one second with 50 readings, in whole numbers.
 | --- | --- |
 | Accelerometer | For each axis: mean, variation, minimum and maximum (`media_x`, `var_x`, `min_x`, `max_x`...). And the total strength: `fuerza_media` and `fuerza_var`. In thousandths of g: a still board reads about 1000 of strength |
 | Microphone | `sonido_media` and `sonido_max` (volume, 0 to 255) and `golpes` (times the volume jumps up). It does not recognise words |
-| Light | `luz` (0 to 255), measured with the display |
+| Light | `luz` (0 to 255), measured with the display. It only notices strong light: with normal room light it may read 0 |
 | Temperature | `temperatura` of the processor, in °C. Usually a little higher than the air |
 | Compass | `campo_x`, `campo_y` and `campo_z` (magnetic field, in µT). The board may ask you to calibrate it: tilt it until the display is full |
 | Buttons | `boton_a` and `boton_b`: 1 if pressed during that second |
 | Logo | `logo`: 1 if touched during that second |
+
+## Training a model for the board
+
+The **Tree for micro:bit V2** algorithm is a separate experimental module: the administrator installs its `.zip` in *Administration > Modules*. It then appears in **2. Build model** in numbers projects.
+
+- **One tree** is drawn in the model details and can be read. **A small forest** combines 10 trees that vote and is usually right more often with gestures.
+- The model uses whole numbers, like the board, so that both give the same answer.
+
+Before learning it checks the rows, and it writes the result in the model details, under **Checks**:
+
+| What it looks at | Warns | Stops |
+| --- | --- | --- |
+| Size | More than 45 KB | More than 100 KB (an empty program leaves about 173 KB free) |
+| Rows per class | Fewer than 20, or one class with more than three times another | Fewer than 5 |
+| Columns | More than 18, or one that never changes | If they are not those of a micro:bit |
+| Values | | With decimals or impossible for the sensor |
+| Place | If the model relies on light, temperature or the compass and there are other sensors | |
+
+The size is an estimate, fitted with the official compiler. The MakeCode program with the model will come with the exporter. Meanwhile, the model can be used in **Tests** and downloaded for TurboWarp, App Inventor, Python and HTML.
 
 ## Tips
 

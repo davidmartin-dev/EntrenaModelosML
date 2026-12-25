@@ -627,6 +627,8 @@ ul.listado > li:hover { background: var(--primario-claro); }
 .tabla-auditoria td { vertical-align: top; }
 .tabla-auditoria td.detalle { overflow-wrap: anywhere; min-width: 11rem; }
 
+.avisos-modulo li.info { background: color-mix(in srgb, var(--primario) 10%, var(--superficie)); border-left-color: var(--primario); }
+
 /* Ventana «Registrar con micro:bit» */
 .microbit fieldset { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 0.4rem 1rem; border: 1px solid var(--borde); border-radius: var(--radio); padding: 0.75rem 1rem; margin: 0; }
 .microbit p { margin: 0; overflow-wrap: anywhere; }

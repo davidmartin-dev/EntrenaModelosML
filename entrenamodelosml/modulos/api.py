@@ -122,6 +122,11 @@ class Algoritmo:
         tiene contenido, se está reanudando."""
         raise NotImplementedError
 
+    def datos_de_prueba(self, tipo: str, carpeta: Path) -> Datos:
+        """Conjunto sintético con el que se prueba el módulo al instalarlo. Lo sustituyen los módulos
+        que solo aceptan ciertos datos, como los de una placa concreta."""
+        return datos_de_prueba(tipo, carpeta)
+
     def predecir(self, carpeta: Path, entradas: list) -> list[list[float]]:
         """Probabilidades por clase para cada entrada: una ruta (Path) de archivo o, en los
         proyectos de texto, también el texto mismo (str); en los de números, también la fila

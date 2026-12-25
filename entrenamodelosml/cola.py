@@ -42,7 +42,7 @@ from .ejemplos import ruta_muestra
 from .modelos import (ESTADOS_ACTIVOS, ESTADOS_EN_MARCHA, Calibracion, Clase, Modelo, Modulo, Muestra, Proyecto,
                       Trabajo, ahora)
 from .modulos import cargar_algoritmo, coste_bruto, info_modulo, sincronizar
-from .modulos.api import PAUSADO, Cancelado, Control, Datos, ErrorModulo, datos_de_prueba
+from .modulos.api import PAUSADO, Cancelado, Control, Datos, ErrorModulo
 
 registro = logging.getLogger("entrenamodelosml.cola")
 
@@ -347,7 +347,7 @@ def _ejecutar_prueba_modulo(s: Session, cfg: Config, t: Trabajo, fabrica) -> Non
         tipos = manifiesto["tipos"]
         for i, tipo in enumerate(tipos):
             base = Path(tmp) / tipo
-            datos = datos_de_prueba(tipo, base / "datos")
+            datos = algoritmo.datos_de_prueba(tipo, base / "datos")
             (base / "salida").mkdir(parents=True)
             informar = _Informador(fabrica, t.id)
             control = Control(lambda pr, msg, i=i: informar((i + pr) / len(tipos), f"{tipo}: {msg}"), pausable=False)

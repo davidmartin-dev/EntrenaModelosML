@@ -40,11 +40,30 @@ Cada fila resume un segundo con 50 lecturas, en números enteros.
 | --- | --- |
 | Acelerómetro | Por cada eje: media, variación, mínimo y máximo (`media_x`, `var_x`, `min_x`, `max_x`...). Y la fuerza total: `fuerza_media` y `fuerza_var`. En milésimas de g: la placa quieta marca unos 1000 de fuerza |
 | Micrófono | `sonido_media` y `sonido_max` (volumen, de 0 a 255) y `golpes` (veces que el volumen sube de golpe). No reconoce palabras |
-| Luz | `luz` (de 0 a 255), medida con la pantalla |
+| Luz | `luz` (de 0 a 255), medida con la pantalla. Solo nota la luz fuerte: con la luz normal de una habitación puede marcar 0 |
 | Temperatura | `temperatura` del procesador, en °C. Suele ser algo mayor que la del aire |
 | Brújula | `campo_x`, `campo_y` y `campo_z` (campo magnético, en µT). La placa puede pedir que la calibres: inclínala hasta llenar la pantalla |
 | Botones | `boton_a` y `boton_b`: 1 si se han pulsado durante ese segundo |
 | Logo | `logo`: 1 si se ha tocado durante ese segundo |
+
+## Entrenar un modelo para la placa
+
+El algoritmo **Árbol para micro:bit V2** es un módulo experimental aparte: el administrador lo instala con su `.zip` en *Administración > Módulos*. Después aparece en **2. Generar modelo** de los proyectos de números.
+
+- **Un árbol** se dibuja en la ficha y se puede leer. **Un bosque pequeño** junta 10 árboles que votan y suele acertar más con gestos.
+- El modelo usa números enteros, como la placa, para que las dos respondan lo mismo.
+
+Antes de aprender comprueba las filas, y en la ficha del modelo deja escrito el resultado, en **Comprobaciones**:
+
+| Qué mira | Avisa | No sigue |
+| --- | --- | --- |
+| Tamaño | Más de 45 KB | Más de 100 KB (el programa vacío deja libres unos 173 KB) |
+| Filas por clase | Menos de 20, o una clase con más del triple que otra | Menos de 5 |
+| Columnas | Más de 18, o alguna que nunca cambia | Si no son las de una micro:bit |
+| Valores | | Con decimales o imposibles para el sensor |
+| Sitio | Si el modelo se apoya en la luz, la temperatura o la brújula y hay otros sensores | |
+
+El tamaño es una estimación, ajustada con el compilador oficial. El programa con el modelo para MakeCode llegará con el exportador. Mientras tanto, el modelo se puede usar en **Pruebas** y descargar para TurboWarp, App Inventor, Python y HTML.
 
 ## Consejos
 

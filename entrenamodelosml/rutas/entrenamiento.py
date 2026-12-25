@@ -83,7 +83,8 @@ def _nombres_modulos(s: Session, idioma: str = "es") -> dict[str, dict]:
     for fila in s.scalars(select(Modulo)):
         try:
             _, m = info_modulo(s, fila.id)
-            nombres[fila.id] = {"nombre": texto(m, "nombre", idioma, fila.id), "pausable": bool(m.get("pausable"))}
+            nombres[fila.id] = {"nombre": texto(m, "nombre", idioma, fila.id), "pausable": bool(m.get("pausable")),
+                                "textos": lambda clave, m=m: texto(m, clave, idioma)}
         except KeyError:
             nombres[fila.id] = {"nombre": fila.id, "pausable": False}
     return nombres
@@ -141,12 +142,27 @@ def _destinos_con_exportador(request: Request, destinos, p: Proyecto | None = No
     return [d for d in destinos or [] if d in hay]
 
 
+def _con_avisos(metricas: dict | None, textos) -> dict | None:
+    """Los avisos del módulo (`avisos_modulo`: clave, tipo y datos) con su texto en el idioma de quien mira,
+    sacado de «aviso.<clave>» en los locales del módulo. Si el módulo ya no está, no se muestran."""
+    if not metricas or not metricas.get("avisos_modulo"):
+        return metricas
+    salida = []
+    for a in metricas["avisos_modulo"]:
+        frase = textos(f"aviso.{a['clave']}") if textos else ""
+        for k, v in a.get("datos", {}).items():
+            frase = frase.replace("{" + k + "}", str(v))
+        if frase:
+            salida.append({"tipo": a.get("tipo", "aviso"), "texto": frase})
+    return {**metricas, "avisos_modulo": salida}
+
+
 def salida_modelo(m: Modelo, nombres: dict[str, dict], request: Request | None = None,
                   p: Proyecto | None = None) -> dict:
     return {"id": m.id, "nombre": m.nombre, "modulo_id": m.modulo_id,
             "modulo_nombre": nombres.get(m.modulo_id, {}).get("nombre", m.modulo_id),
             "modulo_version": m.modulo_version, "parametros": m.parametros, "clases": m.clases,
-            "metricas": m.metricas,
+            "metricas": _con_avisos(m.metricas, nombres.get(m.modulo_id, {}).get("textos")),
             "destinos": _destinos_con_exportador(request, m.destinos, p) if request is not None else m.destinos, "bytes": m.bytes, "duracion": m.duracion,
             "notas": m.notas, "creado_por": m.creado_por, "creado": m.creado, "trabajo_id": m.trabajo_id}
 

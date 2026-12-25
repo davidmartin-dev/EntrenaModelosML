@@ -114,6 +114,13 @@ class AlgoritmoNumeros(Algoritmo):
     def extra(self, info: dict, clasificador, columnas: list[str], clases: list[str]) -> dict:
         return {}
 
+    def escalado(self, X: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+        """Media y escala con las que se normaliza cada columna."""
+        return normalizador(X)
+
+    def ajustar(self, clasificador) -> None:
+        """Retoques del clasificador ya entrenado, antes de guardarlo y de medir sus aciertos."""
+
     def probabilidades(self, info: dict, clasificador, Xn: np.ndarray) -> np.ndarray:
         parcial = clasificador.predict_proba(Xn)
         prob = np.zeros((len(Xn), len(info["clases"])))
@@ -131,11 +138,12 @@ class AlgoritmoNumeros(Algoritmo):
         entreno_idx, valid_idx = entreno.dividir(datos, parametros)
         if len(set(y[entreno_idx])) < 2:
             raise ErrorModulo("Hacen falta ejemplos de al menos dos clases para entrenar.")
-        media, escala = normalizador(X[entreno_idx])
+        media, escala = self.escalado(X[entreno_idx])
         Xn = normalizar(X, media, escala)
         control.paso(0.2, "Aprendiendo")
         clasificador = self.crear(parametros, len(datos.clases))
         clasificador.fit(Xn[entreno_idx], y[entreno_idx])
+        self.ajustar(clasificador)
         info = {"algoritmo": self.manifiesto["id"], "clases": datos.clases, "columnas": columnas,
                 "clases_vistas": [int(c) for c in clasificador.classes_],
                 "media": media.tolist(), "escala": escala.tolist(), "parametros": dict(parametros)}

@@ -133,6 +133,8 @@ async function verFicha(base, modelo, algoritmos, editable, alCambiar) {
         <dt>${esc(t("modelo.destinos"))}</dt><dd>${esc(modelo.destinos.length ? modelo.destinos.map((d) => t("destino." + d)).join(", ") : t("modelo.sin_destinos"))}</dd>
       </dl>
     </div>
+    ${m.avisos_modulo?.length ? `<h3>${esc(t("modelo.avisos_modulo"))}</h3>
+      <ul class="consejos avisos-modulo">${m.avisos_modulo.map((a) => `<li class="${a.tipo === "info" ? "info" : ""}">${esc(a.texto)}</li>`).join("")}</ul>` : ""}
     <h3>${esc(t("modelo.acierto_por_clase"))}</h3>
     ${barrasPorClase(m)}
     <h3>${esc(t("modelo.matriz"))}</h3>

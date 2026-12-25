@@ -3,6 +3,7 @@
 ## 2.1.0 — en preparación
 
 - **Registrar con micro:bit V2** (experimental), en los proyectos de números: elige los sensores y descarga el programa de MakeCode para una placa que guarda los datos o para una pareja enlazada por radio. Ver [la guía](docs/microbit.md).
+- **Árbol para micro:bit V2**, módulo experimental aparte (`numeros_microbit`): un árbol o un bosque pequeño con números enteros, que comprueba si cabe en la placa y avisa de los problemas de los datos en la ficha del modelo.
 - **Importar un CSV con una columna «clase»**: cada fila va a su clase, y las que faltan se crean. También al pegarlo o subirlo dentro de una clase.
 
 ## 2.0.0rc3 — tercera candidata para el piloto (25 de diciembre de 2026)

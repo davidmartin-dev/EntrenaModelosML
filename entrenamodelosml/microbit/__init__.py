@@ -50,6 +50,20 @@ SENSORES = (
 POR_ID = {s.id: s for s in SENSORES}
 
 
+def rango(columna: str) -> tuple[int, int]:
+    """Valores que puede dar la placa en una columna. Fuera de ahí, la fila no viene de una micro:bit."""
+    if columna.startswith("fuerza"):
+        return 0, 3600
+    if columna.startswith("var_"):
+        return 0, 2100
+    if columna.startswith(("media_", "min_", "max_")):
+        return -2100, 2100      # milésimas de g; el acelerómetro de MakeCode llega a ±2 g
+    if columna.startswith("campo_"):
+        return -5000, 5000
+    return {"golpes": (0, 25), "temperatura": (-40, 105), "boton_a": (0, 1), "boton_b": (0, 1),
+            "logo": (0, 1)}.get(columna, (0, 255))
+
+
 class ErrorReceta(ValueError):
     """La combinación de sensores no es válida. `motivo` es la clave del error (sin «error.»)."""
 
