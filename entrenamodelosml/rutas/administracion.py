@@ -21,7 +21,7 @@ from sqlalchemy import func, select
 from sqlalchemy.engine import make_url
 from sqlalchemy.orm import Session
 
-from .. import ajustes, caducidad, copias, exportadores, paquetes, sistema
+from .. import ajustes, auditoria, caducidad, copias, exportadores, paquetes, sistema
 from .. import modulos as mods
 from .. import permisos
 from ..dependencias import admin, bd, gestor
@@ -48,9 +48,10 @@ def _hay_tarea(tipo: str) -> bool:
         return any(t["tipo"] == tipo and t["estado"] == "en_curso" for t in _tareas.values())
 
 
-def lanzar_tarea(tipo: str, funcion, autor: str, centro_id: int | None = None) -> str:
+def lanzar_tarea(tipo: str, funcion, autor: str, centro_id: int | None = None, *, cfg) -> str:
     """Ejecuta funcion(avance) en un hilo. avance(hechos, total, fase) actualiza el progreso.
-    Las tareas de un centro (`centro_id`) también las ve su director."""
+    Las tareas de un centro (`centro_id`) también las ve su director. La petición que la lanza queda
+    en la auditoría; si después falla, se añade el fallo."""
     if _hay_tarea(tipo):
         raise ErrorApi(409, "tarea_en_curso")
     id_ = secrets.token_hex(8)
@@ -61,6 +62,8 @@ def lanzar_tarea(tipo: str, funcion, autor: str, centro_id: int | None = None) -
         _tareas[id_] = {"id": id_, "tipo": tipo, "estado": "en_curso", "hechos": 0, "total": 0,
                         "fase": "", "resultado": None, "error": "", "autor": autor,
                         "centro_id": centro_id}
+
+    suceso = {**auditoria.en_curso(), "error": "error.inesperado"}
 
     def avance(hechos, total, fase=""):
         with _cerrojo:
@@ -73,6 +76,8 @@ def lanzar_tarea(tipo: str, funcion, autor: str, centro_id: int | None = None) -
         except Exception as e:  # se muestra en el panel y queda en el registro
             registro.exception("La tarea %s ha fallado", tipo)
             resultado, estado, error = None, "fallido", f"{type(e).__name__}: {e}"[:500]
+            auditoria.registrar(cfg.carpeta_registros, "bd_migrada" if tipo == "migracion" else "copia_creada",
+                                False, **suceso)
         with _cerrojo:
             _tareas[id_].update(estado=estado, resultado=resultado, error=error)
 
@@ -109,6 +114,7 @@ def ver_ajustes(request: Request, _: Usuario = Depends(admin), s: Session = Depe
 def cambiar_ajustes(request: Request, cambios: dict = Body(...), yo: Usuario = Depends(admin),
                     s: Session = Depends(bd)):
     cfg = _cfg(request)
+    auditoria.anotar(campos=sorted(cambios))
     try:
         reiniciar = ajustes.guardar(cfg, s, cambios, yo.usuario)
     except KeyError as e:
@@ -144,6 +150,7 @@ def instalar_paquete(request: Request, archivo: UploadFile = File(...), reemplaz
         raise ErrorApi(409 if e.clave == "paquete_ya_instalado" else 422, e.clave, **e.datos) from None
     finally:
         ruta.unlink(missing_ok=True)
+    auditoria.anotar(modulo=info["id"], elemento=f"{info['id']} {info['version']}")
     registro.info("%s instala el %s %s %s", yo.usuario, info["tipo"], info["id"], info["version"])
     info["trabajo_prueba"] = None
     if info["tipo"] == "algoritmo":
@@ -169,6 +176,7 @@ def instalar_paquete(request: Request, archivo: UploadFile = File(...), reemplaz
 def eliminar_modulo(id_: str, request: Request, yo: Usuario = Depends(admin), s: Session = Depends(bd)):
     """Elimina un módulo instalado. Los modelos ya entrenados con él se conservan, pero no se
     podrán probar ni descargar hasta que se vuelva a instalar."""
+    auditoria.anotar(modulo=id_)
     fila = s.get(Modulo, id_)
     if fila is None:
         raise no_encontrado()
@@ -216,6 +224,7 @@ def ver_dependencias(id_: str, _: Usuario = Depends(admin), s: Session = Depends
 @router.post("/modulos/{id_}/dependencias", status_code=202)
 def instalar_dependencias(id_: str, request: Request, yo: Usuario = Depends(admin), s: Session = Depends(bd)):
     """Instala con pip los paquetes del módulo y, si todo va bien, encola su prueba."""
+    auditoria.anotar(modulo=id_)
     cfg = _cfg(request)
     if not cfg.modulos_instalar_dependencias:
         raise ErrorApi(403, "dependencias_desactivadas")
@@ -283,6 +292,7 @@ def cambiar_exportador(id_: str, datos: CambioExportador, request: Request, yo: 
     carpeta = exportadores.carpetas(cfg.datos).get(id_)
     if carpeta is None:
         raise no_encontrado()
+    auditoria.anotar(modulo=id_, tipo="modulo_habilitado" if datos.habilitado else "modulo_deshabilitado")
     lista = set(cfg.exportadores_deshabilitados)
     (lista.discard if datos.habilitado else lista.add)(id_)
     ajustes.guardar(cfg, s, {"exportadores_deshabilitados": sorted(lista)}, yo.usuario)
@@ -315,6 +325,7 @@ def ver_dependencias_exportador(id_: str, request: Request, _: Usuario = Depends
 @router.post("/exportadores/{id_}/dependencias", status_code=202)
 def instalar_dependencias_exportador(id_: str, request: Request, yo: Usuario = Depends(admin)):
     """Instala con pip los paquetes que necesita un exportador (p. ej. PyTorch para ESP-DL)."""
+    auditoria.anotar(modulo=id_)
     cfg = _cfg(request)
     if not cfg.modulos_instalar_dependencias:
         raise ErrorApi(403, "dependencias_desactivadas")
@@ -332,6 +343,7 @@ def instalar_dependencias_exportador(id_: str, request: Request, yo: Usuario = D
 
 @router.delete("/exportadores/{id_}", status_code=204)
 def eliminar_exportador(id_: str, request: Request, yo: Usuario = Depends(admin), s: Session = Depends(bd)):
+    auditoria.anotar(modulo=id_)
     cfg = _cfg(request)
     try:
         paquetes.eliminar(cfg, "exportador", id_)
@@ -395,7 +407,7 @@ def crear_copia(request: Request, yo: Usuario = Depends(admin)):
         return {"nombre": ruta.name, "tamano": ruta.stat().st_size}
 
     registro.info("%s crea una copia de seguridad", yo.usuario)
-    return {"tarea": lanzar_tarea("copia", hacer, yo.usuario)}
+    return {"tarea": lanzar_tarea("copia", hacer, yo.usuario, cfg=cfg)}
 
 
 @router.get("/copias/{nombre}")
@@ -403,6 +415,7 @@ def descargar_copia(nombre: str, request: Request, _: Usuario = Depends(admin)):
     ruta = copias.ruta_valida(_cfg(request), nombre)
     if ruta is None:
         raise no_encontrado()
+    auditoria.anotar(elemento=nombre)
     return FileResponse(ruta, media_type="application/zip", filename=nombre)
 
 
@@ -411,6 +424,7 @@ def borrar_copia(nombre: str, request: Request, yo: Usuario = Depends(admin)):
     ruta = copias.ruta_valida(_cfg(request), nombre)
     if ruta is None:
         raise no_encontrado()
+    auditoria.anotar(elemento=nombre)
     ruta.unlink()
     registro.info("%s borra la copia %s", yo.usuario, nombre)
 
@@ -455,6 +469,7 @@ def migrar_bd(datos: DatosMysql, request: Request, yo: Usuario = Depends(admin))
     if make_url(cfg.url_bd).get_backend_name() != "sqlite":
         raise ErrorApi(409, "bd_ya_mysql")
     destino = datos.url()
+    auditoria.anotar(elemento=f"{datos.servidor}/{datos.base}")
 
     def hacer(avance):
         try:
@@ -466,4 +481,4 @@ def migrar_bd(datos: DatosMysql, request: Request, yo: Usuario = Depends(admin))
 
     registro.info("%s migra la base de datos a mysql://%s@%s/%s", yo.usuario, datos.usuario, datos.servidor,
                   datos.base)
-    return {"tarea": lanzar_tarea("migracion", hacer, yo.usuario)}
+    return {"tarea": lanzar_tarea("migracion", hacer, yo.usuario, cfg=cfg)}

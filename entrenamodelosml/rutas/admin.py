@@ -10,7 +10,7 @@ from sqlalchemy import delete, func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from .. import permisos
+from .. import auditoria, permisos
 from ..almacen import Recursos, recursos_proyecto
 from ..dependencias import bd, docente, gestor
 from ..errores import ErrorApi, no_encontrado, prohibido
@@ -80,6 +80,8 @@ def crear_docente(datos: NuevoDocente, yo: Usuario = Depends(gestor), s: Session
         if datos.rol != "docente":
             raise prohibido()
         centro_id = yo.centro_id
+    auditoria.anotar_centro(s.get(Centro, centro_id) if datos.rol != "admin" else None)
+    auditoria.anotar(elemento=datos.usuario.lower())
     u = Usuario(usuario=datos.usuario.lower(), nombre=datos.nombre, clave_hash=cifrar_clave(datos.clave),
                 rol=datos.rol, centro_id=centro_id)
     s.add(u)
@@ -95,6 +97,8 @@ def crear_docente(datos: NuevoDocente, yo: Usuario = Depends(gestor), s: Session
 def cambiar_docente(id_: int, datos: CambioDocente, yo: Usuario = Depends(docente), s: Session = Depends(bd)):
     u = _cuenta(s, id_)
     permisos.cuenta_gestionable(yo, u)
+    auditoria.anotar_cuenta(u)
+    auditoria.anotar(campos=sorted(datos.model_fields_set))
     if not permisos.es_admin(yo) and ((datos.rol is not None and datos.rol != u.rol) or datos.centro_id is not None):
         raise prohibido()  # nombrar directores o cambiar de centro es cosa del administrador
     quita_admin = u.rol == "admin" and ((datos.rol is not None and datos.rol != "admin") or datos.activo is False)

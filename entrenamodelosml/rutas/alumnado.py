@@ -8,6 +8,7 @@ from fastapi import APIRouter, Depends, Request, Response
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from .. import auditoria
 from ..almacen import leer_instrucciones
 from ..dependencias import bd, centro_activo, ip_cliente, proyecto_actual
 from ..errores import ErrorApi
@@ -28,6 +29,7 @@ def alta_proyecto(datos: AltaAlumnado, request: Request, respuesta: Response, s:
     if not cfg.alta_alumnado:
         raise ErrorApi(403, "alta_desactivada")
     codigo = datos.codigo_grupo.strip().upper()
+    auditoria.anotar(perfil="alumnado", usuario=" ".join(datos.nombre.split()))
     identidad = f"grupo:{codigo}"
     if bloqueado(s, identidad, ip_cliente(request), cfg.intentos_max * 4, cfg.ventana_intentos_minutos):
         raise ErrorApi(429, "demasiados_intentos", minutos=cfg.ventana_intentos_minutos)
@@ -39,6 +41,7 @@ def alta_proyecto(datos: AltaAlumnado, request: Request, respuesta: Response, s:
         s.commit()
         raise ErrorApi(404, "codigo_grupo_incorrecto")
     p = crear_proyecto(s, datos, g, "alumnado")
+    auditoria.anotar_actor(proyecto=p)
     p.ultimo_acceso = ahora()
     _abrir_sesion(request, respuesta, s, proyecto_id=p.id)
     registro.info("Alta de proyecto %s en el grupo %s desde %s", p.nombre, g.nombre, ip_cliente(request))

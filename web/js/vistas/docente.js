@@ -66,9 +66,9 @@ export async function vistaDocente() {
         <td><a href="#/proyecto/${p.id}">${esc(p.nombre)}</a></td>
         <td>${esc(t("tipo." + p.tipo))}</td>
         <td>${esc(t("origen." + p.creado_por))}</td>
-        <td>${esc(fecha(p.creado))}</td>
-        <td>${esc(p.ultimo_acceso ? fechaHora(p.ultimo_acceso) : t("panel.nunca"))}</td>
-        <td class="recursos">${esc(resumenRecursos(p.recursos))}</td>
+        <td data-orden="${esc(p.creado)}">${esc(fecha(p.creado))}</td>
+        <td data-orden="${esc(p.ultimo_acceso ?? "")}">${esc(p.ultimo_acceso ? fechaHora(p.ultimo_acceso) : t("panel.nunca"))}</td>
+        <td class="recursos" data-orden="${p.recursos?.bytes ?? 0}">${esc(resumenRecursos(p.recursos))}</td>
         <td class="acciones">
           ${enlaceIcono(`#/proyecto/${p.id}`, "abrir", t("docente.abrir_proyecto"))}
           ${botonIcono("instrucciones", p.tiene_instrucciones ? "instrucciones" : "instrucciones_anadir", t(p.tiene_instrucciones ? "instrucciones.ver" : "instrucciones.anadir"))}

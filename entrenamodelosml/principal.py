@@ -9,13 +9,17 @@ from contextlib import asynccontextmanager
 from pathlib import Path
 
 from fastapi import FastAPI, Request
+from fastapi.exception_handlers import http_exception_handler, request_validation_exception_handler
+from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 
-from . import __version__
+from . import __version__, auditoria
 from .config import Config, cargar
 from .db import actualizar_esquema, crear_motor, fabrica_sesiones
-from .rutas import (admin, administracion, alumnado, centros, clases, descargas, entrenamiento, grupos, panel, pruebas,
+from .dependencias import ip_cliente
+from .errores import ErrorApi
+from .rutas import (admin, administracion, alumnado, auditoria as ruta_auditoria, centros, clases, descargas, entrenamiento, grupos, panel, pruebas,
                     sesion)
 
 RAIZ = Path(__file__).resolve().parent.parent
@@ -96,8 +100,37 @@ def crear_app(cfg: Config | None = None, migrar: bool = True, tareas_periodicas:
         respuesta.headers.setdefault("Referrer-Policy", "same-origin")
         return respuesta
 
+    @app.middleware("http")
+    async def auditar(request: Request, siguiente):
+        # Se añade después que la protección CSRF, así que la envuelve. Las rutas completan `datos`.
+        datos = auditoria.empezar()
+        estado = 500
+        try:
+            respuesta = await siguiente(request)
+            estado = respuesta.status_code
+            return respuesta
+        finally:
+            ruta = getattr(request.scope.get("route"), "path", None)
+            if estado == 500:
+                datos.setdefault("error", "error.inesperado")
+            auditoria.registrar_peticion(cfg.carpeta_registros, request.method, ruta, estado, ip_cliente(request), datos)
+
+    @app.exception_handler(ErrorApi)
+    async def error_api(request: Request, e: ErrorApi):
+        auditoria.anotar(error=e.detail["error"], error_datos={
+            k: v[:200] if isinstance(v, str) else v for k, v in e.detail.items()
+            if k != "error" and isinstance(v, (str, int, float))})
+        return await http_exception_handler(request, e)
+
+    @app.exception_handler(RequestValidationError)
+    async def error_validacion(request: Request, e: RequestValidationError):
+        campo = str((e.errors() or [{}])[0].get("loc", ("",))[-1])
+        auditoria.anotar(error="error.datos_no_validos", error_datos={"campo": campo[:80]})
+        return await request_validation_exception_handler(request, e)
+
     for r in (sesion.router, admin.router, grupos.router, alumnado.router, panel.router, clases.router,
-              entrenamiento.router, pruebas.router, descargas.router, administracion.router, centros.router):
+              entrenamiento.router, pruebas.router, descargas.router, administracion.router, centros.router,
+              ruta_auditoria.router):
         app.include_router(r)
 
     # En la instalación clásica Apache sirve estas carpetas directamente;

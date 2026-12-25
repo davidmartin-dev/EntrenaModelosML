@@ -47,6 +47,7 @@ node tests/e2e/recorrido_usabilidad.mjs http://127.0.0.1:8000 capturas imagen_fl
 node tests/e2e/recorrido_fase6.mjs http://127.0.0.1:8000 capturas /tmp/conjuntos   # Downloads for the seven targets
 node tests/e2e/capturas_manual.mjs http://127.0.0.1:8000 docs/img/manual /tmp/conjuntos girasol.jpg   # manual screenshots (empty database; VIDEO_CAMARA=camara.y4m for the simulated camera)
 node tests/e2e/idiomas.mjs http://127.0.0.1:8000 capturas de,fr,it,pt   # the website in other languages: no keys on view and the translation notice (empty database)
+node tests/e2e/auditoria.mjs http://127.0.0.1:8000 capturas   # audit log, sortable tables, messages, cancel and version (empty database)
 node tests/e2e/recorrido_fase5.mjs http://127.0.0.1:8000 capturas /tmp/conjuntos entradas   # Tests with text, image and audio with simulated camera and microphone; "entradas" has margarita.jpg, girasol.jpg, tulipan.jpg, si.wav, no.wav and izquierda.wav not in the zips
 ```
 
@@ -133,7 +134,8 @@ Importing or exporting a .zip can take time. The website opens a window with a b
 - `sistema.py`: server status and worker heartbeat (`servicios` table).
 - `paquetes.py`: installing and removing modules and exporters from .zip; `pip` in the background.
 - `caducidad.py`, `copias.py` (logical backups and migration between databases) and `periodicas.py` (thread in `servir`: expiry every hour and the daily backup).
-- Website: `web/js/vistas/admin.js` (tabs) and `admin_paneles.js`.
+- `auditoria.py` and `rutas/auditoria.py`: activity log in `<data>/registros/auditoria-YYYY-MM.log` and its search (ADR 0018). **When you add a route that changes data**, put it in `auditoria.RUTAS` with its event type (or `None`), and if the type is new add it to `CATEGORIAS` and to `locales/` (`auditoria.tipo.*`); the test suite fails if it is missing. The route fills in the details with `auditoria.anotar(...)`.
+- Web: `web/js/vistas/admin.js` (tabs), `admin_paneles.js` and `auditoria.js`. Tables with `paginar()` can already be sorted by column; for the others use `ordenar()` (`web/js/listado.js`). `data-orden` on a cell gives the value to sort by when it isn't its text.
 - Browser test: `tests/e2e/recorrido_fase7.mjs` (with optional MariaDB for the migration).
 
 ## Translations

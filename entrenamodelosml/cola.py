@@ -34,6 +34,7 @@ from pathlib import Path
 from sqlalchemy import func, select, update
 from sqlalchemy.orm import Session
 
+from . import auditoria
 from .almacen import carpeta_proyecto
 from .config import Config
 from .db import crear_motor, fabrica_sesiones
@@ -372,6 +373,19 @@ def _ejecutar_prueba_modulo(s: Session, cfg: Config, t: Trabajo, fabrica) -> Non
         fila.habilitado = True
 
 
+def _auditar(cfg: Config, s: Session, t: Trabajo) -> None:
+    """Apunta cómo ha acabado el trabajo. Cancelarlo o pausarlo ya lo apunta la petición."""
+    if t.estado not in ("terminado", "fallido"):
+        return
+    correcto = t.estado == "terminado"
+    p = s.get(Proyecto, t.proyecto_id) if t.proyecto_id else None
+    m = s.get(Modelo, t.modelo_id) if t.modelo_id else None
+    tipo = "modulo_comprobado" if t.tipo == "probar_modulo" else f"entrenamiento_{t.estado}"
+    auditoria.registrar(cfg.carpeta_registros, tipo, correcto, modulo=t.modulo_id,
+                        elemento=t.mensaje if not correcto else m.nombre if m else "",
+                        **(auditoria.de_proyecto(p) if p else {}))
+
+
 def ejecutar(cfg: Config, trabajo_id: int) -> None:
     """Ejecuta un trabajo ya reclamado. Se llama en el proceso hijo (o directamente en las pruebas)."""
     motor = crear_motor(cfg.url_bd)
@@ -407,6 +421,7 @@ def ejecutar(cfg: Config, trabajo_id: int) -> None:
                         fila.habilitado = False
                 registro.error("Trabajo %d fallido: %s\n%s", t.id, mensaje, traceback.format_exc())
             s.commit()
+            _auditar(cfg, s, t)
     finally:
         motor.dispose()
 
@@ -504,6 +519,7 @@ def bucle_trabajador(cfg: Config, nombre: str, parar, sondeo: float = 1.0) -> No
             if tt.estado in ESTADOS_EN_MARCHA:
                 _finalizar(s, tt, "fallido", f"el proceso terminó de forma inesperada (código {hijo.exitcode})")
                 s.commit()
+                _auditar(cfg, s, tt)
     with fabrica() as s:
         despedir(s, nombre)
 

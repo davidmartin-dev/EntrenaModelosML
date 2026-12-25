@@ -8,6 +8,7 @@ from typing import Iterator
 from fastapi import Depends, Request
 from sqlalchemy.orm import Session
 
+from . import auditoria
 from .errores import no_autenticado, prohibido
 from .modelos import Centro, Proyecto, Sesion, Usuario, ahora
 from .seguridad import huella
@@ -48,9 +49,15 @@ def actual(request: Request, s: Session = Depends(bd)) -> Actual:
     if reg.usuario_id:
         u = s.get(Usuario, reg.usuario_id)
         valido = u is not None and u.activo and (u.rol == "admin" or centro_activo(u.centro))
-        return Actual(usuario=u if valido else None)
+        if not valido:
+            return Actual()
+        auditoria.anotar_actor(usuario=u)
+        return Actual(usuario=u)
     p = s.get(Proyecto, reg.proyecto_id) if reg.proyecto_id else None
-    return Actual(proyecto=p if p and not p.archivado and centro_activo(p.centro) else None)
+    if p is None or p.archivado or not centro_activo(p.centro):
+        return Actual()
+    auditoria.anotar_actor(proyecto=p)
+    return Actual(proyecto=p)
 
 
 def centro_activo(c: Centro | None) -> bool:

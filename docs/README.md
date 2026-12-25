@@ -15,7 +15,7 @@
   - [Instalación con Docker](instalacion-docker.md): Caddy y contenedores.
   - [Instalar en un servidor que ya está en uso](instalacion-servidor-existente.md): Apache con otras webs, puertos ocupados y MySQL sin root.
 - [Prueba rápida en Windows](prueba-windows.md) ([en](prueba-windows.en.md), [gl](prueba-windows.gl.md), [eu](prueba-windows.eu.md), [ca](prueba-windows.ca.md)): para conocer la plataforma en un PC, sin instalarla. No sirve para el aula.
-- [Panel de administración](administracion.md): cuentas, centros, módulos, servidor, caducidad, copias y base de datos.
+- [Panel de administración](administracion.md): cuentas, centros, módulos, servidor, caducidad, copias, base de datos y auditoría.
 - [Varios centros en un servidor](multicentro.md): planificar y poner en marcha una instalación compartida.
 - [Actualizar de la 1.0 a la 2.0](actualizar-2.0.md).
 

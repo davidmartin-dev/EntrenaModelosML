@@ -15,8 +15,8 @@ With a single school none of this is needed: the platform works as in 1.0 and no
 
 | Who | What they see and do |
 | --- | --- |
-| Administration | Everything: schools, quotas, modules and exporters, server, full backups, database migration |
-| Head of school | Their school: teachers, groups and projects, the school's modules and exporters, expiry, school backups |
+| Administration | Everything: schools, quotas, modules and exporters, server, full backups, database migration, audit log of every school |
+| Head of school | Their school: teachers, groups and projects, the school's modules and exporters, expiry, school backups, the school's audit log |
 | Teacher | Their groups and projects |
 | Students | Their project |
 
@@ -42,6 +42,7 @@ With a single school none of this is needed: the platform works as in 1.0 and no
 3. **Choose the school's algorithms and downloads** in *My school → Modules and exporters*. For example, disable the board downloads if the school has none.
 4. **Decide the expiry** in *My school → Expiry and quotas*: how many days without use before projects are archived and deleted. If you set nothing, the server's days apply.
 5. **Download a school backup** at the end of each term (*My school → School backups*) and keep it off the server.
+6. **See who did what** in *My school → Audit log*: sign-ins, changes, training and downloads in your school, with filters by person, group, activity and dates (see [Audit log](administration.md#audit-log)).
 
 ## Common situations
 

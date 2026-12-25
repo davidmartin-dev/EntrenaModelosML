@@ -42,7 +42,7 @@ flowchart LR
 | Algorithms | `modulos/` | Loader, interface (`api.py`), shared pieces (`comun/`) and the built-in ones. See [../modules.md](../modules.md) |
 | Tests | `prediccion.py`, `rutas/pruebas.py` | A separate process that keeps the last models used in memory ([ADR 0007](../../adr/0007-pruebas-en-el-servidor.md)) |
 | Exporters | `exportadores/` | From a model's portable format to each target. See [../exporters.md](../exporters.md) |
-| Administration | `ajustes.py`, `sistema.py`, `paquetes.py`, `copias.py`, `caducidad.py`, `periodicas.py` | See [../administration.md](../administration.md) |
+| Administration | `ajustes.py`, `sistema.py`, `paquetes.py`, `copias.py`, `caducidad.py`, `periodicas.py`, `auditoria.py` | See [../administration.md](../administration.md) |
 | Command line | `cli.py` | `servir`, `trabajador`, `bd-actualizar`, `crear-admin`, `copia`, `migrar-bd`, `descargar-pesos`, `probar-modulo`, `recursos`... |
 
 ## Processes
@@ -81,7 +81,7 @@ Everything that is not in the database lives in the data folder (`datos` in `con
 | `modulos/<id>/`, `exportadores/<id>/` | Modules and exporters installed from the panel |
 | `pesos/` | Pretrained networks (MobileNetV2, YAMNet) |
 | `copias/` | Backups (.zip) |
-| `registros/` | `entrenamodelosml.log` (rotates at 5 MB) |
+| `registros/` | `entrenamodelosml.log` (rotates at 5 MB) and `auditoria-YYYY-MM.log` (user activity, ADR 0018) |
 | `tmp/` | Test inputs and import or export progress; cleaned up automatically |
 | `entrenamodelosml.sqlite` | The database, if it is SQLite |
 
@@ -97,5 +97,5 @@ There are three sources. Each one takes precedence over the previous one:
 
 - No frameworks or build step: the browser loads `web/js/app.js` as an ES module and it imports the rest.
 - `app.js` has a fragment router (`#/proyecto/modelo`, `#/admin`...) that chooses the view according to the session.
-- Reusable pieces: `ui.js` (notices, dialogs), `iconos.js` (icon buttons with a tooltip), `listado.js` (search and pagination), `progreso.js` (upload and download bars), `captura.js` and `sonido.js` (camera and microphone), `markdown.js` (instructions, with all HTML escaped).
+- Reusable pieces: `ui.js` (notices, dialogs), `iconos.js` (icon buttons with a tooltip), `listado.js` (search, pagination and sorting), `progreso.js` (upload and download bars), `captura.js` and `sonido.js` (camera and microphone), `markdown.js` (instructions, with all HTML escaped).
 - Every visible text uses a key from `locales/`. The test `tests/test_locales.py` checks that none is missing, and `tests/test_traducciones.py` that the translations are complete and keep their placeholders. The languages come from the files in `locales/` and the website asks the server for them. Modules and exporters have their own `locales/`; if a text is missing, they use Spanish. To review a language or add another, see [../translating.md](../translating.md).

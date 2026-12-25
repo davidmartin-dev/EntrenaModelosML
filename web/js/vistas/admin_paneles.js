@@ -3,7 +3,7 @@
 import { api } from "../api.js";
 import { t } from "../i18n.js";
 import { botonIcono, enlaceIcono } from "../iconos.js";
-import { paginar } from "../listado.js";
+import { ordenar, paginar } from "../listado.js";
 import { repetir } from "../trabajos.js";
 import { estado } from "../app.js";
 import { aviso, avisoError, dialogo, esc, fechaHora, formatosAdmitidos, html, tamano } from "../ui.js";
@@ -94,7 +94,7 @@ export function panelModulos() {
           ${m.prueba_mensaje ? `<br><span class="ayuda">${esc(m.prueba_mensaje)}</span>` : ""}
           ${m.probado ? `<br><span class="ayuda">${esc(fechaHora(m.probado))}</span>` : ""}
           ${instalandoDeps.has(m.id) ? `<br><span class="ayuda">${esc(t("paquetes.instalando_dependencias"))}</span>` : ""}</td>
-        <td class="num" title="${esc(t("modulos.calibracion_ayuda"))}">×${esc(numero(m.calibracion, 3))}</td>
+        <td class="num" data-orden="${m.calibracion}" title="${esc(t("modulos.calibracion_ayuda"))}">×${esc(numero(m.calibracion, 3))}</td>
         <td class="num">${numero(m.modelos)}</td>
         <td class="acciones">
           ${faltan && !instalandoDeps.has(m.id) ? botonIcono("dependencias", "descargar", t("paquetes.instalar_dependencias")) : ""}
@@ -340,12 +340,18 @@ export function panelServidor() {
         ${e.encendido_segundos ? `<p class="ayuda">${esc(e.encendido_segundos < 86400 ? t("servidor.encendido_horas", { horas: numero(e.encendido_segundos / 3600) }) : t("servidor.encendido", { dias: numero(e.encendido_segundos / 86400, 1) }))}</p>` : ""}`),
     ].join("");
     v.querySelector("#servidor-hora").textContent = t("servidor.actualizado", { hora: new Date().toLocaleTimeString(idioma()) });
-    const filas = e.trabajadores.map((w) => `<tr><td>${esc(w.nombre)}</td><td>${esc(fechaHora(w.desde))}</td>
-      <td>${esc(fechaHora(w.latido))}</td><td>${w.trabajo ? `#${esc(w.trabajo)}` : esc(t("servidor.libre_trabajo"))}</td></tr>`).join("");
+    const filas = e.trabajadores.map((w) => `<tr><td>${esc(w.nombre)}</td><td data-orden="${esc(w.desde)}">${esc(fechaHora(w.desde))}</td>
+      <td data-orden="${esc(w.latido)}">${esc(fechaHora(w.latido))}</td><td>${w.trabajo ? `#${esc(w.trabajo)}` : esc(t("servidor.libre_trabajo"))}</td></tr>`).join("");
+    const conFoco = [...v.querySelectorAll("#tabla-trabajadores th")].findIndex((th) => th.contains(document.activeElement));
     v.querySelector("#tabla-trabajadores").replaceChildren(e.trabajadores.length ? html(`<div class="tabla-desplazable"><table class="tabla"><thead><tr>
       <th>${esc(t("servidor.trabajador"))}</th><th>${esc(t("servidor.desde"))}</th><th>${esc(t("servidor.ultimo_latido"))}</th>
       <th>${esc(t("servidor.trabajo"))}</th></tr></thead><tbody>${filas}</tbody></table></div>`)
       : html(`<p class="vacio">${esc(t("servidor.sin_trabajadores"))}</p>`));
+    // La tabla se repinta cada 5 segundos: que no quite el foco del título que se acaba de pulsar.
+    if (e.trabajadores.length) {
+      ordenar(v.querySelector("#tabla-trabajadores table"), { clave: "admin-trabajadores" });
+      if (conFoco >= 0) v.querySelectorAll("#tabla-trabajadores th")[conFoco]?.querySelector("button")?.focus();
+    }
   }
 
   function rellenar(valores) {
@@ -417,10 +423,10 @@ export function panelCaducidad() {
 
   function lista(proyectos, titulo, campoFecha) {
     if (!proyectos.length) return `<h3>${esc(titulo)}</h3><p class="vacio">${esc(t("caducidad.ninguno"))}</p>`;
-    return `<h3>${esc(titulo)} (${numero(proyectos.length)})</h3><div class="tabla-desplazable"><table class="tabla"><thead><tr>
+    return `<h3>${esc(titulo)} (${numero(proyectos.length)})</h3><div class="tabla-desplazable"><table class="tabla" data-lista="${esc(campoFecha)}"><thead><tr>
       <th>${esc(t("campo.nombre_proyecto"))}</th><th>${esc(t("admin.grupo"))}</th><th>${esc(t(campoFecha === "archivado_el" ? "caducidad.archivado_el" : "panel.ultimo_acceso"))}</th></tr></thead><tbody>
       ${proyectos.map((p) => `<tr><td><a href="#/proyecto/${p.id}">${esc(p.nombre)}</a></td><td>${esc(p.grupo)}</td>
-        <td>${esc(p[campoFecha] ? fechaHora(p[campoFecha]) : (campoFecha === "archivado_el" ? "—" : t("caducidad.nunca_desde", { fecha: fechaHora(p.creado) })))}</td></tr>`).join("")}
+        <td data-orden="${esc(p[campoFecha] ?? (campoFecha === "archivado_el" ? "" : p.creado))}">${esc(p[campoFecha] ? fechaHora(p[campoFecha]) : (campoFecha === "archivado_el" ? "—" : t("caducidad.nunca_desde", { fecha: fechaHora(p.creado) })))}</td></tr>`).join("")}
       </tbody></table></div>`;
   }
 
@@ -430,6 +436,7 @@ export function panelCaducidad() {
     vista.hidden = false;
     v.querySelector("#caducidad-listas").innerHTML = lista(r.archivar, t("caducidad.se_archivaran"), "ultimo_acceso")
       + lista(r.borrar, t("caducidad.se_borraran"), "archivado_el");
+    for (const tabla of v.querySelectorAll("#caducidad-listas table")) ordenar(tabla, { clave: `admin-caducidad-${tabla.dataset.lista}` });
     return r;
   }
 
@@ -509,7 +516,7 @@ export function panelCopias() {
     v.querySelector("#copias-carpeta").textContent = t("copias.carpeta", { carpeta: r.carpeta });
     boton.disabled = r.en_curso;
     const filas = r.copias.map((c) => `<tr data-nombre="${esc(c.nombre)}"><td>${esc(c.nombre)}</td>
-      <td>${esc(fechaHora(new Date(c.fecha).toISOString().slice(0, 19)))}</td><td class="num">${esc(tamano(c.tamano))}</td>
+      <td data-orden="${esc(c.fecha)}">${esc(fechaHora(new Date(c.fecha).toISOString().slice(0, 19)))}</td><td class="num" data-orden="${c.tamano}">${esc(tamano(c.tamano))}</td>
       <td class="acciones">${c.en_curso ? esc(t("copias.en_curso")) : `
         ${enlaceIcono(`/api/admin/copias/${encodeURIComponent(c.nombre)}`, "descargar", t("copias.descargar"))}
         ${botonIcono("borrar", "borrar", t("copias.borrar"), { peligro: true })}`}</td></tr>`).join("");

@@ -21,7 +21,7 @@ from fastapi import APIRouter, Depends, File, Form, Request, UploadFile
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from .. import cola, medios
+from .. import auditoria, cola, medios
 from ..dependencias import bd
 from ..errores import ErrorApi
 from ..modelos import Modelo, Modulo, Proyecto
@@ -95,6 +95,8 @@ def probar(request: Request, modelos: str = Form(...), texto: str = Form(""),
         if ruta is None:
             raise ErrorApi(409, "pruebas_modulo_no_disponible", modelo=m.nombre)
         elegidos.append((m, ruta))
+    auditoria.anotar(modulo=", ".join(dict.fromkeys(m.modulo_id for m, _ in elegidos)),
+                     elemento=", ".join(m.nombre for m, _ in elegidos))
 
     # 1. Entradas: [(descripción, valor)], donde valor es el texto (str) o el nombre del archivo temporal.
     limite = cfg.max_archivo_mb * 1024 * 1024

@@ -23,7 +23,7 @@ from fastapi.responses import FileResponse
 from sqlalchemy.orm import Session
 from starlette.background import BackgroundTask
 
-from .. import centros, cola, exportadores
+from .. import auditoria, centros, cola, exportadores
 from ..dependencias import Actual, actual, bd
 from ..errores import ErrorApi, no_autenticado, no_encontrado
 from ..exportadores.api import ErrorExportacion, Exportacion
@@ -99,6 +99,7 @@ def descargar(mid: int, destino: str, request: Request, opciones: str = "{}", op
               p: Proyecto = Depends(proyecto_accesible), s: Session = Depends(bd)):
     cfg = request.app.state.config
     m = _modelo(s, p, mid)
+    auditoria.anotar(elemento=m.nombre)
     del_algoritmo = _destinos_del_algoritmo(s, m)
     if del_algoritmo is None:
         raise ErrorApi(409, "descarga_modulo_no_disponible", modelo=m.nombre)
@@ -106,6 +107,7 @@ def descargar(mid: int, destino: str, request: Request, opciones: str = "{}", op
     if elegido is None or destino not in del_algoritmo or p.tipo not in elegido[0]["tipos"]:
         raise ErrorApi(404, "descarga_destino_no_valido")
     man, carpeta_exp = elegido
+    auditoria.anotar(modulo=man["id"])
     try:
         valores = exportadores.validar_opciones(man, destino, json.loads(opciones or "{}"), p.tipo)
     except (ValueError, TypeError, AttributeError) as e:

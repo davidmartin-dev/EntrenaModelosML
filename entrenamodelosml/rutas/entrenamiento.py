@@ -23,7 +23,7 @@ from ..dependencias import Actual, actual, admin, bd, docente
 from ..errores import ErrorApi, no_autenticado, no_encontrado, prohibido
 from ..modelos import ESTADOS_ACTIVOS, Grupo, Modelo, Modulo, Proyecto, Trabajo, Usuario, ahora
 from ..modulos import info_modulo, limitar_epocas, sincronizar, texto, textos_de, validar_parametros
-from .. import centros, permisos
+from .. import auditoria, centros, permisos
 from .clases import proyecto_accesible, proyecto_editable
 
 router = APIRouter(prefix="/api", tags=["entrenamiento"])
@@ -124,7 +124,10 @@ def _trabajo_permitido(s: Session, a: Actual, id_: int) -> Trabajo:
         if not permisos.es_admin(a.usuario):
             raise prohibido()  # prueba de un módulo: solo el administrador
     else:
-        permisos.proyecto_visible(a, s.get(Proyecto, t.proyecto_id))
+        p = s.get(Proyecto, t.proyecto_id)
+        permisos.proyecto_visible(a, p)
+        auditoria.anotar_proyecto(p)
+    auditoria.anotar(modulo=t.modulo_id)
     return t
 
 
@@ -211,6 +214,7 @@ def estimar(datos: Peticion, request: Request, p: Proyecto = Depends(proyecto_ac
 @router.post("/proyectos/{pid}/entrenar", status_code=201)
 def entrenar(datos: Peticion, request: Request, p: Proyecto = Depends(proyecto_editable), a: Actual = Depends(actual),
              s: Session = Depends(bd)):
+    auditoria.anotar(modulo=datos.modulo_id)
     fila, manifiesto = _algoritmo(s, datos.modulo_id, p, request.app.state.config.max_epocas)
     parametros = _parametros(manifiesto, datos.parametros)
     resumen = cola.resumen_datos(s, p.id)
@@ -313,6 +317,7 @@ def ver_modelo(mid: int, request: Request, p: Proyecto = Depends(proyecto_accesi
 def cambiar_modelo(mid: int, datos: CambioModelo, request: Request, p: Proyecto = Depends(proyecto_editable),
                    s: Session = Depends(bd)):
     m = _modelo(s, p, mid)
+    auditoria.anotar(modulo=m.modulo_id, elemento=m.nombre, campos=sorted(datos.model_fields_set))
     if datos.nombre is not None:
         m.nombre = " ".join(datos.nombre.split())
     if datos.notas is not None:
@@ -325,6 +330,7 @@ def borrar_modelo(mid: int, request: Request, p: Proyecto = Depends(proyecto_edi
                   s: Session = Depends(bd)):
     m = _modelo(s, p, mid)
     carpeta = cola.carpeta_modelo(request.app.state.config, p.id, m.id)
+    auditoria.anotar(modulo=m.modulo_id, elemento=m.nombre)
     s.delete(m)
     s.commit()
     shutil.rmtree(carpeta, ignore_errors=True)
@@ -370,6 +376,7 @@ def cambiar_modulo(id_: str, datos: CambioModulo, request: Request, yo: Usuario 
     fila = s.get(Modulo, id_)
     if fila is None:
         raise no_encontrado()
+    auditoria.anotar(modulo=id_, tipo="modulo_habilitado" if datos.habilitado else "modulo_deshabilitado")
     if datos.habilitado and fila.prueba != "correcto" and not fila.integrado:
         raise ErrorApi(409, "modulo_sin_prueba")
     if datos.habilitado and fila.prueba == "fallido":
@@ -381,6 +388,7 @@ def cambiar_modulo(id_: str, datos: CambioModulo, request: Request, yo: Usuario 
 
 @router.post("/admin/modulos/{id_}/probar", status_code=202)
 def probar_modulo(id_: str, request: Request, yo: Usuario = Depends(admin), s: Session = Depends(bd)):
+    auditoria.anotar(modulo=id_)
     try:
         fila, manifiesto = info_modulo(s, id_)
     except KeyError:

@@ -1,5 +1,5 @@
 // Vista del administrador, en pestañas: cuentas y proyectos, centros, módulos, servidor, caducidad,
-// copias de seguridad y base de datos. La sección de cuentas también la usa el director para su
+// copias de seguridad, base de datos y auditoría. La sección de cuentas también la usa el director para su
 // centro (vistas/centro.js).
 import { api } from "../api.js";
 import { estado } from "../app.js";
@@ -9,6 +9,7 @@ import { botonIcono, enlaceIcono } from "../iconos.js";
 import { paginar } from "../listado.js";
 import { instruccionesDocente } from "../instrucciones.js";
 import { panelBaseDatos, panelCaducidad, panelCopias, panelModulos, panelServidor } from "./admin_paneles.js";
+import { panelAuditoria } from "./auditoria.js";
 import { panelCentros } from "./centro.js";
 import { alEnviar, aviso, avisoError, dialogo, esc, fechaHora, html, tamano } from "../ui.js";
 
@@ -26,8 +27,8 @@ export function tablaProyectos(proyectos, { conDocente = true, conCentro = false
       <td class="num">${numero(p.recursos.textos)}</td>
       <td class="num">${numero(p.recursos.imagenes)}</td>
       <td class="num">${numero(p.recursos.audios)}</td>
-      <td class="num">${esc(tamano(p.recursos.bytes))}</td>
-      <td>${esc(p.ultimo_acceso ? fechaHora(p.ultimo_acceso) : t("panel.nunca"))}</td>
+      <td class="num" data-orden="${p.recursos.bytes}">${esc(tamano(p.recursos.bytes))}</td>
+      <td data-orden="${esc(p.ultimo_acceso ?? "")}">${esc(p.ultimo_acceso ? fechaHora(p.ultimo_acceso) : t("panel.nunca"))}</td>
       <td class="acciones">
         ${enlaceIcono(`#/proyecto/${p.id}`, "abrir", t("docente.abrir_proyecto"))}
         ${botonIcono("instrucciones", p.tiene_instrucciones ? "instrucciones" : "instrucciones_anadir", t(p.tiene_instrucciones ? "instrucciones.ver" : "instrucciones.anadir"))}
@@ -53,7 +54,7 @@ export function tablaProyectos(proyectos, { conDocente = true, conCentro = false
   return tabla;
 }
 
-const PESTANAS = ["docentes", "centros", "modulos", "servidor", "caducidad", "copias", "bd"];
+const PESTANAS = ["docentes", "centros", "modulos", "servidor", "caducidad", "copias", "bd", "auditoria"];
 
 export async function vistaAdmin() {
   const contenedor = html(`<div>
@@ -66,7 +67,7 @@ export async function vistaAdmin() {
   const docentes = await seccionDocentes();
   contenedor.querySelector("#panel-docentes").append(docentes);
   contenedor.querySelector("#panel-docentes").recargar = docentes.cargar;
-  const paneles = { centros: panelCentros, modulos: panelModulos, servidor: panelServidor, caducidad: panelCaducidad, copias: panelCopias, bd: panelBaseDatos };
+  const paneles = { centros: panelCentros, modulos: panelModulos, servidor: panelServidor, caducidad: panelCaducidad, copias: panelCopias, bd: panelBaseDatos, auditoria: panelAuditoria };
   const cargados = new Set(["docentes"]);
   let primera = true;
 
@@ -168,7 +169,7 @@ export async function seccionDocentes({ centroId = null } = {}) {
         <td class="num">${numero(u.recursos.textos)}</td>
         <td class="num">${numero(u.recursos.imagenes)}</td>
         <td class="num">${numero(u.recursos.audios)}</td>
-        <td class="num">${esc(tamano(u.recursos.bytes))}</td>
+        <td class="num" data-orden="${u.recursos.bytes}">${esc(tamano(u.recursos.bytes))}</td>
         <td class="acciones">
           ${u.num_proyectos ? botonIcono("detalle", abiertos.has(u.id) ? "ocultar" : "ver", t(abiertos.has(u.id) ? "admin.ocultar_proyectos" : "admin.ver_proyectos"), { extra: `aria-expanded="${abiertos.has(u.id)}"` }) : ""}
           ${esAdmin && u.id !== estado.sesion.usuario.id ? botonIcono("rol", "rol", t("centros.cambiar_rol")) : ""}

@@ -40,7 +40,7 @@ flowchart LR
 | Algoritmos | `modulos/` | Cargador, interfaz (`api.py`), piezas comunes (`comun/`) y los integrados. Ver [../modulos.md](../modulos.md) |
 | Pruebas | `prediccion.py`, `rutas/pruebas.py` | Proceso aparte que tiene en memoria los últimos modelos usados ([ADR 0007](../adr/0007-pruebas-en-el-servidor.md)) |
 | Exportadores | `exportadores/` | Del formato portable de un modelo a cada destino. Ver [../exportadores.md](../exportadores.md) |
-| Administración | `ajustes.py`, `sistema.py`, `paquetes.py`, `copias.py`, `caducidad.py`, `periodicas.py` | Ver [../administracion.md](../administracion.md) |
+| Administración | `ajustes.py`, `sistema.py`, `paquetes.py`, `copias.py`, `caducidad.py`, `periodicas.py`, `auditoria.py` | Ver [../administracion.md](../administracion.md) |
 | Línea de órdenes | `cli.py` | `servir`, `trabajador`, `bd-actualizar`, `crear-admin`, `copia`, `migrar-bd`, `descargar-pesos`, `probar-modulo`, `recursos`... |
 
 ## Procesos
@@ -79,7 +79,7 @@ Todo lo que no está en la base de datos vive en la carpeta de datos (`datos` en
 | `modulos/<id>/`, `exportadores/<id>/` | Módulos y exportadores instalados desde el panel |
 | `pesos/` | Redes preentrenadas (MobileNetV2, YAMNet) |
 | `copias/` | Copias de seguridad (.zip) |
-| `registros/` | `entrenamodelosml.log` (rota a los 5 MB) |
+| `registros/` | `entrenamodelosml.log` (rota a los 5 MB) y `auditoria-AAAA-MM.log` (actividad de los usuarios, ADR 0018) |
 | `tmp/` | Entradas de las pruebas y progreso de importar o exportar; se borra solo |
 | `entrenamodelosml.sqlite` | La base de datos, si es SQLite |
 

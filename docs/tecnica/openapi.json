@@ -2,7 +2,7 @@
  "openapi": "3.1.0",
  "info": {
   "title": "EntrenaModelosML",
-  "version": "2.0.0rc2"
+  "version": "2.0.0rc3"
  },
  "paths": {
   "/api/estado": {
@@ -4424,6 +4424,273 @@
     "responses": {
      "204": {
       "description": "Successful Response"
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/auditoria": {
+   "get": {
+    "tags": [
+     "auditoría"
+    ],
+    "summary": "Consultar",
+    "description": "Los sucesos más recientes que cumplen los filtros. `tipo` admite un suceso o una categoría;\n`centro_id=0`, los que no son de ningún centro (el director siempre recibe los de su centro);\n`hasta` no se incluye; `limite` es 10, 20, 50, 100, 200, 500 o 1000.",
+    "operationId": "consultar_api_auditoria_get",
+    "parameters": [
+     {
+      "name": "perfil",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "enum": [
+        "",
+        "admin",
+        "director",
+        "docente",
+        "alumnado",
+        "sistema",
+        "desconocido"
+       ],
+       "type": "string",
+       "default": "",
+       "title": "Perfil"
+      }
+     },
+     {
+      "name": "usuario",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "maxLength": 120,
+       "default": "",
+       "title": "Usuario"
+      }
+     },
+     {
+      "name": "centro_id",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "integer",
+         "minimum": 0
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Centro Id"
+      }
+     },
+     {
+      "name": "grupo",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "maxLength": 120,
+       "default": "",
+       "title": "Grupo"
+      }
+     },
+     {
+      "name": "modulo",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "maxLength": 120,
+       "default": "",
+       "title": "Modulo"
+      }
+     },
+     {
+      "name": "tipo",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "enum": [
+        "",
+        "acceso",
+        "cuentas",
+        "centros",
+        "grupos",
+        "proyectos",
+        "ejemplos",
+        "modelos",
+        "modulos",
+        "servidor",
+        "sesion_iniciada",
+        "sesion_fallida",
+        "sesion_cerrada",
+        "clave_cambiada",
+        "perfil_cambiado",
+        "acceso_denegado",
+        "cuenta_creada",
+        "cuenta_modificada",
+        "centro_creado",
+        "centro_modificado",
+        "centro_borrado",
+        "grupo_creado",
+        "grupo_modificado",
+        "grupo_borrado",
+        "proyecto_creado",
+        "proyecto_abierto",
+        "proyecto_modificado",
+        "proyecto_archivado",
+        "proyecto_restaurado",
+        "proyecto_borrado",
+        "proyecto_exportado",
+        "clase_creada",
+        "clase_modificada",
+        "clase_borrada",
+        "ejemplos_anadidos",
+        "ejemplos_movidos",
+        "ejemplos_a_papelera",
+        "ejemplos_restaurados",
+        "ejemplos_borrados",
+        "entrenamiento_pedido",
+        "entrenamiento_pausado",
+        "entrenamiento_reanudado",
+        "entrenamiento_cancelado",
+        "entrenamiento_terminado",
+        "entrenamiento_fallido",
+        "modelo_modificado",
+        "modelo_borrado",
+        "modelo_probado",
+        "modelo_descargado",
+        "modulo_instalado",
+        "modulo_eliminado",
+        "modulo_habilitado",
+        "modulo_deshabilitado",
+        "modulo_comprobado",
+        "dependencias_instaladas",
+        "ajustes_cambiados",
+        "caducidad_aplicada",
+        "copia_creada",
+        "copia_descargada",
+        "copia_borrada",
+        "copia_restaurada",
+        "bd_migrada"
+       ],
+       "type": "string",
+       "default": "",
+       "title": "Tipo"
+      }
+     },
+     {
+      "name": "desde",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "format": "date-time"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Desde"
+      }
+     },
+     {
+      "name": "hasta",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "format": "date-time"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Hasta"
+      }
+     },
+     {
+      "name": "limite",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "default": 50,
+       "title": "Limite"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/auditoria/opciones": {
+   "get": {
+    "tags": [
+     "auditoría"
+    ],
+    "summary": "Opciones",
+    "description": "Valores para los filtros: tipos de suceso por categoría y los usuarios, grupos y módulos actuales.",
+    "operationId": "opciones_api_auditoria_opciones_get",
+    "parameters": [
+     {
+      "name": "centro_id",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "integer"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Centro Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
      },
      "422": {
       "description": "Validation Error",

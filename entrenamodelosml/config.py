@@ -44,6 +44,8 @@ class Config:
     copias_hora: int = 3
     copias_conservar: int = 7
     exportadores_deshabilitados: list = field(default_factory=list)
+    # Meses completos que se guarda la auditoría, además del actual (0 = siempre).
+    auditoria_conservar_meses: int = 12
     # Permitir que el panel instale con pip las dependencias de los módulos.
     modulos_instalar_dependencias: bool = True
 
@@ -95,6 +97,8 @@ def cargar(ruta: str | os.PathLike | None = None) -> Config:
         c.copias_diarias = bool(co.get("diarias", c.copias_diarias))
         c.copias_hora = min(23, max(0, int(co.get("hora", c.copias_hora))))
         c.copias_conservar = max(1, int(co.get("conservar", c.copias_conservar)))
+        au = datos.get("auditoria", {})
+        c.auditoria_conservar_meses = max(0, int(au.get("conservar_meses", c.auditoria_conservar_meses)))
         mo = datos.get("modulos", {})
         c.modulos_instalar_dependencias = bool(mo.get("instalar_dependencias", c.modulos_instalar_dependencias))
     # Las variables de entorno tienen prioridad (útil en Docker).

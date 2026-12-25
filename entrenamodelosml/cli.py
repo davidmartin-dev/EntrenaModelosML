@@ -133,6 +133,8 @@ def _main(argv: list[str] | None = None) -> int:
             s.add(Usuario(usuario=a.usuario.lower(), nombre=a.nombre, clave_hash=cifrar_clave(clave), rol="admin",
                           centro_id=centro.id))
             s.commit()
+        from . import auditoria
+        auditoria.registrar(cfg.carpeta_registros, "cuenta_creada", elemento=a.usuario.lower())
         print(f"Administrador {a.usuario} creado.")
     elif a.orden == "recursos":
         import json
@@ -287,6 +289,8 @@ def _copia(cfg, a) -> int:
         except copias.ErrorCopia as e:
             print(f"No se ha restaurado: {e}", file=sys.stderr)
             return 1
+        from . import auditoria
+        auditoria.registrar(cfg.carpeta_registros, "copia_restaurada", elemento=ruta.name)
         print(f"Restaurada: {sum(r['filas'].values())} filas y {r['archivos']} archivos.")
     return 0
 

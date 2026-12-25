@@ -61,6 +61,11 @@ diarias = false
 hora = 3
 conservar = 7
 
+[auditoria]
+# Meses completos que se guarda el registro de actividad (datos/registros/auditoria-AAAA-MM.log), además
+# del mes actual. 0 = siempre. Lleva nombres de usuario y direcciones IP: no lo guardes más de lo necesario.
+conservar_meses = 12
+
 [modulos]
 # Permitir que el panel de administración instale con pip las dependencias de los módulos.
 instalar_dependencias = true

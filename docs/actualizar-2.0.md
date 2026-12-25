@@ -51,15 +51,17 @@ Entra como administrador y comprueba la versión en *Administración → Servido
 
 ## Entre versiones de prueba
 
-Para pasar de la 2.0.0rc1 a la 2.0.0rc2, desde la carpeta del código:
+Para pasar de la 2.0.0rc1 o la 2.0.0rc2 a la 2.0.0rc3, desde la carpeta del código:
 
 ```bash
-git fetch --tags && git checkout v2.0.0rc2
+git fetch --tags && git checkout v2.0.0rc3
 sudo ./instalacion/actualizar.sh          # instalación clásica
 docker compose up -d --build              # Docker, desde la carpeta docker/
 ```
 
 `git pull` no sirve si el código está en una etiqueta («You are not currently on a branch»). Los datos y `config.toml` se conservan. No hay migraciones nuevas.
+
+Desde la rc3 se registra la actividad de los usuarios (ver [Auditoría](administracion.md#auditoría)). Se guarda un año; para otro plazo, añade a `config.toml` `[auditoria]` y `conservar_meses`. Si habías cambiado la página de *Términos y privacidad* (`locales/paginas/terminos.*.md`), añade el apartado «Registro de actividad».
 
 `actualizar.sh` no toca Apache. Si al instalar la rc1 dejó de verse otra web del servidor, sigue la tabla de problemas de [instalacion-servidor-existente.md](instalacion-servidor-existente.md#problemas-frecuentes).
 

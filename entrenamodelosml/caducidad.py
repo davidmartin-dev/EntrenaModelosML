@@ -20,7 +20,7 @@ from sqlalchemy.orm import Session
 
 from .almacen import borrar_carpeta_proyecto
 from .config import Config
-from . import centros
+from . import auditoria, centros
 from .modelos import ESTADOS_ACTIVOS, Centro, Proyecto, Sesion, Trabajo, ahora
 
 registro = logging.getLogger("entrenamodelosml.caducidad")
@@ -67,18 +67,23 @@ def aplicar(cfg: Config, s: Session, momento: datetime | None = None) -> dict:
     momento = momento or ahora()
     r = revisar(cfg, s, momento)
     archivados, borrados = [], []
+    sucesos = []
     for p in r["archivar"]:
+        sucesos.append(("proyecto_archivado", auditoria.de_proyecto(p)))
         p.archivado, p.archivado_el = True, momento
         s.execute(delete(Sesion).where(Sesion.proyecto_id == p.id))
         archivados.append(p.nombre)
     for p in r["borrar"]:
         id_ = p.id
+        sucesos.append(("proyecto_borrado", auditoria.de_proyecto(p)))
         borrados.append(p.nombre)
         s.execute(delete(Sesion).where(Sesion.proyecto_id == id_))
         s.delete(p)
         s.flush()
         borrar_carpeta_proyecto(cfg.datos, id_)
     s.commit()
+    for tipo, datos in sucesos:
+        auditoria.registrar(cfg.carpeta_registros, tipo, **datos)
     if archivados:
         registro.info("Caducidad: archivados %d proyectos sin uso: %s", len(archivados), ", ".join(archivados))
     if borrados:

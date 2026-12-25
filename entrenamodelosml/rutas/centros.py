@@ -11,7 +11,7 @@ from fastapi.responses import FileResponse
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from .. import caducidad, centros, copias, exportadores, permisos
+from .. import auditoria, caducidad, centros, copias, exportadores, permisos
 from ..dependencias import admin, bd, docente, gestor
 from ..errores import ErrorApi, no_encontrado, prohibido
 from ..esquemas import AjustesCentro, CambioCentro, Habilitar, NuevoCentro
@@ -35,6 +35,7 @@ def _centro(s: Session, yo: Usuario, cid: int) -> Centro:
     if c is None:
         raise no_encontrado()
     permisos.centro_gestionable(yo, cid)
+    auditoria.anotar_centro(c)
     return c
 
 
@@ -76,6 +77,8 @@ def crear(datos: NuevoCentro, request: Request, yo: Usuario = Depends(admin), s:
     c = Centro(nombre=datos.nombre.strip(), ajustes={})
     s.add(c)
     s.flush()
+    auditoria.anotar_centro(c)
+    auditoria.anotar(elemento=c.nombre)
     registro.info("%s crea el centro %s", yo.usuario, c.nombre)
     return _salida(s, _cfg(request), c)
 
@@ -91,6 +94,7 @@ def cambiar(cid: int, datos: CambioCentro, request: Request, yo: Usuario = Depen
     c = _centro(s, yo, cid)
     if not permisos.es_admin(yo):
         raise prohibido()
+    auditoria.anotar(elemento=c.nombre, campos=sorted(datos.model_fields_set))
     if datos.nombre is not None:
         c.nombre = datos.nombre.strip()
     if datos.activo is not None:
@@ -107,6 +111,7 @@ def borrar(cid: int, yo: Usuario = Depends(docente), s: Session = Depends(bd)):
     c = _centro(s, yo, cid)
     if not permisos.es_admin(yo):
         raise prohibido()
+    auditoria.anotar(elemento=c.nombre)
     for modelo in (Usuario, Grupo, Proyecto):
         if s.scalar(select(func.count()).select_from(modelo).where(modelo.centro_id == c.id)):
             raise ErrorApi(409, "centro_no_vacio")
@@ -120,6 +125,7 @@ def cambiar_ajustes(cid: int, datos: AjustesCentro, request: Request, yo: Usuari
     """Cuotas (solo el administrador) y caducidad (también el director). null = la de la instalación."""
     c = _centro(s, yo, cid)
     cambios = datos.model_dump(exclude_unset=True)
+    auditoria.anotar(elemento=c.nombre, campos=sorted(cambios))
     if not permisos.es_admin(yo) and any(k in centros.CLAVES_ADMIN for k in cambios):
         raise prohibido()
     centros.cambiar(c, cambios)
@@ -171,6 +177,7 @@ def cambiar_modulo(cid: int, id_: str, datos: Habilitar, request: Request, yo: U
     fila = s.get(Modulo, id_)
     if fila is None:
         raise no_encontrado()
+    auditoria.anotar(modulo=id_, tipo="modulo_habilitado" if datos.habilitado else "modulo_deshabilitado")
     if datos.habilitado and not fila.habilitado:
         raise ErrorApi(409, "modulo_deshabilitado_instalacion")
     centros.cambiar_lista(c, "modulos_deshabilitados", id_, not datos.habilitado)
@@ -186,6 +193,7 @@ def cambiar_exportador(cid: int, id_: str, datos: Habilitar, request: Request, y
     cfg = _cfg(request)
     if id_ not in exportadores.carpetas(cfg.datos):
         raise no_encontrado()
+    auditoria.anotar(modulo=id_, tipo="modulo_habilitado" if datos.habilitado else "modulo_deshabilitado")
     if datos.habilitado and id_ in cfg.exportadores_deshabilitados:
         raise ErrorApi(409, "modulo_deshabilitado_instalacion")
     centros.cambiar_lista(c, "exportadores_deshabilitados", id_, not datos.habilitado)
@@ -223,6 +231,7 @@ def crear_copia(cid: int, request: Request, yo: Usuario = Depends(docente), s: S
     c = _centro(s, yo, cid)
     cfg, motor, centro_id = _cfg(request), request.app.state.motor, c.id
     nombre = f"{copias.PREFIJO}centro{centro_id}-{ahora().strftime('%Y%m%d-%H%M%S')}.zip"
+    auditoria.anotar(elemento=nombre)
 
     def hacer(avance):
         ruta = copias.crear(cfg, motor, avance=avance, nombre=nombre, centro_id=centro_id)
@@ -230,7 +239,7 @@ def crear_copia(cid: int, request: Request, yo: Usuario = Depends(docente), s: S
         return {"nombre": ruta.name, "tamano": ruta.stat().st_size}
 
     registro.info("%s crea una copia del centro %s", yo.usuario, c.nombre)
-    return {"tarea": lanzar_tarea(_tipo_copia(centro_id), hacer, yo.usuario, centro_id)}
+    return {"tarea": lanzar_tarea(_tipo_copia(centro_id), hacer, yo.usuario, centro_id, cfg=cfg)}
 
 
 @router.get("/{cid}/copias/{nombre}")
@@ -240,6 +249,7 @@ def descargar_copia(cid: int, nombre: str, request: Request, yo: Usuario = Depen
     ruta = copias.ruta_valida(_cfg(request), nombre, c.id)
     if ruta is None:
         raise no_encontrado()
+    auditoria.anotar(elemento=nombre)
     registro.info("%s descarga la copia %s del centro %s", yo.usuario, nombre, c.nombre)
     return FileResponse(ruta, media_type="application/zip", filename=nombre)
 
@@ -251,5 +261,6 @@ def borrar_copia(cid: int, nombre: str, request: Request, yo: Usuario = Depends(
     ruta = copias.ruta_valida(_cfg(request), nombre, c.id)
     if ruta is None:
         raise no_encontrado()
+    auditoria.anotar(elemento=nombre)
     ruta.unlink()
     registro.info("%s borra la copia %s del centro %s", yo.usuario, nombre, c.nombre)

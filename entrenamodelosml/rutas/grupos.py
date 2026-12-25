@@ -18,7 +18,7 @@ from .. import ejemplos as ej
 from .. import medios
 from ..operaciones import Avance
 from ..almacen import borrar_carpeta_proyecto, guardar_instrucciones, leer_instrucciones
-from .. import permisos
+from .. import auditoria, permisos
 from ..dependencias import Actual, bd, docente
 from ..errores import ErrorApi, no_encontrado
 from ..esquemas import (MIN_CLAVE_PROYECTO, CambioGrupo, CambioProyecto, Instrucciones, NuevoGrupo, NuevoProyecto, NuevoProyectoDocente,
@@ -36,6 +36,7 @@ def _grupo_permitido(s: Session, yo: Usuario, id_: int) -> Grupo:
     if g is None:
         raise no_encontrado()
     permisos.grupo_gestionable(yo, g)
+    auditoria.anotar_grupo(g)
     return g
 
 
@@ -44,6 +45,7 @@ def _proyecto_permitido(s: Session, yo: Usuario, id_: int) -> Proyecto:
     if p is None:
         raise no_encontrado()
     permisos.proyecto_visible(Actual(usuario=yo), p)
+    auditoria.anotar_proyecto(p)
     return p
 
 
@@ -63,11 +65,14 @@ def crear_proyecto(s: Session, datos: NuevoProyecto, grupo: Grupo, creado_por: s
     p = Proyecto(nombre=" ".join(datos.nombre.split()), nombre_normalizado=normalizar_nombre(datos.nombre),
                  clave_hash=cifrar_clave(datos.clave), tipo=datos.tipo, grupo=grupo, centro_id=grupo.centro_id,
                  creado_por=creado_por)
+    auditoria.anotar_grupo(grupo)
+    auditoria.anotar(proyecto=p.nombre)
     s.add(p)
     try:
         s.flush()
     except IntegrityError:
         raise ErrorApi(409, "proyecto_existe") from None
+    auditoria.anotar_proyecto(p)
     return p
 
 
@@ -91,6 +96,8 @@ def crear_grupo(datos: NuevoGrupo, yo: Usuario = Depends(docente), s: Session = 
     g = Grupo(nombre=datos.nombre, docente_id=duenyo.id, centro_id=duenyo.centro_id, codigo=_codigo_libre(s))
     s.add(g)
     s.flush()
+    auditoria.anotar_grupo(g)
+    auditoria.anotar(elemento=g.nombre)
     registro.info("%s crea el grupo %s", yo.usuario, g.nombre)
     return _salida_grupo(s, g)
 
@@ -98,6 +105,7 @@ def crear_grupo(datos: NuevoGrupo, yo: Usuario = Depends(docente), s: Session = 
 @router.patch("/grupos/{id_}", response_model=SalidaGrupo)
 def cambiar_grupo(id_: int, datos: CambioGrupo, yo: Usuario = Depends(docente), s: Session = Depends(bd)):
     g = _grupo_permitido(s, yo, id_)
+    auditoria.anotar(elemento=g.nombre, campos=sorted(datos.model_fields_set))
     if datos.nombre is not None:
         g.nombre = datos.nombre
     if datos.activo is not None:
@@ -110,6 +118,7 @@ def cambiar_grupo(id_: int, datos: CambioGrupo, yo: Usuario = Depends(docente), 
 @router.delete("/grupos/{id_}", status_code=204)
 def borrar_grupo(id_: int, yo: Usuario = Depends(docente), s: Session = Depends(bd)):
     g = _grupo_permitido(s, yo, id_)
+    auditoria.anotar(elemento=g.nombre)
     if s.scalar(select(func.count()).select_from(Proyecto).where(Proyecto.grupo_id == g.id)):
         raise ErrorApi(409, "grupo_con_proyectos")
     s.delete(g)
@@ -169,6 +178,7 @@ def importar_proyecto(id_: int, request: Request, archivo: UploadFile = File(...
         resultado = ej.importar_zip(s, cfg, p, contenido, None, avance=avance)
     finally:
         avance.terminar()
+    auditoria.anotar(elemento=archivo.filename or "", n=resultado.anadidas)
     registro.info("%s importa el proyecto %s en el grupo %s (%d ejemplos)", yo.usuario, p.nombre, g.nombre,
                   resultado.anadidas)
     return {"proyecto": salida_proyecto(cfg.datos, p), **resultado.como_dict()}
@@ -178,6 +188,9 @@ def importar_proyecto(id_: int, request: Request, archivo: UploadFile = File(...
 def cambiar_proyecto(id_: int, datos: CambioProyecto, request: Request, yo: Usuario = Depends(docente),
                      s: Session = Depends(bd)):
     p = _proyecto_permitido(s, yo, id_)
+    auditoria.anotar(campos=sorted(datos.model_fields_set))
+    if datos.archivado is not None and datos.archivado != p.archivado:
+        auditoria.anotar(tipo="proyecto_archivado" if datos.archivado else "proyecto_restaurado")
     if datos.nombre is not None:
         p.nombre = " ".join(datos.nombre.split())
         p.nombre_normalizado = normalizar_nombre(datos.nombre)
@@ -213,6 +226,7 @@ def ver_instrucciones(id_: int, request: Request, yo: Usuario = Depends(docente)
 def editar_instrucciones(id_: int, datos: Instrucciones, request: Request, yo: Usuario = Depends(docente),
                          s: Session = Depends(bd)):
     p = _proyecto_permitido(s, yo, id_)
+    auditoria.anotar(campos=["instrucciones"])
     guardar_instrucciones(request.app.state.config.datos, p.id, datos.texto)
     registro.info("%s edita las instrucciones del proyecto %s", yo.usuario, p.nombre)
     return datos
