@@ -1,0 +1,59 @@
+# Recording data with the micro:bit V2 (experimental)
+
+A micro:bit V2 can measure with its sensors and create the rows of a **Numbers (sensors)** project. The platform prepares the program for the board and you load it with [MakeCode](https://makecode.microbit.org). No coding is needed.
+
+![The “Record with micro:bit” window, in Spanish](../img/manual/28-microbit.png)
+
+## With one board
+
+1. Create the project's classes (for example, *Still*, *Walking* and *Jumping*). The program includes them: if you change them later, download it again.
+2. Press **Record with micro:bit**, choose the sensors and press **Download program**.
+3. At makecode.microbit.org, press **Import**, **Import File** and choose the `.mkcd` file. Then load the program onto the board with **Download**.
+4. On the board:
+
+   | Button | What it does |
+   | --- | --- |
+   | **B** | Changes the class. The display shows its number |
+   | **A** | Records 10 rows, one per second. If it is already recording, it stops |
+   | **A+B**, twice in a row | Deletes everything stored. The first time it shows “?” |
+
+   The LED in the corner blinks with each row. A tick means it has finished, and a skull means the memory is full.
+5. Unplug the board and plug it in again. On the **MICROBIT** drive, open **MY_DATA.HTM** and download the CSV.
+6. In the project, press **Import** and choose the CSV. Each row goes to its class.
+
+**Download the CSV before loading another program:** loading a program deletes the stored data.
+
+## With two boards
+
+One board measures and the other, connected to the computer, stores. The measuring board can be worn or attached to an object, and its buttons are free to be used as sensors.
+
+1. Choose **Two boards** and a different radio group for each pair in the classroom.
+2. Download both programs and load each one onto its board.
+3. Record with the buttons of the storing board. A cross on its display means nothing is arriving from the other one.
+4. Download the CSV from the storing board, as above. The rows are also sent over USB: in MakeCode, **Show data Device** and the button that saves the raw text. That `.txt` file can be imported too.
+
+## What each sensor measures
+
+Each row sums up one second with 50 readings, in whole numbers.
+
+| Sensor | Columns |
+| --- | --- |
+| Accelerometer | For each axis: mean, variation, minimum and maximum (`media_x`, `var_x`, `min_x`, `max_x`...). And the total strength: `fuerza_media` and `fuerza_var`. In thousandths of g: a still board reads about 1000 of strength |
+| Microphone | `sonido_media` and `sonido_max` (volume, 0 to 255) and `golpes` (times the volume jumps up). It does not recognise words |
+| Light | `luz` (0 to 255), measured with the display |
+| Temperature | `temperatura` of the processor, in °C. Usually a little higher than the air |
+| Compass | `campo_x`, `campo_y` and `campo_z` (magnetic field, in µT). The board may ask you to calibrate it: tilt it until the display is full |
+| Buttons | `boton_a` and `boton_b`: 1 if pressed during that second |
+| Logo | `logo`: 1 if touched during that second |
+
+## Tips
+
+- Choose only the sensors you need. With fewer columns, more rows fit and the model is easier to understand.
+- Always use the same sensors in a project: every row must have the same columns.
+- The platform discards repeated rows. With sensors that change little, such as temperature alone, few will remain.
+- Record each class several times, with different people and the board placed the same way.
+- The micro:bit V1 does not work: it has no data logging, microphone or touch logo.
+
+## Your own CSV with a “class” column
+
+**Import** accepts any CSV with a header and a column called `class` (or `clase`, `classe`, `Klasse`, `klasea`, `etiqueta` or `label`) in any position. Classes that do not exist are created.

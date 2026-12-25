@@ -15,6 +15,7 @@ La huella (SHA-256 del resultado normalizado) sirve para detectar duplicados.
 
 from __future__ import annotations
 
+import csv
 import hashlib
 import io
 import math
@@ -225,10 +226,65 @@ def normalizar_filas(texto: str) -> Filas:
         if len(valores) > MAX_COLUMNAS:
             rechazadas.append((linea.strip()[:40], "demasiadas_columnas"))
             continue
-        fila = formato_fila(valores)
-        salida.append(Normalizado(fila.encode("ascii"), ".csv", huella(fila.encode("ascii")), texto=fila,
-                                  valores=valores))
+        salida.append(_fila_numeros(valores))
     return Filas(salida, cabecera, rechazadas)
+
+
+# Cabeceras que indican que una columna lleva la clase de cada fila.
+COLUMNA_CLASE = {"clase", "class", "classe", "klasse", "klasea", "etiqueta", "label"}
+
+
+@dataclass
+class FilasConClase:
+    cabecera: list[str]                          # columnas de números, sin la de la clase
+    por_clase: dict[str, list[Normalizado]]      # nombre de la clase tal como viene en el archivo
+    rechazadas: list[tuple[str, str]]
+
+
+def _fila_numeros(valores: list[float]) -> Normalizado:
+    fila = formato_fila(valores)
+    return Normalizado(fila.encode("ascii"), ".csv", huella(fila.encode("ascii")), texto=fila, valores=valores)
+
+
+def separar_por_clase(texto: str, columnas: list[str] | None = None) -> FilasConClase | None:
+    """Lee un CSV con una columna «clase» (el registro de una micro:bit o una hoja de cálculo).
+
+    Devuelve None si no la tiene, o si `columnas` (las del proyecto) ya incluye una con ese nombre:
+    entonces es una columna de números más. La cabecera puede no ser la primera línea y puede
+    repetirse: la consola de MakeCode escribe una en cada grabación.
+    """
+    propias = {c.casefold() for c in columnas or []}
+    lineas = [ln.strip().strip("\ufeff") for ln in texto.replace("\r\n", "\n").replace("\r", "\n").split("\n")]
+    lineas = [ln for ln in lineas if ln]
+    cabecera = None
+    for inicio, linea in enumerate(lineas):
+        separador = next((x for x in ";\t," if x in linea), None)
+        if separador is None:
+            continue
+        celdas = [limpiar_frase(c) for c in next(csv.reader([linea], delimiter=separador))]
+        lugar = next((i for i, c in enumerate(celdas) if c.casefold() in COLUMNA_CLASE - propias), None)
+        if lugar is not None and all(c and _numero(c) is None for c in celdas):
+            cabecera = celdas
+            break
+    if cabecera is None:
+        return None
+    r = FilasConClase([c[:MAX_NOMBRE_COLUMNA] for i, c in enumerate(cabecera) if i != lugar], {},
+                      [(ln[:40], "fila_no_valida") for ln in lineas[:inicio]])
+    if len(r.cabecera) > MAX_COLUMNAS:
+        raise ErrorMedio("demasiadas_columnas")
+    for linea in lineas[inicio + 1:]:
+        celdas = [limpiar_frase(c) for c in next(csv.reader([linea], delimiter=separador))]
+        if celdas == cabecera or not any(celdas):
+            continue
+        clase = celdas.pop(lugar) if len(celdas) == len(cabecera) else ""
+        if separador != ",":
+            celdas = [c.replace(",", ".") for c in celdas]
+        valores = [_numero(c) for c in celdas]
+        if not clase or any(v is None for v in valores):
+            r.rechazadas.append((linea[:40], "fila_no_valida"))
+            continue
+        r.por_clase.setdefault(clase, []).append(_fila_numeros(valores))
+    return r
 
 
 def normalizar(tipo: str, nombre: str, datos: bytes) -> list[Normalizado]:

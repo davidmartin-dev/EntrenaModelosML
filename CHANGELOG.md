@@ -1,5 +1,10 @@
 # Cambios
 
+## 2.1.0 — en preparación
+
+- **Registrar con micro:bit V2** (experimental), en los proyectos de números: elige los sensores y descarga el programa de MakeCode para una placa que guarda los datos o para una pareja enlazada por radio. Ver [la guía](docs/microbit.md).
+- **Importar un CSV con una columna «clase»**: cada fila va a su clase, y las que faltan se crean. También al pegarlo o subirlo dentro de una clase.
+
 ## 2.0.0rc3 — tercera candidata para el piloto (25 de diciembre de 2026)
 
 Un panel de auditoría y detalles de la interfaz. Para pasar de la rc1 o la rc2 a la rc3, ver [docs/actualizar-2.0.md](docs/actualizar-2.0.md#entre-versiones-de-prueba). No hay migraciones de la base de datos.

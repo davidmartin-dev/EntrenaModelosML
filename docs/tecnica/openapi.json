@@ -1635,7 +1635,7 @@
      "clases y ejemplos"
     ],
     "summary": "Importar",
-    "description": "Importa un .zip con una carpeta por clase (o un proyecto exportado) en este proyecto.",
+    "description": "Importa un .zip con una carpeta por clase (o un proyecto exportado) en este proyecto.\nEn los de números, también un CSV con una columna «clase».",
     "operationId": "importar_api_proyectos__pid__importar_post",
     "parameters": [
      {
@@ -2066,6 +2066,119 @@
        "type": "string",
        "default": "",
        "title": "Op"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/proyectos/{pid}/microbit": {
+   "get": {
+    "tags": [
+     "clases y ejemplos"
+    ],
+    "summary": "Sensores Microbit",
+    "description": "Sensores que se pueden registrar con una micro:bit y las columnas que da cada uno.",
+    "operationId": "sensores_microbit_api_proyectos__pid__microbit_get",
+    "parameters": [
+     {
+      "name": "pid",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Pid"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/proyectos/{pid}/microbit/{papel}": {
+   "get": {
+    "tags": [
+     "clases y ejemplos"
+    ],
+    "summary": "Programa Microbit",
+    "description": "Proyecto de MakeCode (.mkcd) que registra datos: una placa (`registro`) o una pareja (`emisora` y `receptora`).",
+    "operationId": "programa_microbit_api_proyectos__pid__microbit__papel__get",
+    "parameters": [
+     {
+      "name": "papel",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Papel"
+      }
+     },
+     {
+      "name": "pid",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Pid"
+      }
+     },
+     {
+      "name": "sensores",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "default": "",
+       "title": "Sensores"
+      }
+     },
+     {
+      "name": "radio",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "maximum": 255,
+       "minimum": 0,
+       "default": 1,
+       "title": "Radio"
       }
      }
     ],
@@ -4553,6 +4666,7 @@
         "proyecto_restaurado",
         "proyecto_borrado",
         "proyecto_exportado",
+        "programa_descargado",
         "clase_creada",
         "clase_modificada",
         "clase_borrada",

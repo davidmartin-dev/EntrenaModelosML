@@ -626,3 +626,13 @@ ul.listado > li:hover { background: var(--primario-claro); }
 .tabla-auditoria { font-size: 0.88rem; }
 .tabla-auditoria td { vertical-align: top; }
 .tabla-auditoria td.detalle { overflow-wrap: anywhere; min-width: 11rem; }
+
+/* Ventana «Registrar con micro:bit» */
+.microbit fieldset { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 0.4rem 1rem; border: 1px solid var(--borde); border-radius: var(--radio); padding: 0.75rem 1rem; margin: 0; }
+.microbit p { margin: 0; overflow-wrap: anywhere; }
+.microbit .aviso-columnas { color: var(--aviso); font-weight: 600; }
+.microbit [data-papel][hidden] { display: none; }
+.microbit { padding: 0 4px; }
+.descargas-microbit { position: sticky; bottom: 0; display: grid; gap: 0.5rem; padding: 0.6rem 0; background: var(--superficie); border-top: 1px solid var(--borde); }
+.descargas-microbit p { font-weight: 600; }
+.descargas-microbit p.error { color: var(--peligro); }

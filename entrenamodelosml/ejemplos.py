@@ -24,10 +24,11 @@ from pathlib import Path
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
+from . import microbit
 from .almacen import carpeta_proyecto, leer_instrucciones
 from .config import Config
 from .errores import ErrorApi
-from .medios import EXTENSIONES, ErrorMedio, decodificar_texto, normalizar, normalizar_filas
+from .medios import EXTENSIONES, ErrorMedio, decodificar_texto, normalizar, normalizar_filas, separar_por_clase
 from .modelos import Clase, Muestra, Proyecto, ahora
 from .seguridad import normalizar_nombre
 
@@ -192,21 +193,60 @@ class _Alta:
 
     def frases(self, clase: Clase, texto: str) -> None:
         if self.p.tipo == "numeros":
-            self.filas(clase, texto, "")
+            try:
+                self.filas(clase, texto, "")
+            except ErrorMedio as e:
+                self.resultado.rechazar(texto.strip()[:40], e.motivo)
             return
         for n in normalizar("texto", "frases.txt", texto.encode("utf-8")):
             self._guardar(clase, "", n, None)
 
-    def filas(self, clase: Clase, texto: str, nombre: str) -> None:
+    def filas(self, clase: Clase | None, texto: str, nombre: str) -> None:
         """Filas de números. La primera fila del proyecto fija el número de columnas (y sus nombres,
-        si el CSV trae cabecera); las que no lo cumplen se rechazan."""
+        si el CSV trae cabecera); las que no lo cumplen se rechazan. Si el CSV tiene una columna
+        «clase», cada fila va a la suya (se crea si no existe) y no a `clase`."""
+        por_clase = separar_por_clase(texto, self.p.columnas)
+        if por_clase is not None:
+            self._filas_con_clase(por_clase, nombre)
+            return
+        if clase is None:
+            raise ErrorMedio("csv_sin_clase")
         r = normalizar_filas(texto)
         for linea, motivo in r.rechazadas:
             self.resultado.rechazar(linea, motivo)
+        self._usar_cabecera(r.cabecera)
+        self._guardar_filas(clase, r.filas, nombre)
+
+    def _filas_con_clase(self, r, nombre: str) -> None:
+        for linea, motivo in r.rechazadas:
+            self.resultado.rechazar(linea, motivo)
+        if self.p.columnas and len(self.p.columnas) != len(r.cabecera) and self._hay_filas():
+            # Un solo aviso, sin crear clases vacías: no serviría ninguna fila.
+            raise ErrorMedio("columnas_distintas")
+        # La placa escribe los nombres sin tildes ni signos: se busca también por esa etiqueta.
+        clases = self.s.scalars(select(Clase).where(Clase.proyecto_id == self.p.id)
+                                .order_by(Clase.orden, Clase.id)).all()
+        etiquetas = dict(zip((e.casefold() for e in microbit.etiquetas([c.nombre for c in clases])), clases))
+        self._usar_cabecera(r.cabecera, con_otro_numero=True)
+        for nombre_clase, filas in r.por_clase.items():
+            clase = clase_por_nombre(self.s, self.p.id, nombre_clase) or etiquetas.get(nombre_clase.casefold())
+            if clase is None:
+                try:
+                    clase = obtener_o_crear_clase(self.s, self.p.id, nombre_clase, self.resultado)
+                except ErrorApi as e:
+                    self.resultado.rechazar(nombre_clase, e.detail["error"].removeprefix("error."))
+                    continue
+            self._guardar_filas(clase, filas, nombre)
+
+    def _usar_cabecera(self, cabecera: list[str] | None, con_otro_numero: bool = False) -> None:
         columnas = self.p.columnas
-        if r.cabecera and (not columnas or (len(columnas) == len(r.cabecera) and not self._hay_filas())):
-            columnas = self.p.columnas = r.cabecera
-        for n in r.filas:
+        if cabecera and (not columnas or ((con_otro_numero or len(columnas) == len(cabecera))
+                                          and not self._hay_filas())):
+            self.p.columnas = cabecera
+
+    def _guardar_filas(self, clase: Clase, filas: list, nombre: str) -> None:
+        columnas = self.p.columnas
+        for n in filas:
             if not columnas:
                 columnas = self.p.columnas = [f"x{i + 1}" for i in range(len(n.valores))]
             if len(n.valores) != len(columnas):
@@ -256,6 +296,18 @@ def anadir_archivos(s: Session, cfg: Config, p: Proyecto, clase: Clase, archivos
 def anadir_frases(s: Session, cfg: Config, p: Proyecto, clase: Clase, texto: str) -> Resultado:
     alta = _Alta(s, cfg, p, "frases")
     alta.frases(clase, texto)
+    return alta.resultado
+
+
+def importar_csv(s: Session, cfg: Config, p: Proyecto, nombre: str, contenido: bytes) -> Resultado:
+    """CSV de números con una columna «clase»: cada fila va a su clase."""
+    alta = _Alta(s, cfg, p, "archivo")
+    if len(contenido) > alta.max_archivo:
+        raise ErrorApi(413, "archivo_demasiado_grande")
+    try:
+        alta.filas(None, decodificar_texto(contenido), nombre)
+    except ErrorMedio as e:
+        raise ErrorApi(422, e.motivo) from None
     return alta.resultado
 
 

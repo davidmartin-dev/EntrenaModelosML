@@ -9,8 +9,8 @@ from __future__ import annotations
 import logging
 from pathlib import Path
 
-from fastapi import APIRouter, Depends, File, Form, Request, UploadFile
-from fastapi.responses import FileResponse
+from fastapi import APIRouter, Depends, File, Form, Query, Request, UploadFile
+from fastapi.responses import FileResponse, Response
 from pydantic import BaseModel, Field
 from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
@@ -18,7 +18,7 @@ from sqlalchemy.orm import Session
 from starlette.background import BackgroundTask
 
 from .. import ejemplos as ej
-from .. import medios
+from .. import medios, microbit
 from ..operaciones import Avance
 from ..dependencias import Actual, actual, bd
 from ..informes import salida_proyecto
@@ -257,18 +257,23 @@ def cambiar_columnas(datos: Columnas, request: Request, p: Proyecto = Depends(pr
 @router.post("/importar", status_code=201)
 def importar(request: Request, archivo: UploadFile = File(...), op: str = Form(""),
              p: Proyecto = Depends(proyecto_editable), s: Session = Depends(bd)):
-    """Importa un .zip con una carpeta por clase (o un proyecto exportado) en este proyecto."""
+    """Importa un .zip con una carpeta por clase (o un proyecto exportado) en este proyecto.
+    En los de números, también un CSV con una columna «clase»."""
     cfg = _cfg(request)
     limite = cfg.max_archivo_mb * 1024 * 1024 * ej.FACTOR_ZIP
     contenido = archivo.file.read(limite + 1)
     if len(contenido) > limite:
         raise ErrorApi(413, "zip_demasiado_grande")
     avance = Avance(cfg, op)
+    nombre = archivo.filename or ""
     try:
-        resultado = ej.importar_zip(s, cfg, p, contenido, None, avance=avance)
+        if p.tipo == "numeros" and nombre.lower().endswith((".csv", ".txt")):
+            resultado = ej.importar_csv(s, cfg, p, nombre, contenido)
+        else:
+            resultado = ej.importar_zip(s, cfg, p, contenido, None, avance=avance)
     finally:
         avance.terminar()
-    auditoria.anotar(elemento=archivo.filename or "", n=resultado.anadidas)
+    auditoria.anotar(elemento=nombre, n=resultado.anadidas)
     return resultado.como_dict()
 
 
@@ -373,3 +378,37 @@ def exportar(request: Request, op: str = "", p: Proyecto = Depends(proyecto_acce
     nombre = "".join(ch if ch.isalnum() or ch in "-_" else "_" for ch in p.nombre) or "proyecto"
     return FileResponse(ruta, media_type="application/zip", filename=f"{nombre}.zip",
                         background=BackgroundTask(ruta.unlink, missing_ok=True))
+
+
+# --- micro:bit (experimental) ------------------------------------------------------------
+
+@router.get("/microbit")
+def sensores_microbit(p: Proyecto = Depends(proyecto_accesible)):
+    """Sensores que se pueden registrar con una micro:bit y las columnas que da cada uno."""
+    if p.tipo != "numeros":
+        raise ErrorApi(409, "solo_numeros")
+    return {"sensores": [{"id": x.id, "columnas": list(x.columnas), "solo_radio": x.solo_radio}
+                         for x in microbit.SENSORES],
+            "elegidos": microbit.sensores_de(p.columnas), "radio": microbit.grupo_radio(p.id)}
+
+
+@router.get("/microbit/{papel}")
+def programa_microbit(papel: str, request: Request, sensores: str = "", radio: int = Query(1, ge=0, le=255),
+                      p: Proyecto = Depends(proyecto_accesible), s: Session = Depends(bd)):
+    """Proyecto de MakeCode (.mkcd) que registra datos: una placa (`registro`) o una pareja (`emisora` y `receptora`)."""
+    if p.tipo != "numeros":
+        raise ErrorApi(409, "solo_numeros")
+    if papel not in microbit.PAPELES:
+        raise no_encontrado()
+    clases = s.scalars(select(Clase.nombre).where(Clase.proyecto_id == p.id).order_by(Clase.orden, Clase.id)).all()
+    traducir = microbit.traductor(request.query_params.get("idioma", "es")[:5])
+    nombre = " ".join(f"{traducir(f'microbit.nombre_{papel}')} {p.nombre}".split())
+    try:
+        archivos = microbit.proyecto(papel, [x for x in sensores.split(",") if x], list(clases), radio, nombre,
+                                     traducir)
+    except microbit.ErrorReceta as e:
+        raise ErrorApi(422, e.motivo) from None
+    auditoria.anotar(elemento=f"micro:bit ({papel})")
+    archivo = "_".join(microbit.etiqueta(nombre).split()) or papel
+    return Response(microbit.empaquetar(archivos, nombre), media_type="application/octet-stream",
+                    headers={"Content-Disposition": f'attachment; filename="{archivo}.mkcd"'})

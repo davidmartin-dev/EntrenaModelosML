@@ -196,6 +196,8 @@ RECURSOS: dict[tuple[str, str], tuple[dict, str]] = {
     ("POST", "/api/proyectos/{pid}/papelera/restaurar"): ({"pid": "proyecto"}, "proyecto"),
     ("POST", "/api/proyectos/{pid}/papelera/borrar"): ({"pid": "proyecto"}, "proyecto"),
     ("GET", "/api/proyectos/{pid}/exportar"): ({"pid": "proyecto"}, "proyecto"),
+    ("GET", "/api/proyectos/{pid}/microbit"): ({"pid": "proyecto"}, "proyecto"),
+    ("GET", "/api/proyectos/{pid}/microbit/{papel}"): ({"pid": "proyecto", "papel": "=registro"}, "proyecto"),
     ("GET", "/api/proyectos/{pid}/algoritmos"): ({"pid": "proyecto"}, "proyecto"),
     ("POST", "/api/proyectos/{pid}/estimar"): ({"pid": "proyecto"}, "proyecto"),
     ("POST", "/api/proyectos/{pid}/entrenar"): ({"pid": "proyecto"}, "proyecto"),

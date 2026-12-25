@@ -1,0 +1,13 @@
+{
+  "microbit.categoria": "EntrenaModelosML",
+  "microbit.nombre_registro": "Registra",
+  "microbit.nombre_emisora": "Misura",
+  "microbit.nombre_receptora": "Salva",
+  "microbit.bloque_registro": "registra dati",
+  "microbit.bloque_emisora": "misura e invia via radio",
+  "microbit.bloque_receptora": "ricevi e salva dati",
+  "microbit.leeme_registro": "**B** cambia classe: il display mostra il suo numero. **A** registra 10 righe, una al secondo, o si ferma. **A+B**, due volte di seguito, cancella i dati salvati (la prima mostra «?»). Un teschio avvisa che la memoria è piena. Alla fine, ricollega la scheda, apri MY_DATA.HTM nell'unità MICROBIT e scarica il CSV.",
+  "microbit.leeme_emisora": "Scheda che misura. Invia una riga al secondo finché è alimentata. I suoi pulsanti restano liberi. L'altra scheda ha bisogno del programma che salva, con lo stesso gruppo radio.",
+  "microbit.leeme_receptora": "Scheda che salva, collegata al computer. Una croce indica che non arriva nulla dall'altra scheda. **B** cambia classe: il display mostra il suo numero. **A** registra 10 righe, una al secondo, o si ferma. **A+B**, due volte di seguito, cancella i dati salvati (la prima mostra «?»). Un teschio avvisa che la memoria è piena. Alla fine, ricollega la scheda, apri MY_DATA.HTM nell'unità MICROBIT e scarica il CSV.",
+  "microbit.leeme_columnas": "Colonne:"
+}

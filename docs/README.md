@@ -6,6 +6,7 @@
 
 - [Manual del docente](manual-docente.md): grupos, proyectos, seguimiento y consejos para el aula.
 - [Guía rápida para el alumnado](guia-alumnado.md): para repartir o imprimir.
+- [Registrar datos con micro:bit V2](microbit.md) (experimental): programas para la placa y CSV con columna «clase».
 - [Actividades de aula](actividades/): cuatro actividades listas para usar (textos, imágenes, sonidos y números).
 
 ## Para instalarla y administrarla

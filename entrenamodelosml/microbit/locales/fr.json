@@ -1,0 +1,13 @@
+{
+  "microbit.categoria": "EntrenaModelosML",
+  "microbit.nombre_registro": "Enregistrer",
+  "microbit.nombre_emisora": "Mesurer",
+  "microbit.nombre_receptora": "Sauvegarder",
+  "microbit.bloque_registro": "enregistrer les données",
+  "microbit.bloque_emisora": "mesurer et envoyer par radio",
+  "microbit.bloque_receptora": "recevoir et enregistrer les données",
+  "microbit.leeme_registro": "**B** change de classe : l'écran affiche son numéro. **A** enregistre 10 lignes, une par seconde, ou arrête. **A+B**, deux fois de suite, efface les données (la première fois affiche « ? »). Une tête de mort indique que la mémoire est pleine. À la fin, reconnectez la carte, ouvrez MY_DATA.HTM sur le lecteur MICROBIT et téléchargez le CSV.",
+  "microbit.leeme_emisora": "Carte qui mesure. Elle envoie une ligne par seconde tant qu'elle est alimentée. Ses boutons restent libres. L'autre carte a besoin du programme qui enregistre, avec le même groupe radio.",
+  "microbit.leeme_receptora": "Carte qui enregistre, reliée à l'ordinateur. Une croix indique que rien n'arrive de l'autre carte. **B** change de classe : l'écran affiche son numéro. **A** enregistre 10 lignes, une par seconde, ou arrête. **A+B**, deux fois de suite, efface les données (la première fois affiche « ? »). Une tête de mort indique que la mémoire est pleine. À la fin, reconnectez la carte, ouvrez MY_DATA.HTM sur le lecteur MICROBIT et téléchargez le CSV.",
+  "microbit.leeme_columnas": "Colonnes :"
+}

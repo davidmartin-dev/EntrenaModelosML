@@ -9,6 +9,7 @@ import { abrirCamara, abrirMicrofono } from "../captura.js";
 import { renombrarProyecto } from "../acciones.js";
 import { botonIcono } from "../iconos.js";
 import { paginar } from "../listado.js";
+import { registrarConMicrobit } from "../microbit.js";
 
 const MINIMO_RECOMENDADO = 10;
 const NOMBRES_FONDO = ["fondo", "otros", "otro", "ruido", "nada", "reposo", "quieto", "background", "other", "noise", "none", "rest", "idle", "still"];
@@ -37,10 +38,11 @@ export async function vistaEditor(proyecto, { esDocente = false } = {}) {
       </div>
       <div class="botonera">
         <button class="secundario" id="b-instrucciones">${esc(t("instrucciones.ver"))}</button>
-        ${botonIcono("importar", "importar", t("editor.importar_zip"), { clase: "contorno", extra: 'id="b-importar"' })}
+        ${tipo === "numeros" ? `<button class="secundario" id="b-microbit">${esc(t("microbit.boton"))}</button>` : ""}
+        ${botonIcono("importar", "importar", t(tipo === "numeros" ? "editor.importar_zip_csv" : "editor.importar_zip"), { clase: "contorno", extra: 'id="b-importar"' })}
         ${botonIcono("exportar", "exportar", t("editor.exportar_zip"), { clase: "contorno", extra: 'id="b-exportar"' })}
         <button class="secundario" id="b-papelera"></button>
-        <input type="file" id="i-importar" accept=".zip,application/zip" hidden>
+        <input type="file" id="i-importar" accept="${tipo === "numeros" ? ".zip,.csv,.txt,application/zip,text/csv,text/plain" : ".zip,application/zip"}" hidden>
       </div>
     </div>
     <p class="ayuda" id="ocupacion"></p>
@@ -530,6 +532,9 @@ export async function vistaEditor(proyecto, { esDocente = false } = {}) {
     } catch (e) { avisoError(e); }
   });
   v.querySelector("#b-importar").addEventListener("click", () => entradaImportar.click());
+  v.querySelector("#b-microbit")?.addEventListener("click", () => {
+    registrarConMicrobit(base, estado.resumen, estado.clases).catch(avisoError);
+  });
   v.querySelector("[data-accion=columnas]")?.addEventListener("click", () => cambiarColumnas().catch(avisoError));
   // La exportación se descarga con fetch para poder avisar del resultado.
   v.querySelector("#b-exportar").addEventListener("click", async (e) => {

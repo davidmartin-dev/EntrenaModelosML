@@ -103,6 +103,8 @@ When you open a project (folder icon) you see the same as your students. The fou
 
   ![Classes and rows of numbers](../img/manual/25-clases-numeros.png)
 
+  If the `.csv` has a `class` column, **Import** puts each row in its class. With micro:bit V2 boards, the **Record with micro:bit** button (experimental) prepares the program that measures and creates that file: see [Recording data with the micro:bit V2](microbit.md).
+
 - **Move and delete:** tick examples and move them to another class or send them to the **Bin**. From the bin they can be restored or deleted completely.
 - **Duplicates:** the platform discards repeated examples.
 - **Privacy:** photos are saved without location or camera data.
