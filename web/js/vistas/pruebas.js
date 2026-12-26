@@ -39,6 +39,24 @@ function barras(modelo, prediccion) {
         <span class="barra-cifra">${esc(porcentaje(p[i]))}</span></li>`).join("")}</ul>`;
 }
 
+// Tabla de aciertos por clase, cuando las filas traían la suya.
+function resumenAciertos(respuesta) {
+  const { total, aciertos, por_clase: porClase } = respuesta.aciertos;
+  const modelos = respuesta.modelos;
+  const de = (n, max, k) => (modelos[k].error ? "—" : t("pruebas.aciertos_de", { n: numero(n), total: numero(max) }));
+  const nombre = respuesta.resultados.find((r) => r.entrada.esperada != null)?.entrada.nombre;
+  const fallos = respuesta.resultados.some((r) => r.predicciones.some((p) => p.acierto === false));
+  return `<h3>${esc(t("modelo.acierto_por_clase"))}</h3>
+    ${nombre ? `<p class="ayuda">${esc(nombre)}</p>` : ""}
+    <div class="tabla-desplazable"><table class="tabla"><thead><tr><th scope="col">${esc(t("pruebas.clase"))}</th>
+      ${modelos.map((m) => `<th scope="col">${esc(m.nombre)}</th>`).join("")}</tr></thead>
+      <tbody>${porClase.map((c) => `<tr><th scope="row">${esc(c.clase)}</th>
+        ${c.aciertos.map((n, k) => `<td>${esc(de(n, c.total, k))}</td>`).join("")}</tr>`).join("")}
+      <tr class="fila-total"><th scope="row">${esc(t("pruebas.total"))}</th>${aciertos.map((n, k) => `<td><strong>${esc(de(n, total, k))}</strong>
+        ${modelos[k].error ? "" : `(${esc(porcentaje(n / total))})`}</td>`).join("")}</tr></tbody></table></div>
+    ${fallos ? `<p class="ayuda">${esc(t("pruebas.fallos_debajo"))}</p>` : ""}`;
+}
+
 export async function vistaPruebas(proyecto) {
   const base = `/api/proyectos/${proyecto.id}`;
   const tipo = proyecto.tipo;
@@ -186,7 +204,8 @@ export async function vistaPruebas(proyecto) {
     const coinciden = varios && modelos.every((m) => !m.error) &&
       modelos[0].clases[resultado.predicciones[0].clase] === modelos[1].clases[resultado.predicciones[1].clase];
     return `<div class="entrada-prueba">${vivo ? `<span class="etiqueta etiqueta-vivo">${esc(t("pruebas.en_vivo"))}</span>` : ""}
-        ${vistaEntrada(resultado.entrada, previa)}</div>
+        ${vistaEntrada(resultado.entrada, previa)}
+        ${resultado.entrada.esperada != null ? `<span class="ayuda">${esc(t("pruebas.era", { clase: resultado.entrada.esperada }))}</span>` : ""}</div>
       <div class="modelos-prueba${varios ? " comparando" : ""}">
         ${modelos.map((m, i) => `<div class="modelo-prueba">
           ${varios ? `<h3 title="${esc(nombreModelo(m))}">${esc(m.nombre)}</h3>` : ""}
@@ -204,9 +223,11 @@ export async function vistaPruebas(proyecto) {
 
   function anadirTarjetas(respuesta, previas, { vivo = false } = {}) {
     const lista = cajaResultados.querySelector(".lista-resultados");
-    const nuevas = respuesta.resultados.map((r) => tarjeta(r, respuesta.modelos,
+    // De las filas con clase solo se enseñan las que falla algún modelo; el resto está en la tabla.
+    const visibles = respuesta.resultados.filter((r) => r.entrada.esperada == null || r.predicciones.some((p) => !p.acierto));
+    const nuevas = visibles.slice(0, MAX_RESULTADOS - 1).map((r) => tarjeta(r, respuesta.modelos,
       r.entrada.archivo != null ? previas[r.entrada.archivo] : null, { vivo }));
-    if (vivo) {
+    if (vivo && nuevas.length) {
       let el = lista.querySelector(".resultado-prueba.vivo");
       if (!el) {
         el = document.createElement("article");
@@ -222,6 +243,12 @@ export async function vistaPruebas(proyecto) {
         const el = document.createElement("article");
         el.className = `resultado-prueba${respuesta.modelos.length > 1 ? " comparando" : ""}`;
         el.innerHTML = n;
+        lista.prepend(el);
+      }
+      if (respuesta.aciertos) {
+        const el = document.createElement("article");
+        el.className = "resultado-prueba resumen-aciertos";
+        el.innerHTML = resumenAciertos(respuesta);
         lista.prepend(el);
       }
       // Las vistas previas de un envío se liberan cuando desaparece su última tarjeta.

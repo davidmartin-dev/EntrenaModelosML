@@ -91,6 +91,8 @@ The board measures for one second, decides and measures again, with no computer 
 - If you train again, download the project again. The blocks you have added are not copied to the new one.
 - If the model uses the microphone, the board hears itself when the program plays a sound.
 
+There are [five ready-made activities](activities/microbit/README.md), adapted from the CreateAI ones, with their program ready to paste.
+
 ## Tips
 
 - Choose only the sensors you need. With fewer columns, more rows fit and the model is easier to understand.

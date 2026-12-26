@@ -106,3 +106,19 @@ def test_textos_de_los_bloques_en_todos_los_idiomas():
                 assert not re.search(r'["\\|%$*`\[\]]', texto), (f.stem, clave)
             if clave.startswith("ayuda.") or clave == "enum":
                 assert "*/" not in texto, (f.stem, clave)
+
+
+@pytest.mark.parametrize("carpeta", ["docs/actividades/microbit", "docs/en/activities/microbit"])
+def test_las_actividades_usan_sus_clases_y_bloques_que_existen(carpeta):
+    exportador = exportadores.cargar(CARPETA, exportadores.leer_manifiesto(CARPETA))
+    ids = exportador.exportar.__globals__["identificadores"]
+    bloques = set(re.findall(r"export function (\w+)", exportador.recurso("bloques.ts").read_text(encoding="utf-8")))
+    fichas = sorted((RAIZ.parent / carpeta).glob("[1-5]-*.md"))
+    assert len(fichas) == 5
+    for f in fichas:
+        md = f.read_text(encoding="utf-8")
+        tabla = md.split("\n## ")[1]
+        clases = set(ids(microbit.etiquetas(re.findall(r"^\| \*\*(.+?)\*\* \|", tabla, re.M))))
+        programas = "".join(re.findall(r"```javascript.*?```", md, re.S))
+        assert clases == set(re.findall(r"ClaseML\.(\w+)", programas)) - {"NoLoSe"}, f.name
+        assert set(re.findall(r"miModelo\.(\w+)", programas)) <= bloques, f.name

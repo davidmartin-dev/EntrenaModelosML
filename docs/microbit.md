@@ -91,6 +91,8 @@ La placa mide un segundo, decide y vuelve a medir, sin ordenador ni internet. Lo
 - Si vuelves a entrenar, descarga otra vez el proyecto. Los bloques que hayas añadido no se copian al nuevo.
 - Si el modelo usa el micrófono, la placa se oye a sí misma cuando el programa hace sonar algo.
 
+Hay [cinco actividades preparadas](actividades/microbit/README.md), adaptadas de las de CreateAI, con su programa listo para pegar.
+
 ## Consejos
 
 - Elige solo los sensores que hagan falta. Con menos columnas caben más filas y el modelo es más fácil de entender.

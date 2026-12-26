@@ -7,7 +7,7 @@
 - [Teacher manual](teacher-manual.md): groups, projects, monitoring and tips for the classroom.
 - [Quick guide for students](student-guide.md): to hand out or print.
 - [Recording data with the micro:bit V2](microbit.md) (experimental): programs for the board and CSV with a “class” column.
-- [Classroom activities](activities/): four ready-to-use activities (texts, images, sounds and numbers).
+- [Classroom activities](activities/): four ready-to-use activities (texts, images, sounds and numbers) and five more for the [micro:bit V2](activities/microbit/README.md).
 
 ## Installing and administering it
 

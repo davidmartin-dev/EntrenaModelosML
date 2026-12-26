@@ -141,7 +141,7 @@ Here the model is checked with new examples: files, the camera (photo by photo o
 
 ![Testing with text](../img/manual/22-pruebas-texto.png)
 
-In number projects, type new rows (with several lines, each one is tested) or upload a `.csv`.
+In number projects, type new rows (with several lines, each one is tested) or upload a `.csv`. If the `.csv` has a “class” column, like the one a micro:bit stores, the hits per class are counted and the rows the model gets wrong are shown.
 
 ![Testing with rows of numbers](../img/manual/27-pruebas-numeros.png)
 

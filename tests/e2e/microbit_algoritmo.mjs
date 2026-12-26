@@ -53,6 +53,15 @@ await p.locator("dialog[open] .ficha-modelo").waitFor();
 await p.screenshot({ path: `${salida}/ficha.png` });
 await p.locator("dialog[open] .arbol").scrollIntoViewIfNeeded();
 await p.screenshot({ path: `${salida}/ficha-arbol.png` });
+// Pruebas con el CSV de la placa: cuenta los aciertos por clase de los dos modelos.
+await p.reload();
+await p.getByText("3. Pruebas").click();
+await p.locator("#p-comparar").check();
+await p.locator("#p-archivos").setInputFiles(csv);
+await p.locator(".resumen-aciertos").waitFor();
+console.log((await p.locator(".resumen-aciertos .fila-total").innerText()).replace(/\s+/g, " "));
+await p.waitForTimeout(500);
+await p.screenshot({ path: `${salida}/aciertos.png` });
 if (zipExportador) {
   await p.reload();
   await p.getByText("4. Descargas").click();

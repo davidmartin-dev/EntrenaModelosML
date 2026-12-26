@@ -139,7 +139,7 @@ Aquí se comprueba el modelo con ejemplos nuevos: archivos, la cámara (foto a f
 
 ![Pruebas con texto](img/manual/22-pruebas-texto.png)
 
-En los proyectos de números se escriben filas nuevas (con varias líneas se prueba cada una) o se sube un `.csv`.
+En los proyectos de números se escriben filas nuevas (con varias líneas se prueba cada una) o se sube un `.csv`. Si el `.csv` tiene una columna «clase», como el que guarda una micro:bit, se cuentan los aciertos de cada clase y se muestran las filas que falla.
 
 ![Pruebas con filas de números](img/manual/27-pruebas-numeros.png)
 

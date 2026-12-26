@@ -31,7 +31,7 @@ Quedan en `modulos-experimentales/dist/<id>-<versión>.zip`, listos para adjunta
 - «Detector de sonidos para placas»: 96,8 % de acierto (mediano) y 94,2 % (pequeño) con 10 clases de sonidos reales.
 - «Árbol para micro:bit V2»: mismos votos en el servidor y en el código de la placa.
 - «micro:bit V2 (MakeCode)»: compila con el compilador oficial (9.1.3), se importa en el editor y en el simulador responde
-  lo mismo que el modelo. **Sin probar en una placa real.**
+  lo mismo que el modelo. Validado en la fase 4 de la 2.1.
 - `espnn` y `espdl`: compilan con ESP-IDF 6.1.1 para los tres chips. Ejecutado en un ESP32-S3 simulado.
   **Sin probar en una placa real.**
 - `espdl` 0.1.0 reiniciaba la placa al cargar la red: usa la 0.2.0.

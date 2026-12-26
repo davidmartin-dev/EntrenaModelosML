@@ -460,6 +460,8 @@ h1 .boton-icono, h2 .boton-icono { margin-left: 0.25rem; }
 .barras-prueba li { grid-template-columns: minmax(60px, 120px) 1fr 3.2rem; }
 .barras-prueba li:not(.ganadora) .barra-valor { background: var(--texto-suave); opacity: 0.45; }
 .barras-prueba li.ganadora .barra-nombre { font-weight: 600; }
+.resultado-prueba.resumen-aciertos { display: block; border-color: var(--primario); }
+.resumen-aciertos h3 { margin: 0 0 0.25rem; }
 .coincidencia { grid-column: 1 / -1; margin: 0; font-size: 0.85rem; }
 /* Al comparar, la entrada va encima y los dos modelos debajo, uno al lado del otro. */
 .resultado-prueba.comparando { grid-template-columns: 1fr; }
