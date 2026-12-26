@@ -223,4 +223,4 @@ conservar_meses = 12   # 0 = siempre
 Llevan nombres de usuario y direcciones IP, que son datos personales: no los guardes más tiempo del
 necesario y cuéntalo en la página de *Términos y privacidad* (ya incluye un apartado; si cambias el
 plazo, cámbialo también ahí). Las copias de seguridad no los incluyen: para guardarlos aparte, copia los archivos.
-La auditoría empieza al instalar la 2.0.0rc3; no hay registros de antes.
+La auditoría empieza al instalar la 2.0 (la 2.0.0rc3, si usaste las versiones de prueba); no hay registros de antes.

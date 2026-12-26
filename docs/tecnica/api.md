@@ -1,6 +1,6 @@
 <!-- Generado por docs/tecnica/generar_referencia.py: no lo edites a mano. -->
 
-# API de EntrenaModelosML 2.0.0rc3
+# API de EntrenaModelosML 2.0.0
 
 La especificación completa está en [openapi.json](openapi.json). Con el servidor en marcha se puede explorar y probar en `/api/docs`.
 

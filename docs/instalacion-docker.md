@@ -78,7 +78,7 @@ docker compose exec api entrenamodelosml copia restaurar copia-...zip --forzar
 docker compose restart api trabajadores
 ```
 
-Si `git pull` responde «You are not currently on a branch», elige la versión nueva por su etiqueta, por ejemplo `git fetch --tags && git checkout v2.0.0rc3`, y repite `docker compose up -d --build`.
+Si `git pull` responde «You are not currently on a branch», elige la versión nueva por su etiqueta, por ejemplo `git fetch --tags && git checkout v2.0.0`, y repite `docker compose up -d --build`.
 
 Para desinstalar, `docker compose down` conserva los volúmenes. `docker compose down -v` borra también los volúmenes: **todos los datos**.
 

@@ -8,6 +8,8 @@ La 2.0 se instala encima de la 1.0 sin perder nada: cuentas, contraseñas, grupo
 - **Descargas nuevas:** MicroPython (ESP32 y Raspberry Pi Pico) y código C a medida para las placas, más pequeño y rápido.
 - **Varios centros** en el mismo servidor, con el rol **director/a**. Con un solo centro todo sigue como en la 1.0 (ver [multicentro.md](multicentro.md)).
 - **Nueve idiomas** en la interfaz y en las descargas: llegan el alemán, el francés, el italiano y el portugués. Los manuales, en castellano y en inglés.
+- **Auditoría:** un registro de la actividad de los usuarios, con filtros, para la administración y la dirección (ver [administracion.md](administracion.md#auditoría)).
+- **Servidores que ya están en uso:** el instalador respeta las otras webs de Apache y admite un prefijo en las tablas (ver [instalacion-servidor-existente.md](instalacion-servidor-existente.md)).
 - **Módulos experimentales** opcionales («Entiende frases», «Detector de sonidos para placas», ESP-NN y ESP-DL). No se instalan solos: ver [administracion.md](administracion.md#módulos).
 
 La lista completa está en el [CHANGELOG](../CHANGELOG.md).
@@ -37,7 +39,7 @@ sudo ./instalacion/actualizar.sh
 **Docker:**
 
 ```bash
-cd EntrenaModelosML
+cd EntrenaModelosML/docker
 git fetch --tags && git checkout v2.0.0
 docker compose up -d --build
 ```
@@ -47,21 +49,19 @@ Al arrancar, la base de datos pasa por dos migraciones:
 - la 0007 añade las columnas de los proyectos de números;
 - la 0008 crea la tabla de centros y lleva todas las cuentas, grupos y proyectos a un centro llamado **«Centro por defecto»**.
 
-Entra como administrador y comprueba la versión en *Administración → Servidor* (debe empezar por 2.0).
+Entra como administrador y comprueba la versión en *Administración → Servidor* (2.0.0).
 
-## Entre versiones de prueba
+## Desde una versión de prueba
 
-Para pasar de la 2.0.0rc1 o la 2.0.0rc2 a la 2.0.0rc3, desde la carpeta del código:
+Para pasar de la 2.0.0rc1, la rc2 o la rc3 a la 2.0.0, desde la carpeta del código:
 
 ```bash
-git fetch --tags && git checkout v2.0.0rc3
+git fetch --tags && git checkout v2.0.0
 sudo ./instalacion/actualizar.sh          # instalación clásica
 docker compose up -d --build              # Docker, desde la carpeta docker/
 ```
 
 `git pull` no sirve si el código está en una etiqueta («You are not currently on a branch»). Los datos y `config.toml` se conservan. No hay migraciones nuevas.
-
-Desde la rc3 se registra la actividad de los usuarios (ver [Auditoría](administracion.md#auditoría)). Se guarda un año; para otro plazo, añade a `config.toml` `[auditoria]` y `conservar_meses`. Si habías cambiado la página de *Términos y privacidad* (`locales/paginas/terminos.*.md`), añade el apartado «Registro de actividad».
 
 `actualizar.sh` no toca Apache. Si al instalar la rc1 dejó de verse otra web del servidor, sigue la tabla de problemas de [instalacion-servidor-existente.md](instalacion-servidor-existente.md#problemas-frecuentes).
 
@@ -70,7 +70,8 @@ Desde la rc3 se registra la actividad de los usuarios (ver [Auditoría](administ
 1. **Pon nombre al centro:** *Administración → Centros*, lápiz en «Centro por defecto». El nombre solo lo ven la administración y la dirección.
 2. Si el servidor va a dar servicio a **otros centros**, créalos y dales una cuenta de dirección (ver [multicentro.md](multicentro.md)). Si no, no hay que hacer nada más: un solo centro funciona igual que en la 1.0.
 3. Revisa en *Administración → Módulos* que los algoritmos de números están habilitados (vienen así) y, si quieres, instala módulos experimentales.
-4. Opcional: en *Mi perfil*, cada docente puede elegir uno de los idiomas nuevos.
+4. La 2.0 **registra la actividad de los usuarios** con su dirección IP (ver [Auditoría](administracion.md#auditoría)). Se guarda un año; para otro plazo, añade a `config.toml` `[auditoria]` y `conservar_meses`. Si habías cambiado la página de *Términos y privacidad* (`locales/paginas/terminos.*.md`), añade el apartado «Registro de actividad».
+5. Opcional: en *Mi perfil*, cada docente puede elegir uno de los idiomas nuevos.
 
 Los modelos entrenados con la 1.0 se siguen probando y descargando, también en los idiomas nuevos. No hace falta volver a entrenarlos.
 
@@ -100,4 +101,6 @@ Con una instalación de la 1.0.0 con datos (administración, una docente, un gru
 - se crean proyectos de números y se vuelve a entrenar;
 - una copia de la 1.0 se restaura en una 2.0 vacía, y la vuelta a la 1.0 con la copia previa funciona.
 
-Sin probar: la actualización con MySQL o MariaDB, y en Docker.
+Con MySQL 8.0 y MariaDB 10.11 se ha probado el paso de la base de datos de la 1.0.0 a la 2.0.0 con los mismos datos: contraseñas, «Centro por defecto», el modelo de la 1.0, entrenamientos y proyectos de números.
+
+Sin probar: `actualizar.sh` en un servidor con MySQL o MariaDB, y la actualización en Docker.
