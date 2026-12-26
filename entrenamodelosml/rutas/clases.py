@@ -186,8 +186,8 @@ def ejemplos_de_clase(cid: int, p: Proyecto = Depends(proyecto_accesible), s: Se
 
 @router.post("/clases/{cid}/ejemplos", status_code=201)
 def subir_ejemplos(cid: int, request: Request, archivos: list[UploadFile] = File(...),
-                   origen: str = Form("archivo"), op: str = Form(""), p: Proyecto = Depends(proyecto_editable),
-                   s: Session = Depends(bd)):
+                   origen: str = Form("archivo"), op: str = Form(""), por_palabras: bool = Form(False),
+                   p: Proyecto = Depends(proyecto_editable), s: Session = Depends(bd)):
     c = _clase(s, p, cid)
     auditoria.anotar(elemento=c.nombre)
     cfg = _cfg(request)
@@ -213,7 +213,7 @@ def subir_ejemplos(cid: int, request: Request, archivos: list[UploadFile] = File
             continue
         _sumar(resultado, r)
     if leidos:
-        _sumar(resultado, ej.anadir_archivos(s, cfg, p, c, leidos, origen))
+        _sumar(resultado, ej.anadir_archivos(s, cfg, p, c, leidos, origen, por_palabras))
     auditoria.anotar(n=resultado.anadidas)
     registro.info("Proyecto %s, clase %s: %d añadidos, %d duplicados, %d rechazados", p.nombre, c.nombre,
                   resultado.anadidas, resultado.duplicadas, len(resultado.rechazadas))

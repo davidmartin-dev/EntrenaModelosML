@@ -1,0 +1,18 @@
+{
+  "nombre": "Palavras na micro:bit V2 (MakeCode)",
+  "descripcion": "Experimental. Projeto do MakeCode que ouve as vossas palavras, com o bloco «ao ouvir». A placa funciona sozinha, sem computador nem internet.",
+  "categoria": "As minhas palavras",
+  "enum": "Palavras do modelo treinado no EntrenaModelosML",
+  "bloque.oir": "ao ouvir {palabra}",
+  "ayuda.oir": "É executado quando a placa ouve essa palavra.",
+  "bloque.minima": "segurança mínima {n} de 100",
+  "ayuda.minima": "Com mais segurança há menos falsos alarmes, mas escapam-lhe mais palavras.",
+  "bloque.seguridad": "segurança de {palabra} agora",
+  "ayuda.seguridad": "De 0 a 100: até que ponto a placa tem a certeza de ter ouvido essa palavra no último segundo.",
+  "leeme.intro": "Programa com um modelo treinado no EntrenaModelosML. A placa ouve o tempo todo. Ao ouvir uma palavra, o ecrã mostra por um momento o seu número:",
+  "leeme.voces": "Reconhece sobretudo as vozes que gravaram as palavras.",
+  "leeme.fallos": "Às vezes não vai ouvir a palavra, e por vezes vai julgar que a ouviu. Não a uses para nada importante.",
+  "leeme.sonido": "Fala a menos de um metro. A placa ouve-se a si própria: se o teu programa tocar algum som, pode confundir-se.",
+  "leeme.datos": "A rede de partida foi treinada com MLCommons Multilingual Spoken Words (CC-BY 4.0), a partir de Common Voice.",
+  "saber_mas": "**Experimental.** Transferes um projeto do MakeCode (`.mkcd`) para uma **micro:bit V2**. Traz a rede que treinaram e blocos próprios no grupo **As minhas palavras**.\n\n## Passos\n1. Em [makecode.microbit.org](https://makecode.microbit.org), carrega em **Importar**, **Importar ficheiro** e escolhe o `.mkcd`.\n2. Liga a placa por USB e carrega em **Transferir**. A primeira vez demora mais, porque o MakeCode tem de preparar a rede.\n3. Diz uma das palavras a menos de um metro. O ecrã mostra o seu número.\n4. Muda o programa com os blocos.\n\n## Os blocos\n- **ao ouvir** uma palavra: faz algo quando a placa a reconhece.\n- **segurança mínima**: começa em 70. Sobe-a se disparar sozinha. Baixa-a se não ouvir a palavra.\n- **segurança de** uma palavra **agora**: para ver no ecrã como muda enquanto falas.\n\n## Tem em conta\n- Ouvir ocupa cerca de um terço do processador.\n- O simulador do MakeCode não ouve: é preciso experimentar na placa.\n- Depois de ouvir uma palavra, a placa descansa um segundo.\n- Não apagues nem mudes os ficheiros que começam por `palabras`.\n- Se voltares a treinar, transfere outra vez o projeto. Os blocos que tiveres acrescentado não são copiados para o novo.\n- A micro:bit V1 não serve."
+}

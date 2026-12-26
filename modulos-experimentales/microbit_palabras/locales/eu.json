@@ -1,0 +1,18 @@
+{
+  "nombre": "Hitzak micro:bit V2an (MakeCode)",
+  "descripcion": "Esperimentala. Zuen hitzak entzuten dituen MakeCode proiektua, «entzutean» blokearekin. Plakak bakarrik funtzionatzen du, ordenagailurik eta internetik gabe.",
+  "categoria": "Nire hitzak",
+  "enum": "EntrenaModelosMLn entrenatutako ereduaren hitzak",
+  "bloque.oir": "{palabra} entzutean",
+  "ayuda.oir": "Plakak hitz hori entzuten duenean exekutatzen da.",
+  "bloque.minima": "gutxieneko segurtasuna {n} / 100",
+  "ayuda.minima": "Segurtasun handiagoarekin alarma faltsu gutxiago daude, baina hitz gehiagok ihes egiten diote.",
+  "bloque.seguridad": "{palabra} hitzaren segurtasuna orain",
+  "ayuda.seguridad": "0tik 100era: plakak zenbateraino uste duen hitz hori azken segundoan entzun duela.",
+  "leeme.intro": "EntrenaModelosMLn entrenatutako eredu bat duen programa. Plakak etengabe entzuten du. Hitz bat entzutean, pantailak une batez haren zenbakia erakusten du:",
+  "leeme.voces": "Batez ere hitzak grabatu zituzten ahotsak ezagutzen ditu.",
+  "leeme.fallos": "Batzuetan ez du hitza entzungo, eta noizbait entzun duela usteko du. Ez erabili ezer garrantzitsurako.",
+  "leeme.sonido": "Hitz egin metro bat baino gutxiagora. Plakak bere burua entzuten du: zure programak soinuren bat egiten badu, nahastu daiteke.",
+  "leeme.datos": "Abiapuntuko sarea MLCommons Multilingual Spoken Words (CC-BY 4.0) datuekin entrenatu zen, Common Voicetik abiatuta.",
+  "saber_mas": "**Esperimentala.** **micro:bit V2** baterako MakeCode proiektu bat (`.mkcd`) deskargatzen duzu. Entrenatu duzuen sarea eta bloke propioak ditu, **Nire hitzak** taldean.\n\n## Urratsak\n1. [makecode.microbit.org](https://makecode.microbit.org) webgunean, sakatu **Inportatu**, **Inportatu fitxategia** eta aukeratu `.mkcd` fitxategia.\n2. Konektatu plaka USB bidez eta sakatu **Deskargatu**. Lehen aldian gehiago irauten du, MakeCodek sarea prestatu behar duelako.\n3. Esan hitzetako bat metro bat baino gutxiagora. Pantailak haren zenbakia erakusten du.\n4. Aldatu programa blokeekin.\n\n## Blokeak\n- Hitz bat **entzutean**: zerbait egiten du plakak hitza ezagutzen duenean.\n- **gutxieneko segurtasuna**: 70ean hasten da. Igo ezazu bere kabuz aktibatzen bada. Jaitsi ezazu hitza entzuten ez badu.\n- hitz baten **segurtasuna orain**: hitz egiten duzun bitartean nola aldatzen den pantailan ikusteko.\n\n## Kontuan izan\n- Entzuteak prozesadorearen heren bat inguru hartzen du.\n- MakeCoderen simulagailuak ez du entzuten: plakan probatu behar da.\n- Hitz bat entzun ondoren, plakak segundo bateko atsedena hartzen du.\n- Ez ezabatu edo aldatu `palabras` hitzarekin hasten diren fitxategiak.\n- Berriro entrenatzen baduzu, deskargatu berriro proiektua. Gehitu dituzun blokeak ez dira berrira kopiatzen.\n- micro:bit V1ak ez du balio."
+}

@@ -91,7 +91,7 @@ When you open a project (folder icon) you see the same as your students. The fou
 
   ![Camera](../img/manual/12b-camara.png)
 
-- **Sound examples:** files or the **Microphone**. Each recorded second is one example. It is a good idea to have a "background" class with silence and classroom noise.
+- **Sound examples:** files or the **Microphone**. Each recorded second is one example. With **Record words**, or by ticking **Save each word in the recording as an example** before uploading a file, each example is a whole word: leave one second of silence between words. It is a good idea to have a "background" class with silence and classroom noise.
 
   ![Classes and sound examples](../img/manual/23-clases-audio.png)
 

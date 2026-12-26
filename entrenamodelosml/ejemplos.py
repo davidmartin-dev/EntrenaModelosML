@@ -174,7 +174,7 @@ class _Alta:
         self.huellas = set(s.scalars(select(Muestra.huella).where(Muestra.proyecto_id == p.id)))
         self.max_archivo = cfg.max_archivo_mb * 1024 * 1024
 
-    def archivo(self, clase: Clase, nombre: str, contenido: bytes) -> None:
+    def archivo(self, clase: Clase, nombre: str, contenido: bytes, por_palabras: bool = False) -> None:
         if len(contenido) > self.max_archivo:
             self.resultado.rechazar(nombre, "archivo_demasiado_grande")
             return
@@ -184,7 +184,7 @@ class _Alta:
                     raise ErrorMedio("tipo_de_archivo")
                 self.filas(clase, decodificar_texto(contenido), nombre)
                 return
-            normalizados = normalizar(self.p.tipo, nombre, contenido)
+            normalizados = normalizar(self.p.tipo, nombre, contenido, por_palabras)
         except ErrorMedio as e:
             self.resultado.rechazar(nombre, e.motivo)
             return
@@ -286,10 +286,10 @@ class _Alta:
 
 
 def anadir_archivos(s: Session, cfg: Config, p: Proyecto, clase: Clase, archivos: list[tuple[str, bytes]],
-                    origen: str) -> Resultado:
+                    origen: str, por_palabras: bool = False) -> Resultado:
     alta = _Alta(s, cfg, p, origen)
     for nombre, contenido in archivos:
-        alta.archivo(clase, nombre, contenido)
+        alta.archivo(clase, nombre, contenido, por_palabras)
     return alta.resultado
 
 

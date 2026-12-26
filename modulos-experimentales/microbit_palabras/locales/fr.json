@@ -1,0 +1,18 @@
+{
+  "nombre": "Mots sur micro:bit V2 (MakeCode)",
+  "descripcion": "Expérimental. Un projet MakeCode qui écoute vos mots, avec le bloc « quand j'entends ». La carte fonctionne seule, sans ordinateur ni internet.",
+  "categoria": "Mes mots",
+  "enum": "Mots du modèle entraîné dans EntrenaModelosML",
+  "bloque.oir": "quand j'entends {palabra}",
+  "ayuda.oir": "S'exécute quand la carte entend ce mot.",
+  "bloque.minima": "confiance minimale {n} sur 100",
+  "ayuda.minima": "Avec plus de confiance, il y a moins de fausses alertes, mais elle rate plus de mots.",
+  "bloque.seguridad": "confiance pour {palabra} maintenant",
+  "ayuda.seguridad": "De 0 à 100 : à quel point la carte est sûre d'avoir entendu ce mot pendant la dernière seconde.",
+  "leeme.intro": "Programme avec un modèle entraîné dans EntrenaModelosML. La carte écoute tout le temps. Quand elle entend un mot, l'écran affiche un instant son numéro :",
+  "leeme.voces": "Elle reconnaît surtout les voix qui ont enregistré les mots.",
+  "leeme.fallos": "Parfois elle n'entendra pas le mot, et de temps en temps elle croira l'entendre. Ne l'utilise pour rien d'important.",
+  "leeme.sonido": "Parle à moins d'un mètre. La carte s'entend elle-même : si ton programme joue un son, elle peut se tromper.",
+  "leeme.datos": "Le réseau de départ a été entraîné avec MLCommons Multilingual Spoken Words (CC-BY 4.0), à partir de Common Voice.",
+  "saber_mas": "**Expérimental.** Tu télécharges un projet MakeCode (`.mkcd`) pour une **micro:bit V2**. Il contient le réseau que vous avez entraîné et ses propres blocs dans le groupe **Mes mots**.\n\n## Étapes\n1. Sur [makecode.microbit.org](https://makecode.microbit.org), appuie sur **Importer**, **Importer un fichier** et choisis le `.mkcd`.\n2. Branche la carte en USB et appuie sur **Télécharger**. La première fois est plus longue, car MakeCode doit préparer le réseau.\n3. Dis un des mots à moins d'un mètre. L'écran affiche son numéro.\n4. Change le programme avec les blocs.\n\n## Les blocs\n- **quand j'entends** un mot : fait quelque chose quand la carte le reconnaît.\n- **confiance minimale** : commence à 70. Augmente-la si la carte se déclenche seule. Baisse-la si elle n'entend pas le mot.\n- **confiance pour** un mot **maintenant** : pour voir à l'écran comment elle change pendant que tu parles.\n\n## À savoir\n- Écouter occupe environ un tiers du processeur.\n- Le simulateur de MakeCode n'écoute pas : il faut essayer sur la carte.\n- Après avoir entendu un mot, la carte se repose une seconde.\n- Ne supprime pas et ne change pas les fichiers qui commencent par `palabras`.\n- Si tu entraînes à nouveau, télécharge encore le projet. Les blocs que tu as ajoutés ne sont pas copiés dans le nouveau.\n- La micro:bit V1 ne convient pas."
+}

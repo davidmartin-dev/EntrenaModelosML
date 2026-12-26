@@ -95,7 +95,7 @@ La placa mide un segundo, decide y vuelve a medir, sin ordenador ni internet. Lo
 
 Al descargar **micro:bit V2 (MakeCode)** puedes elegir la **palabra de activación** «música», en castellano. El proyecto lleva entonces el bloque **al oír «música»**, en el grupo **Palabra**. Funciona a la vez que tu modelo y sin internet.
 
-- La palabra ya viene entrenada y no se puede cambiar por otra.
+- La palabra ya viene entrenada y no se puede cambiar por otra. Para usar las vuestras, ver [Vuestras propias palabras](#vuestras-propias-palabras).
 - **No siempre acierta.** En la prueba con una placa oyó 18 de 20. Con grabaciones de otras voces oyó entre 80 y 85 de cada 100, y creyó oírla alrededor de una vez por hora de habla. No la uses para nada importante.
 - Si no la oye, baja la seguridad mínima o acércate a la placa. Si se activa sola, súbela a 80.
 - La placa escucha todo el tiempo, pero no guarda ni envía el sonido.
@@ -103,6 +103,32 @@ Al descargar **micro:bit V2 (MakeCode)** puedes elegir la **palabra de activaci�
 - En el simulador el bloque no hace nada: hay que probarlo en la placa.
 
 La red se entrenó con [Multilingual Spoken Words](https://mlcommons.org/datasets/multilingual-spoken-words/), de MLCommons (CC-BY 4.0).
+
+### Vuestras propias palabras
+
+La placa puede escuchar **de una a tres palabras grabadas por el grupo**. Hacen falta otros dos módulos experimentales, que el administrador instala en *Administración > Módulos*: **Palabras para micro:bit V2** (`audio_palabras`) y **Palabras en micro:bit V2 (MakeCode)** (`microbit_palabras`). El primero necesita TensorFlow, como los otros algoritmos con redes.
+
+1. Crea un proyecto de **sonidos** con una clase por palabra y otra que se llame **Otras palabras**.
+2. En la clase de la palabra, abre el **Micrófono** y pulsa **Grabar palabras**. Dila varias veces, con un segundo de silencio entre una y otra. Cada vez será un ejemplo. Si ya tienes una grabación larga, marca **Guardar cada palabra de la grabación como un ejemplo** antes de subirla.
+3. En **Otras palabras**, graba con **Grabar** charla, otras palabras y el ruido del aula: medio minuto o más.
+4. Entrena con **Palabras para micro:bit V2** y lee los avisos de la ficha.
+5. En **4. Descargas**, descarga **Palabras en micro:bit V2 (MakeCode)** e impórtalo en MakeCode como los demás.
+
+Qué hace que funcione:
+
+- **Palabras de tres sílabas o más**, que no se parezcan entre ellas.
+- **Que grabe quien vaya a usar la placa**, al menos 3 veces. Las voces que no grabaron se reconocen mucho peor.
+- **24 grabaciones o más** de cada palabra, cambiando un poco la distancia y el volumen.
+
+| Bloque | Para qué sirve |
+| --- | --- |
+| **al oír** una palabra | Hacer algo cuando la placa la reconoce |
+| **seguridad mínima** | Empieza en 70 de 100. Súbela si salta sola y bájala si no oye la palabra |
+| **seguridad de** una palabra **ahora** | Ver cómo cambia mientras hablas |
+
+Para medir cómo va en tu placa, haz que «al oír» sume uno a una variable y muestre el número. Di la palabra 20 veces y mira cuántas cuenta. Después deja la placa 10 minutos en una conversación sin decirla: todo lo que cuente son falsas alarmas.
+
+La red de partida y las palabras de comparación están en castellano. Con palabras en otros idiomas puede haber más falsas alarmas.
 
 Hay [cinco actividades preparadas](actividades/microbit/README.md), adaptadas de las de CreateAI, con su programa listo para pegar.
 

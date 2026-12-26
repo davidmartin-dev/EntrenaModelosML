@@ -99,7 +99,7 @@ The API is under `/api/proyectos/{id}/...` (see `/api/docs`). It is used by stud
 - **Classes**: names ignore case and accents, so "Plátano" and "platano" are the same class. There are at most 50 classes per project. When a class is deleted, its examples go to the bin and remember the class name. If they are restored and the class no longer exists, it is created again.
 - **Quota**: `cuota_proyecto_mb` in `config.toml`. The teacher can change it for a specific project. The bin counts too.
 - **.zip**: each folder is a class. If they all hang from a common root folder, that folder is ignored. Paths with `..`, hidden files and `__MACOSX` are discarded. The .zip accepts at most 10,000 files and 20 times `max_archivo_mb` uncompressed. Exporting adds `proyecto.json` (format 1) and `instrucciones.md`. The teacher can import a .zip as a new project in a group.
-- **Camera and microphone**: they only work with HTTPS or on `localhost`. The camera takes single photos or bursts (4 per second while the button is held down). The microphone records in the browser's format (webm or ogg with Opus) and the server splits the recording.
+- **Camera and microphone**: they only work with HTTPS or on `localhost`. The camera takes single photos or bursts (4 per second while the button is held down). The microphone records in the browser's format (webm or ogg with Opus) and the server splits the recording: every second or, with `por_palabras`, one second centred on each word (`medios.separar_palabras`).
 
 ## Training queue and model register (phase 3)
 

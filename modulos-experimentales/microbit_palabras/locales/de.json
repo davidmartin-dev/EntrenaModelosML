@@ -1,0 +1,18 @@
+{
+  "nombre": "Wörter auf dem micro:bit V2 (MakeCode)",
+  "descripcion": "Experimentell. Ein MakeCode-Projekt, das auf eure Wörter hört, mit dem Block „wenn gehört“. Die Platine funktioniert allein, ohne Computer und Internet.",
+  "categoria": "Meine Wörter",
+  "enum": "Wörter des in EntrenaModelosML trainierten Modells",
+  "bloque.oir": "wenn {palabra} gehört",
+  "ayuda.oir": "Wird ausgeführt, wenn die Platine dieses Wort hört.",
+  "bloque.minima": "Mindestsicherheit {n} von 100",
+  "ayuda.minima": "Mit mehr Sicherheit gibt es weniger Fehlalarme, aber es werden mehr Wörter überhört.",
+  "bloque.seguridad": "Sicherheit für {palabra} jetzt",
+  "ayuda.seguridad": "Von 0 bis 100: wie sicher die Platine ist, dieses Wort in der letzten Sekunde gehört zu haben.",
+  "leeme.intro": "Programm mit einem in EntrenaModelosML trainierten Modell. Die Platine hört ständig zu. Wenn sie ein Wort hört, zeigt der Bildschirm kurz seine Nummer:",
+  "leeme.voces": "Erkannt werden vor allem die Stimmen, die die Wörter aufgenommen haben.",
+  "leeme.fallos": "Manchmal hört sie das Wort nicht, und ab und zu glaubt sie, es gehört zu haben. Benutze es für nichts Wichtiges.",
+  "leeme.sonido": "Sprich aus weniger als einem Meter Abstand. Die Platine hört sich selbst: Wenn dein Programm Töne abspielt, kann sie sich irren.",
+  "leeme.datos": "Das Ausgangsnetz wurde mit MLCommons Multilingual Spoken Words (CC-BY 4.0) trainiert, auf Basis von Common Voice.",
+  "saber_mas": "**Experimentell.** Du lädst ein MakeCode-Projekt (`.mkcd`) für einen **micro:bit V2** herunter. Es enthält das Netz, das ihr trainiert habt, und eigene Blöcke in der Gruppe **Meine Wörter**.\n\n## Schritte\n1. Drücke auf [makecode.microbit.org](https://makecode.microbit.org) **Importieren**, **Datei importieren** und wähle die `.mkcd`.\n2. Verbinde die Platine über USB und drücke **Herunterladen**. Beim ersten Mal dauert es länger, weil MakeCode das Netz vorbereiten muss.\n3. Sage eines der Wörter aus weniger als einem Meter Abstand. Der Bildschirm zeigt seine Nummer.\n4. Ändere das Programm mit den Blöcken.\n\n## Die Blöcke\n- **wenn** ein Wort **gehört**: tut etwas, wenn die Platine es erkennt.\n- **Mindestsicherheit**: beginnt bei 70. Erhöhe sie, wenn es von allein anspringt. Senke sie, wenn das Wort nicht gehört wird.\n- **Sicherheit für** ein Wort **jetzt**: um auf dem Bildschirm zu sehen, wie sie sich beim Sprechen ändert.\n\n## Beachte\n- Das Zuhören braucht etwa ein Drittel des Prozessors.\n- Der MakeCode-Simulator hört nicht zu: Du musst es auf der Platine testen.\n- Nach einem gehörten Wort macht die Platine eine Sekunde Pause.\n- Lösche und ändere die Dateien nicht, die mit `palabras` beginnen.\n- Wenn du neu trainierst, lade das Projekt noch einmal herunter. Deine zusätzlichen Blöcke werden nicht in das neue kopiert.\n- Der micro:bit V1 funktioniert nicht."
+}

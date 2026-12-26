@@ -1,0 +1,21 @@
+{
+  "nombre": "Wörter für micro:bit V2",
+  "descripcion": "Lernt ein bis drei Aktivierungswörter, die die Gruppe aufgenommen hat, damit der micro:bit V2 etwas tut, wenn er sie hört. Er erkennt vor allem die Stimmen aus den Aufnahmen.",
+  "como_aprende": "Ausgangspunkt ist ein kleines Netz, das schon Hunderte spanische Wörter unterscheidet und mit euren Aufnahmen angepasst wird. Gleichzeitig hört es Tausende andere Wörter, um zu lernen, wann es still bleiben muss.",
+  "parametro.duracion.etiqueta": "Dauer des Lernens",
+  "parametro.duracion.ayuda": "Mit mehr Schritten trifft das Modell meist öfter, braucht aber länger. Nutze „Schnell“ nur zum Ausprobieren.",
+  "parametro.duracion.opcion.rapido": "Schnell",
+  "parametro.duracion.opcion.normal": "Normal",
+  "parametro.duracion.opcion.largo": "Lang",
+  "parametro.validacion.etiqueta": "Beispiele zum Validieren",
+  "parametro.validacion.ayuda": "Sie werden zurückgelegt, um die Treffer mit Aufnahmen zu messen, die das Modell nicht gehört hat. Bei weniger als 5 pro Klasse wird keine zurückgelegt.",
+  "parametro.validacion.opcion.0": "Keine",
+  "parametro.validacion.opcion.20": "20 %",
+  "parametro.validacion.opcion.30": "30 %",
+  "aviso.falsas": "Fehlalarme in {minutos} Minuten mit anderen spanischen Wörtern: {n}. Im Klassenzimmer können es mehr sein.",
+  "aviso.voces": "Erkannt werden vor allem die Stimmen aus den Aufnahmen. Wer die Platine benutzen will, muss das Wort mindestens 3-mal aufnehmen.",
+  "aviso.pocas": "Wenige brauchbare Aufnahmen in: {clases}. Mit {n} oder mehr pro Wort klappt es besser.",
+  "aviso.corta": "Diese Wörter sind sehr kurz und werden leicht verwechselt: {clases}. Besser ist ein Wort mit drei Silben oder mehr.",
+  "aviso.cortadas": "Einige Aufnahmen wurden nicht verwendet, weil das Wort abgeschnitten oder nicht zu hören ist: {clases}. Lösche sie und nimm sie mit „Wörter aufnehmen“ neu auf.",
+  "saber_mas": "Dieser Algorithmus ist für den **micro:bit V2** gedacht. Er lernt **ein bis drei Wörter**, und mit dem Download für MakeCode tut die Platine, was du willst, wenn sie sie hört.\n\n## Welche Klassen du brauchst\n- Eine Klasse pro Wort, mit dem Wort als Namen. Höchstens drei.\n- Eine weitere Klasse namens **Andere Wörter**: verschiedene Wörter, Gesprächsfetzen und die Geräusche im Klassenzimmer.\n\n## So nimmst du auf\n1. Wähle Wörter mit **drei Silben oder mehr**, die sich nicht ähneln. „Licht“ wird oft verwechselt, „Abrakadabra“ fast nie.\n2. Öffne in der Klasse des Wortes das **Mikrofon** und drücke **Wörter aufnehmen**. Sage das Wort mehrmals, mit einer Sekunde Stille dazwischen.\n3. Wer die Platine benutzen will, muss **mindestens 3-mal** aufnehmen. Insgesamt 24 oder mehr pro Wort.\n4. Ändere ein wenig den Abstand, die Lautstärke und den Tonfall.\n\n## Wie es lernt\nDas Netz kennt schon die Laute des Spanischen. Es wird mit euren Aufnahmen und mit veränderten Kopien angepasst: schneller, langsamer, mit Hall oder mit Rauschen. Es hört auch Tausende Wörter anderer Personen und halbe Wörter, damit es nicht zur falschen Zeit anspringt.\n\n## Was die Treffer bedeuten\nSie werden so gemessen, wie es die Platine macht: mit Hintergrundgeräusch und der Sicherheit, die der Block vorschlägt, 70 %. In der Zeile eines Wortes sind die Fehler die Male, in denen es nicht gehört wird. In der Zeile „Andere Wörter“ sind es die Male, in denen es grundlos anspringt.\n\n## Beachte\n- Stimmen ohne Aufnahmen werden viel schlechter erkannt.\n- Manchmal springt es an, ohne dass jemand das Wort sagt. Benutze es für nichts Wichtiges.\n- Das Ausgangsnetz und die anderen Wörter sind spanisch. In anderen Sprachen kann es mehr Fehlalarme geben.\n- Ausgangsdaten: MLCommons Multilingual Spoken Words (CC-BY 4.0), auf Basis von Common Voice."
+}

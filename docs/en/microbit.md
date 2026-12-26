@@ -95,7 +95,7 @@ The board measures for one second, decides and measures again, with no computer 
 
 When you download **micro:bit V2 (MakeCode)** you can choose the **wake word** “música” (Spanish for “music”). The project then includes the block **on hearing “música”**, in the **Word** group. It works at the same time as your model and without the internet.
 
-- The word comes already trained, with Spanish speakers, and cannot be swapped for another one.
+- The word comes already trained, with Spanish speakers, and cannot be swapped for another one. To use your own, see [Your own words](#your-own-words).
 - **It is not always right.** In the test with one board it heard 18 out of 20. With recordings of other voices it heard between 80 and 85 out of 100, and it heard the word by mistake about once per hour of speech. Do not use it for anything important.
 - If it does not hear the word, lower the minimum confidence or move closer to the board. If it goes off by itself, raise it to 80.
 - The board listens all the time, but it does not store or send the sound.
@@ -103,6 +103,32 @@ When you download **micro:bit V2 (MakeCode)** you can choose the **wake word** �
 - In the simulator the block does nothing: you have to try it on the board.
 
 The network was trained with [Multilingual Spoken Words](https://mlcommons.org/datasets/multilingual-spoken-words/), by MLCommons (CC-BY 4.0).
+
+### Your own words
+
+The board can listen for **one to three words recorded by the group**. This needs two more experimental modules, which the administrator installs in *Administration > Modules*: **Words for micro:bit V2** (`audio_palabras`) and **Words on micro:bit V2 (MakeCode)** (`microbit_palabras`). The first one needs TensorFlow, like the other algorithms that use networks.
+
+1. Create a **sounds** project with one class per word and another one called **Other words**.
+2. In the word's class, open the **Microphone** and press **Record words**. Say it several times, with one second of silence in between. Each time becomes an example. If you already have a long recording, tick **Save each word in the recording as an example** before uploading it.
+3. In **Other words**, use **Record** to capture conversation, other words and classroom noise: half a minute or more.
+4. Train with **Words for micro:bit V2** and read the notes on the model's page.
+5. In **4. Downloads**, download **Words on micro:bit V2 (MakeCode)** and import it into MakeCode like the others.
+
+What makes it work:
+
+- **Words with three syllables or more** that do not sound alike.
+- **Recordings by whoever is going to use the board**, at least 3 times each. Voices that did not record are recognised much worse.
+- **24 recordings or more** of each word, varying the distance and the volume a little.
+
+| Block | What it is for |
+| --- | --- |
+| **on hearing** a word | Do something when the board recognises it |
+| **minimum confidence** | It starts at 70 out of 100. Raise it if it goes off by itself and lower it if it does not hear the word |
+| **confidence in** a word **now** | See how it changes while you speak |
+
+To measure how it does on your board, make “on hearing” add one to a variable and show the number. Say the word 20 times and see how many it counts. Then leave the board for 10 minutes in a conversation without saying it: everything it counts is a false alarm.
+
+The starting network and the comparison words are in Spanish. There may be more false alarms with words in other languages.
 
 There are [five ready-made activities](activities/microbit/README.md), adapted from the CreateAI ones, with their program ready to paste.
 

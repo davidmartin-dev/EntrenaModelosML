@@ -326,6 +326,8 @@ def _comprobar_portable(algoritmo, salida: Path, datos, tipo: str) -> None:
         portable = json.loads(json.dumps(algoritmo.portable(salida)))
     except NotImplementedError:
         raise ErrorModulo(f"{tipo}: el manifiesto tiene destinos pero el módulo no define portable()") from None
+    if portable.get("motor") is False:      # un formato propio, que solo entiende su exportador
+        return
     entradas = [e for e, _ in datos.ejemplos[:3]]
     servidor = np.array(algoritmo.predecir(salida, entradas), dtype=np.float64)
     modelo = ModeloPortable(portable)

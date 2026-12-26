@@ -1,0 +1,21 @@
+{
+  "nombre": "Palavras para micro:bit V2",
+  "descripcion": "Aprende de uma a três palavras de ativação gravadas pelo grupo, para que a micro:bit V2 faça algo ao ouvi-las. Reconhece sobretudo as vozes que gravaram.",
+  "como_aprende": "Parte de uma rede pequena que já distingue centenas de palavras em espanhol e ajusta-a com as vossas gravações. Ao mesmo tempo ouve milhares de palavras diferentes para aprender quando tem de ficar calada.",
+  "parametro.duracion.etiqueta": "Duração da aprendizagem",
+  "parametro.duracion.ayuda": "Com mais passos costuma acertar mais e demora mais. Usa «Rápido» só para experimentar.",
+  "parametro.duracion.opcion.rapido": "Rápido",
+  "parametro.duracion.opcion.normal": "Normal",
+  "parametro.duracion.opcion.largo": "Longo",
+  "parametro.validacion.etiqueta": "Exemplos reservados para validar",
+  "parametro.validacion.ayuda": "São postos de lado para medir os acertos com gravações que o modelo não ouviu. Com menos de 5 por classe não se põe nenhuma de lado.",
+  "parametro.validacion.opcion.0": "Nenhum",
+  "parametro.validacion.opcion.20": "20 %",
+  "parametro.validacion.opcion.30": "30 %",
+  "aviso.falsas": "Falsos alarmes com {minutos} minutos de outras palavras em espanhol: {n}. Na sala de aula pode haver mais.",
+  "aviso.voces": "Reconhece sobretudo as vozes que gravaram. Quem vai usar a placa tem de gravar a palavra pelo menos 3 vezes.",
+  "aviso.pocas": "Há poucas gravações válidas em: {clases}. Com {n} ou mais de cada palavra funciona melhor.",
+  "aviso.corta": "Estas palavras são muito curtas e confundem-se com facilidade: {clases}. É melhor uma palavra de três sílabas ou mais.",
+  "aviso.cortadas": "Algumas gravações não foram usadas porque a palavra está cortada ou não se ouve: {clases}. Apaga-as e grava-as outra vez com «Gravar palavras».",
+  "saber_mas": "Este algoritmo foi pensado para a **micro:bit V2**. Aprende **de uma a três palavras** e, com a transferência para o MakeCode, a placa faz o que quiseres ao ouvi-las.\n\n## Que classes criar\n- Uma classe por palavra, com a palavra como nome. Três no máximo.\n- Mais uma classe, chamada **Outras palavras**: palavras diferentes, pedaços de conversa e o ruído da sala.\n\n## Como gravar\n1. Escolhe palavras de **três sílabas ou mais** que não sejam parecidas entre si. «Luz» confunde-se muito e «abracadabra» quase nunca.\n2. Na classe da palavra, abre o **Microfone** e carrega em **Gravar palavras**. Diz a palavra várias vezes, com um segundo de silêncio entre uma e outra.\n3. Quem vai usar a placa tem de gravar **pelo menos 3 vezes**. No total, 24 ou mais de cada palavra.\n4. Muda um pouco a distância, o volume e o tom.\n\n## Como aprende\nA rede já conhece os sons do espanhol. Ajusta-se com as vossas gravações e com cópias alteradas: mais rápidas, mais lentas, com eco ou com ruído. Também ouve milhares de palavras de outras pessoas e meias palavras, para não disparar quando não deve.\n\n## O que significam os acertos\nMedem-se como faz a placa, com ruído de fundo e a segurança que o bloco propõe, 70 %. Na linha de uma palavra, as falhas são as vezes em que não a ouve. Na linha de «Outras palavras», as vezes em que dispara sem dever.\n\n## Tem em conta\n- As vozes que não gravaram são reconhecidas muito pior.\n- Por vezes vai disparar sem que ninguém diga a palavra. Não a uses para nada importante.\n- A rede de partida e as outras palavras estão em espanhol. Noutras línguas pode haver mais falsos alarmes.\n- Dados de partida: MLCommons Multilingual Spoken Words (CC-BY 4.0), a partir de Common Voice."
+}

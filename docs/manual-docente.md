@@ -89,7 +89,7 @@ Al abrir un proyecto (icono de la carpeta) ves lo mismo que tu alumnado. Los cua
 
   ![Cámara](img/manual/12b-camara.png)
 
-- **Ejemplos de sonidos:** archivos o el **Micrófono**. Cada segundo grabado es un ejemplo. Conviene tener una clase «fondo» con silencio y ruido del aula.
+- **Ejemplos de sonidos:** archivos o el **Micrófono**. Cada segundo grabado es un ejemplo. Con **Grabar palabras**, o marcando **Guardar cada palabra de la grabación como un ejemplo** antes de subir un archivo, cada ejemplo es una palabra entera: hay que dejar un segundo de silencio entre una y otra. Conviene tener una clase «fondo» con silencio y ruido del aula.
 
   ![Clases y ejemplos de sonidos](img/manual/23-clases-audio.png)
 

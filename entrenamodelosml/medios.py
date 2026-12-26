@@ -4,7 +4,8 @@
   a 512 px como máximo y se guardan en JPEG sin metadatos (se elimina la ubicación
   GPS y el modelo de cámara). Se genera una miniatura de 160 px.
 - Sonidos (ffmpeg): se convierten a WAV PCM de 16 bits, mono, 16 kHz, y se trocean
-  en fragmentos de 1 segundo, que es lo que usan los modelos de audio.
+  en fragmentos de 1 segundo, que es lo que usan los modelos de audio. Con `por_palabras`, cada
+  fragmento lleva una palabra en el centro.
 - Textos: una frase por línea, sin espacios repetidos y con 1000 caracteres como máximo.
 - Números: una fila de números por línea (CSV). Se aceptan como separador la coma, el punto y
   coma, el tabulador o los espacios; con punto y coma o tabulador, la coma puede ser la coma
@@ -34,6 +35,8 @@ CALIDAD_JPEG = 90
 FRECUENCIA = 16_000
 MUESTRAS_POR_FRAGMENTO = FRECUENCIA  # 1 segundo
 FRAGMENTO_MINIMO = FRECUENCIA // 4  # se descartan restos de menos de 0,25 s
+SEPARACION_PALABRAS = 0.22  # segundos de silencio que separan dos palabras
+PALABRA_MINIMA = 0.15  # lo que suena menos (un golpe, un clic) no es una palabra
 DURACION_MAX_AUDIO = 120  # segundos que se leen de cada archivo
 MAX_TEXTO = 1000
 
@@ -112,8 +115,36 @@ def _wav(pcm: bytes) -> bytes:
     return salida.getvalue()
 
 
-def normalizar_audio(datos: bytes, extension: str = "") -> list[Normalizado]:
-    """Devuelve un ejemplo por cada segundo de audio."""
+def separar_palabras(pcm: bytes) -> list[bytes]:
+    """Un segundo por cada palabra de una grabación con silencios entre ellas, con la palabra centrada."""
+    import numpy as np
+
+    x = np.frombuffer(pcm[:len(pcm) // 2 * 2], "<i2").astype(np.float32) / 32768
+    paso, ancho = FRECUENCIA // 100, FRECUENCIA * 3 // 100
+    # Sin graves (golpes en la mesa, zumbidos) ni agudos (respiración, chasquidos).
+    voz = np.convolve(np.diff(x, prepend=x[:1]), np.ones(4) / 4, "same")
+    energia = np.convolve(voz ** 2, np.ones(ancho) / ancho, "same")[::paso]
+    nivel = 10 * np.log10(energia + 1e-10)
+    ruido, pico = np.percentile(nivel, 20), np.percentile(nivel, 98)
+    if pico - ruido < 10:
+        return []
+    suena = np.flatnonzero(nivel > ruido + 0.35 * (pico - ruido))
+    grupos = np.split(suena, np.flatnonzero(np.diff(suena) > SEPARACION_PALABRAS * 100) + 1)
+    trozos = [(int(g[0]) * paso, (int(g[-1]) + 1) * paso) for g in grupos
+              if len(g) and g[-1] + 1 - g[0] >= PALABRA_MINIMA * 100 and nivel[g].max() > pico - 15]
+    salida = []
+    for i, (desde, hasta) in enumerate(trozos):
+        # Alrededor se deja lo que hay hasta la mitad del silencio, para que no entre la palabra de al lado.
+        izq = (trozos[i - 1][1] + desde) // 2 if i else 0
+        der = (hasta + trozos[i + 1][0]) // 2 if i + 1 < len(trozos) else len(x)
+        inicio = (desde + hasta) // 2 - MUESTRAS_POR_FRAGMENTO // 2
+        a, b = max(izq, inicio), min(der, inicio + MUESTRAS_POR_FRAGMENTO)
+        salida.append((b"\0\0" * (a - inicio) + pcm[a * 2:b * 2]).ljust(MUESTRAS_POR_FRAGMENTO * 2, b"\0"))
+    return salida
+
+
+def normalizar_audio(datos: bytes, extension: str = "", por_palabras: bool = False) -> list[Normalizado]:
+    """Devuelve un ejemplo por cada segundo de audio, o por cada palabra."""
     # ffmpeg necesita un archivo (algunos formatos, como .m4a, no se pueden leer por tubería).
     with tempfile.NamedTemporaryFile(suffix=extension or ".bin") as tmp:
         tmp.write(datos)
@@ -132,6 +163,11 @@ def normalizar_audio(datos: bytes, extension: str = "") -> list[Normalizado]:
     if r.returncode != 0 or len(pcm) < FRAGMENTO_MINIMO * 2:
         raise ErrorMedio("archivo_no_valido" if r.returncode != 0 else "audio_demasiado_corto")
     tam = MUESTRAS_POR_FRAGMENTO * 2
+    if por_palabras:
+        trozos = separar_palabras(pcm)
+        if not trozos:
+            raise ErrorMedio("sin_palabras")
+        return [Normalizado(_wav(x), ".wav", huella(x), duracion=1.0) for x in trozos]
     fragmentos = []
     for inicio in range(0, len(pcm), tam):
         trozo = pcm[inicio:inicio + tam]
@@ -287,7 +323,7 @@ def separar_por_clase(texto: str, columnas: list[str] | None = None) -> FilasCon
     return r
 
 
-def normalizar(tipo: str, nombre: str, datos: bytes) -> list[Normalizado]:
+def normalizar(tipo: str, nombre: str, datos: bytes, por_palabras: bool = False) -> list[Normalizado]:
     """Normaliza un archivo según el tipo de proyecto. Puede devolver varios ejemplos."""
     extension = os.path.splitext(nombre)[1].lower()
     if extension not in EXTENSIONES[tipo]:
@@ -295,7 +331,7 @@ def normalizar(tipo: str, nombre: str, datos: bytes) -> list[Normalizado]:
     if tipo == "imagen":
         return [normalizar_imagen(datos)]
     if tipo == "audio":
-        return normalizar_audio(datos, extension)
+        return normalizar_audio(datos, extension, por_palabras)
     if tipo == "numeros":
         raise ValueError("los números se normalizan con normalizar_filas()")
     return normalizar_frases(decodificar_texto(datos))

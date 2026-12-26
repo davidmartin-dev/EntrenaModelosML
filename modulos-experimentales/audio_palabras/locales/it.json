@@ -1,0 +1,21 @@
+{
+  "nombre": "Parole per micro:bit V2",
+  "descripcion": "Impara da una a tre parole di attivazione registrate dal gruppo, perché la micro:bit V2 faccia qualcosa quando le sente. Riconosce soprattutto le voci registrate.",
+  "como_aprende": "Parte da una piccola rete che distingue già centinaia di parole spagnole e la adatta con le vostre registrazioni. Intanto ascolta migliaia di parole diverse per imparare quando deve stare zitta.",
+  "parametro.duracion.etiqueta": "Durata dell'apprendimento",
+  "parametro.duracion.ayuda": "Con più passi di solito indovina di più e ci mette di più. Usa «Rapido» solo per provare.",
+  "parametro.duracion.opcion.rapido": "Rapido",
+  "parametro.duracion.opcion.normal": "Normale",
+  "parametro.duracion.opcion.largo": "Lungo",
+  "parametro.validacion.etiqueta": "Esempi riservati alla validazione",
+  "parametro.validacion.ayuda": "Si mettono da parte per misurare i risultati con registrazioni che il modello non ha sentito. Con meno di 5 per classe non se ne mette da parte nessuna.",
+  "parametro.validacion.opcion.0": "Nessuno",
+  "parametro.validacion.opcion.20": "20 %",
+  "parametro.validacion.opcion.30": "30 %",
+  "aviso.falsas": "Falsi allarmi con {minutos} minuti di altre parole spagnole: {n}. In classe possono essere di più.",
+  "aviso.voces": "Riconosce soprattutto le voci registrate. Chi userà la scheda deve registrare la parola almeno 3 volte.",
+  "aviso.pocas": "Ci sono poche registrazioni valide in: {clases}. Con {n} o più per ogni parola funziona meglio.",
+  "aviso.corta": "Queste parole sono molto corte e si confondono facilmente: {clases}. Meglio una parola di tre sillabe o più.",
+  "aviso.cortadas": "Alcune registrazioni non sono state usate perché la parola è tagliata o non si sente: {clases}. Cancellale e registrale di nuovo con «Registra parole».",
+  "saber_mas": "Questo algoritmo è pensato per la **micro:bit V2**. Impara **da una a tre parole** e, con il download per MakeCode, la scheda fa quello che vuoi quando le sente.\n\n## Quali classi creare\n- Una classe per parola, con la parola come nome. Tre al massimo.\n- Un'altra classe, chiamata **Altre parole**: parole diverse, pezzi di conversazione e il rumore dell'aula.\n\n## Come registrare\n1. Scegli parole di **tre sillabe o più** che non si somiglino. «Luce» si confonde molto e «abracadabra» quasi mai.\n2. Nella classe della parola, apri il **Microfono** e premi **Registra parole**. Di' la parola più volte, con un secondo di silenzio tra una e l'altra.\n3. Chi userà la scheda deve registrare **almeno 3 volte**. In totale, 24 o più per ogni parola.\n4. Cambia un po' la distanza, il volume e il tono.\n\n## Come impara\nLa rete conosce già i suoni dello spagnolo. Si adatta con le vostre registrazioni e con copie modificate: più veloci, più lente, con eco o con rumore. Sente anche migliaia di parole di altre persone e mezze parole, per non scattare quando non deve.\n\n## Che cosa significano i risultati\nSi misurano come fa la scheda, con rumore di fondo e la sicurezza proposta dal blocco, il 70 %. Nella riga di una parola, gli errori sono le volte in cui non la sente. Nella riga di «Altre parole», le volte in cui scatta senza motivo.\n\n## Tieni presente\n- Le voci non registrate si riconoscono molto peggio.\n- Qualche volta scatterà senza che nessuno dica la parola. Non usarla per niente di importante.\n- La rete di partenza e le altre parole sono in spagnolo. In altre lingue ci possono essere più falsi allarmi.\n- Dati di partenza: MLCommons Multilingual Spoken Words (CC-BY 4.0), a partire da Common Voice."
+}

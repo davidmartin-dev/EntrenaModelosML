@@ -45,6 +45,7 @@ node tests/e2e/recorrido_fase6.mjs http://127.0.0.1:8000 capturas /tmp/conjuntos
 node tests/e2e/capturas_manual.mjs http://127.0.0.1:8000 docs/img/manual /tmp/conjuntos girasol.jpg   # capturas del manual (base de datos vacía; VIDEO_CAMARA=camara.y4m para la cámara simulada)
 node tests/e2e/idiomas.mjs http://127.0.0.1:8000 capturas de,fr,it,pt   # la web en otros idiomas: sin claves a la vista y con el aviso de traducción (base de datos vacía)
 SALIDA=capturas node tests/e2e/microbit.mjs   # Registrar con micro:bit y CSV con columna «clase» (base de datos vacía, puerto 8060)
+SALIDA=capturas node tests/e2e/microbit_palabras.mjs audio_palabras.zip microbit_palabras.zip palabra.wav otras.wav   # palabras propias para micro:bit; «palabra.wav»: una palabra repetida 12 veces o más con silencios (base de datos vacía, puerto 8060, con trabajadores y TensorFlow)
 SALIDA=capturas node tests/e2e/microbit_algoritmo.mjs numeros_microbit.zip registro.csv [microbit_makecode.zip]   # «Árbol para micro:bit V2» y su exportador (base de datos vacía, puerto 8060, con trabajadores)
 node tests/e2e/auditoria.mjs http://127.0.0.1:8000 capturas   # Auditoría, tablas ordenables, mensajes, cancelar y versión (base de datos vacía)
 node tests/e2e/recorrido_fase5.mjs http://127.0.0.1:8000 capturas /tmp/conjuntos entradas   # Pruebas de texto, imagen y audio con cámara y micrófono simulados; «entradas» tiene margarita.jpg, girasol.jpg, tulipan.jpg, si.wav, no.wav e izquierda.wav que no estén en los zip
@@ -98,7 +99,7 @@ La API está en `/api/proyectos/{id}/...` (ver `/api/docs`). La usan el alumnado
 - **Clases**: los nombres no distinguen mayúsculas ni tildes, así que «Plátano» y «platano» son la misma clase. Hay un máximo de 50 clases por proyecto. Al borrar una clase, sus ejemplos van a la papelera y recuerdan el nombre de la clase. Si se restauran y la clase ya no existe, se vuelve a crear.
 - **Cuota**: `cuota_proyecto_mb` en `config.toml`. El docente puede cambiarla para un proyecto concreto. La papelera también cuenta.
 - **.zip**: cada carpeta es una clase. Si todas cuelgan de una carpeta raíz común, esa carpeta se ignora. Se descartan las rutas con `..`, los archivos ocultos y `__MACOSX`. El .zip admite como máximo 10 000 archivos y 20 veces `max_archivo_mb` descomprimido. La exportación añade `proyecto.json` (formato 1) e `instrucciones.md`. El docente puede importar un .zip como proyecto nuevo en un grupo.
-- **Cámara y micrófono**: solo funcionan con HTTPS o en `localhost`. La cámara hace fotos sueltas o en ráfaga (4 por segundo mientras se mantiene pulsado el botón). El micrófono graba en el formato del navegador (webm u ogg con Opus) y el servidor trocea la grabación.
+- **Cámara y micrófono**: solo funcionan con HTTPS o en `localhost`. La cámara hace fotos sueltas o en ráfaga (4 por segundo mientras se mantiene pulsado el botón). El micrófono graba en el formato del navegador (webm u ogg con Opus) y el servidor trocea la grabación: cada segundo o, con `por_palabras`, un segundo centrado en cada palabra (`medios.separar_palabras`).
 
 ## Cola de entrenamientos y registro de modelos (fase 3)
 
