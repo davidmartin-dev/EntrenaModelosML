@@ -32,7 +32,7 @@
   "leeme.botones": "Les boutons A et B font partie de ce que mesure le modèle. Ne les utilisez pas pour autre chose dans le programme.",
   "leeme.tamano": "Arbres : {arboles}. Questions : {preguntas}. Le modèle occupe environ {kb} Ko.",
   "opcion.palabra.etiqueta": "Mot d'activation",
-  "opcion.palabra.ayuda": "Ajoute un bloc qui s'exécute quand la carte entend le mot espagnol « música ». Il utilise le micro en permanence et presque un tiers du processeur.",
+  "opcion.palabra.ayuda": "Ajoute un bloc qui s'exécute quand la carte entend le mot espagnol « música ». Il utilise le micro en permanence et environ un tiers du processeur.",
   "opcion.palabra.opcion.no": "Aucun",
   "opcion.palabra.opcion.musica": "« música » (en espagnol)",
   "palabra.categoria": "Mot",

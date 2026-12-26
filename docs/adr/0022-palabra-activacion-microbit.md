@@ -49,9 +49,9 @@ falsas alarmas. Por eso decidía la prueba en placa.
 
 ## Cambios al incluirla
 
-- Las cuentas van de cuatro en cuatro, con el mismo resultado y un 40 % menos de instrucciones. Se estima que baja al
-  31 % del procesador; falta medirlo en placa.
+- Las cuentas van de cuatro en cuatro, con el mismo resultado y un 40 % menos de instrucciones. Medido en
+  la placa: 27 ms por respuesta y el 35 % del procesador.
 - La red cede el turno cada pocas cuentas. Antes paraba el resto del programa 40 ms, y el acelerómetro se lee cada 20 ms.
-  Falta comprobar en placa que un modelo de movimientos responde igual con la escucha encendida.
+  David ha comprobado en su placa que un modelo de movimientos y la palabra funcionan a la vez.
 - `palabradatos.h` lleva la red. Los guiones de entrenamiento no están en el repositorio: solo hacen falta para otra
   palabra, y eso sería una decisión nueva.

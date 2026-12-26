@@ -180,7 +180,7 @@ def textos_de(m: dict, destino: str, idioma: str = IDIOMA_BASE, tipo: str | None
                 "opciones": [{"valor": v["valor"], "etiqueta": texto(m, f"{base}.opcion.{v['valor']}", idioma,
                                                                      str(v["valor"]))}
                              for v in o.get("opciones", []) if _vale(v, destino, tipo)]}
-    return {"exportador": m["id"], "destino": destino, "extension": m["extension"],
+    return {"exportador": m["id"], "version": m["version"], "destino": destino, "extension": m["extension"],
             "nombre": texto(m, f"destino.{destino}.nombre", idioma) or texto(m, "nombre", idioma, m["id"]),
             "descripcion": texto(m, f"destino.{destino}.descripcion", idioma) or texto(m, "descripcion", idioma),
             "tiene_instrucciones": bool(instrucciones(m, destino, idioma)),

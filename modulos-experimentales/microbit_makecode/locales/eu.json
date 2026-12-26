@@ -32,7 +32,7 @@
   "leeme.botones": "A eta B botoiak ereduak neurtzen duenaren parte dira. Ez erabili beste ezertarako programan.",
   "leeme.tamano": "Zuhaitzak: {arboles}. Galderak: {preguntas}. Ereduak {kb} KB inguru hartzen ditu.",
   "opcion.palabra.etiqueta": "Aktibazio-hitza",
-  "opcion.palabra.ayuda": "Gaztelaniazko «música» hitza entzutean exekutatzen den bloke bat gehitzen du. Mikrofonoa etengabe erabiltzen du, eta prozesadorearen ia herena.",
+  "opcion.palabra.ayuda": "Gaztelaniazko «música» hitza entzutean exekutatzen den bloke bat gehitzen du. Mikrofonoa etengabe erabiltzen du, eta prozesadorearen herena inguru.",
   "opcion.palabra.opcion.no": "Bat ere ez",
   "opcion.palabra.opcion.musica": "«música» (gaztelaniaz)",
   "palabra.categoria": "Hitza",

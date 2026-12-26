@@ -362,6 +362,7 @@ h1 .boton-icono, h2 .boton-icono { margin-left: 0.25rem; }
 .opcion-algoritmo { display: flex; gap: 0.6rem; align-items: flex-start; border: 1px solid var(--borde); border-radius: var(--radio); padding: 0.6rem 0.75rem; cursor: pointer; }
 .opcion-algoritmo.elegida { border-color: var(--primario); background: var(--primario-claro); }
 .opcion-algoritmo input { margin-top: 0.3rem; }
+.version-modulo { font-size: 0.75rem; font-weight: normal; color: var(--texto-suave); white-space: nowrap; }
 .opcion-algoritmo .ayuda { display: block; }
 .etiqueta-nivel { font-size: 0.75rem; padding: 0.05rem 0.5rem; font-weight: 500; }
 .etiqueta-experimental { font-size: 0.75rem; padding: 0.05rem 0.5rem; font-weight: 600; background: color-mix(in srgb, var(--aviso) 15%, var(--superficie)); color: var(--aviso); border: 1px dashed var(--aviso); }
@@ -481,7 +482,7 @@ button.secundario.activo { background: var(--primario); color: var(--superficie)
 .rejilla-destinos { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 1rem; margin-top: 1rem; }
 .rejilla-destinos > p { grid-column: 1 / -1; }
 .tarjeta.destino { margin: 0; display: flex; flex-direction: column; gap: 0.5rem; border: 1px solid var(--borde); box-shadow: none; }
-.tarjeta.destino h3 { margin: 0; font-size: 1.05rem; display: flex; align-items: center; gap: 0.5rem; }
+.tarjeta.destino h3 { margin: 0; font-size: 1.05rem; display: flex; flex-wrap: wrap; align-items: center; gap: 0.2rem 0.5rem; }
 .tarjeta.destino h3 .etiqueta { font-weight: normal; font-size: 0.75rem; }
 .tarjeta.destino > p { margin: 0; color: var(--texto-suave); font-size: 0.92rem; }
 .opciones-destino { display: grid; gap: 0.3rem; }

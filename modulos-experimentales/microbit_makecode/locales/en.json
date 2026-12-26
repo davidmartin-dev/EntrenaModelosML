@@ -32,7 +32,7 @@
   "leeme.botones": "Buttons A and B are part of what the model measures. Do not use them for anything else in the program.",
   "leeme.tamano": "Trees: {arboles}. Questions: {preguntas}. The model takes about {kb} KB.",
   "opcion.palabra.etiqueta": "Wake word",
-  "opcion.palabra.ayuda": "Adds a block that runs when the board hears the word “música” (Spanish for “music”). It uses the microphone all the time and almost a third of the processor.",
+  "opcion.palabra.ayuda": "Adds a block that runs when the board hears the word “música” (Spanish for “music”). It uses the microphone all the time and about a third of the processor.",
   "opcion.palabra.opcion.no": "None",
   "opcion.palabra.opcion.musica": "“música” (in Spanish)",
   "palabra.categoria": "Word",

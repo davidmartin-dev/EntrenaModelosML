@@ -99,7 +99,7 @@ When you download **micro:bit V2 (MakeCode)** you can choose the **wake word** â
 - **It is not always right.** In the test with one board it heard 18 out of 20. With recordings of other voices it heard between 80 and 85 out of 100, and it heard the word by mistake about once per hour of speech. Do not use it for anything important.
 - If it does not hear the word, lower the minimum confidence or move closer to the board. If it goes off by itself, raise it to 80.
 - The board listens all the time, but it does not store or send the sound.
-- It uses almost a third of the processor and about 50 KB. The first download takes longer, because MakeCode has to compile that part over the internet.
+- It uses about a third of the processor and about 50 KB. The first download takes longer, because MakeCode has to compile that part over the internet.
 - In the simulator the block does nothing: you have to try it on the board.
 
 The network was trained with [Multilingual Spoken Words](https://mlcommons.org/datasets/multilingual-spoken-words/), by MLCommons (CC-BY 4.0).

@@ -8,6 +8,7 @@ TensorFlow se saltan sin el extra «redes».
 import importlib.util
 import io
 import json
+import re
 import shutil
 import subprocess
 import sys
@@ -139,6 +140,7 @@ def test_lista_de_destinos(docente, texto):
     _, base, nb, _ = texto
     r = docente.get(f"{base}/modelos/{nb['id']}/descargas", params={"idioma": "en"}).json()
     assert r["disponible"] and [d["destino"] for d in r["destinos"]] == DESTINOS
+    assert all(re.fullmatch(r"\d+\.\d+\.\d+", d["version"]) for d in r["destinos"])
     unor4 = next(d for d in r["destinos"] if d["destino"] == "unor4")
     assert unor4["nombre"] == "Arduino UNO R4" and unor4["tiene_instrucciones"]
     assert {o["nombre"] for o in unor4["opciones"]} == {"placa_r4", "entrada"}

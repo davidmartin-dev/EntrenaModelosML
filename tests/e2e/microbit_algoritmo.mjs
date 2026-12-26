@@ -35,6 +35,8 @@ await p.locator("#f-entrar [type=submit]").click();
 await p.getByText("2. Generar modelo").click();
 await p.getByText("Árbol para micro:bit V2").first().click();
 await p.waitForTimeout(700);
+const versiones = await p.locator(".opcion-algoritmo .version-modulo").allInnerTexts();
+if (versiones.length !== await p.locator(".opcion-algoritmo").count() || !versiones.every((v) => /^v\d+\.\d+\.\d+$/.test(v))) throw new Error(`versiones de los algoritmos: ${versiones}`);
 await p.screenshot({ path: `${salida}/algoritmo.png` });
 for (const modelo of ["arbol", "bosque"]) {
   const t = await api("POST", `/api/proyectos/${pr.id}/entrenar`, { data: { modulo_id: "numeros_microbit", parametros: { modelo } } });
@@ -67,6 +69,7 @@ if (zipExportador) {
   await p.getByText("4. Descargas").click();
   const tarjeta = p.locator("[data-destino=microbit]");
   await tarjeta.scrollIntoViewIfNeeded();
+  if (await p.locator("[data-destino] .version-modulo").count() !== await p.locator("[data-destino]").count()) throw new Error("falta la versión de algún exportador");
   await p.screenshot({ path: `${salida}/descargas.png` });
   const descarga = p.waitForEvent("download");
   await tarjeta.locator("[data-accion=descargar]").click();

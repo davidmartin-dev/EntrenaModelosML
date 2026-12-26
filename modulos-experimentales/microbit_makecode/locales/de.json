@@ -32,7 +32,7 @@
   "leeme.botones": "Die Tasten A und B gehören zu dem, was das Modell misst. Verwende sie im Programm für nichts anderes.",
   "leeme.tamano": "Bäume: {arboles}. Fragen: {preguntas}. Das Modell belegt etwa {kb} KB.",
   "opcion.palabra.etiqueta": "Aktivierungswort",
-  "opcion.palabra.ayuda": "Fügt einen Block hinzu, der ausgeführt wird, wenn die Platine das spanische Wort „música“ hört. Er nutzt ständig das Mikrofon und fast ein Drittel des Prozessors.",
+  "opcion.palabra.ayuda": "Fügt einen Block hinzu, der ausgeführt wird, wenn die Platine das spanische Wort „música“ hört. Er nutzt ständig das Mikrofon und etwa ein Drittel des Prozessors.",
   "opcion.palabra.opcion.no": "Keines",
   "opcion.palabra.opcion.musica": "„música“ (auf Spanisch)",
   "palabra.categoria": "Wort",

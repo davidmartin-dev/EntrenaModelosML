@@ -32,7 +32,7 @@
   "leeme.botones": "I pulsanti A e B fanno parte di ciò che il modello misura. Non usarli per altro nel programma.",
   "leeme.tamano": "Alberi: {arboles}. Domande: {preguntas}. Il modello occupa circa {kb} KB.",
   "opcion.palabra.etiqueta": "Parola di attivazione",
-  "opcion.palabra.ayuda": "Aggiunge un blocco che si esegue quando la scheda sente la parola spagnola «música». Usa sempre il microfono e quasi un terzo del processore.",
+  "opcion.palabra.ayuda": "Aggiunge un blocco che si esegue quando la scheda sente la parola spagnola «música». Usa sempre il microfono e circa un terzo del processore.",
   "opcion.palabra.opcion.no": "Nessuna",
   "opcion.palabra.opcion.musica": "«música» (in spagnolo)",
   "palabra.categoria": "Parola",

@@ -99,7 +99,7 @@ Al descargar **micro:bit V2 (MakeCode)** puedes elegir la **palabra de activaci�
 - **No siempre acierta.** En la prueba con una placa oyó 18 de 20. Con grabaciones de otras voces oyó entre 80 y 85 de cada 100, y creyó oírla alrededor de una vez por hora de habla. No la uses para nada importante.
 - Si no la oye, baja la seguridad mínima o acércate a la placa. Si se activa sola, súbela a 80.
 - La placa escucha todo el tiempo, pero no guarda ni envía el sonido.
-- Usa casi un tercio del procesador y unos 50 KB. La primera descarga tarda más, porque MakeCode tiene que compilar esa parte por internet.
+- Usa cerca de un tercio del procesador y unos 50 KB. La primera descarga tarda más, porque MakeCode tiene que compilar esa parte por internet.
 - En el simulador el bloque no hace nada: hay que probarlo en la placa.
 
 La red se entrenó con [Multilingual Spoken Words](https://mlcommons.org/datasets/multilingual-spoken-words/), de MLCommons (CC-BY 4.0).

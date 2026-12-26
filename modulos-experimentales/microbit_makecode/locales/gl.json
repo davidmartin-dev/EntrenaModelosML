@@ -32,7 +32,7 @@
   "leeme.botones": "Os botóns A e B forman parte do que mide o modelo. Non os uses para outra cousa no programa.",
   "leeme.tamano": "Árbores: {arboles}. Preguntas: {preguntas}. O modelo ocupa uns {kb} KB.",
   "opcion.palabra.etiqueta": "Palabra de activación",
-  "opcion.palabra.ayuda": "Engade un bloque que se executa ao oír a palabra «música» en castelán. Usa o micrófono todo o tempo e case un terzo do procesador.",
+  "opcion.palabra.ayuda": "Engade un bloque que se executa ao oír a palabra «música» en castelán. Usa o micrófono todo o tempo e arredor dun terzo do procesador.",
   "opcion.palabra.opcion.no": "Ningunha",
   "opcion.palabra.opcion.musica": "«música» (en castelán)",
   "palabra.categoria": "Palabra",
