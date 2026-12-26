@@ -25,7 +25,7 @@ The four steps are always at the top. You can go back and forth between them whe
 - Create a **class** for each thing you want to recognise: "rock", "paper", "scissors". At least two are needed.
 - Add **examples** to each class:
   - for images, photos with the **Camera** or files;
-  - for sounds, recordings with the **Microphone** (each second is one example);
+  - for sounds, recordings with the **Microphone** (each second is one example; with **Record words**, each word);
   - for texts, sentences, one per line;
   - for numbers, rows of measurements (for example, from a sensor), one per line, or a `.csv` file. Every row must have the same numbers, in the same order.
 - Anything that isn't useful, tick it and send it to the **Bin**. It can be recovered from there.

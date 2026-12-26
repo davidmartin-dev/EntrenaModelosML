@@ -196,6 +196,8 @@ RECURSOS: dict[tuple[str, str], tuple[dict, str]] = {
     ("POST", "/api/proyectos/{pid}/papelera/restaurar"): ({"pid": "proyecto"}, "proyecto"),
     ("POST", "/api/proyectos/{pid}/papelera/borrar"): ({"pid": "proyecto"}, "proyecto"),
     ("GET", "/api/proyectos/{pid}/exportar"): ({"pid": "proyecto"}, "proyecto"),
+    ("GET", "/api/proyectos/{pid}/microbit"): ({"pid": "proyecto"}, "proyecto"),
+    ("GET", "/api/proyectos/{pid}/microbit/{papel}"): ({"pid": "proyecto", "papel": "=registro"}, "proyecto"),
     ("GET", "/api/proyectos/{pid}/algoritmos"): ({"pid": "proyecto"}, "proyecto"),
     ("POST", "/api/proyectos/{pid}/estimar"): ({"pid": "proyecto"}, "proyecto"),
     ("POST", "/api/proyectos/{pid}/entrenar"): ({"pid": "proyecto"}, "proyecto"),
@@ -346,7 +348,9 @@ def test_cada_uno_alcanza_lo_suyo(centros):
             for quien in ("director", "docente", "alumno"):
                 r = c[quien].get(url)
                 if quien in esperados:
-                    assert r.status_code == 200, f"{nombre} {quien} GET {plantilla}: {r.status_code} {r.text[:120]}"
+                    # El proyecto de la prueba es de texto: micro:bit pasa el permiso y responde que es solo para números.
+                    esperado = 409 if "/microbit" in plantilla else 200
+                    assert r.status_code == esperado, f"{nombre} {quien} GET {plantilla}: {r.status_code} {r.text[:120]}"
                 else:
                     assert r.status_code in (401, 403), f"{nombre} {quien} GET {plantilla}: {r.status_code}"
 

@@ -9,6 +9,8 @@ Cuatro actividades preparadas para la plataforma, de menos a más difícil. Cada
 | [3. Un robot que obedece a la voz](03-ordenes-voz.md) | Sonidos (micrófono) | TurboWarp o ESP32-S3 | 4º ESO, Bachillerato, FP | 3-4 |
 | [4. ¿Qué estoy haciendo?](04-movimientos-sensores.md) | Números (acelerómetro) | MicroPython en ESP32 o Pico | 3º-4º ESO, Bachillerato, FP | 3 |
 
+Con la micro:bit V2 hay otras cinco, adaptadas de las de CreateAI: [Actividades con micro:bit V2](microbit/README.md) (experimental).
+
 Las cuatro trabajan las mismas ideas, cada vez con más profundidad:
 
 - Un modelo aprende de **ejemplos**, no de reglas que alguien escribe.

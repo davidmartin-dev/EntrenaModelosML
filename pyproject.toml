@@ -40,7 +40,7 @@ include = ["entrenamodelosml*"]
 entrenamodelosml = ["migraciones/*.py", "migraciones/*.mako", "migraciones/versions/*.py", "modulos/integrados/*/*", "modulos/comun/yamnet/*",
                     "modulos/integrados/*/locales/*", "exportadores/motor/*", "exportadores/locales/*", "exportadores/integrados/*/*",
                     "exportadores/integrados/*/locales/*", "exportadores/integrados/*/recursos/*",
-                    "exportadores/integrados/*/recursos/aix/*"]
+                    "exportadores/integrados/*/recursos/aix/*", "microbit/recursos/*", "microbit/locales/*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

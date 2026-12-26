@@ -149,13 +149,16 @@ def disponibles(datos: Path) -> list[tuple[dict, Path]]:
     return sorted(salida, key=lambda x: (x[0]["orden"], x[0]["id"]))
 
 
-def por_destino(datos: Path, deshabilitados=()) -> dict[str, tuple[dict, Path]]:
-    """{destino: (manifiesto, carpeta)}: el primer exportador (por orden) de cada destino, sin
-    contar los que el administrador ha deshabilitado."""
+def por_destino(datos: Path, deshabilitados=(), tipo: str | None = None) -> dict[str, tuple[dict, Path]]:
+    """{destino: (manifiesto, carpeta)}: el primer exportador (por orden) de cada destino, sin contar los que el
+    administrador ha deshabilitado. Con `tipo`, solo los que admiten ese tipo de proyecto: dos exportadores pueden
+    atender el mismo destino con tipos distintos (micro:bit, con números y con sonidos)."""
     salida: dict[str, tuple[dict, Path]] = {}
     from ..modulos import dependencias_que_faltan
 
     for m, c in disponibles(datos):
+        if tipo is not None and tipo not in m["tipos"]:
+            continue
         if m["id"] in deshabilitados or dependencias_que_faltan(m):
             continue    # deshabilitado, o le faltan paquetes de Python (se instalan desde el panel)
         for d in m["destinos"]:
@@ -180,7 +183,7 @@ def textos_de(m: dict, destino: str, idioma: str = IDIOMA_BASE, tipo: str | None
                 "opciones": [{"valor": v["valor"], "etiqueta": texto(m, f"{base}.opcion.{v['valor']}", idioma,
                                                                      str(v["valor"]))}
                              for v in o.get("opciones", []) if _vale(v, destino, tipo)]}
-    return {"exportador": m["id"], "destino": destino, "extension": m["extension"],
+    return {"exportador": m["id"], "version": m["version"], "destino": destino, "extension": m["extension"],
             "nombre": texto(m, f"destino.{destino}.nombre", idioma) or texto(m, "nombre", idioma, m["id"]),
             "descripcion": texto(m, f"destino.{destino}.descripcion", idioma) or texto(m, "descripcion", idioma),
             "tiene_instrucciones": bool(instrucciones(m, destino, idioma)),

@@ -9,9 +9,11 @@ import { abrirCamara, abrirMicrofono } from "../captura.js";
 import { renombrarProyecto } from "../acciones.js";
 import { botonIcono } from "../iconos.js";
 import { paginar } from "../listado.js";
+import { registrarConMicrobit } from "../microbit.js";
 
 const MINIMO_RECOMENDADO = 10;
-const NOMBRES_FONDO = ["fondo", "otros", "otro", "ruido", "nada", "reposo", "quieto", "background", "other", "noise", "none", "rest", "idle", "still"];
+const NOMBRES_FONDO = ["fondo", "otros", "otro", "ruido", "nada", "reposo", "quieto", "background", "other", "noise", "none", "rest", "idle", "still",
+  "otras", "altres", "outras", "beste", "andere", "autres", "altre"];
 const ACEPTA = {
   imagen: "image/*,.zip",
   audio: "audio/*,.wav,.ogg,.webm,.mp3,.flac,.m4a,.zip",
@@ -37,10 +39,11 @@ export async function vistaEditor(proyecto, { esDocente = false } = {}) {
       </div>
       <div class="botonera">
         <button class="secundario" id="b-instrucciones">${esc(t("instrucciones.ver"))}</button>
-        ${botonIcono("importar", "importar", t("editor.importar_zip"), { clase: "contorno", extra: 'id="b-importar"' })}
+        ${tipo === "numeros" ? `<button class="secundario" id="b-microbit">${esc(t("microbit.boton"))}</button>` : ""}
+        ${botonIcono("importar", "importar", t(tipo === "numeros" ? "editor.importar_zip_csv" : "editor.importar_zip"), { clase: "contorno", extra: 'id="b-importar"' })}
         ${botonIcono("exportar", "exportar", t("editor.exportar_zip"), { clase: "contorno", extra: 'id="b-exportar"' })}
         <button class="secundario" id="b-papelera"></button>
-        <input type="file" id="i-importar" accept=".zip,application/zip" hidden>
+        <input type="file" id="i-importar" accept="${tipo === "numeros" ? ".zip,.csv,.txt,application/zip,text/csv,text/plain" : ".zip,application/zip"}" hidden>
       </div>
     </div>
     <p class="ayuda" id="ocupacion"></p>
@@ -105,7 +108,7 @@ export async function vistaEditor(proyecto, { esDocente = false } = {}) {
     const cuentas = estado.clases.map((c) => c.num_ejemplos).filter((n) => n > 0);
     if (cuentas.length >= 2 && Math.max(...cuentas) > 3 * Math.min(...cuentas)) consejos.push(t("editor.consejo_desequilibrio"));
     if (tipo !== "texto" && estado.clases.length >= 1 &&
-        !estado.clases.some((c) => NOMBRES_FONDO.includes(c.nombre.toLocaleLowerCase()))) {
+        !estado.clases.some((c) => NOMBRES_FONDO.includes(c.nombre.toLocaleLowerCase().split(" ")[0]))) {
       consejos.push(t("editor.consejo_fondo." + tipo));
     }
     if (r.ocupado > 0.9 * r.cuota) consejos.push(t("editor.consejo_cuota"));
@@ -213,6 +216,7 @@ export async function vistaEditor(proyecto, { esDocente = false } = {}) {
           <button class="secundario" data-accion="elegir">${esc(t("editor.elegir_archivos"))}</button>
           ${fuentes[tipo]}
         </div>
+        ${tipo === "audio" ? `<label class="casilla"><input type="checkbox" id="c-palabras" ${estado.porPalabras ? "checked" : ""}> <span>${esc(t("editor.cortar_palabras"))}</span></label>` : ""}
         ${formatosAdmitidos(estado.resumen.extensiones, estado.resumen.max_archivo, estado.resumen.max_zip)}
         <input type="file" id="i-archivos" multiple accept="${ACEPTA[tipo]}" hidden>
         <progress id="progreso" max="1" value="0" hidden></progress>
@@ -222,9 +226,10 @@ export async function vistaEditor(proyecto, { esDocente = false } = {}) {
     const zona = contenido.querySelector("#zona-subida");
     const entrada = contenido.querySelector("#i-archivos");
     const progreso = contenido.querySelector("#progreso");
+    contenido.querySelector("#c-palabras")?.addEventListener("change", (e) => { estado.porPalabras = e.target.checked; });
     contenido.querySelector("[data-accion=elegir]").addEventListener("click", () => entrada.click());
     entrada.addEventListener("change", () => {
-      subir([...entrada.files], "archivo", progreso).catch(avisoError);
+      subir([...entrada.files], "archivo", progreso, true, estado.porPalabras).catch(avisoError);
       entrada.value = "";
     });
     zona.addEventListener("dragover", (e) => {
@@ -234,12 +239,12 @@ export async function vistaEditor(proyecto, { esDocente = false } = {}) {
     zona.addEventListener("drop", (e) => {
       e.preventDefault();
       zona.classList.remove("encima");
-      if (e.dataTransfer.files.length) subir([...e.dataTransfer.files], "archivo", progreso).catch(avisoError);
+      if (e.dataTransfer.files.length) subir([...e.dataTransfer.files], "archivo", progreso, true, estado.porPalabras).catch(avisoError);
     });
     contenido.querySelector("[data-captura=camara]")?.addEventListener("click", () =>
       abrirCamara(c.nombre, (fotos) => subir(fotos, "camara", null, false)).catch(avisoError));
     contenido.querySelector("[data-captura=microfono]")?.addEventListener("click", () =>
-      abrirMicrofono(c.nombre, (grabacion) => subir([grabacion], "microfono", null)).catch(avisoError));
+      abrirMicrofono(c.nombre, (grabacion, palabras) => subir([grabacion], "microfono", null, true, palabras)).catch(avisoError));
     contenido.querySelector("#f-frases")?.addEventListener("submit", async (e) => {
       e.preventDefault();
       const area = e.target.elements.texto;
@@ -414,7 +419,7 @@ export async function vistaEditor(proyecto, { esDocente = false } = {}) {
 
   // --- Acciones ----------------------------------------------------------------------
   // Sube archivos a la clase seleccionada en lotes, para mostrar el progreso y no superar límites.
-  async function subir(archivos, origen, progreso, avisar = true) {
+  async function subir(archivos, origen, progreso, avisar = true, porPalabras = false) {
     const claseId = estado.seleccionada;
     if (!archivos.length || !claseId) return;
     // Los .zip pueden tardar en procesarse: cada uno se sube aparte con su ventana de progreso.
@@ -438,6 +443,7 @@ export async function vistaEditor(proyecto, { esDocente = false } = {}) {
       for (const [i, lote] of lotes.entries()) {
         const f = new FormData();
         f.append("origen", origen);
+        if (porPalabras) f.append("por_palabras", "true");
         for (const a of lote) f.append("archivos", a, a.name);
         const r = await api.archivos(`${base}/clases/${claseId}/ejemplos`, f,
           (x) => progreso && (progreso.value = (i + x) / lotes.length));
@@ -530,6 +536,9 @@ export async function vistaEditor(proyecto, { esDocente = false } = {}) {
     } catch (e) { avisoError(e); }
   });
   v.querySelector("#b-importar").addEventListener("click", () => entradaImportar.click());
+  v.querySelector("#b-microbit")?.addEventListener("click", () => {
+    registrarConMicrobit(base, estado.resumen, estado.clases).catch(avisoError);
+  });
   v.querySelector("[data-accion=columnas]")?.addEventListener("click", () => cambiarColumnas().catch(avisoError));
   // La exportación se descarga con fetch para poder avisar del resultado.
   v.querySelector("#b-exportar").addEventListener("click", async (e) => {

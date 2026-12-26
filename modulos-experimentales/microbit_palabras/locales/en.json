@@ -1,0 +1,18 @@
+{
+  "nombre": "Words on micro:bit V2 (MakeCode)",
+  "descripcion": "Experimental. A MakeCode project that listens for your words, with the “on hearing” block. The board works on its own, with no computer or internet.",
+  "categoria": "My words",
+  "enum": "Words in the model trained in EntrenaModelosML",
+  "bloque.oir": "on hearing {palabra}",
+  "ayuda.oir": "Runs when the board hears that word.",
+  "bloque.minima": "minimum confidence {n} out of 100",
+  "ayuda.minima": "With more confidence there are fewer false alarms, but it misses more words.",
+  "bloque.seguridad": "confidence in {palabra} now",
+  "ayuda.seguridad": "From 0 to 100: how sure the board is that it heard that word in the last second.",
+  "leeme.intro": "Program with a model trained in EntrenaModelosML. The board listens all the time. When it hears a word, the screen briefly shows its number:",
+  "leeme.voces": "It mainly recognises the voices that recorded the words.",
+  "leeme.fallos": "Sometimes it will not hear the word, and now and then it will think it did. Do not use it for anything important.",
+  "leeme.sonido": "Speak less than one metre away. The board hears itself: if your program plays a sound, it may get confused.",
+  "leeme.datos": "The starting network was trained with MLCommons Multilingual Spoken Words (CC-BY 4.0), based on Common Voice.",
+  "saber_mas": "**Experimental.** You download a MakeCode project (`.mkcd`) for a **micro:bit V2**. It contains the network you trained and its own blocks in the **My words** group.\n\n## Steps\n1. In [makecode.microbit.org](https://makecode.microbit.org), press **Import**, **Import File** and choose the `.mkcd`.\n2. Connect the board by USB and press **Download**. The first time takes longer, because MakeCode has to prepare the network.\n3. Say one of the words less than one metre away. The screen shows its number.\n4. Change the program with the blocks.\n\n## The blocks\n- **on hearing** a word: does something when the board recognises it.\n- **minimum confidence**: starts at 70. Raise it if it goes off by itself. Lower it if it does not hear the word.\n- **confidence in** a word **now**: to watch on the screen how it changes while you speak.\n\n## Keep in mind\n- Listening takes about a third of the processor.\n- The MakeCode simulator does not listen: you have to try it on the board.\n- After hearing a word, the board rests for one second.\n- Do not delete or change the files whose names start with `palabras`.\n- If you train again, download the project again. Blocks you have added are not copied to the new one.\n- The micro:bit V1 does not work."
+}

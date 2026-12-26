@@ -89,7 +89,7 @@ Al abrir un proyecto (icono de la carpeta) ves lo mismo que tu alumnado. Los cua
 
   ![Cámara](img/manual/12b-camara.png)
 
-- **Ejemplos de sonidos:** archivos o el **Micrófono**. Cada segundo grabado es un ejemplo. Conviene tener una clase «fondo» con silencio y ruido del aula.
+- **Ejemplos de sonidos:** archivos o el **Micrófono**. Cada segundo grabado es un ejemplo. Con **Grabar palabras**, o marcando **Guardar cada palabra de la grabación como un ejemplo** antes de subir un archivo, cada ejemplo es una palabra entera: hay que dejar un segundo de silencio entre una y otra. Conviene tener una clase «fondo» con silencio y ruido del aula.
 
   ![Clases y ejemplos de sonidos](img/manual/23-clases-audio.png)
 
@@ -100,6 +100,8 @@ Al abrir un proyecto (icono de la carpeta) ves lo mismo que tu alumnado. Los cua
 - **Ejemplos de números** (proyectos de tipo *Números (sensores)*): cada ejemplo es una fila de medidas, por ejemplo de un acelerómetro. Se escriben o pegan, una fila por línea (separadas por comas, punto y coma o espacios; con punto y coma, la coma es decimal), o se suben archivos `.csv`. La primera fila fija cuántos números tiene cada fila; si el `.csv` trae una cabecera, da nombre a las columnas. Los nombres se cambian con el lápiz junto a **Columnas**.
 
   ![Clases y filas de números](img/manual/25-clases-numeros.png)
+
+  Si el `.csv` tiene una columna `clase`, **Importar** reparte cada fila en su clase. Con placas micro:bit V2, el botón **Registrar con micro:bit** (experimental) prepara el programa que mide y crea ese archivo: ver [Registrar datos con micro:bit V2](microbit.md).
 
 - **Mover y borrar:** se marcan ejemplos y se mueven a otra clase o se mandan a la **Papelera**. Desde la papelera se pueden restaurar o borrar del todo.
 - **Duplicados:** la plataforma descarta los ejemplos repetidos.
@@ -137,7 +139,7 @@ Aquí se comprueba el modelo con ejemplos nuevos: archivos, la cámara (foto a f
 
 ![Pruebas con texto](img/manual/22-pruebas-texto.png)
 
-En los proyectos de números se escriben filas nuevas (con varias líneas se prueba cada una) o se sube un `.csv`.
+En los proyectos de números se escriben filas nuevas (con varias líneas se prueba cada una) o se sube un `.csv`. Si el `.csv` tiene una columna «clase», como el que guarda una micro:bit, se cuentan los aciertos de cada clase y se muestran las filas que falla.
 
 ![Pruebas con filas de números](img/manual/27-pruebas-numeros.png)
 

@@ -1,0 +1,43 @@
+# «Palabras para micro:bit V2» (experimental, 2.1): de una a tres palabras de activación grabadas por el grupo.
+# Se usa con el exportador «Palabras en micro:bit V2 (MakeCode)» (microbit_palabras).
+#
+# banco.npz (rasgos de otras palabras) y base.npz (red de partida) salen de MLCommons Multilingual Spoken Words en
+# castellano (CC-BY 4.0, a partir de Common Voice).
+id = "audio_palabras"
+api = 1
+version = "0.1.0"
+experimental = true
+tipos = ["audio"]
+nivel = "principiante"
+orden = 7
+pausable = false
+destinos = ["microbit"]
+dependencias = ["numpy", "scipy", "tensorflow"]
+licencia = "MIT (banco de palabras: CC-BY 4.0, MLCommons)"
+autor = "EntrenaModelosML"
+habilitar_al_instalar = true
+
+[coste]
+fijo = 60.0
+por_ejemplo = 0.02
+
+[[parametros]]
+nombre = "duracion"
+tipo = "opcion"
+defecto = "normal"
+opciones = [
+  { valor = "rapido" },
+  { valor = "normal" },
+  { valor = "largo" },
+]
+
+[[parametros]]
+nombre = "validacion"
+tipo = "opcion"
+defecto = "20"
+avanzado = true
+opciones = [
+  { valor = "0" },
+  { valor = "20" },
+  { valor = "30" },
+]

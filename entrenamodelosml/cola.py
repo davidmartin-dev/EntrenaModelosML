@@ -42,7 +42,7 @@ from .ejemplos import ruta_muestra
 from .modelos import (ESTADOS_ACTIVOS, ESTADOS_EN_MARCHA, Calibracion, Clase, Modelo, Modulo, Muestra, Proyecto,
                       Trabajo, ahora)
 from .modulos import cargar_algoritmo, coste_bruto, info_modulo, sincronizar
-from .modulos.api import PAUSADO, Cancelado, Control, Datos, ErrorModulo, datos_de_prueba
+from .modulos.api import PAUSADO, Cancelado, Control, Datos, ErrorModulo
 
 registro = logging.getLogger("entrenamodelosml.cola")
 
@@ -326,6 +326,8 @@ def _comprobar_portable(algoritmo, salida: Path, datos, tipo: str) -> None:
         portable = json.loads(json.dumps(algoritmo.portable(salida)))
     except NotImplementedError:
         raise ErrorModulo(f"{tipo}: el manifiesto tiene destinos pero el módulo no define portable()") from None
+    if portable.get("motor") is False:      # un formato propio, que solo entiende su exportador
+        return
     entradas = [e for e, _ in datos.ejemplos[:3]]
     servidor = np.array(algoritmo.predecir(salida, entradas), dtype=np.float64)
     modelo = ModeloPortable(portable)
@@ -347,7 +349,7 @@ def _ejecutar_prueba_modulo(s: Session, cfg: Config, t: Trabajo, fabrica) -> Non
         tipos = manifiesto["tipos"]
         for i, tipo in enumerate(tipos):
             base = Path(tmp) / tipo
-            datos = datos_de_prueba(tipo, base / "datos")
+            datos = algoritmo.datos_de_prueba(tipo, base / "datos")
             (base / "salida").mkdir(parents=True)
             informar = _Informador(fabrica, t.id)
             control = Control(lambda pr, msg, i=i: informar((i + pr) / len(tipos), f"{tipo}: {msg}"), pausable=False)

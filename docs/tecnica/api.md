@@ -92,7 +92,9 @@ Todas las peticiones que cambian algo (POST, PUT, PATCH, DELETE) necesitan la ca
 | GET | `/api/proyectos/{pid}/ejemplos/{mid}/archivo` | Archivo De Ejemplo |
 | GET | `/api/proyectos/{pid}/ejemplos/{mid}/miniatura` | Miniatura De Ejemplo |
 | GET | `/api/proyectos/{pid}/exportar` | Exportar |
-| POST | `/api/proyectos/{pid}/importar` | Importa un .zip con una carpeta por clase (o un proyecto exportado) en este proyecto. |
+| POST | `/api/proyectos/{pid}/importar` | Importa un .zip con una carpeta por clase (o un proyecto exportado) en este proyecto. En los de números, también un CSV con una columna «clase». |
+| GET | `/api/proyectos/{pid}/microbit` | Sensores que se pueden registrar con una micro:bit y las columnas que da cada uno. |
+| GET | `/api/proyectos/{pid}/microbit/{papel}` | Proyecto de MakeCode (.mkcd) que registra datos: una placa (`registro`) o una pareja (`emisora` y `receptora`). |
 | DELETE | `/api/proyectos/{pid}/papelera` | Vaciar Papelera |
 | GET | `/api/proyectos/{pid}/papelera` | Ver Papelera |
 | POST | `/api/proyectos/{pid}/papelera/borrar` | Borrar De La Papelera |

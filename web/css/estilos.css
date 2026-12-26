@@ -362,6 +362,7 @@ h1 .boton-icono, h2 .boton-icono { margin-left: 0.25rem; }
 .opcion-algoritmo { display: flex; gap: 0.6rem; align-items: flex-start; border: 1px solid var(--borde); border-radius: var(--radio); padding: 0.6rem 0.75rem; cursor: pointer; }
 .opcion-algoritmo.elegida { border-color: var(--primario); background: var(--primario-claro); }
 .opcion-algoritmo input { margin-top: 0.3rem; }
+.version-modulo { font-size: 0.75rem; font-weight: normal; color: var(--texto-suave); white-space: nowrap; }
 .opcion-algoritmo .ayuda { display: block; }
 .etiqueta-nivel { font-size: 0.75rem; padding: 0.05rem 0.5rem; font-weight: 500; }
 .etiqueta-experimental { font-size: 0.75rem; padding: 0.05rem 0.5rem; font-weight: 600; background: color-mix(in srgb, var(--aviso) 15%, var(--superficie)); color: var(--aviso); border: 1px dashed var(--aviso); }
@@ -460,6 +461,8 @@ h1 .boton-icono, h2 .boton-icono { margin-left: 0.25rem; }
 .barras-prueba li { grid-template-columns: minmax(60px, 120px) 1fr 3.2rem; }
 .barras-prueba li:not(.ganadora) .barra-valor { background: var(--texto-suave); opacity: 0.45; }
 .barras-prueba li.ganadora .barra-nombre { font-weight: 600; }
+.resultado-prueba.resumen-aciertos { display: block; border-color: var(--primario); }
+.resumen-aciertos h3 { margin: 0 0 0.25rem; }
 .coincidencia { grid-column: 1 / -1; margin: 0; font-size: 0.85rem; }
 /* Al comparar, la entrada va encima y los dos modelos debajo, uno al lado del otro. */
 .resultado-prueba.comparando { grid-template-columns: 1fr; }
@@ -479,7 +482,7 @@ button.secundario.activo { background: var(--primario); color: var(--superficie)
 .rejilla-destinos { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 1rem; margin-top: 1rem; }
 .rejilla-destinos > p { grid-column: 1 / -1; }
 .tarjeta.destino { margin: 0; display: flex; flex-direction: column; gap: 0.5rem; border: 1px solid var(--borde); box-shadow: none; }
-.tarjeta.destino h3 { margin: 0; font-size: 1.05rem; display: flex; align-items: center; gap: 0.5rem; }
+.tarjeta.destino h3 { margin: 0; font-size: 1.05rem; display: flex; flex-wrap: wrap; align-items: center; gap: 0.2rem 0.5rem; }
 .tarjeta.destino h3 .etiqueta { font-weight: normal; font-size: 0.75rem; }
 .tarjeta.destino > p { margin: 0; color: var(--texto-suave); font-size: 0.92rem; }
 .opciones-destino { display: grid; gap: 0.3rem; }
@@ -626,3 +629,15 @@ ul.listado > li:hover { background: var(--primario-claro); }
 .tabla-auditoria { font-size: 0.88rem; }
 .tabla-auditoria td { vertical-align: top; }
 .tabla-auditoria td.detalle { overflow-wrap: anywhere; min-width: 11rem; }
+
+.avisos-modulo li.info { background: color-mix(in srgb, var(--primario) 10%, var(--superficie)); border-left-color: var(--primario); }
+
+/* Ventana «Registrar con micro:bit» */
+.microbit fieldset { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 0.4rem 1rem; border: 1px solid var(--borde); border-radius: var(--radio); padding: 0.75rem 1rem; margin: 0; }
+.microbit p { margin: 0; overflow-wrap: anywhere; }
+.microbit .aviso-columnas { color: var(--aviso); font-weight: 600; }
+.microbit [data-papel][hidden] { display: none; }
+.microbit { padding: 0 4px; }
+.descargas-microbit { position: sticky; bottom: 0; display: grid; gap: 0.5rem; padding: 0.6rem 0; background: var(--superficie); border-top: 1px solid var(--borde); }
+.descargas-microbit p { font-weight: 600; }
+.descargas-microbit p.error { color: var(--peligro); }

@@ -133,6 +133,8 @@ async function verFicha(base, modelo, algoritmos, editable, alCambiar) {
         <dt>${esc(t("modelo.destinos"))}</dt><dd>${esc(modelo.destinos.length ? modelo.destinos.map((d) => t("destino." + d)).join(", ") : t("modelo.sin_destinos"))}</dd>
       </dl>
     </div>
+    ${m.avisos_modulo?.length ? `<h3>${esc(t("modelo.avisos_modulo"))}</h3>
+      <ul class="consejos avisos-modulo">${m.avisos_modulo.map((a) => `<li class="${a.tipo === "info" ? "info" : ""}">${esc(a.texto)}</li>`).join("")}</ul>` : ""}
     <h3>${esc(t("modelo.acierto_por_clase"))}</h3>
     ${barrasPorClase(m)}
     <h3>${esc(t("modelo.matriz"))}</h3>
@@ -213,7 +215,7 @@ export async function vistaModelo(proyecto) {
         <fieldset class="opciones-algoritmo"><legend class="etiqueta-campo">${esc(t("modelo.algoritmo"))}</legend>
           ${algoritmos.map((x) => `<label class="opcion-algoritmo${x.id === a.id ? " elegida" : ""}">
             <input type="radio" name="__algoritmo" value="${esc(x.id)}" ${x.id === a.id ? "checked" : ""}>
-            <span><strong>${esc(x.nombre)}</strong> <span class="etiqueta etiqueta-nivel">${esc(t("nivel." + x.nivel))}</span>${x.experimental ? ` <span class="etiqueta etiqueta-experimental" title="${esc(t("experimental.ayuda"))}">${esc(t("experimental.etiqueta"))}</span>` : ""}
+            <span><strong>${esc(x.nombre)}</strong> <span class="version-modulo">v${esc(x.version)}</span> <span class="etiqueta etiqueta-nivel">${esc(t("nivel." + x.nivel))}</span>${x.experimental ? ` <span class="etiqueta etiqueta-experimental" title="${esc(t("experimental.ayuda"))}">${esc(t("experimental.etiqueta"))}</span>` : ""}
             <span class="ayuda">${esc(x.descripcion)}</span>
             ${x.experimental && x.id === a.id ? `<span class="texto-aviso">${esc(t("experimental.aviso_algoritmo"))}</span>` : ""}
             ${x.como_aprende && x.id === a.id ? `<details class="como-aprende"><summary>${esc(t("modelo.como_aprende"))}</summary>

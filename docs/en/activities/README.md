@@ -11,6 +11,8 @@ Four activities prepared for the platform, from easier to harder. Each one gives
 | [3. A robot that obeys your voice](03-voice-commands.md) | Sounds (microphone) | TurboWarp or ESP32-S3 | 4th ESO, Bachillerato, vocational training (ages 15-18) | 3-4 |
 | [4. What am I doing?](04-movement-sensors.md) | Numbers (accelerometer) | MicroPython on ESP32 or Pico | 3rd-4th ESO, Bachillerato, vocational training (ages 14-18) | 3 |
 
+There are five more for the micro:bit V2, adapted from the CreateAI ones: [Activities with micro:bit V2](microbit/README.md) (experimental).
+
 All four work on the same ideas, each time in more depth:
 
 - A model learns from **examples**, not from rules someone writes.

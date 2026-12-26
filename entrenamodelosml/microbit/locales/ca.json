@@ -1,0 +1,13 @@
+{
+  "microbit.categoria": "EntrenaModelosML",
+  "microbit.nombre_registro": "Registrar",
+  "microbit.nombre_emisora": "Mesurar",
+  "microbit.nombre_receptora": "Desar",
+  "microbit.bloque_registro": "registrar dades",
+  "microbit.bloque_emisora": "mesurar i enviar per ràdio",
+  "microbit.bloque_receptora": "rebre i desar dades",
+  "microbit.leeme_registro": "**B** canvia de classe: la pantalla mostra el seu número. **A** grava 10 files, una per segon, o para. **A+B**, dues vegades seguides, esborra el que s'ha desat (la primera mostra «?»). Una calavera avisa que la memòria és plena. En acabar, torna a connectar la placa, obre MY_DATA.HTM a la unitat MICROBIT i descarrega el CSV.",
+  "microbit.leeme_emisora": "Placa que mesura. Envia una fila per segon mentre tingui piles o cable. Els seus botons queden lliures. L'altra placa necessita el programa que desa, amb el mateix grup de ràdio.",
+  "microbit.leeme_receptora": "Placa que desa, connectada a l'ordinador. Una creu indica que no arriba res de l'altra placa. **B** canvia de classe: la pantalla mostra el seu número. **A** grava 10 files, una per segon, o para. **A+B**, dues vegades seguides, esborra el que s'ha desat (la primera mostra «?»). Una calavera avisa que la memòria és plena. En acabar, torna a connectar la placa, obre MY_DATA.HTM a la unitat MICROBIT i descarrega el CSV.",
+  "microbit.leeme_columnas": "Columnes:"
+}

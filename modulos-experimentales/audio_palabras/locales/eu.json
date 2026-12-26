@@ -1,0 +1,21 @@
+{
+  "nombre": "Hitzak micro:bit V2rako",
+  "descripcion": "Taldeak grabatutako aktibazio-hitz bat, bi edo hiru ikasten ditu, micro:bit V2ak entzutean zerbait egin dezan. Batez ere grabatu duten ahotsak ezagutzen ditu.",
+  "como_aprende": "Gaztelaniazko ehunka hitz bereizten dituen sare txiki batetik abiatzen da, eta zuen grabazioekin doitzen du. Aldi berean, milaka hitz desberdin entzuten ditu, noiz isildu behar duen ikasteko.",
+  "parametro.duracion.etiqueta": "Ikaskuntzaren iraupena",
+  "parametro.duracion.ayuda": "Urrats gehiagorekin gehiago asmatu ohi du eta gehiago irauten du. Erabili «Azkarra» probatzeko bakarrik.",
+  "parametro.duracion.opcion.rapido": "Azkarra",
+  "parametro.duracion.opcion.normal": "Normala",
+  "parametro.duracion.opcion.largo": "Luzea",
+  "parametro.validacion.etiqueta": "Balidaziorako gordetako adibideak",
+  "parametro.validacion.ayuda": "Ereduak entzun ez dituen grabazioekin asmatzeak neurtzeko bereizten dira. Klase batean 5 baino gutxiago badaude, ez da bat ere bereizten.",
+  "parametro.validacion.opcion.0": "Bat ere ez",
+  "parametro.validacion.opcion.20": "% 20",
+  "parametro.validacion.opcion.30": "% 30",
+  "aviso.falsas": "Alarma faltsuak gaztelaniazko beste hitzen {minutos} minututan: {n}. Ikasgelan gehiago egon daitezke.",
+  "aviso.voces": "Batez ere grabatu duten ahotsak ezagutzen ditu. Plaka erabiliko duenak gutxienez 3 aldiz grabatu behar du hitza.",
+  "aviso.pocas": "Grabazio baliodun gutxi daude hemen: {clases}. Hitz bakoitzeko {n} edo gehiagorekin hobeto dabil.",
+  "aviso.corta": "Hitz hauek oso laburrak dira eta erraz nahasten dira: {clases}. Hobe hiru silaba edo gehiagoko hitz bat.",
+  "aviso.cortadas": "Grabazio batzuk ez dira erabili, hitza moztuta dagoelako edo entzuten ez delako: {clases}. Ezabatu eta grabatu berriro «Grabatu hitzak» botoiarekin.",
+  "saber_mas": "Algoritmo hau **micro:bit V2**rako pentsatuta dago. **Hitz bat, bi edo hiru** ikasten ditu eta, MakeCoderako deskargarekin, plakak zuk nahi duzuna egiten du entzutean.\n\n## Zer klase sortu\n- Klase bat hitz bakoitzeko, hitza bera izen gisa. Gehienez hiru.\n- Beste klase bat, **Beste hitzak** izenekoa: hitz desberdinak, elkarrizketa zatiak eta ikasgelako zarata.\n\n## Nola grabatu\n1. Aukeratu **hiru silaba edo gehiagoko** hitzak, elkarren antzik ez dutenak. «Argi» asko nahasten da eta «abrakadabra» ia inoiz ez.\n2. Hitzaren klasean, ireki **Mikrofonoa** eta sakatu **Grabatu hitzak**. Esan hitza hainbat aldiz, tartean segundo bateko isiltasuna utzita.\n3. Plaka erabiliko duenak **gutxienez 3 aldiz** grabatu behar du. Guztira, hitz bakoitzeko 24 edo gehiago.\n4. Aldatu pixka bat distantzia, bolumena eta tonua.\n\n## Nola ikasten duen\nSareak ezagutzen ditu gaztelaniaren soinuak. Zuen grabazioekin eta haien kopia aldatuekin doitzen da: azkarragoak, motelagoak, oihartzunarekin edo zaratarekin. Beste pertsona batzuen milaka hitz eta hitz erdiak ere entzuten ditu, behar ez denean ez aktibatzeko.\n\n## Zer esan nahi duten asmatzeek\nPlakak egiten duen bezala neurtzen dira, atzeko zaratarekin eta blokeak proposatzen duen segurtasunarekin, % 70. Hitz baten errenkadan, hutsegiteak entzuten ez duen aldiak dira. «Beste hitzak» errenkadan, behar gabe aktibatzen den aldiak.\n\n## Kontuan izan\n- Grabatu ez duten ahotsak askoz okerrago ezagutzen dira.\n- Noizbait aktibatuko da inork hitza esan gabe. Ez erabili ezer garrantzitsurako.\n- Abiapuntuko sarea eta beste hitzak gaztelaniaz daude. Beste hizkuntzetan alarma faltsu gehiago egon daitezke.\n- Abiapuntuko datuak: MLCommons Multilingual Spoken Words (CC-BY 4.0), Common Voicetik abiatuta."
+}

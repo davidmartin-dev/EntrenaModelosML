@@ -1,0 +1,21 @@
+{
+  "nombre": "Paraules per a micro:bit V2",
+  "descripcion": "Aprèn d'una a tres paraules d'activació gravades pel grup, perquè la micro:bit V2 faci alguna cosa en sentir-les. Reconeix sobretot les veus que han gravat.",
+  "como_aprende": "Parteix d'una xarxa petita que ja distingeix centenars de paraules en castellà i l'ajusta amb les vostres gravacions. Alhora escolta milers de paraules diferents per aprendre quan ha de callar.",
+  "parametro.duracion.etiqueta": "Durada de l'aprenentatge",
+  "parametro.duracion.ayuda": "Amb més passos sol encertar més i triga més. Fes servir «Ràpid» només per provar.",
+  "parametro.duracion.opcion.rapido": "Ràpid",
+  "parametro.duracion.opcion.normal": "Normal",
+  "parametro.duracion.opcion.largo": "Llarg",
+  "parametro.validacion.etiqueta": "Exemples reservats per validar",
+  "parametro.validacion.ayuda": "S'aparten per mesurar els encerts amb gravacions que el model no ha sentit. Amb menys de 5 per classe no se n'aparta cap.",
+  "parametro.validacion.opcion.0": "Cap",
+  "parametro.validacion.opcion.20": "20 %",
+  "parametro.validacion.opcion.30": "30 %",
+  "aviso.falsas": "Falses alarmes amb {minutos} minuts d'altres paraules en castellà: {n}. A l'aula n'hi pot haver més.",
+  "aviso.voces": "Reconeix sobretot les veus que han gravat. Qui hagi de fer servir la placa ha de gravar la paraula almenys 3 vegades.",
+  "aviso.pocas": "Hi ha poques gravacions vàlides a: {clases}. Amb {n} o més de cada paraula funciona millor.",
+  "aviso.corta": "Aquestes paraules són molt curtes i es confonen amb facilitat: {clases}. Millor una paraula de tres síl·labes o més.",
+  "aviso.cortadas": "No s'han fet servir algunes gravacions perquè la paraula està tallada o no se sent: {clases}. Esborra-les i grava-les una altra vegada amb «Gravar paraules».",
+  "saber_mas": "Aquest algorisme està pensat per a la **micro:bit V2**. Aprèn **d'una a tres paraules** i, amb la descàrrega per a MakeCode, la placa fa el que vulguis en sentir-les.\n\n## Quines classes cal crear\n- Una classe per paraula, amb la paraula com a nom. Tres com a màxim.\n- Una classe més, que es digui **Altres paraules**: paraules diferents, trossos de conversa i el soroll de l'aula.\n\n## Com gravar\n1. Tria paraules de **tres síl·labes o més** i que no s'assemblin entre elles. «Llum» es confon molt i «abracadabra» gairebé mai.\n2. A la classe de la paraula, obre el **Micròfon** i prem **Gravar paraules**. Digues la paraula diverses vegades, amb un segon de silenci entre l'una i l'altra.\n3. Qui hagi de fer servir la placa ha de gravar **almenys 3 vegades**. En total, 24 o més de cada paraula.\n4. Canvia una mica la distància, el volum i el to.\n\n## Com aprèn\nLa xarxa ja coneix els sons del castellà. S'ajusta amb les vostres gravacions i amb còpies canviades: més ràpides, més lentes, amb eco o amb soroll. També sent milers de paraules d'altres persones i mitges paraules, per no saltar quan no toca.\n\n## Què volen dir els encerts\nEs mesuren com ho fa la placa, amb soroll de fons i la seguretat que proposa el bloc, un 70 %. A la fila d'una paraula, els errors són les vegades que no la sent. A la fila d'«Altres paraules», les vegades que salta sense motiu.\n\n## Tingues en compte\n- Les veus que no han gravat es reconeixen molt pitjor.\n- Alguna vegada saltarà sense que ningú digui la paraula. No la facis servir per a res important.\n- La xarxa de partida i les altres paraules estan en castellà. En altres idiomes hi pot haver més falses alarmes.\n- Dades de partida: MLCommons Multilingual Spoken Words (CC-BY 4.0), a partir de Common Voice."
+}

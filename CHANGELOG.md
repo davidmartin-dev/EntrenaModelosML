@@ -1,5 +1,18 @@
 # Cambios
 
+## 2.1.0 — en preparación
+
+- **Registrar con micro:bit V2** (experimental), en los proyectos de números: elige los sensores y descarga el programa de MakeCode para una placa que guarda los datos o para una pareja enlazada por radio. Ver [la guía](docs/microbit.md).
+- **Árbol para micro:bit V2**, módulo experimental aparte (`numeros_microbit`): un árbol o un bosque pequeño con números enteros, que comprueba si cabe en la placa y avisa de los problemas de los datos en la ficha del modelo.
+- **micro:bit V2 (MakeCode)**, exportador experimental aparte (`microbit_makecode`): un proyecto `.mkcd` con el modelo y bloques propios («al empezar», «al terminar», «se detecta», «seguridad mínima»...), que mide igual que el programa de registro y puede responder «no lo sé».
+- **Palabra de activación «música»** para micro:bit V2 (experimental), en castellano: una opción de ese exportador que añade el bloque «al oír «música»». Oye la palabra unas 8 de cada 10 veces. Ver [la guía](docs/microbit.md#la-palabra-de-activación).
+- **Vuestras propias palabras en la micro:bit V2** (experimental): dos módulos aparte para grabar de una a tres palabras, entrenarlas (`audio_palabras`) y llevarlas a la placa con el bloque «al oír» (`microbit_palabras`). Reconoce sobre todo las voces que grabaron. Ver [la guía](docs/microbit.md#vuestras-propias-palabras).
+- **Cortar una grabación por palabras**, en los proyectos de sonidos: el botón «Grabar palabras» del micrófono y una casilla al subir archivos guardan un ejemplo por palabra, sin partirla.
+- **Importar un CSV con una columna «clase»**: cada fila va a su clase, y las que faltan se crean. También al pegarlo o subirlo dentro de una clase.
+- **Cinco actividades para micro:bit V2**, adaptadas de las de CreateAI, en castellano e inglés, con una guía para comparar los aciertos de las dos herramientas. Ver [docs/actividades/microbit](docs/actividades/microbit/README.md).
+- **Pruebas con un CSV que trae la clase** (como el de una micro:bit): cuenta los aciertos por clase de uno o dos modelos y enseña las filas que fallan.
+- **La versión de cada módulo**, junto a su nombre, al elegir el algoritmo y en las descargas.
+
 ## 2.0.0 (26 de diciembre de 2026)
 
 Segunda versión definitiva. Tiene el mismo código que la candidata 2.0.0rc3. Para actualizar desde la 1.0 o desde una versión de prueba, ver [docs/actualizar-2.0.md](docs/actualizar-2.0.md). Respecto a la 1.0.0:

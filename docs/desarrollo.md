@@ -44,6 +44,9 @@ node tests/e2e/recorrido_usabilidad.mjs http://127.0.0.1:8000 capturas imagen_fl
 node tests/e2e/recorrido_fase6.mjs http://127.0.0.1:8000 capturas /tmp/conjuntos   # Descargas de los siete destinos
 node tests/e2e/capturas_manual.mjs http://127.0.0.1:8000 docs/img/manual /tmp/conjuntos girasol.jpg   # capturas del manual (base de datos vacía; VIDEO_CAMARA=camara.y4m para la cámara simulada)
 node tests/e2e/idiomas.mjs http://127.0.0.1:8000 capturas de,fr,it,pt   # la web en otros idiomas: sin claves a la vista y con el aviso de traducción (base de datos vacía)
+SALIDA=capturas node tests/e2e/microbit.mjs   # Registrar con micro:bit y CSV con columna «clase» (base de datos vacía, puerto 8060)
+SALIDA=capturas node tests/e2e/microbit_palabras.mjs audio_palabras.zip microbit_palabras.zip palabra.wav otras.wav   # palabras propias para micro:bit; «palabra.wav»: una palabra repetida 12 veces o más con silencios (base de datos vacía, puerto 8060, con trabajadores y TensorFlow)
+SALIDA=capturas node tests/e2e/microbit_algoritmo.mjs numeros_microbit.zip registro.csv [microbit_makecode.zip]   # «Árbol para micro:bit V2» y su exportador (base de datos vacía, puerto 8060, con trabajadores)
 node tests/e2e/auditoria.mjs http://127.0.0.1:8000 capturas   # Auditoría, tablas ordenables, mensajes, cancelar y versión (base de datos vacía)
 node tests/e2e/recorrido_fase5.mjs http://127.0.0.1:8000 capturas /tmp/conjuntos entradas   # Pruebas de texto, imagen y audio con cámara y micrófono simulados; «entradas» tiene margarita.jpg, girasol.jpg, tulipan.jpg, si.wav, no.wav e izquierda.wav que no estén en los zip
 ```
@@ -96,7 +99,7 @@ La API está en `/api/proyectos/{id}/...` (ver `/api/docs`). La usan el alumnado
 - **Clases**: los nombres no distinguen mayúsculas ni tildes, así que «Plátano» y «platano» son la misma clase. Hay un máximo de 50 clases por proyecto. Al borrar una clase, sus ejemplos van a la papelera y recuerdan el nombre de la clase. Si se restauran y la clase ya no existe, se vuelve a crear.
 - **Cuota**: `cuota_proyecto_mb` en `config.toml`. El docente puede cambiarla para un proyecto concreto. La papelera también cuenta.
 - **.zip**: cada carpeta es una clase. Si todas cuelgan de una carpeta raíz común, esa carpeta se ignora. Se descartan las rutas con `..`, los archivos ocultos y `__MACOSX`. El .zip admite como máximo 10 000 archivos y 20 veces `max_archivo_mb` descomprimido. La exportación añade `proyecto.json` (formato 1) e `instrucciones.md`. El docente puede importar un .zip como proyecto nuevo en un grupo.
-- **Cámara y micrófono**: solo funcionan con HTTPS o en `localhost`. La cámara hace fotos sueltas o en ráfaga (4 por segundo mientras se mantiene pulsado el botón). El micrófono graba en el formato del navegador (webm u ogg con Opus) y el servidor trocea la grabación.
+- **Cámara y micrófono**: solo funcionan con HTTPS o en `localhost`. La cámara hace fotos sueltas o en ráfaga (4 por segundo mientras se mantiene pulsado el botón). El micrófono graba en el formato del navegador (webm u ogg con Opus) y el servidor trocea la grabación: cada segundo o, con `por_palabras`, un segundo centrado en cada palabra (`medios.separar_palabras`).
 
 ## Cola de entrenamientos y registro de modelos (fase 3)
 
@@ -133,6 +136,7 @@ Arriba aparece la cola de entrenamientos (los de sus proyectos para el docente, 
 - `sistema.py`: estado del servidor y latido de los trabajadores (tabla `servicios`).
 - `paquetes.py`: instalar y eliminar módulos y exportadores desde .zip; `pip` en segundo plano.
 - `caducidad.py`, `copias.py` (copias lógicas y migración entre bases de datos) y `periodicas.py` (hilo de `servir`: caducidad cada hora y copia diaria).
+- `microbit/`: programas de MakeCode para registrar datos con una micro:bit V2 (ADR 0019). `recursos/medida.ts` se comparte con el exportador `microbit_makecode` (ADR 0021): si cambia una cuenta, los modelos ya entrenados dejan de valer. `modelo.py` genera el código de los árboles enteros y estima lo que ocupan (ADR 0020).
 - `auditoria.py` y `rutas/auditoria.py`: registro de actividad en `<datos>/registros/auditoria-AAAA-MM.log` y su búsqueda (ADR 0018). **Al añadir una ruta que cambie datos**, ponla en `auditoria.RUTAS` con su tipo de suceso (o `None`), y si el tipo es nuevo añádelo a `CATEGORIAS` y a `locales/` (`auditoria.tipo.*`); la suite falla si falta. Los detalles se completan desde la ruta con `auditoria.anotar(...)`.
 - Web: `web/js/vistas/admin.js` (pestañas), `admin_paneles.js` y `auditoria.js`. Las tablas con `paginar()` ya se ordenan por columnas; en las demás, `ordenar()` (`web/js/listado.js`). `data-orden` en una celda da el valor por el que se ordena si no es su texto.
 - Prueba en navegador: `tests/e2e/recorrido_fase7.mjs` (con MariaDB opcional para la migración).

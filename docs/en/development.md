@@ -99,7 +99,7 @@ The API is under `/api/proyectos/{id}/...` (see `/api/docs`). It is used by stud
 - **Classes**: names ignore case and accents, so "Plátano" and "platano" are the same class. There are at most 50 classes per project. When a class is deleted, its examples go to the bin and remember the class name. If they are restored and the class no longer exists, it is created again.
 - **Quota**: `cuota_proyecto_mb` in `config.toml`. The teacher can change it for a specific project. The bin counts too.
 - **.zip**: each folder is a class. If they all hang from a common root folder, that folder is ignored. Paths with `..`, hidden files and `__MACOSX` are discarded. The .zip accepts at most 10,000 files and 20 times `max_archivo_mb` uncompressed. Exporting adds `proyecto.json` (format 1) and `instrucciones.md`. The teacher can import a .zip as a new project in a group.
-- **Camera and microphone**: they only work with HTTPS or on `localhost`. The camera takes single photos or bursts (4 per second while the button is held down). The microphone records in the browser's format (webm or ogg with Opus) and the server splits the recording.
+- **Camera and microphone**: they only work with HTTPS or on `localhost`. The camera takes single photos or bursts (4 per second while the button is held down). The microphone records in the browser's format (webm or ogg with Opus) and the server splits the recording: every second or, with `por_palabras`, one second centred on each word (`medios.separar_palabras`).
 
 ## Training queue and model register (phase 3)
 
@@ -134,6 +134,7 @@ Importing or exporting a .zip can take time. The website opens a window with a b
 - `sistema.py`: server status and worker heartbeat (`servicios` table).
 - `paquetes.py`: installing and removing modules and exporters from .zip; `pip` in the background.
 - `caducidad.py`, `copias.py` (logical backups and migration between databases) and `periodicas.py` (thread in `servir`: expiry every hour and the daily backup).
+- `microbit/`: MakeCode programs to record data with a micro:bit V2 (ADR 0019). `recursos/medida.ts` is shared with the `microbit_makecode` exporter (ADR 0021): if a calculation changes, models already trained stop being valid. `modelo.py` generates the code of the integer trees and estimates their size (ADR 0020).
 - `auditoria.py` and `rutas/auditoria.py`: activity log in `<data>/registros/auditoria-YYYY-MM.log` and its search (ADR 0018). **When you add a route that changes data**, put it in `auditoria.RUTAS` with its event type (or `None`), and if the type is new add it to `CATEGORIAS` and to `locales/` (`auditoria.tipo.*`); the test suite fails if it is missing. The route fills in the details with `auditoria.anotar(...)`.
 - Web: `web/js/vistas/admin.js` (tabs), `admin_paneles.js` and `auditoria.js`. Tables with `paginar()` can already be sorted by column; for the others use `ordenar()` (`web/js/listado.js`). `data-orden` on a cell gives the value to sort by when it isn't its text.
 - Browser test: `tests/e2e/recorrido_fase7.mjs` (with optional MariaDB for the migration).
