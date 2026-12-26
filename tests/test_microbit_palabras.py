@@ -221,9 +221,21 @@ def test_textos_de_los_bloques():
                 assert "*/" not in texto, (f.stem, clave)
 
 
+def test_convive_con_el_exportador_de_numeros(app, admin):
+    for nombre in ("microbit_makecode", "microbit_palabras"):
+        assert _subir(admin, _zip(nombre)).status_code == 201
+    datos = app.state.config.datos
+    for tipo, id_ in (("numeros", "microbit_makecode"), ("audio", "microbit_palabras")):
+        assert exportadores.por_destino(datos, tipo=tipo)["microbit"][0]["id"] == id_
+        fila = next(x for x in admin.get("/api/admin/exportadores").json()["exportadores"] if x["id"] == id_)
+        assert fila["atiende"] == ["microbit"]
+    assert "microbit" not in exportadores.por_destino(datos, tipo="imagen")
+
+
 @pytest.mark.skipif(not CON_TF, reason="necesita TensorFlow")
 def test_instalar_entrenar_probar_y_descargar(app, admin, docente, monkeypatch):
-    for nombre in ("audio_palabras", "microbit_palabras"):
+    # Con el otro exportador de micro:bit también instalado: los dos atienden el mismo destino.
+    for nombre in ("microbit_makecode", "audio_palabras", "microbit_palabras"):
         r = _subir(admin, _zip(nombre))
         assert r.status_code == 201, r.text
     assert cola.procesar_pendientes(app.state.config) == 1

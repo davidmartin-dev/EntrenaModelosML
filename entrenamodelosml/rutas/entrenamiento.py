@@ -138,7 +138,8 @@ def _destinos_con_exportador(request: Request, destinos, p: Proyecto | None = No
     from .. import exportadores
 
     cfg = request.app.state.config
-    hay = exportadores.por_destino(cfg.datos, centros.exportadores_deshabilitados(cfg, p.centro if p else None))
+    hay = exportadores.por_destino(cfg.datos, centros.exportadores_deshabilitados(cfg, p.centro if p else None),
+                                  p.tipo if p else None)
     return [d for d in destinos or [] if d in hay]
 
 

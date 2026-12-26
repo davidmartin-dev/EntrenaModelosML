@@ -274,10 +274,11 @@ def listar_exportadores(request: Request, _: Usuario = Depends(admin)):
     idioma = request.query_params.get("idioma", "es")[:5]
     salida = [_salida_exportador(cfg, id_, c, idioma) for id_, c in exportadores.carpetas(cfg.datos).items()]
     salida.sort(key=lambda d: (d["instalado"], d["id"]))
-    # Qué exportador atiende cada destino (el primero por orden entre los habilitados).
-    usados = {d: m["id"] for d, (m, _) in exportadores.por_destino(cfg.datos, cfg.exportadores_deshabilitados).items()}
+    # Qué exportador atiende cada destino, según el tipo de proyecto (el primero por orden entre los habilitados).
+    usados = {(d, m["id"]) for tipo in mods.TIPOS
+              for d, (m, _) in exportadores.por_destino(cfg.datos, cfg.exportadores_deshabilitados, tipo).items()}
     for d in salida:
-        d["atiende"] = sorted(dest for dest, i in usados.items() if i == d["id"])
+        d["atiende"] = sorted(dest for dest, i in usados if i == d["id"])
     return {"exportadores": salida, "carpeta": str(exportadores.carpeta_instalados(cfg.datos))}
 
 
