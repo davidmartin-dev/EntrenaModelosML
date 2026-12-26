@@ -150,4 +150,4 @@ They can't be changed or deleted from the panel. 12 full months are kept besides
 conservar_meses = 12   # 0 = forever
 ```
 
-They contain user names and IP addresses, which are personal data: don't keep them longer than needed, and say so on the *Terms and privacy* page (it already has a section; if you change the period, change it there too). Backups don't include them: to keep them separately, copy the files. The audit log starts when 2.0.0rc3 is installed; there are no earlier records.
+They contain user names and IP addresses, which are personal data: don't keep them longer than needed, and say so on the *Terms and privacy* page (it already has a section; if you change the period, change it there too). Backups don't include them: to keep them separately, copy the files. The audit log starts when 2.0 is installed (2.0.0rc3, if you used the pre-releases); there are no earlier records.
