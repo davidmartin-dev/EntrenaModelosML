@@ -63,7 +63,33 @@ Before learning it checks the rows, and it writes the result in the model detail
 | Values | | With decimals or impossible for the sensor |
 | Place | If the model relies on light, temperature or the compass and there are other sensors | |
 
-The size is an estimate, fitted with the official compiler. The MakeCode program with the model will come with the exporter. Meanwhile, the model can be used in **Tests** and downloaded for TurboWarp, App Inventor, Python and HTML.
+The size is an estimate, fitted with the official compiler. The model can be used in **Tests** and also downloaded for TurboWarp, App Inventor, Python and HTML.
+
+## Taking the model to the board
+
+The **micro:bit V2 (MakeCode)** exporter is another experimental module: the administrator installs its `.zip` in *Administration > Modules*. It only appears for models trained with the algorithm above.
+
+1. In **4. Downloads**, choose the model and download **micro:bit V2 (MakeCode)**.
+2. In makecode.microbit.org, press **Import**, **Import File** and choose the `.mkcd`. Connect the board and press **Download**.
+3. Use the board as you did when recording the rows. The screen shows the number of the class, or “?” if the model is not sure.
+
+![The project open in MakeCode](../img/manual/29-microbit-makecode.png)
+
+The board measures for one second, decides and measures again, with no computer or internet. The blocks are in the **My model** group:
+
+| Block | What it is for |
+| --- | --- |
+| **when** a class **starts** | Do something when the board starts recognising it |
+| **when** a class **ends** | Do something when it stops recognising it. Gives the **duration** in milliseconds |
+| a class **is detected** | Use it inside an “if” |
+| **recognised class** and **votes** | Show them, send them by radio or save them |
+| **minimum confidence** | With fewer votes, the answer is **I don't know**. It starts at 60 out of 100 |
+| **change class after 2 equal measurements** | Avoid changes caused by a single second. The board takes longer to answer |
+| **write each measurement to USB** | See the class, the confidence and the columns, and compare the answer with the one in **Tests** |
+
+- “I don't know” appears when the votes are split. With something it has never seen, the model can be wrong and very confident: also record a class with other things.
+- If you train again, download the project again. The blocks you have added are not copied to the new one.
+- If the model uses the microphone, the board hears itself when the program plays a sound.
 
 ## Tips
 

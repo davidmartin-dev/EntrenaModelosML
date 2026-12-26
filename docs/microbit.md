@@ -63,7 +63,33 @@ Antes de aprender comprueba las filas, y en la ficha del modelo deja escrito el 
 | Valores | | Con decimales o imposibles para el sensor |
 | Sitio | Si el modelo se apoya en la luz, la temperatura o la brújula y hay otros sensores | |
 
-El tamaño es una estimación, ajustada con el compilador oficial. El programa con el modelo para MakeCode llegará con el exportador. Mientras tanto, el modelo se puede usar en **Pruebas** y descargar para TurboWarp, App Inventor, Python y HTML.
+El tamaño es una estimación, ajustada con el compilador oficial. El modelo se puede usar en **Pruebas** y descargar también para TurboWarp, App Inventor, Python y HTML.
+
+## Llevar el modelo a la placa
+
+El exportador **micro:bit V2 (MakeCode)** es otro módulo experimental: el administrador lo instala con su `.zip` en *Administración > Módulos*. Solo aparece en los modelos del algoritmo anterior.
+
+1. En **4. Descargas**, elige el modelo y descarga **micro:bit V2 (MakeCode)**.
+2. En makecode.microbit.org, pulsa **Importar**, **Importar archivo** y elige el `.mkcd`. Conecta la placa y pulsa **Descargar**.
+3. Usa la placa como al grabar las filas. La pantalla muestra el número de la clase, o «?» si el modelo no está seguro.
+
+![El proyecto abierto en MakeCode](img/manual/29-microbit-makecode.png)
+
+La placa mide un segundo, decide y vuelve a medir, sin ordenador ni internet. Los bloques están en el grupo **Mi modelo**:
+
+| Bloque | Para qué sirve |
+| --- | --- |
+| **al empezar** una clase | Hacer algo cuando la placa empieza a reconocerla |
+| **al terminar** una clase | Hacer algo cuando deja de reconocerla. Da la **duración** en milisegundos |
+| **se detecta** una clase | Usarlo dentro de un «si» |
+| **clase reconocida** y **votos** | Mostrarlos, enviarlos por radio o guardarlos |
+| **seguridad mínima** | Con menos votos, la respuesta es **no lo sé**. Empieza en 60 de 100 |
+| **cambiar de clase tras 2 medidas iguales** | Evitar cambios por un segundo suelto. La placa tarda más en responder |
+| **escribir cada medida por USB** | Ver la clase, la seguridad y las columnas, y comparar la respuesta con la de **Pruebas** |
+
+- «No lo sé» aparece cuando los votos están repartidos. Ante algo que nunca ha visto, el modelo puede equivocarse con mucha seguridad: graba también una clase con otras cosas.
+- Si vuelves a entrenar, descarga otra vez el proyecto. Los bloques que hayas añadido no se copian al nuevo.
+- Si el modelo usa el micrófono, la placa se oye a sí misma cuando el programa hace sonar algo.
 
 ## Consejos
 

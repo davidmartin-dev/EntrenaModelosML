@@ -1,6 +1,6 @@
 # ADR 0020: algoritmo para micro:bit V2
 
-- Estado: propuesta (2026-12-26), pendiente de que David la valide. David pidió valorar un algoritmo propio
+- Estado: aceptada (2026-12-26). David pidió valorar un algoritmo propio
   con controles y avisos para no superar la capacidad de la placa. El modo de hacerlo son decisiones propias.
 
 ## Un módulo aparte

@@ -1,10 +1,10 @@
 // Algoritmo experimental «Árbol para micro:bit V2»: instalar el .zip, importar un CSV, entrenar y ver la ficha.
-// Servidor vacío con trabajadores en el puerto 8060. Uso: SALIDA=capturas node microbit_algoritmo.mjs modulo.zip registro.csv
+// Servidor vacío con trabajadores en el puerto 8060. Uso: SALIDA=capturas node microbit_algoritmo.mjs modulo.zip registro.csv [exportador.zip]
 import { chromium } from "playwright";
 import { readFileSync } from "node:fs";
 const url = "http://127.0.0.1:8060";
 const salida = process.env.SALIDA ?? "/tmp";
-const [, , zip, csv] = process.argv;
+const [, , zip, csv, zipExportador] = process.argv;
 const b = await chromium.launch();
 const ctx = await b.newContext({ locale: "es-ES", viewport: { width: 1200, height: 950 }, deviceScaleFactor: 2 });
 const p = await ctx.newPage();
@@ -20,6 +20,7 @@ for (let i = 0; i < 40; i++) {
   if (m?.habilitado) { console.log("módulo:", m.prueba, m.prueba_mensaje); break; }
   await p.waitForTimeout(500);
 }
+if (zipExportador) await api("POST", "/api/admin/paquetes", { multipart: { archivo: archivo(zipExportador, "application/zip"), reemplazar: "false" } });
 await api("POST", "/api/admin/docentes", { data: { usuario: "ana", clave: "clave-ana-1", nombre: "Ana" } });
 await api("DELETE", "/api/sesion");
 await api("POST", "/api/sesion/usuario", { data: { usuario: "ana", clave: "clave-ana-1" } });
@@ -52,4 +53,18 @@ await p.locator("dialog[open] .ficha-modelo").waitFor();
 await p.screenshot({ path: `${salida}/ficha.png` });
 await p.locator("dialog[open] .arbol").scrollIntoViewIfNeeded();
 await p.screenshot({ path: `${salida}/ficha-arbol.png` });
+if (zipExportador) {
+  await p.reload();
+  await p.getByText("4. Descargas").click();
+  const tarjeta = p.locator("[data-destino=microbit]");
+  await tarjeta.scrollIntoViewIfNeeded();
+  await p.screenshot({ path: `${salida}/descargas.png` });
+  const descarga = p.waitForEvent("download");
+  await tarjeta.locator("[data-accion=descargar]").click();
+  await (await descarga).saveAs(`${salida}/gestos.mkcd`);
+  await tarjeta.locator("[data-accion=instrucciones]").click();
+  await p.locator("dialog[open]").waitFor();
+  await p.screenshot({ path: `${salida}/instrucciones.png` });
+  console.log("proyecto de MakeCode descargado");
+}
 await b.close();
