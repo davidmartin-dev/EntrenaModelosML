@@ -35,7 +35,7 @@ Quedan en `modulos-experimentales/dist/<id>-<versión>.zip`, listos para adjunta
 - «micro:bit V2 (MakeCode)»: compila con el compilador oficial (9.1.3), se importa en el editor y en el simulador responde
   lo mismo que el modelo. Validado en la fase 4 de la 2.1.
 - «Palabras para micro:bit V2» y su exportador: prototipo validado en una placa (19 de 20). Los módulos compilan con el
-  compilador oficial. **Pendientes de probar en placa.**
+  compilador oficial y David los ha probado en su placa sin problemas.
 - `espnn` y `espdl`: compilan con ESP-IDF 6.1.1 para los tres chips. Ejecutado en un ESP32-S3 simulado.
   **Sin probar en una placa real.**
 - `espdl` 0.1.0 reiniciaba la placa al cargar la red: usa la 0.2.0.

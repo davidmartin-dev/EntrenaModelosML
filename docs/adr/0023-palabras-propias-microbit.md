@@ -1,7 +1,7 @@
 # ADR 0023: palabras de activación del alumnado en la micro:bit V2
 
 - Estado: aceptada como experimental (2026-12-26). David la pidió para la 2.1.0 y dio por superado un prototipo con su
-  voz en su placa. Los dos módulos están pendientes de su prueba.
+  voz en su placa. Después probó los dos módulos, también en la placa, sin problemas.
 
 ## Problema
 
@@ -52,6 +52,9 @@ inglés son de Speech Commands: 8 personas que grabaron 3 veces cada una, y otra
 ## Medido en una V2 con el prototipo
 
 Con «pabloví» y la voz que grabó: 19 de 20, una falsa alarma en 10 minutos de charla y 27 ms por respuesta, sin cortes.
+
+Los módulos funcionan en la misma placa, según su prueba del 2026-12-26. No hay cuentas de aciertos de esa prueba, ni
+medidas en placa con varias personas o con varias palabras a la vez.
 
 ## Descartado
 
