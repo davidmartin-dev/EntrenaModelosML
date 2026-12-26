@@ -18,6 +18,9 @@ from entrenamodelosml.exportadores.api import Base, ErrorExportacion
 from entrenamodelosml.microbit import modelo as placa
 
 SEGURIDAD = 60          # % de votos por debajo del cual la placa responde «no lo sé»
+# Palabra en castellano ya entrenada (ADR 0022). Su C++ lo compila el editor de MakeCode.
+PALABRA = ("palabra.h", "palabradatos.h", "palabra.cpp", "palabraplaca.cpp", "palabra.ts")
+SEGURIDAD_PALABRA = 70
 BLOQUES = ("empezar", "terminar", "detecta", "nombre", "votos", "seguridad", "medidas", "usb")
 
 
@@ -88,22 +91,31 @@ class Exportador(Base):
             "bloque.seguridad": e.t("bloque.seguridad", n="$porcentaje"),
             "bloque.medidas": e.t("bloque.medidas", n="$medidas"),
             "bloque.usb": e.t("bloque.usb"),
+            "bloque.palabra": e.t("bloque.palabra", n="$seguridad"),
+            "ayuda.palabra": e.t("ayuda.palabra"),
+            "palabra.categoria": _bloque(e.t("palabra.categoria")), "palabra.seguridad": str(SEGURIDAD_PALABRA),
         })
-        plantilla = self.recurso("bloques.ts").read_text(encoding="utf-8")
-        bloques = re.sub(r"\{\{([\w.]+)\}\}", lambda m: valores[m.group(1)], plantilla)
+
+        def recurso(ruta: str) -> str:
+            return re.sub(r"\{\{([\w.]+)\}\}", lambda m: valores[m.group(1)], self.recurso(ruta).read_text(encoding="utf-8"))
+
+        palabra = e.opciones.get("palabra") == "musica"
         nombre = " ".join(e.nombre.split()) or "micro:bit"
         # main.ts va el último: MakeCode ejecuta los archivos por orden.
         fuentes = {
-            "main.blocks": self.programa_bloques(ids),
-            "README.md": self.leeme(e, nombre, clases, sensores, bosque),
+            "main.blocks": self.programa_bloques(ids, palabra),
+            "README.md": self.leeme(e, nombre, clases, sensores, bosque, palabra),
             "medida.ts": microbit.codigo_medida(sensores),
             "modelo.ts": placa.codigo(bosque, etiquetas, columnas),
-            "bloques.ts": bloques,
-            "main.ts": self.programa(ids),
+            "bloques.ts": recurso("bloques.ts"),
+            **({x: recurso(f"palabra/{x}") for x in PALABRA} if palabra else {}),
+            "main.ts": self.programa(ids, palabra),
         }
         config = {"name": nombre, "description": "", "dependencies": {"core": "*", "radio": "*", "microphone": "*"},
                   "files": list(fuentes), "targetVersions": {"target": microbit.VERSION_MAKECODE},
                   "preferredEditor": "blocksprj"}
+        if palabra:
+            config["disablesVariants"] = ["mbdal"]   # la V1 no tiene micrófono ni memoria para esto
         proyecto = {**fuentes, "pxt.json": json.dumps(config, indent=4, ensure_ascii=False) + "\n"}
         ruta = e.salida / f"microbit-{e.nombre_archivo}.mkcd"
         ruta.write_bytes(microbit.empaquetar(proyecto, nombre))
@@ -111,14 +123,16 @@ class Exportador(Base):
 
     # El programa de partida: la pantalla muestra el número de la clase, el mismo que al registrar las filas.
 
-    def programa(self, ids: list[str]) -> str:
+    def programa(self, ids: list[str], palabra: bool) -> str:
         s = [f"miModelo.seguridadMinima({SEGURIDAD})"]
         s += [f"miModelo.alEmpezar(ClaseML.{c}, function () {{\n    basic.showNumber({i})\n}})"
               for i, c in enumerate(ids, start=1)]
         s.append('miModelo.alEmpezar(ClaseML.NoLoSe, function () {\n    basic.showString("?")\n})')
+        if palabra:
+            s.append(f"palabraML.alOir({SEGURIDAD_PALABRA}, function () {{\n    basic.showIcon(IconNames.EighthNote)\n}})")
         return "\n".join(s) + "\n"
 
-    def programa_bloques(self, ids: list[str]) -> str:
+    def programa_bloques(self, ids: list[str], palabra: bool) -> str:
         """El mismo programa, en el formato de los bloques."""
         numero = '<value name="{}"><shadow type="{}"><field name="{}">{}</field></shadow></value>'
         s = ['<xml xmlns="http://www.w3.org/1999/xhtml"><block type="pxt-on-start" x="0" y="0"><statement name="HANDLER">'
@@ -129,12 +143,18 @@ class Exportador(Base):
                 if i < len(ids) else '<block type="device_print_message">' + numero.format("text", "text", "TEXT", "?") + "</block>"
             s.append(f'<block type="emml_al_empezar" x="{(i % 3) * 330}" y="{160 + i // 3 * 160}"><field name="clase">ClaseML.{escape(c)}'
                      f'</field><statement name="HANDLER">{hacer}</statement></block>')
+        if palabra:
+            s.append('<block type="emml_al_oir" x="330" y="0">'
+                     + numero.format("seguridad", "math_number_minmax", "SLIDER", SEGURIDAD_PALABRA)
+                     + '<statement name="HANDLER"><block type="basic_show_icon"><field name="i">IconNames.EighthNote</field>'
+                     '</block></statement></block>')
         return "".join(s) + "</xml>\n"
 
-    def leeme(self, e, nombre, clases, sensores, bosque) -> str:
+    def leeme(self, e, nombre, clases, sensores, bosque, palabra: bool) -> str:
         lista = "\n".join(f"- **{i}**: {c}" for i, c in enumerate(clases, start=1))
         avisos = [e.t("leeme.igual")]
         avisos += [e.t(f"leeme.{s}") for s in ("microfono", "brujula", "luz", "botones") if s in sensores]
+        avisos += [e.t("leeme.palabra")] if palabra else []
         ocupa = e.t("leeme.tamano", arboles=len(bosque), preguntas=sum(a.preguntas for a in bosque),
                     kb=max(1, round(placa.bytes_estimados(bosque) / 1000)))
         return "\n\n".join([f"# {nombre}", e.t("leeme.intro"), f"{lista}\n- **?**: {e.t('no_lo_se')}",

@@ -1,7 +1,7 @@
 # ADR 0022: prueba de una palabra de activación en la micro:bit V2
 
-- Estado: en prueba (2026-12-26). David pidió probar una sola palabra en paralelo, que entra en la 2.1.0 solo si
-  funciona en una placa y no retrasa la publicación. Falta la prueba en placa: nada de esto está en la plataforma.
+- Estado: aceptada (2026-12-26). David pidió probar una sola palabra en paralelo, que entra en la 2.1.0 solo si
+  funciona en una placa y no retrasa la publicación. Entra como opción, apagada, del exportador `microbit_makecode`.
 
 ## Qué se ha probado
 
@@ -37,7 +37,21 @@ menos 60 KB libres de memoria de programa.
 - El tiempo es una estimación: 1,3 millones de instrucciones por respuesta, entre el 30 % y el 40 % del procesador.
   La placa lo mide de verdad.
 
-## Lo que falta
-
 En el ordenador se queda en el límite: ninguna seguridad mínima cumple a la vez las dos condiciones de aciertos y
-falsas alarmas. Decide la prueba en placa. Si no la supera, pasa a una versión posterior sin retrasar la 2.1.0.
+falsas alarmas. Por eso decidía la prueba en placa.
+
+## Medido en una V2 (seguridad del 70 %)
+
+- Oyó 18 de 20. En 10 minutos de charla no hubo falsas alarmas. En una prueba anterior, interrumpida a los 4 minutos,
+  hubo dos; no consta si alguien dijo la palabra.
+- 1,3 ms por trama y 39,7 ms por respuesta, sin cortes: el 48 % del procesador. Cumple, pero por poco.
+- Es una sola persona, una placa y una sala. 10 minutos no bastan para medir falsas alarmas por hora.
+
+## Cambios al incluirla
+
+- Las cuentas van de cuatro en cuatro, con el mismo resultado y un 40 % menos de instrucciones. Se estima que baja al
+  31 % del procesador; falta medirlo en placa.
+- La red cede el turno cada pocas cuentas. Antes paraba el resto del programa 40 ms, y el acelerómetro se lee cada 20 ms.
+  Falta comprobar en placa que un modelo de movimientos responde igual con la escucha encendida.
+- `palabradatos.h` lleva la red. Los guiones de entrenamiento no están en el repositorio: solo hacen falta para otra
+  palabra, y eso sería una decisión nueva.

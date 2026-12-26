@@ -3,7 +3,7 @@
 # posterior (entrenamodelosml.microbit).
 id = "microbit_makecode"
 api = 1
-version = "0.1.0"
+version = "0.2.0"
 experimental = true
 destinos = ["microbit"]
 tipos = ["numeros"]
@@ -11,3 +11,9 @@ extension = "mkcd"
 orden = 80
 licencia = "MIT"
 formatos = ["rasgos:vector", "cabeza:bosque"]
+
+[[opciones]]
+nombre = "palabra"
+tipo = "opcion"
+defecto = "no"
+opciones = [{ valor = "no" }, { valor = "musica" }]

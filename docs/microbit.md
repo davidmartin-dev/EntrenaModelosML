@@ -39,7 +39,7 @@ Cada fila resume un segundo con 50 lecturas, en números enteros.
 | Sensor | Columnas |
 | --- | --- |
 | Acelerómetro | Por cada eje: media, variación, mínimo y máximo (`media_x`, `var_x`, `min_x`, `max_x`...). Y la fuerza total: `fuerza_media` y `fuerza_var`. En milésimas de g: la placa quieta marca unos 1000 de fuerza |
-| Micrófono | `sonido_media` y `sonido_max` (volumen, de 0 a 255) y `golpes` (veces que el volumen sube de golpe). No reconoce palabras |
+| Micrófono | `sonido_media` y `sonido_max` (volumen, de 0 a 255) y `golpes` (veces que el volumen sube de golpe). No reconoce palabras: para eso está la [palabra de activación](#la-palabra-de-activación) |
 | Luz | `luz` (de 0 a 255), medida con la pantalla. Solo nota la luz fuerte: con la luz normal de una habitación puede marcar 0 |
 | Temperatura | `temperatura` del procesador, en °C. Suele ser algo mayor que la del aire |
 | Brújula | `campo_x`, `campo_y` y `campo_z` (campo magnético, en µT). La placa puede pedir que la calibres: inclínala hasta llenar la pantalla |
@@ -90,6 +90,19 @@ La placa mide un segundo, decide y vuelve a medir, sin ordenador ni internet. Lo
 - «No lo sé» aparece cuando los votos están repartidos. Ante algo que nunca ha visto, el modelo puede equivocarse con mucha seguridad: graba también una clase con otras cosas.
 - Si vuelves a entrenar, descarga otra vez el proyecto. Los bloques que hayas añadido no se copian al nuevo.
 - Si el modelo usa el micrófono, la placa se oye a sí misma cuando el programa hace sonar algo.
+
+### La palabra de activación
+
+Al descargar **micro:bit V2 (MakeCode)** puedes elegir la **palabra de activación** «música», en castellano. El proyecto lleva entonces el bloque **al oír «música»**, en el grupo **Palabra**. Funciona a la vez que tu modelo y sin internet.
+
+- La palabra ya viene entrenada y no se puede cambiar por otra.
+- **No siempre acierta.** En la prueba con una placa oyó 18 de 20. Con grabaciones de otras voces oyó entre 80 y 85 de cada 100, y creyó oírla alrededor de una vez por hora de habla. No la uses para nada importante.
+- Si no la oye, baja la seguridad mínima o acércate a la placa. Si se activa sola, súbela a 80.
+- La placa escucha todo el tiempo, pero no guarda ni envía el sonido.
+- Usa casi un tercio del procesador y unos 50 KB. La primera descarga tarda más, porque MakeCode tiene que compilar esa parte por internet.
+- En el simulador el bloque no hace nada: hay que probarlo en la placa.
+
+La red se entrenó con [Multilingual Spoken Words](https://mlcommons.org/datasets/multilingual-spoken-words/), de MLCommons (CC-BY 4.0).
 
 Hay [cinco actividades preparadas](actividades/microbit/README.md), adaptadas de las de CreateAI, con su programa listo para pegar.
 

@@ -94,3 +94,4 @@ Do each gesture 10 times, in random order, and write down whether the light does
 
 - Train another project with only the accelerometer and compare the hits.
 - Add a gesture that halves the brightness.
+- Download the project with the [wake word](../../microbit.md#the-wake-word) and turn the light on by saying “música”. Which fails less, the word or the clap?

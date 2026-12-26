@@ -39,7 +39,7 @@ Each row sums up one second with 50 readings, in whole numbers.
 | Sensor | Columns |
 | --- | --- |
 | Accelerometer | For each axis: mean, variation, minimum and maximum (`media_x`, `var_x`, `min_x`, `max_x`...). And the total strength: `fuerza_media` and `fuerza_var`. In thousandths of g: a still board reads about 1000 of strength |
-| Microphone | `sonido_media` and `sonido_max` (volume, 0 to 255) and `golpes` (times the volume jumps up). It does not recognise words |
+| Microphone | `sonido_media` and `sonido_max` (volume, 0 to 255) and `golpes` (times the volume jumps up). It does not recognise words: for that there is the [wake word](#the-wake-word) |
 | Light | `luz` (0 to 255), measured with the display. It only notices strong light: with normal room light it may read 0 |
 | Temperature | `temperatura` of the processor, in °C. Usually a little higher than the air |
 | Compass | `campo_x`, `campo_y` and `campo_z` (magnetic field, in µT). The board may ask you to calibrate it: tilt it until the display is full |
@@ -90,6 +90,19 @@ The board measures for one second, decides and measures again, with no computer 
 - “I don't know” appears when the votes are split. With something it has never seen, the model can be wrong and very confident: also record a class with other things.
 - If you train again, download the project again. The blocks you have added are not copied to the new one.
 - If the model uses the microphone, the board hears itself when the program plays a sound.
+
+### The wake word
+
+When you download **micro:bit V2 (MakeCode)** you can choose the **wake word** “música” (Spanish for “music”). The project then includes the block **on hearing “música”**, in the **Word** group. It works at the same time as your model and without the internet.
+
+- The word comes already trained, with Spanish speakers, and cannot be swapped for another one.
+- **It is not always right.** In the test with one board it heard 18 out of 20. With recordings of other voices it heard between 80 and 85 out of 100, and it heard the word by mistake about once per hour of speech. Do not use it for anything important.
+- If it does not hear the word, lower the minimum confidence or move closer to the board. If it goes off by itself, raise it to 80.
+- The board listens all the time, but it does not store or send the sound.
+- It uses almost a third of the processor and about 50 KB. The first download takes longer, because MakeCode has to compile that part over the internet.
+- In the simulator the block does nothing: you have to try it on the board.
+
+The network was trained with [Multilingual Spoken Words](https://mlcommons.org/datasets/multilingual-spoken-words/), by MLCommons (CC-BY 4.0).
 
 There are [five ready-made activities](activities/microbit/README.md), adapted from the CreateAI ones, with their program ready to paste.
 

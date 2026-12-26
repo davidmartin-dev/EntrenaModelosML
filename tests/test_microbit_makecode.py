@@ -68,6 +68,90 @@ def test_descargar_el_proyecto(app, admin, docente, instalado, tipo):  # noqa: F
     assert np.allclose(votos / votos.sum(1, keepdims=True), servidor, atol=1e-6)
 
 
+def test_opcion_de_la_palabra(app, admin, docente, instalado):  # noqa: F811
+    base = instalado
+    _importar(docente, base, _csv())
+    m = _entrenar(app, docente, base, "numeros_microbit", {"modelo": "arbol", "validacion": "0"})
+    assert _subir(admin, _zip("microbit_makecode")).status_code == 201
+    url = f"{base}/modelos/{m['id']}/descargar/microbit"
+    sin, con = (_fuentes(docente.get(url, params={"idioma": "en", "opciones": x}).content)
+                for x in ("{}", '{"palabra": "musica"}'))
+    assert not any("palabra" in x for x in sin) and "palabraML" not in sin["main.ts"]
+    config = json.loads(con["pxt.json"])
+    assert config["files"][-1] == "main.ts" and config["disablesVariants"] == ["mbdal"]
+    assert {x for x in con if "palabra" in x} == {x.name for x in (CARPETA / "recursos/palabra").iterdir()}
+    assert "{{" not in con["palabra.ts"] and "minimum confidence $seguridad" in con["palabra.ts"]
+    assert "palabraML.alOir(70," in con["main.ts"] and con["main.ts"].startswith(sin["main.ts"])
+    assert [x.get("type") for x in ET.fromstring(con["main.blocks"])].count("emml_al_oir") == 1
+
+
+def _escucha(d: dict, x: np.ndarray) -> list[float]:
+    """Las mismas cuentas que recursos/palabra/palabra.cpp, con numpy: una respuesta cada 4 tramas."""
+    n, h, nb, nt, nc = (int(d[k]) for k in ("N", "H", "B", "T", "C"))
+    filtro, i = np.zeros((nb, n // 2)), 0
+    for b, (desde, hasta) in enumerate(zip(d["FILTRO_DESDE"].astype(int), d["FILTRO_HASTA"].astype(int))):
+        filtro[b, desde:hasta] = d["FILTRO"][i:i + hasta - desde]
+        i += hasta - desde
+    ventana = 0.5 - 0.5 * np.cos(2 * np.pi * np.arange(n) / n)
+    tramas = np.array([x[j:j + n] for j in range(0, len(x) - n + 1, h)], float)
+    potencia = np.abs(np.fft.rfft((tramas - tramas.mean(1, keepdims=True)) * ventana)[:, :n // 2]) ** 2
+    bandas = np.log(potencia @ filtro.T + 1e-3)
+    p0, pd = d["PESO0"].reshape(nc, 5, nb), d["PESOD"].reshape(3, nc, 7)
+    pp, m = d["PESOP"].reshape(3, nc, nc), nt // 2
+    salida = []
+    for fin in range(4, len(bandas) + 1, 4):
+        if fin < nt:
+            continue
+        v = np.maximum(bandas[fin - nt:fin], bandas[fin - nt:fin].max() - d["SUELO"])
+        v = np.pad((v - v.mean(0)) / 2, ((2, 2), (0, 0)))
+        a = np.array([[(p0[c] * v[2 * s:2 * s + 5]).sum() for s in range(m)] for c in range(nc)]) + d["SESGO0"][:, None]
+        a = np.maximum(a, 0)
+        for k in range(3):
+            r = np.pad(a, ((0, 0), (3, 3)))
+            b = np.stack([(pd[k] * r[:, t:t + 7]).sum(1) for t in range(m)], 1) + d["SESGOD"].reshape(3, nc)[k][:, None]
+            a = a + np.maximum(pp[k] @ b + d["SESGOP"].reshape(3, nc)[k][:, None], 0)
+        salida.append(1 / (1 + np.exp(-(d["PESOF"] @ np.concatenate([a.mean(1), a.max(1)]) + d["SESGOF"]))))
+    return salida
+
+
+@pytest.mark.skipif(shutil.which("g++") is None, reason="hace falta g++")
+def test_las_cuentas_de_la_palabra_en_cpp(tmp_path):
+    carpeta = CARPETA / "recursos/palabra"
+    datos = (carpeta / "palabradatos.h").read_text(encoding="utf-8")
+    numeros = {k: float(v.rstrip("f")) for k, v in re.findall(r"#define PAL_(\w+) (\S+)", datos)}
+    numeros["SESGOF"] = float(re.search(r"SESGOF = (\S+)f;", datos)[1])
+    for k, v in re.findall(r"(\w+)\[\d+\] = \{(.*?)\};", datos, re.S):
+        numeros[k] = np.array([float(x.strip().rstrip("f")) for x in v.split(",") if x.strip()])
+    (tmp_path / "prueba.cpp").write_text("""
+#include "palabra.h"
+#include "palabradatos.h"
+#include <cstdio>
+namespace palabraML { void ceder() {} }
+int main() {
+    static int16_t anillo[PAL_ANILLO];
+    unsigned escritas = 0, leidas = 0;
+    int tramas = 0, v;
+    while (scanf("%d", &v) == 1) {
+        anillo[escritas++ & (PAL_ANILLO - 1)] = v;
+        if (escritas - leidas < PAL_N) continue;
+        palabraML::trama(anillo, leidas);
+        leidas += PAL_H;
+        if (++tramas % 4 == 0 && palabraML::lista()) printf("%.7f\\n", palabraML::evaluar());
+    }
+}""", encoding="utf-8")
+    subprocess.run(["g++", "-O1", f"-I{carpeta}", str(tmp_path / "prueba.cpp"), str(carpeta / "palabra.cpp"),
+                    "-o", str(tmp_path / "prueba")], check=True, timeout=60)
+    # Un sonido parecido a la voz: armónicos que suben y bajan, sílabas y ruido.
+    t = np.arange(33000) / 11111
+    fase = 2 * np.pi * np.cumsum(140 + 30 * np.sin(2 * np.pi * 1.7 * t)) / 11111
+    x = sum(np.sin(k * fase) * np.exp(-((k * 140 - 900 - 700 * np.sin(5 * t)) / 600) ** 2) for k in range(1, 30))
+    x = (900 * x * (np.sin(2 * np.pi * 3 * t) > -0.3) + np.random.default_rng(0).normal(0, 40, len(t))).astype(int)
+    r = subprocess.run([str(tmp_path / "prueba")], input=" ".join(map(str, x)), capture_output=True, text=True, timeout=30, check=True)
+    cpp, esperado = np.array(r.stdout.split(), float), np.array(_escucha(numeros, x))
+    assert len(cpp) == len(esperado) > 15 and esperado.std() > 0
+    assert np.allclose(cpp, esperado, atol=1e-3)
+
+
 def test_rechaza_modelos_de_otros_algoritmos(app, docente, instalado, tmp_path):  # noqa: F811
     from test_exportadores import _descargar, _portable
 

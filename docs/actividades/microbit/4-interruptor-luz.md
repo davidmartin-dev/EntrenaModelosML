@@ -92,3 +92,4 @@ Haz 10 veces cada gesto, en desorden, y apunta si la luz hace lo que debe. Despu
 
 - Entrena otro proyecto solo con el acelerómetro y compara los aciertos.
 - Añade un gesto que baje el brillo a la mitad.
+- Descarga el proyecto con la [palabra de activación](../../microbit.md#la-palabra-de-activación) y enciende la luz al decir «música». ¿Cuál falla menos, la palabra o la palmada?
