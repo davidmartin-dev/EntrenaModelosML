@@ -84,7 +84,7 @@ cd EntrenaModelosML && git pull
 sudo ./instalacion/actualizar.sh
 ```
 
-If `git pull` answers "You are not currently on a branch", the code is on a specific version. Choose the new one by its tag, for example `git fetch --tags && git checkout v2.0.0rc3`, and then run `actualizar.sh`.
+If `git pull` answers "You are not currently on a branch", the code is on a specific version. Choose the new one by its tag, for example `git fetch --tags && git checkout v2.0.0`, and then run `actualizar.sh`.
 
 This does, in order:
 

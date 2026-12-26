@@ -10,6 +10,8 @@
 - **New downloads:** MicroPython (ESP32 and Raspberry Pi Pico) and tailored C code for the boards, smaller and faster.
 - **Several schools** on the same server, with the **head of school** role. With a single school everything stays as in 1.0 (see [multi-school.md](multi-school.md)).
 - **Nine languages** in the interface and the downloads: German, French, Italian and Portuguese arrive. The manuals, in Spanish and English.
+- **Audit log:** a record of user activity, with filters, for the administration and the heads of school (see [administration.md](administration.md#audit-log)).
+- **Servers already in use:** the installer respects the other Apache websites and supports a table prefix (see [installation-existing-server.md](installation-existing-server.md)).
 - Optional **experimental modules** ("Understands sentences", "Sound detector for boards", ESP-NN and ESP-DL). They are not installed by themselves: see [administration.md](administration.md#modules).
 
 The full list is in the [CHANGELOG](../../CHANGELOG.md) (in Spanish).
@@ -39,7 +41,7 @@ sudo ./instalacion/actualizar.sh
 **Docker:**
 
 ```bash
-cd EntrenaModelosML
+cd EntrenaModelosML/docker
 git fetch --tags && git checkout v2.0.0
 docker compose up -d --build
 ```
@@ -49,21 +51,19 @@ On start, the database goes through two migrations:
 - 0007 adds the columns for number projects;
 - 0008 creates the schools table and puts every account, group and project in a school called **"Centro por defecto"** (default school).
 
-Sign in as administrator and check the version in *Administration → Server* (it should start with 2.0).
+Sign in as administrator and check the version in *Administration → Server* (2.0.0).
 
-## Between pre-releases
+## From a pre-release
 
-To go from 2.0.0rc1 or 2.0.0rc2 to 2.0.0rc3, from the code folder:
+To go from 2.0.0rc1, rc2 or rc3 to 2.0.0, from the code folder:
 
 ```bash
-git fetch --tags && git checkout v2.0.0rc3
+git fetch --tags && git checkout v2.0.0
 sudo ./instalacion/actualizar.sh          # classic installation
 docker compose up -d --build              # Docker, from the docker/ folder
 ```
 
 `git pull` doesn't work if the code is on a tag ("You are not currently on a branch"). The data and `config.toml` are kept. There are no new migrations.
-
-From rc3 on, user activity is recorded (see [Audit log](administration.md#audit-log)). It is kept for a year; for another period, add `[auditoria]` and `conservar_meses` to `config.toml`. If you had changed the *Terms and privacy* page (`locales/paginas/terminos.*.md`), add the "Activity log" section.
 
 `actualizar.sh` doesn't touch Apache. If another website on the server stopped showing when you installed rc1, see the troubleshooting table in [installation-existing-server.md](installation-existing-server.md#common-problems).
 
@@ -72,7 +72,8 @@ From rc3 on, user activity is recorded (see [Audit log](administration.md#audit-
 1. **Name the school:** *Administration → Schools*, pencil on "Centro por defecto". Only the administration and the heads of school see the name.
 2. If the server will serve **other schools**, create them and give each a head-of-school account (see [multi-school.md](multi-school.md)). Otherwise nothing else is needed: a single school works as in 1.0.
 3. Check in *Administration → Modules* that the number algorithms are enabled (they come that way) and, if you like, install experimental modules.
-4. Optional: in *My profile*, each teacher can choose one of the new languages.
+4. 2.0 **records user activity** with the IP address (see [Audit log](administration.md#audit-log)). It is kept for a year; for another period, add `[auditoria]` and `conservar_meses` to `config.toml`. If you had changed the *Terms and privacy* page (`locales/paginas/terminos.*.md`), add the "Activity log" section.
+5. Optional: in *My profile*, each teacher can choose one of the new languages.
 
 Models trained with 1.0 can still be tested and downloaded, also in the new languages. They don't need retraining.
 
@@ -102,4 +103,6 @@ With a 1.0.0 installation with data (administration, a teacher, a group, a text 
 - number projects are created and training works again;
 - a 1.0 backup is restored into an empty 2.0, and going back to 1.0 with the earlier backup works.
 
-Not tested: upgrading with MySQL or MariaDB, and with Docker.
+With MySQL 8.0 and MariaDB 10.11, the database upgrade from 1.0.0 to 2.0.0 was tested with the same data: passwords, "Centro por defecto", the 1.0 model, trainings and number projects.
+
+Not tested: `actualizar.sh` on a server with MySQL or MariaDB, and upgrading with Docker.

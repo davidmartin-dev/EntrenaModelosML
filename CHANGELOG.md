@@ -1,8 +1,22 @@
 # Cambios
 
+## 2.0.0 (26 de diciembre de 2026)
+
+Segunda versión definitiva. Tiene el mismo código que la candidata 2.0.0rc3. Para actualizar desde la 1.0 o desde una versión de prueba, ver [docs/actualizar-2.0.md](docs/actualizar-2.0.md). Respecto a la 1.0.0:
+
+- **Proyectos de números** (sensores), con cuatro algoritmos nuevos, en todas las descargas.
+- **C++ a medida** para las placas y destino nuevo **MicroPython** (ESP32 y Raspberry Pi Pico).
+- **Varios centros** en un servidor y rol **director/a**.
+- **Nueve idiomas** (se añaden alemán, francés, italiano y portugués) y manuales en inglés.
+- **Auditoría** de la actividad, tablas ordenables y mensajes con color según el tipo.
+- **Instalación en servidores que ya están en uso**, con prefijo en las tablas.
+- **Módulos experimentales** opcionales: «Entiende frases», «Detector de sonidos para placas», ESP-NN y ESP-DL.
+
+El detalle está en las tres candidatas siguientes. Desde la rc3 solo cambian el número de versión y la documentación. La actualización de la base de datos desde la 1.0 se ha probado también con MySQL y MariaDB.
+
 ## 2.0.0rc3 — tercera candidata para el piloto (25 de diciembre de 2026)
 
-Un panel de auditoría y detalles de la interfaz. Para pasar de la rc1 o la rc2 a la rc3, ver [docs/actualizar-2.0.md](docs/actualizar-2.0.md#entre-versiones-de-prueba). No hay migraciones de la base de datos.
+Un panel de auditoría y detalles de la interfaz. Para pasar de la rc1 o la rc2 a la rc3, ver [docs/actualizar-2.0.md](docs/actualizar-2.0.md#desde-una-versión-de-prueba). No hay migraciones de la base de datos.
 
 - **Auditoría**, pestaña nueva en *Administración*: qué ha hecho cada usuario, cuándo y desde qué IP, con filtros por perfil, usuario, centro, grupo, módulo, actividad y fechas, y de 10 a 1000 registros. La dirección tiene el mismo panel en *Mi centro*, solo con lo de su centro. Ver [la guía](docs/administracion.md#auditoría).
 - La actividad se guarda en archivos de texto, uno por mes (`registros/auditoria-AAAA-MM.log`), sin contraseñas ni contenido de los ejemplos. Se conserva 12 meses (`[auditoria] conservar_meses`). La página de *Términos y privacidad* lo explica.
@@ -15,7 +29,7 @@ Un panel de auditoría y detalles de la interfaz. Para pasar de la rc1 o la rc2 
 
 ## 2.0.0rc2 — segunda candidata para el piloto (24 de diciembre de 2026)
 
-Para instalarla en servidores que ya tienen otras webs o servicios. Para pasar de la rc1 a la rc2, ver [docs/actualizar-2.0.md](docs/actualizar-2.0.md#entre-versiones-de-prueba).
+Para instalarla en servidores que ya tienen otras webs o servicios. Para pasar de la rc1 a la rc2, ver [docs/actualizar-2.0.md](docs/actualizar-2.0.md#desde-una-versión-de-prueba).
 
 - **Instalar en un servidor que ya está en uso:** [guía nueva](docs/instalacion-servidor-existente.md), en castellano y en inglés, para un Apache que ya existe (con y sin HTTPS), puertos ocupados y MySQL sin root.
 - **Prefijo de las tablas** (`prefijo` en `[base_datos]`), para compartir una base de datos con otras aplicaciones. También en el panel al migrar a MySQL, en Docker (`EMML_BD_PREFIJO`) y en `migrar-bd --prefijo`.
