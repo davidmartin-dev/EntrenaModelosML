@@ -10,6 +10,7 @@
 - **Cinco actividades para micro:bit V2**, adaptadas de las de CreateAI, en castellano e inglés, con una guía para comparar los aciertos de las dos herramientas. Ver [docs/actividades/microbit](docs/actividades/microbit/README.md).
 - **Pruebas con un CSV que trae la clase** (como el de una micro:bit): cuenta los aciertos por clase de uno o dos modelos y enseña las filas que fallan.
 - **La versión de cada módulo**, junto a su nombre, al elegir el algoritmo y en las descargas.
+
 ## 2.0.0 (26 de diciembre de 2026)
 
 Segunda versión definitiva. Tiene el mismo código que la candidata 2.0.0rc3. Para actualizar desde la 1.0 o desde una versión de prueba, ver [docs/actualizar-2.0.md](docs/actualizar-2.0.md). Respecto a la 1.0.0:
