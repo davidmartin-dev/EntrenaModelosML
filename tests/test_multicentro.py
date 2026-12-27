@@ -215,6 +215,11 @@ RECURSOS: dict[tuple[str, str], tuple[dict, str]] = {
     ("GET", "/api/proyectos/{pid}/pruebas"): ({"pid": "proyecto"}, "proyecto"),
     ("POST", "/api/proyectos/{pid}/probar"): ({"pid": "proyecto"}, "proyecto"),
     ("GET", "/api/proyectos/{pid}/modelos/{mid}/descargas"): ({"pid": "proyecto", "mid": "modelo"}, "proyecto"),
+    ("GET", "/api/proyectos/{pid}/modelos/{mid}/graficos"): ({"pid": "proyecto", "mid": "modelo"}, "proyecto"),
+    ("GET", "/api/proyectos/{pid}/modelos/{mid}/graficos/{tipo}.svg"):
+        ({"pid": "proyecto", "mid": "modelo", "tipo": "=palabras"}, "proyecto"),
+    ("POST", "/api/proyectos/{pid}/modelos/{mid}/recorrido"): ({"pid": "proyecto", "mid": "modelo"}, "proyecto"),
+    ("POST", "/api/proyectos/{pid}/modelos/{mid}/explicar"): ({"pid": "proyecto", "mid": "modelo"}, "proyecto"),
     ("GET", "/api/proyectos/{pid}/modelos/{mid}/descargar/{destino}"):
         ({"pid": "proyecto", "mid": "modelo", "destino": "=python"}, "proyecto"),
     # Centros
@@ -260,6 +265,8 @@ CUERPOS: dict[tuple[str, str], dict] = {
     ("POST", "/api/proyectos/{pid}/entrenar"): {"json": {"modulo_id": "texto_naive_bayes"}},
     ("PATCH", "/api/proyectos/{pid}/modelos/{mid}"): {"json": {"nombre": "Cambiado"}},
     ("POST", "/api/proyectos/{pid}/probar"): {"data": {"modelos": "1", "texto": "hola"}},
+    ("POST", "/api/proyectos/{pid}/modelos/{mid}/recorrido"): {"json": {"valores": [1, 2]}},
+    ("POST", "/api/proyectos/{pid}/modelos/{mid}/explicar"): {"data": {"texto": "hola"}},
     ("PATCH", "/api/centros/{cid}"): {"json": {"nombre": "Cambiado"}},
     ("PATCH", "/api/centros/{cid}/ajustes"): {"json": {"caducidad_archivar_dias": 30}},
     ("PATCH", "/api/centros/{cid}/modulos/{id_}"): {"json": {"habilitado": False}},
@@ -339,7 +346,7 @@ def test_cada_uno_alcanza_lo_suyo(centros):
         c = centros[nombre]
         for (metodo, plantilla), (ids, quien_puede) in RECURSOS.items():
             # Las descargas necesitan un modelo entrenado de verdad (aquí es una fila sin archivos).
-            if metodo != "GET" or "copias/{nombre}" in plantilla or "descargar/" in plantilla:
+            if metodo != "GET" or "copias/{nombre}" in plantilla or "descargar/" in plantilla or "/graficos" in plantilla:
                 continue
             url = _url(plantilla, ids, c)
             esperados = {"admin": ("director",), "director": ("director",),

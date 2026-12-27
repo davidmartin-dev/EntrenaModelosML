@@ -645,3 +645,79 @@ ul.listado > li:hover { background: var(--primario-claro); }
 .sensor-cyberpi [type=number] { width: 4.5rem; flex: none; }
 .sensor-cyberpi [hidden] { display: none; }
 .microbit ol { margin: 0; padding-left: 1.4rem; }
+
+/* Gráficos de los modelos (web/js/graficos.js). El SVG lleva los colores del tema claro; aquí, los del oscuro. */
+.graficos { display: grid; gap: 0.6rem; min-width: 0; }
+.graficos > *, .hueco-graficos { min-width: 0; }
+.graficos p { margin: 0; }
+.graficos h4 { margin: 0.4rem 0; }
+.graficos-tipos { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.graficos-tipos button.activo { background: var(--primario-claro); border-color: var(--primario); color: var(--primario-oscuro); font-weight: 600; }
+.graficos-opciones { display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; align-items: end; }
+.graficos-opciones:empty, .grafico-texto:empty { display: none; }
+.graficos-opciones label:not(.casilla) { display: grid; gap: 0.15rem; }
+.graficos-opciones select { width: auto; max-width: 14rem; }
+.grafico-lienzo { overflow: auto; border: 1px solid var(--borde); border-radius: var(--radio); background: var(--superficie); max-height: 75vh; }
+.grafico-lienzo[aria-busy=true] { opacity: 0.6; }
+.grafico-lienzo svg { display: block; margin: 0 auto; }
+/* Un árbol ancho se desplaza; los demás dibujos se encogen para verse enteros. */
+.grafico-lienzo:not([data-ancho]) svg { max-width: 100%; height: auto; }
+.grafico-lienzo > p { padding: 1rem; }
+.grafico-lienzo [data-arbol] { cursor: pointer; }
+.grafico-lienzo [data-arbol]:hover rect, .grafico-lienzo [data-arbol]:focus-visible rect { stroke: var(--primario); stroke-width: 3; }
+.grafico-lienzo [data-relleno] { transition: r 0.4s; }
+@media (prefers-reduced-motion: reduce) { .grafico-lienzo [data-relleno] { transition: none; } }
+.grafico-texto ol, .grafico-texto ul { margin: 0.3rem 0; padding-left: 1.4rem; }
+.grafico-fila { display: grid; gap: 0.35rem; }
+.grafico-fila label { display: grid; gap: 0.15rem; }
+.boton-porque { margin-top: 0.5rem; }
+:root[data-base="oscuro"] .grafico-lienzo .g-c0 { fill: #338ced; } :root[data-base="oscuro"] .grafico-lienzo .g-f0 { fill: #244766; } :root[data-base="oscuro"] .grafico-lienzo .g-b0 { stroke: #338ced; }
+:root[data-base="oscuro"] .grafico-lienzo .g-c1 { fill: #e76624; } :root[data-base="oscuro"] .grafico-lienzo .g-f1 { fill: #623a22; } :root[data-base="oscuro"] .grafico-lienzo .g-b1 { stroke: #e76624; }
+:root[data-base="oscuro"] .grafico-lienzo .g-c2 { fill: #00a888; } :root[data-base="oscuro"] .grafico-lienzo .g-f2 { fill: #135044; } :root[data-base="oscuro"] .grafico-lienzo .g-b2 { stroke: #00a888; }
+:root[data-base="oscuro"] .grafico-lienzo .g-c3 { fill: #d28e05; } :root[data-base="oscuro"] .grafico-lienzo .g-f3 { fill: #5b4717; } :root[data-base="oscuro"] .grafico-lienzo .g-b3 { stroke: #d28e05; }
+:root[data-base="oscuro"] .grafico-lienzo .g-c4 { fill: #e24d8b; } :root[data-base="oscuro"] .grafico-lienzo .g-f4 { fill: #603145; } :root[data-base="oscuro"] .grafico-lienzo .g-b4 { stroke: #e24d8b; }
+:root[data-base="oscuro"] .grafico-lienzo .g-c5 { fill: #0aac23; } :root[data-base="oscuro"] .grafico-lienzo .g-f5 { fill: #175222; } :root[data-base="oscuro"] .grafico-lienzo .g-b5 { stroke: #0aac23; }
+:root[data-base="oscuro"] .grafico-lienzo .g-c6 { fill: #9887ef; } :root[data-base="oscuro"] .grafico-lienzo .g-f6 { fill: #474567; } :root[data-base="oscuro"] .grafico-lienzo .g-b6 { stroke: #9887ef; }
+:root[data-base="oscuro"] .grafico-lienzo .g-c7 { fill: #eb6263; } :root[data-base="oscuro"] .grafico-lienzo .g-f7 { fill: #633837; } :root[data-base="oscuro"] .grafico-lienzo .g-b7 { stroke: #eb6263; }
+:root[data-base="oscuro"] .grafico-lienzo .g-c8 { fill: #8f9a95; } :root[data-base="oscuro"] .grafico-lienzo .g-f8 { fill: #444b48; } :root[data-base="oscuro"] .grafico-lienzo .g-b8 { stroke: #8f9a95; }
+:root[data-base="oscuro"] .grafico-lienzo .g-i0 { fill: #1b2733; }
+:root[data-base="oscuro"] .grafico-lienzo .g-i1 { fill: #1c3148; }
+:root[data-base="oscuro"] .grafico-lienzo .g-i2 { fill: #1e4066; }
+:root[data-base="oscuro"] .grafico-lienzo .g-i3 { fill: #22548c; }
+:root[data-base="oscuro"] .grafico-lienzo .g-i4 { fill: #2c6cb4; }
+:root[data-base="oscuro"] .grafico-lienzo .g-i5 { fill: #4a8dd8; }
+:root[data-base="oscuro"] .grafico-lienzo .g-i6 { fill: #86b6ee; }
+:root[data-base="oscuro"] .grafico-lienzo .g-i7 { fill: #cfe2fa; }
+:root[data-base="oscuro"] .grafico-lienzo .g-velo, :root[data-base="oscuro"] .grafico-lienzo .g-papel, :root[data-base="oscuro"] .grafico-lienzo .g-papel-caja { fill: var(--superficie); }
+:root[data-base="oscuro"] .grafico-lienzo .g-caja { fill: #26302c; }
+:root[data-base="oscuro"] .grafico-lienzo .g-tinta, :root[data-base="oscuro"] .grafico-lienzo .g-nudo, :root[data-base="oscuro"] .grafico-lienzo .g-activa { fill: var(--texto); }
+:root[data-base="oscuro"] .grafico-lienzo .g-suave { fill: var(--texto-suave); }
+:root[data-base="oscuro"] .grafico-lienzo .g-corte, :root[data-base="oscuro"] .grafico-lienzo .g-peso, :root[data-base="oscuro"] .grafico-lienzo .g-nuevo { stroke: var(--texto); }
+:root[data-base="oscuro"] .grafico-lienzo .g-linea, :root[data-base="oscuro"] .grafico-lienzo .g-marco { stroke: #5a6a63; }
+:root[data-base="oscuro"] .grafico-lienzo .g-aro { stroke: var(--superficie); }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-base="claro"]):not([data-base="oscuro"]) .grafico-lienzo .g-c0 { fill: #338ced; } :root:not([data-base="claro"]):not([data-base="oscuro"]) .grafico-lienzo .g-f0 { fill: #244766; } :root:not([data-base="claro"]):not([data-base="oscuro"]) .grafico-lienzo .g-b0 { stroke: #338ced; }
+  :root:not([data-base="claro"]):not([data-base="oscuro"]) .grafico-lienzo .g-c1 { fill: #e76624; } :root:not([data-base="claro"]):not([data-base="oscuro"]) .grafico-lienzo .g-f1 { fill: #623a22; } :root:not([data-base="claro"]):not([data-base="oscuro"]) .grafico-lienzo .g-b1 { stroke: #e76624; }
+  :root:not([data-base="claro"]):not([data-base="oscuro"]) .grafico-lienzo .g-c2 { fill: #00a888; } :root:not([data-base="claro"]):not([data-base="oscuro"]) .grafico-lienzo .g-f2 { fill: #135044; } :root:not([data-base="claro"]):not([data-base="oscuro"]) .grafico-lienzo .g-b2 { stroke: #00a888; }
+  :root:not([data-base="claro"]):not([data-base="oscuro"]) .grafico-lienzo .g-c3 { fill: #d28e05; } :root:not([data-base="claro"]):not([data-base="oscuro"]) .grafico-lienzo .g-f3 { fill: #5b4717; } :root:not([data-base="claro"]):not([data-base="oscuro"]) .grafico-lienzo .g-b3 { stroke: #d28e05; }
+  :root:not([data-base="claro"]):not([data-base="oscuro"]) .grafico-lienzo .g-c4 { fill: #e24d8b; } :root:not([data-base="claro"]):not([data-base="oscuro"]) .grafico-lienzo .g-f4 { fill: #603145; } :root:not([data-base="claro"]):not([data-base="oscuro"]) .grafico-lienzo .g-b4 { stroke: #e24d8b; }
+  :root:not([data-base="claro"]):not([data-base="oscuro"]) .grafico-lienzo .g-c5 { fill: #0aac23; } :root:not([data-base="claro"]):not([data-base="oscuro"]) .grafico-lienzo .g-f5 { fill: #175222; } :root:not([data-base="claro"]):not([data-base="oscuro"]) .grafico-lienzo .g-b5 { stroke: #0aac23; }
+  :root:not([data-base="claro"]):not([data-base="oscuro"]) .grafico-lienzo .g-c6 { fill: #9887ef; } :root:not([data-base="claro"]):not([data-base="oscuro"]) .grafico-lienzo .g-f6 { fill: #474567; } :root:not([data-base="claro"]):not([data-base="oscuro"]) .grafico-lienzo .g-b6 { stroke: #9887ef; }
+  :root:not([data-base="claro"]):not([data-base="oscuro"]) .grafico-lienzo .g-c7 { fill: #eb6263; } :root:not([data-base="claro"]):not([data-base="oscuro"]) .grafico-lienzo .g-f7 { fill: #633837; } :root:not([data-base="claro"]):not([data-base="oscuro"]) .grafico-lienzo .g-b7 { stroke: #eb6263; }
+  :root:not([data-base="claro"]):not([data-base="oscuro"]) .grafico-lienzo .g-c8 { fill: #8f9a95; } :root:not([data-base="claro"]):not([data-base="oscuro"]) .grafico-lienzo .g-f8 { fill: #444b48; } :root:not([data-base="claro"]):not([data-base="oscuro"]) .grafico-lienzo .g-b8 { stroke: #8f9a95; }
+  :root:not([data-base="claro"]):not([data-base="oscuro"]) .grafico-lienzo .g-i0 { fill: #1b2733; }
+  :root:not([data-base="claro"]):not([data-base="oscuro"]) .grafico-lienzo .g-i1 { fill: #1c3148; }
+  :root:not([data-base="claro"]):not([data-base="oscuro"]) .grafico-lienzo .g-i2 { fill: #1e4066; }
+  :root:not([data-base="claro"]):not([data-base="oscuro"]) .grafico-lienzo .g-i3 { fill: #22548c; }
+  :root:not([data-base="claro"]):not([data-base="oscuro"]) .grafico-lienzo .g-i4 { fill: #2c6cb4; }
+  :root:not([data-base="claro"]):not([data-base="oscuro"]) .grafico-lienzo .g-i5 { fill: #4a8dd8; }
+  :root:not([data-base="claro"]):not([data-base="oscuro"]) .grafico-lienzo .g-i6 { fill: #86b6ee; }
+  :root:not([data-base="claro"]):not([data-base="oscuro"]) .grafico-lienzo .g-i7 { fill: #cfe2fa; }
+  :root:not([data-base="claro"]):not([data-base="oscuro"]) .grafico-lienzo .g-velo, :root:not([data-base="claro"]):not([data-base="oscuro"]) .grafico-lienzo .g-papel, :root:not([data-base="claro"]):not([data-base="oscuro"]) .grafico-lienzo .g-papel-caja { fill: var(--superficie); }
+  :root:not([data-base="claro"]):not([data-base="oscuro"]) .grafico-lienzo .g-caja { fill: #26302c; }
+  :root:not([data-base="claro"]):not([data-base="oscuro"]) .grafico-lienzo .g-tinta, :root:not([data-base="claro"]):not([data-base="oscuro"]) .grafico-lienzo .g-nudo, :root:not([data-base="claro"]):not([data-base="oscuro"]) .grafico-lienzo .g-activa { fill: var(--texto); }
+  :root:not([data-base="claro"]):not([data-base="oscuro"]) .grafico-lienzo .g-suave { fill: var(--texto-suave); }
+  :root:not([data-base="claro"]):not([data-base="oscuro"]) .grafico-lienzo .g-corte, :root:not([data-base="claro"]):not([data-base="oscuro"]) .grafico-lienzo .g-peso, :root:not([data-base="claro"]):not([data-base="oscuro"]) .grafico-lienzo .g-nuevo { stroke: var(--texto); }
+  :root:not([data-base="claro"]):not([data-base="oscuro"]) .grafico-lienzo .g-linea, :root:not([data-base="claro"]):not([data-base="oscuro"]) .grafico-lienzo .g-marco { stroke: #5a6a63; }
+  :root:not([data-base="claro"]):not([data-base="oscuro"]) .grafico-lienzo .g-aro { stroke: var(--superficie); }
+}

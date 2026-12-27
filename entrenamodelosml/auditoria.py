@@ -110,6 +110,8 @@ RUTAS: dict[tuple[str, str], str | None] = {
     ("PATCH", "/api/proyectos/{pid}/modelos/{mid}"): "modelo_modificado",
     ("DELETE", "/api/proyectos/{pid}/modelos/{mid}"): "modelo_borrado",
     ("POST", "/api/proyectos/{pid}/probar"): "modelo_probado",
+    ("POST", "/api/proyectos/{pid}/modelos/{mid}/recorrido"): None,
+    ("POST", "/api/proyectos/{pid}/modelos/{mid}/explicar"): "modelo_probado",
     ("GET", "/api/proyectos/{pid}/modelos/{mid}/descargar/{destino}"): "modelo_descargado",
     ("POST", "/api/admin/paquetes"): "modulo_instalado",
     ("PATCH", "/api/admin/modulos/{id_}"): "modulo_habilitado",

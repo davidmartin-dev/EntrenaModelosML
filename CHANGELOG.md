@@ -15,6 +15,7 @@
 - **Importar un CSV con una columna «clase»**: cada fila va a su clase, y las que faltan se crean. También al pegarlo o subirlo dentro de una clase.
 - **Cinco actividades para micro:bit V2**, adaptadas de las de CreateAI, en castellano e inglés, con una guía para comparar los aciertos de las dos herramientas. Ver [docs/actividades/microbit](docs/actividades/microbit/README.md).
 - **Pruebas con un CSV que trae la clase** (como el de una micro:bit): cuenta los aciertos por clase de uno o dos modelos y enseña las filas que fallan.
+- **Cómo decide el modelo**: gráficos en la ficha de cada modelo (árbol, bosque, red neuronal, mapa de zonas, palabras y sonido medio) y el botón «¿Por qué?» en Pruebas, que sigue el camino de una fila o enseña qué palabra, momento o parte de la foto decide. Se descargan en SVG. Ver [el manual](docs/manual-docente.md#cómo-decide-el-modelo).
 - **La versión de cada módulo**, junto a su nombre, al elegir el algoritmo y en las descargas.
 
 ## 2.0.0 (26 de diciembre de 2026)

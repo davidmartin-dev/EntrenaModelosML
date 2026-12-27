@@ -133,6 +133,26 @@ When you open a project (folder icon) you see the same as your students. The fou
 
   ![Decision tree in the model card](../img/manual/26-ficha-arbol.png)
 
+#### How the model decides
+
+The model card draws the model from the inside. For number projects it appears by itself; for the others, press **Draw the model**.
+
+| Drawing | Models | What to look at |
+| --- | --- | --- |
+| **Tree** | Decision tree | What it asks first and where the classes mix |
+| **Forest** | Random forest | Which trees disagree. Click one to see it large |
+| **Neural network** | Small network | Which measurements weigh most. Dashed lines subtract |
+| **Zone map** | All number models | Which rows are close to a border |
+| **Words** | Bayes and regression | Whether there are words that should not matter |
+| **Average sound** | All sound models | Whether you can tell the classes apart by eye |
+
+- **Follow the path of a row** highlights where it goes and explains each step.
+- **More detail** adds percentages, weights and the sum of one neuron, for older students.
+- **Download the drawing** gives an SVG file for a report or a presentation. It stays sharp at any size.
+- The marks are project rows that were already there when training. If you delete them later, they disappear.
+
+In **Tests**, the **Why?** button on each result follows the path of that row. With text, sound or photos, it shows which word, moment or part decides. It helps to uncover tricks, such as a model that looks at the background of the photo. None of this is stored on the server.
+
 ### Step 3: Tests
 
 Here the model is checked with new examples: files, the camera (photo by photo or live), the microphone (one second or continuously) or typed sentences, which can also be tested while typing. What is tested is not saved in the project.

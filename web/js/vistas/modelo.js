@@ -2,6 +2,7 @@
 // (pausar, reanudar, cancelar) y consultar el registro de modelos del proyecto con su ficha.
 import { api } from "../api.js";
 import { idioma, t } from "../i18n.js";
+import { visorGraficos } from "../graficos.js";
 import { botonIcono } from "../iconos.js";
 import { paginar } from "../listado.js";
 import { cuerpoInstrucciones } from "../instrucciones.js";
@@ -139,9 +140,11 @@ async function verFicha(base, modelo, algoritmos, editable, alCambiar) {
     ${barrasPorClase(m)}
     <h3>${esc(t("modelo.matriz"))}</h3>
     ${matrizConfusion(m, clases)}
-    ${m.arbol ? `<h3>${esc(t("modelo.arbol"))}</h3>
+    <h3>${esc(t("grafico.titulo"))}</h3>
+    <div class="hueco-graficos"><button type="button" class="secundario">${esc(t("grafico.ver"))}</button></div>
+    ${m.arbol ? `<details><summary>${esc(t("grafico.lista"))}</summary>
       <p class="ayuda">${esc(t("modelo.arbol_ayuda", { profundidad: m.profundidad_real, hojas: m.hojas }))}</p>
-      <div class="tabla-desplazable"><ul class="arbol"><li>${dibujoArbol(m.arbol)}</li></ul></div>` : ""}
+      <div class="tabla-desplazable"><ul class="arbol"><li>${dibujoArbol(m.arbol)}</li></ul></div></details>` : ""}
     ${m.importancias?.length ? `<h3>${esc(t("modelo.importancias"))}</h3>
       <p class="ayuda">${esc(t("modelo.importancias_ayuda"))}</p>${importancias(m.importancias)}` : ""}
     ${m.iteraciones ? `<p class="ayuda">${esc(t("modelo.iteraciones", { n: m.iteraciones }))}</p>` : ""}
@@ -149,6 +152,18 @@ async function verFicha(base, modelo, algoritmos, editable, alCambiar) {
     <label class="formulario"><span class="etiqueta-campo">${esc(t("modelo.notas"))}</span>
       <textarea name="notas" rows="3" maxlength="5000" ${editable ? "" : "readonly"} placeholder="${esc(t("modelo.notas_ayuda"))}">${esc(modelo.notas)}</textarea></label>
   </div>`);
+  // Los de números se dibujan al abrir la ficha; los demás, al pedirlo, porque pueden tardar unos segundos.
+  const hueco = cuerpo.querySelector(".hueco-graficos");
+  const dibujar = async () => {
+    hueco.innerHTML = `<p class="ayuda">${esc(t("grafico.cargando"))}</p>`;
+    try {
+      hueco.replaceChildren(await visorGraficos(base, modelo));
+    } catch (e) {
+      hueco.innerHTML = `<p class="texto-aviso">${esc(t(e.clave ?? "error.inesperado", e.datos ?? {}))}</p>`;
+    }
+  };
+  if (m.columnas) dibujar();
+  else hueco.querySelector("button").addEventListener("click", dibujar);
   const r = await dialogo({ titulo: modelo.nombre, cuerpo, ancho: true, aceptar: editable ? "comun.guardar" : "comun.cerrar",
     cancelar: editable ? "comun.cerrar" : null });
   if (r && editable && r.notas !== modelo.notas) {

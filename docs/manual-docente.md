@@ -131,6 +131,26 @@ Al abrir un proyecto (icono de la carpeta) ves lo mismo que tu alumnado. Los cua
 
   ![Árbol de decisión en la ficha](img/manual/26-ficha-arbol.png)
 
+#### Cómo decide el modelo
+
+La ficha dibuja el modelo por dentro. En los de números sale solo; en los demás, pulsa **Dibujar el modelo**.
+
+| Dibujo | Modelos | Qué mirar |
+| --- | --- | --- |
+| **Árbol** | Árbol de decisión | Qué pregunta hace primero y dónde se mezclan las clases |
+| **Bosque** | Bosque aleatorio | En qué árboles no hay acuerdo. Pulsa uno para verlo grande |
+| **Red neuronal** | Red pequeña | Qué medidas pesan más. La línea discontinua resta |
+| **Mapa de zonas** | Todos los de números | Qué filas están cerca de una frontera |
+| **Palabras** | Bayes y regresión | Si hay palabras que no deberían importar |
+| **Sonido medio** | Todos los de sonido | Si las clases se distinguen a la vista |
+
+- **Sigue el camino de una fila** señala por dónde pasa y explica cada paso.
+- **Más detalle** añade porcentajes, pesos y la cuenta de una neurona, para Bachillerato.
+- **Descargar el dibujo** da un archivo SVG para un informe o una presentación. No pierde calidad al ampliarlo.
+- Los puntos son filas del proyecto que ya estaban al entrenar. Si las borras después, dejan de salir.
+
+En **Pruebas**, el botón **¿Por qué?** de cada resultado sigue el camino de esa fila. Con texto, sonido o fotos, enseña qué palabra, momento o parte decide. Sirve para descubrir trampas, como un modelo que mira el fondo de la foto. Nada de esto se guarda en el servidor.
+
 ### Paso 3: Pruebas
 
 Aquí se comprueba el modelo con ejemplos nuevos: archivos, la cámara (foto a foto o en vivo), el micrófono (un segundo o en continuo) o frases escritas, que también se pueden probar mientras se escribe. Lo que se prueba no se guarda en el proyecto.

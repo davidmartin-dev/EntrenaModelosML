@@ -64,8 +64,21 @@ function enviarArchivos(ruta, formulario, alProgreso) {
   });
 }
 
+// Respuesta de texto (los dibujos en SVG). El navegador la guarda y pregunta si sigue valiendo.
+async function leerTexto(ruta) {
+  let respuesta;
+  try {
+    respuesta = await fetch(ruta, { credentials: "same-origin", cache: "no-cache" });
+  } catch {
+    throw new ErrorApi(0, "error.sin_conexion", {});
+  }
+  if (!respuesta.ok) throw errorDeRespuesta(respuesta.status, await respuesta.json().catch(() => ({})));
+  return respuesta.text();
+}
+
 export const api = {
   archivos: enviarArchivos,
+  texto: leerTexto,
   get: (ruta) => llamar("GET", ruta),
   post: (ruta, cuerpo = {}) => llamar("POST", ruta, cuerpo),
   put: (ruta, cuerpo = {}) => llamar("PUT", ruta, cuerpo),

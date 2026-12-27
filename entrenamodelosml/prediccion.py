@@ -38,12 +38,14 @@ class ErrorPrediccion(Exception):
 # --- Proceso predictor -------------------------------------------------------------------
 
 ARCHIVO_PORTABLE = "portable.json"
+# Lo que se añade a la carpeta después de entrenar: el portable y los dibujos (graficos/cache.py).
+NO_CUENTAN = {ARCHIVO_PORTABLE, f".{ARCHIVO_PORTABLE}.tmp", "graficos"}
 
 
 def _version(carpeta: Path) -> int:
     """Cambia si se reescriben los archivos del modelo (p. ej., si se borra y se reutiliza el id)."""
     try:
-        return max((f.stat().st_mtime_ns for f in carpeta.iterdir() if f.name != ARCHIVO_PORTABLE), default=0)
+        return max((f.stat().st_mtime_ns for f in carpeta.iterdir() if f.name not in NO_CUENTAN), default=0)
     except FileNotFoundError:
         return 0
 

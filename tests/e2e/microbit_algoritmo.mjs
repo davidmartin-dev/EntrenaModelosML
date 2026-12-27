@@ -53,6 +53,7 @@ await p.getByText("2. Generar modelo").click();
 await p.locator("tr", { hasText: "Modelo 1" }).locator("[data-accion=ficha]").first().click();
 await p.locator("dialog[open] .ficha-modelo").waitFor();
 await p.screenshot({ path: `${salida}/ficha.png` });
+await p.locator("dialog[open] details:has(.arbol) > summary").click();
 await p.locator("dialog[open] .arbol").scrollIntoViewIfNeeded();
 await p.screenshot({ path: `${salida}/ficha-arbol.png` });
 // Pruebas con el CSV de la placa: cuenta los aciertos por clase de los dos modelos.

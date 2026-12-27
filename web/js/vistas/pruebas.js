@@ -1,6 +1,7 @@
 // Paso 3 «Pruebas»: probar los modelos del proyecto con entradas nuevas (archivos, texto escrito,
 // cámara o micrófono) y comparar dos modelos con las mismas entradas. Probar no añade ejemplos.
 import { api } from "../api.js";
+import { abrirPorque } from "../graficos.js";
 import { t } from "../i18n.js";
 import { Grabadora } from "../sonido.js";
 import { aviso, avisoError, esc, formatosAdmitidos, html } from "../ui.js";
@@ -209,7 +210,8 @@ export async function vistaPruebas(proyecto) {
       <div class="modelos-prueba${varios ? " comparando" : ""}">
         ${modelos.map((m, i) => `<div class="modelo-prueba">
           ${varios ? `<h3 title="${esc(nombreModelo(m))}">${esc(m.nombre)}</h3>` : ""}
-          ${barras(m, resultado.predicciones[i])}</div>`).join("")}
+          ${barras(m, resultado.predicciones[i])}
+          ${m.error ? "" : `<button type="button" class="secundario boton-porque" data-porque="${i}">${esc(t("grafico.porque"))}</button>`}</div>`).join("")}
       </div>
       ${varios && modelos.every((m) => !m.error) ? `<p class="ayuda coincidencia">${esc(t(coinciden ? "pruebas.coinciden" : "pruebas.no_coinciden"))}</p>` : ""}`;
   }
@@ -221,7 +223,17 @@ export async function vistaPruebas(proyecto) {
     previaViva = null;
   }
 
-  function anadirTarjetas(respuesta, previas, { vivo = false } = {}) {
+  // «¿Por qué?» necesita la entrada original, que no se guarda en el servidor.
+  const conPorque = (el, resultado, modelos, archivos) => {
+    el.onclick = (ev) => {
+      const boton = ev.target.closest("[data-porque]");
+      if (!boton) return;
+      const i = Number(boton.dataset.porque);
+      abrirPorque(base, tipo, modelos[i], resultado, resultado.predicciones[i], archivos[resultado.entrada.archivo]);
+    };
+  };
+
+  function anadirTarjetas(respuesta, previas, { vivo = false, archivos = [] } = {}) {
     const lista = cajaResultados.querySelector(".lista-resultados");
     // De las filas con clase solo se enseñan las que falla algún modelo; el resto está en la tabla.
     const visibles = respuesta.resultados.filter((r) => r.entrada.esperada == null || r.predicciones.some((p) => !p.acierto));
@@ -237,12 +249,14 @@ export async function vistaPruebas(proyecto) {
       if (previaViva) URL.revokeObjectURL(previaViva);
       previaViva = previas[0] ?? null;
       el.innerHTML = nuevas[0];
+      conPorque(el, visibles[0], respuesta.modelos, archivos);
     } else {
       quitarVivo();
-      for (const n of nuevas.reverse()) {
+      for (let i = nuevas.length - 1; i >= 0; i--) {
         const el = document.createElement("article");
         el.className = `resultado-prueba${respuesta.modelos.length > 1 ? " comparando" : ""}`;
-        el.innerHTML = n;
+        el.innerHTML = nuevas[i];
+        conPorque(el, visibles[i], respuesta.modelos, archivos);
         lista.prepend(el);
       }
       if (respuesta.aciertos) {
@@ -276,7 +290,7 @@ export async function vistaPruebas(proyecto) {
     try {
       const r = await api.archivos(`${base}/probar`, f);
       const previas = conTexto ? [] : archivos.map((a) => URL.createObjectURL(a));
-      anadirTarjetas(r, previas, { vivo });
+      anadirTarjetas(r, previas, { vivo, archivos });
       if (!vivo) ultima = { texto, archivos };
       for (const m of r.modelos.filter((x) => x.error)) aviso(t("pruebas.error_modelo", { mensaje: m.error }), "error");
       if (r.rechazadas.length && !vivo) {

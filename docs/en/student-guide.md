@@ -47,6 +47,7 @@ The four steps are always at the top. You can go back and forth between them whe
 Test with **new** examples the model hasn't seen: a different photo, another voice, a made-up sentence, a newly measured row. Look at the class it chooses and how sure it is (the percentage).
 
 - If it gets it wrong, go back to **1. Data**, add examples similar to the ones it fails on and train again.
+- Press **Why?** to see which word, moment, part of the photo or measurement decided. Check that it looks at the right thing.
 - With **Compare with another model** you can see whether the new model is better than the previous one.
 
 What you test here is not saved in the project.

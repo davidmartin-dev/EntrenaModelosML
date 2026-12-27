@@ -19,8 +19,8 @@ from .config import Config, cargar
 from .db import actualizar_esquema, crear_motor, fabrica_sesiones
 from .dependencias import ip_cliente
 from .errores import ErrorApi
-from .rutas import (admin, administracion, alumnado, auditoria as ruta_auditoria, centros, clases, descargas, entrenamiento, grupos, panel, pruebas,
-                    sesion)
+from .rutas import (admin, administracion, alumnado, auditoria as ruta_auditoria, centros, clases, descargas, entrenamiento, graficos, grupos, panel,
+                    pruebas, sesion)
 
 RAIZ = Path(__file__).resolve().parent.parent
 
@@ -129,7 +129,7 @@ def crear_app(cfg: Config | None = None, migrar: bool = True, tareas_periodicas:
         return await request_validation_exception_handler(request, e)
 
     for r in (sesion.router, admin.router, grupos.router, alumnado.router, panel.router, clases.router,
-              entrenamiento.router, pruebas.router, descargas.router, administracion.router, centros.router,
+              entrenamiento.router, pruebas.router, descargas.router, graficos.router, administracion.router, centros.router,
               ruta_auditoria.router):
         app.include_router(r)
 

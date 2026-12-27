@@ -45,6 +45,7 @@ Arriba tienes siempre los cuatro pasos. Puedes ir y volver entre ellos cuando qu
 Prueba con ejemplos **nuevos**, que el modelo no haya visto: una foto distinta, otra voz, una frase inventada, una fila medida de nuevo. Mira la clase que elige y lo seguro que está (el porcentaje).
 
 - Si se equivoca, vuelve a **1. Datos**, añade ejemplos parecidos a los que falla y entrena otra vez.
+- Pulsa **¿Por qué?** para ver qué palabra, momento, parte de la foto o medida ha decidido. Comprueba si se fija en lo que debe.
 - Con **Comparar con otro modelo** puedes ver si el modelo nuevo es mejor que el anterior.
 
 Lo que pruebas aquí no se guarda en el proyecto.
