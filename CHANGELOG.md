@@ -9,6 +9,7 @@
 - **Vuestras propias palabras en la micro:bit V2** (experimental): dos módulos aparte para grabar de una a tres palabras, entrenarlas (`audio_palabras`) y llevarlas a la placa con el bloque «al oír» (`microbit_palabras`). Reconoce sobre todo las voces que grabaron. Ver [la guía](docs/microbit.md#vuestras-propias-palabras).
 - **Registrar con CyberPi** (experimental), en los proyectos de números: elige entre los sensores de la placa, los módulos de los kits, la Smart Camera y mBot2, y descarga el programa de mBlock y la página que recibe las filas por el cable. Ver [la guía](docs/cyberpi.md).
 - **CyberPi (mBlock)**, exportador experimental aparte (`cyberpi_mblock`): un proyecto `.mblock` con el modelo en Python, que mide igual que al grabar, o una extensión de bloques con el modelo como texto. Sirve para los cuatro algoritmos de números.
+- **Cuatro actividades para CyberPi**, en castellano e inglés: con la placa sola, con los sensores de los kits y con la Smart Camera. Ver [docs/actividades/cyberpi](docs/actividades/cyberpi/README.md).
 - **Arreglo:** en los árboles descargados, una medida justo en el límite de una pregunta podía ir por el lado contrario que en el servidor.
 - **Cortar una grabación por palabras**, en los proyectos de sonidos: el botón «Grabar palabras» del micrófono y una casilla al subir archivos guardan un ejemplo por palabra, sin partirla.
 - **Importar un CSV con una columna «clase»**: cada fila va a su clase, y las que faltan se crean. También al pegarlo o subirlo dentro de una clase.

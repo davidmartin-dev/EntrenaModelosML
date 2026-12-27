@@ -8,6 +8,8 @@ A Makeblock CyberPi can measure with its sensors and create the rows of a **Numb
 
 You need Chrome or Edge on a computer and the USB cable, which must stay connected while you record.
 
+There are [four activities ready to use](activities/cyberpi/README.md): one with the board alone, two with sensors from the kits and one with the Smart Camera.
+
 ## Recording the data
 
 1. Create the project's classes. The program carries them inside: if you change them later, download it again.
@@ -102,7 +104,7 @@ Choose **Blocks** when downloading. The `.zip` has the extension (`emml_modelo.m
 | **minimum confidence** | Below it, the answer is “I don't know”. It starts at 60 |
 | **show the answer**, **send the measurement over the cable** | On the screen, or to `lector.html` |
 
-If you train again, paste the new text: the rest of the program still works. Until the extension is published, it has to be loaded in each project and does not work without the account where it was installed. The text can take 24 KB at most. A tree takes less than 1 KB.
+If you train again, paste the new text: the rest of the program still works. Until the extension is published, it has to be loaded in each project and does not work without the account where it was installed. `example.mblock` opens correctly in the **Preview** window. The text can take 24 KB at most. A tree takes less than 1 KB.
 
 ### Checking that it answers like the platform
 
@@ -116,4 +118,4 @@ Open `lector.html`, connect the board and let it measure. The CSV has the class 
 
 ## What has been tested on a real board
 
-With firmware 44.01.016: the cable, and the distance, light, temperature, Humiture, soil moisture, flame, magnetic, joystick, slider and MQ2 modules. The others are read as Makeblock's documentation says, but are untested. The Python program with the model has also been tested on the board. The blocks have been compared with the server on a simulated board and in MicroPython 1.11; they have yet to be tried in mBlock and on a real board.
+With firmware 44.01.016: the cable, and the distance, light, temperature, Humiture, soil moisture, flame, magnetic, joystick, slider and MQ2 modules. The others are read as Makeblock's documentation says, but are untested. The Python program with the model has also been tested on the board. So have the blocks, in mBlock on the web.

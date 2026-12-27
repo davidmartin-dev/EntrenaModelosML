@@ -275,3 +275,43 @@ def test_textos_de_la_pantalla():
                 assert len(cyberpi.etiqueta_pantalla(texto)) <= 21, (idioma, clave)
             elif clave not in ("saber_mas", "descripcion", "bloques.leeme"):     # van en comentarios de una línea
                 assert "\n" not in texto, (idioma, clave)
+
+
+FICHAS = {"1": {"acelerometro": 1}, "2": {"distancia": 1, "luz": 1}, "3": {"luz": 1, "suelo": 1}, "4": {"camara": 1}}
+
+
+@pytest.mark.parametrize("carpeta, idioma", [("docs/actividades/cyberpi", "es"), ("docs/en/activities/cyberpi", "en")])
+@pytest.mark.parametrize("numero", FICHAS)
+def test_programas_de_las_actividades(app, docente, base, tmp_path, carpeta, idioma, numero):
+    """El Python de cada ficha funciona en el programa exportado, con sus clases, y los bloques existen."""
+    ficha = next((RAIZ.parent / carpeta).glob(f"{numero}-*.md")).read_text(encoding="utf-8")
+    clases = re.findall(r"^\| \*\*(.+?)\*\* \|", ficha, re.M)
+    columnas = cyberpi.columnas(cyberpi.leer_receta(",".join(FICHAS[numero])))
+    azar = np.random.default_rng(1)
+    filas = [",".join([c, *(f"{v:.2f}" for v in azar.normal(30 * i, 3, len(columnas)))]) for i, c in enumerate(clases) for _ in range(6)]
+    _importar(docente, base, "\n".join([",".join(["clase", *columnas]), *filas]))
+    m = _entrenar(app, docente, base, "numeros_arbol")
+    codigo = _programa(docente.get(f"{base}/modelos/{m['id']}/descargar/cyberpi"))
+    propio = re.search(r"```python\n(.*?)```", ficha, re.S).group(1)
+    a, b = codigo.index("def al_empezar"), codigo.index("# ======== ", codigo.index("def en_cada_medida"))
+    codigo = codigo[:a] + propio + "\n\n" + codigo[b:]
+    programa = ast.literal_eval(re.search(r"^CLASES = (.*)$", codigo, re.M).group(1))
+    assert set(re.findall(r'clase == "(.+?)"', propio)) <= set(programa) and len(programa) == len(clases)
+    codigo += "\n\ndef prueba():\n    for c in CLASES + ('?',):\n        al_empezar(c)\n" \
+              "        en_cada_medida(c, 90, dict((x, 1.5) for x in COLUMNAS))\nprueba()\n"
+    for nombre, texto in PLACA.items():
+        (tmp_path / f"{nombre}.py").write_text(texto, encoding="utf-8")
+    (tmp_path / "programa.py").write_text(codigo, encoding="utf-8")
+    r = subprocess.run([sys.executable, "-c", "import programa"], cwd=tmp_path, capture_output=True, text=True, timeout=30)
+    assert r.returncode == 0, r.stderr
+    # Los bloques de la extensión que usa la ficha, con sus nombres exactos.
+    textos = leer_textos(RAIZ / "cyberpi_mblock")[idioma]
+    vacio = lambda x: re.sub(r"\[.*?\]", "[]", x).strip()  # noqa: E731
+    bloques = {vacio(v) for k, v in textos.items() if k.startswith("bloque.")}
+    pseudo = re.search(r"```text\n(.*?)```", ficha, re.S)
+    if pseudo:
+        lineas = [vacio(x) for x in pseudo.group(1).splitlines()]
+        assert vacio(textos["bloque.usar"]) in lineas and textos["bloque.medir"] in lineas and textos["bloque.mostrar"] in lineas
+        assert all(vacio(x) in bloques for x in re.findall(r"<(.+?)>", pseudo.group(1)))
+    else:
+        assert numero == "4"

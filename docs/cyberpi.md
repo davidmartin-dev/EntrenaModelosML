@@ -6,6 +6,8 @@ Una CyberPi de Makeblock puede medir con sus sensores y crear las filas de un pr
 
 Necesitas Chrome o Edge en un ordenador y el cable USB, que tiene que estar conectado mientras grabas.
 
+Hay [cuatro actividades preparadas](actividades/cyberpi/README.md): una solo con la placa, dos con sensores de los kits y una con la Smart Camera.
+
 ## Registrar los datos
 
 1. Crea las clases del proyecto. El programa las lleva dentro: si después las cambias, vuelve a descargarlo.
@@ -100,7 +102,7 @@ Elige **Bloques** al descargar. El `.zip` lleva la extensión (`emml_modelo.mext
 | **seguridad mínima** | Con menos, la respuesta es «no lo sé». Empieza en 60 |
 | **mostrar la respuesta**, **enviar la medida por el cable** | En la pantalla, o hacia `lector.html` |
 
-Si vuelves a entrenar, pega el texto nuevo: el resto del programa sirve igual. Mientras la extensión no esté publicada, hay que cargarla en cada proyecto y no funciona sin la cuenta en la que se instaló. El texto puede ocupar 24 KB como mucho. Un árbol ocupa menos de 1 KB.
+Si vuelves a entrenar, pega el texto nuevo: el resto del programa sirve igual. Mientras la extensión no esté publicada, hay que cargarla en cada proyecto y no funciona sin la cuenta en la que se instaló. `ejemplo.mblock` se abre bien en la ventana de **Preview**. El texto puede ocupar 24 KB como mucho. Un árbol ocupa menos de 1 KB.
 
 ### Comprobar que responde igual que la plataforma
 
@@ -114,4 +116,4 @@ Abre `lector.html`, conecta la placa y déjala medir. El CSV lleva la clase que 
 
 ## Qué se ha probado en una placa real
 
-Con el firmware 44.01.016: el cable, y los módulos de distancia, luz, temperatura, Humiture, humedad del suelo, llama, imán, joystick, deslizador y MQ2. Los demás se leen como indica la documentación de Makeblock, pero están por probar. El programa de Python con el modelo también está probado en la placa. Los bloques se han comparado con el servidor en una placa simulada y en MicroPython 1.11; falta probarlos en mBlock y en una placa real.
+Con el firmware 44.01.016: el cable, y los módulos de distancia, luz, temperatura, Humiture, humedad del suelo, llama, imán, joystick, deslizador y MQ2. Los demás se leen como indica la documentación de Makeblock, pero están por probar. El programa de Python con el modelo también está probado en la placa. Los bloques, también, en mBlock en la web.

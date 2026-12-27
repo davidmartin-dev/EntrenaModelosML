@@ -1,6 +1,6 @@
 # ADR 0026: bloques para usar el modelo en la CyberPi
 
-- Estado: propuesta (2026-12-27), pendiente de que David la valide en mBlock y en su placa. David pidió poder cargarlo como extensión en ide.mblock.cc. El diseño es decisión propia.
+- Estado: aceptada (2026-12-27), validada por David en mBlock y en su placa. David pidió poder cargarlo como extensión en ide.mblock.cc. El diseño es decisión propia.
 
 ## Una extensión para todos los modelos
 
@@ -23,4 +23,4 @@
 ## La descarga
 
 - Una opción del exportador `cyberpi_mblock`, «Python» o «Bloques». El .zip lleva la extensión, el texto, un ejemplo ya montado y un LEEME.
-- No está comprobado que mBlock abra el ejemplo si la extensión no está publicada. Por eso el LEEME explica cómo montarlo.
+- El ejemplo se abre en la ventana de Preview y conserva los bloques, sin publicar la extensión. El LEEME explica también cómo montarlo.

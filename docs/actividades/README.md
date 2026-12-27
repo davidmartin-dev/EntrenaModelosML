@@ -11,6 +11,8 @@ Cuatro actividades preparadas para la plataforma, de menos a más difícil. Cada
 
 Con la micro:bit V2 hay otras cinco, adaptadas de las de CreateAI: [Actividades con micro:bit V2](microbit/README.md) (experimental).
 
+Con la CyberPi de Makeblock hay cuatro más: [Actividades con CyberPi](cyberpi/README.md) (experimental).
+
 Las cuatro trabajan las mismas ideas, cada vez con más profundidad:
 
 - Un modelo aprende de **ejemplos**, no de reglas que alguien escribe.

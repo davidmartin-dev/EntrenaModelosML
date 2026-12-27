@@ -38,7 +38,7 @@ Quedan en `modulos-experimentales/dist/<id>-<versión>.zip`, listos para adjunta
 - «Palabras para micro:bit V2» y su exportador: prototipo validado en una placa (19 de 20). Los módulos compilan con el
   compilador oficial y David los ha probado en su placa sin problemas.
 - «CyberPi (mBlock)»: mismas respuestas que el servidor en una placa simulada y en MicroPython 1.11. El programa de
-  Python está validado en una placa real. **Los bloques, sin probar en mBlock ni en una placa.**
+  Python y los bloques están validados por David en su placa.
 - `espnn` y `espdl`: compilan con ESP-IDF 6.1.1 para los tres chips. Ejecutado en un ESP32-S3 simulado.
   **Sin probar en una placa real.**
 - `espdl` 0.1.0 reiniciaba la placa al cargar la red: usa la 0.2.0.
