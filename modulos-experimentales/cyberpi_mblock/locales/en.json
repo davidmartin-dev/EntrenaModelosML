@@ -1,0 +1,20 @@
+{
+  "nombre": "CyberPi (mBlock)",
+  "descripcion": "Experimental. mBlock project with a Python program that carries the model. The board measures with its sensors and answers on its own, without a computer or internet.",
+  "titulo": "“{proyecto}”: EntrenaModelosML model for CyberPi",
+  "subir": "Upload it to the board in “Upload” mode.",
+  "tu_parte": "Your part: change what the board does",
+  "no_cambiar": "Do not change anything from here on",
+  "ayuda_seguridad": "With less confidence (0 to 100), the class is \"?\": I don't know.",
+  "ayuda_empezar": "Runs once, when the board recognises a class different from the previous one.",
+  "ayuda_medida": "Runs every second. “valores” holds what was measured, by column name.",
+  "seccion_modelo": "The trained model",
+  "seccion_programa": "The program",
+  "pantalla_falla": "SENSOR FAILS",
+  "pantalla_no_lo_se": "NOT SURE",
+  "pantalla_sensores": "Hold A: sensors",
+  "error.columnas": "The columns of this model are not the ones a CyberPi measures. Record the rows with “Record with CyberPi” and do not change the names or the order of the columns.",
+  "error.no_cabe": "The program would take {kb} KB and a CyberPi holds {limite} KB. Train again with fewer trees, less depth or fewer neurons. With “Nearest neighbours”, use fewer rows.",
+  "error.no_admitido": "This type of model cannot be taken to the CyberPi.",
+  "saber_mas": "**Experimental.** You download an mBlock project (`.mblock`) for a **CyberPi**. It carries the model and the same code that recorded the rows. You need the same sensors as when recording.\n\n## Steps\n1. At [ide.mblock.cc](https://ide.mblock.cc), open the `.mblock` from the computer.\n2. Connect the board by USB, choose **Upload** mode and upload it.\n3. Use the board as when recording. Every second, the screen shows the class and the percentage of each one. The lights change colour with the class.\n4. Hold **A** to see the sensors live. Press **A** again to continue.\n\n## Change it\n**Your part** is at the start of the program:\n- `SEGURIDAD` (confidence): with a lower percentage, the answer is “I don't know” (`\"?\"`). It starts at 60.\n- `al_empezar(clase)`: what the board does when the class changes. At first, it turns the lights on in one colour.\n- `en_cada_medida(clase, seguridad, valores)`: runs every second. `valores[\"luz\"]` is what that sensor measured.\n\n## Check the model\nOpen `lector.html` (the one from **Record with CyberPi**), connect the board and let it measure for a while. The CSV you save has the class the board chose. Upload it in **Tests**: the server must choose the same class in every row.\n\n## Keep in mind\n- A disconnected sensor measures 0 and the board does not notice. Connect equal modules in the same order as when recording.\n- The board measures for a whole second and then decides: it answers one to two seconds later.\n- With something it has never seen, the model can be wrong and very confident. To avoid it, also record a class with other things.\n- If you train again, download the project again and copy your part into it."
+}

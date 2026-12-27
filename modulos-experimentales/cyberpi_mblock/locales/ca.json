@@ -1,0 +1,20 @@
+{
+  "nombre": "CyberPi (mBlock)",
+  "descripcion": "Experimental. Projecte de mBlock amb un programa de Python que porta el model. La placa mesura amb els seus sensors i respon sola, sense ordinador ni internet.",
+  "titulo": "«{proyecto}»: model d'EntrenaModelosML per a CyberPi",
+  "subir": "Puja'l a la placa en mode «Pujar».",
+  "tu_parte": "La teva part: canvia el que fa la placa",
+  "no_cambiar": "A partir d'aquí no canviïs res",
+  "ayuda_seguridad": "Amb menys seguretat (de 0 a 100), la classe és \"?\": no ho sé.",
+  "ayuda_empezar": "S'executa una vegada, quan la placa reconeix una classe diferent de l'anterior.",
+  "ayuda_medida": "S'executa cada segon. A «valores» hi ha el que s'ha mesurat, pel nom de la columna.",
+  "seccion_modelo": "El model entrenat",
+  "seccion_programa": "El programa",
+  "pantalla_falla": "FALLA EL SENSOR",
+  "pantalla_no_lo_se": "NO HO SE",
+  "pantalla_sensores": "Mante A: sensors",
+  "error.columnas": "Les columnes d'aquest model no són les que mesura una CyberPi. Registra les files amb «Registrar amb CyberPi» i no canviïs els noms ni l'ordre de les columnes.",
+  "error.no_cabe": "El programa ocuparia {kb} KB i a la CyberPi hi caben {limite} KB. Torna a entrenar amb menys arbres, menys profunditat o menys neurones. Amb «Veïns més propers», fes servir menys files.",
+  "error.no_admitido": "Aquest tipus de model no es pot portar a la CyberPi.",
+  "saber_mas": "**Experimental.** Descarregues un projecte de mBlock (`.mblock`) per a una **CyberPi**. Porta el model i el mateix codi amb què es van gravar les files. Necessites els mateixos sensors que en gravar.\n\n## Passos\n1. A [ide.mblock.cc](https://ide.mblock.cc), obre el `.mblock` des de l'ordinador.\n2. Connecta la placa per USB, tria el mode **Pujar** i puja'l.\n3. Fes servir la placa com en gravar. Cada segon, la pantalla mostra la classe i el percentatge de cadascuna. Els llums canvien de color amb la classe.\n4. Mantén premut **A** per veure els sensors en directe. Prem **A** una altra vegada per continuar.\n\n## Canvia'l\nAl principi del programa hi ha **la teva part**:\n- `SEGURIDAD` (seguretat): amb menys percentatge, la resposta és «no ho sé» (`\"?\"`). Comença en 60.\n- `al_empezar(clase)`: el que fa la placa quan canvia la classe. D'entrada, encén els llums d'un color.\n- `en_cada_medida(clase, seguridad, valores)`: s'executa cada segon. `valores[\"luz\"]` és el que ha mesurat aquest sensor.\n\n## Comprova el model\nObre `lector.html` (el de **Registrar amb CyberPi**), connecta la placa i deixa que mesuri una estona. El CSV que deses porta la classe que ha triat la placa. Puja'l a **Proves**: el servidor ha de triar la mateixa classe a totes les files.\n\n## Tingues en compte\n- Un sensor desconnectat mesura 0 i la placa no ho nota. Connecta els mòduls iguals en el mateix ordre que en gravar.\n- La placa mesura un segon sencer i després decideix: respon entre un i dos segons després.\n- Davant d'una cosa que no ha vist mai, el model es pot equivocar amb molta seguretat. Per evitar-ho, grava també una classe amb altres coses.\n- Si tornes a entrenar, descarrega una altra vegada el projecte i copia-hi la teva part."
+}

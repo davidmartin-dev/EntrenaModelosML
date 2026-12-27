@@ -58,7 +58,7 @@ def test_manifiestos_experimentales_validos():
     assert mods.leer_manifiesto(RAIZ / "audio_sonidos")["experimental"]
 
 
-@pytest.mark.parametrize("nombre", ["audio_palabras", "audio_sonidos", "comun_idf", "espdl", "espnn", "microbit_makecode",
+@pytest.mark.parametrize("nombre", ["audio_palabras", "audio_sonidos", "comun_idf", "cyberpi_mblock", "espdl", "espnn", "microbit_makecode",
                                     "microbit_palabras", "numeros_microbit"])
 def test_textos_completos_en_los_nueve_idiomas(nombre):
     """Mismas claves y mismas variables ({clases}, {pines}…) en todos los idiomas."""

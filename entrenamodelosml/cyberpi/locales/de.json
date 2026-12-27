@@ -16,7 +16,7 @@
   "cyberpi.pantalla_reenviar": "Rechts: neu senden",
   "cyberpi.lector_titulo": "Daten der CyberPi lesen",
   "cyberpi.lector_paso1": "Trenne die Platine in mBlock oder schließe den Tab. Das Kabel lässt nur ein Programm gleichzeitig zu.",
-  "cyberpi.lector_paso2": "Klicke auf „Verbinden“ und wähle den Port der Platine. Beim Verbinden startet die Platine neu: Mach das vor der Aufnahme.",
+  "cyberpi.lector_paso2": "Klicke auf „Verbinden“ und wähle den Port der Platine. Beim Verbinden kann die Platine neu starten: Mach das vor der Aufnahme.",
   "cyberpi.lector_paso3": "Nimm auf der Platine mit Taste B auf. Die Zeilen erscheinen hier. Lass das Kabel bis zum Ende stecken und speichere die CSV vor dem Schließen.",
   "cyberpi.lector_conectar": "Verbinden",
   "cyberpi.lector_guardar": "CSV speichern",

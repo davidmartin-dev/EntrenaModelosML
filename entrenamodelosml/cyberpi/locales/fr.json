@@ -16,7 +16,7 @@
   "cyberpi.pantalla_reenviar": "Droite: renvoyer",
   "cyberpi.lector_titulo": "Lire les données de la CyberPi",
   "cyberpi.lector_paso1": "Dans mBlock, déconnecte la carte ou ferme l'onglet. Le câble n'accepte qu'un programme à la fois.",
-  "cyberpi.lector_paso2": "Appuie sur « Connecter » et choisis le port de la carte. La connexion redémarre la carte : fais-le avant d'enregistrer.",
+  "cyberpi.lector_paso2": "Appuie sur « Connecter » et choisis le port de la carte. La connexion peut redémarrer la carte : fais-le avant d'enregistrer.",
   "cyberpi.lector_paso3": "Enregistre sur la carte avec le bouton B. Les lignes apparaissent ici. Laisse le câble branché jusqu'à la fin et enregistre le CSV avant de fermer.",
   "cyberpi.lector_conectar": "Connecter",
   "cyberpi.lector_guardar": "Enregistrer le CSV",

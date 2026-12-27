@@ -1,0 +1,20 @@
+{
+  "nombre": "CyberPi (mBlock)",
+  "descripcion": "Experimentell. mBlock-Projekt mit einem Python-Programm, das das Modell enthält. Die Platine misst mit ihren Sensoren und antwortet allein, ohne Computer und ohne Internet.",
+  "titulo": "„{proyecto}“: Modell von EntrenaModelosML für CyberPi",
+  "subir": "Lade es im Modus „Hochladen“ auf die Platine.",
+  "tu_parte": "Dein Teil: Ändere, was die Platine macht",
+  "no_cambiar": "Ab hier nichts ändern",
+  "ayuda_seguridad": "Bei geringerer Sicherheit (0 bis 100) ist die Klasse \"?\": weiß nicht.",
+  "ayuda_empezar": "Läuft einmal, wenn die Platine eine andere Klasse als zuvor erkennt.",
+  "ayuda_medida": "Läuft jede Sekunde. In „valores“ stehen die Messwerte, nach Spaltenname.",
+  "seccion_modelo": "Das trainierte Modell",
+  "seccion_programa": "Das Programm",
+  "pantalla_falla": "SENSORFEHLER",
+  "pantalla_no_lo_se": "WEISS NICHT",
+  "pantalla_sensores": "A halten: Sensoren",
+  "error.columnas": "Die Spalten dieses Modells sind nicht die, die ein CyberPi misst. Zeichne die Zeilen mit „Mit CyberPi aufzeichnen“ auf und ändere weder Namen noch Reihenfolge der Spalten.",
+  "error.no_cabe": "Das Programm wäre {kb} KB groß, auf den CyberPi passen {limite} KB. Trainiere erneut mit weniger Bäumen, geringerer Tiefe oder weniger Neuronen. Verwende bei „Nächste Nachbarn“ weniger Zeilen.",
+  "error.no_admitido": "Diese Art von Modell lässt sich nicht auf den CyberPi bringen.",
+  "saber_mas": "**Experimentell.** Du lädst ein mBlock-Projekt (`.mblock`) für einen **CyberPi** herunter. Es enthält das Modell und denselben Code, mit dem die Zeilen aufgezeichnet wurden. Du brauchst dieselben Sensoren wie beim Aufzeichnen.\n\n## Schritte\n1. Öffne auf [ide.mblock.cc](https://ide.mblock.cc) die `.mblock`-Datei vom Computer.\n2. Verbinde die Platine per USB, wähle den Modus **Hochladen** und lade es hoch.\n3. Benutze die Platine wie beim Aufzeichnen. Jede Sekunde zeigt der Bildschirm die Klasse und den Prozentwert jeder Klasse. Die Lichter wechseln mit der Klasse die Farbe.\n4. Halte **A** gedrückt, um die Sensoren live zu sehen. Drücke **A** noch einmal, um fortzufahren.\n\n## Ändere es\nAm Anfang des Programms steht **dein Teil**:\n- `SEGURIDAD` (Sicherheit): Bei einem kleineren Prozentwert ist die Antwort „weiß nicht“ (`\"?\"`). Der Startwert ist 60.\n- `al_empezar(clase)`: was die Platine macht, wenn sich die Klasse ändert. Zu Beginn schaltet sie die Lichter in einer Farbe ein.\n- `en_cada_medida(clase, seguridad, valores)`: läuft jede Sekunde. `valores[\"luz\"]` ist der Messwert dieses Sensors.\n\n## Prüfe das Modell\nÖffne `lector.html` (aus **Mit CyberPi aufzeichnen**), verbinde die Platine und lass sie eine Weile messen. Die gespeicherte CSV enthält die Klasse, die die Platine gewählt hat. Lade sie unter **Testen** hoch: Der Server muss in allen Zeilen dieselbe Klasse wählen.\n\n## Beachte\n- Ein nicht verbundener Sensor misst 0, und die Platine bemerkt es nicht. Verbinde gleiche Module in derselben Reihenfolge wie beim Aufzeichnen.\n- Die Platine misst eine ganze Sekunde und entscheidet dann: Sie antwortet ein bis zwei Sekunden später.\n- Bei etwas, das es nie gesehen hat, kann sich das Modell sehr sicher irren. Zeichne deshalb auch eine Klasse mit anderen Dingen auf.\n- Wenn du neu trainierst, lade das Projekt erneut herunter und kopiere deinen Teil hinein."
+}

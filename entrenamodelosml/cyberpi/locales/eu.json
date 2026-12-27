@@ -16,7 +16,7 @@
   "cyberpi.pantalla_reenviar": "Eskuin: birbidali",
   "cyberpi.lector_titulo": "Irakurri CyberPi-ren datuak",
   "cyberpi.lector_paso1": "mBlock-en, deskonektatu plaka edo itxi fitxa. Kableak programa bakarra onartzen du aldi berean.",
-  "cyberpi.lector_paso2": "Sakatu «Konektatu» eta aukeratu plakaren ataka. Konektatzean plaka berrabiarazten da: egin grabatu aurretik.",
+  "cyberpi.lector_paso2": "Sakatu «Konektatu» eta aukeratu plakaren ataka. Konektatzean plaka berrabiarazi daiteke: egin grabatu aurretik.",
   "cyberpi.lector_paso3": "Grabatu plakan B botoiarekin. Errenkadak hemen agertzen dira. Ez kendu kablea amaitu arte, eta gorde CSVa itxi aurretik.",
   "cyberpi.lector_conectar": "Konektatu",
   "cyberpi.lector_guardar": "Gorde CSVa",

@@ -51,8 +51,8 @@ def _cadena(s: str) -> str:
     return repr(str(s))
 
 
-class _Modulo:
-    """Escribe el módulo del modelo para MicroPython."""
+class Modulo:
+    """Escribe el módulo del modelo para MicroPython. El exportador experimental «cyberpi_mblock» la amplía."""
 
     def __init__(self, exp, e, motor):
         self.exp, self.e, self.motor, self.m = exp, e, motor, e.modelo
@@ -379,7 +379,7 @@ class Exportador(Base):
                 raise ErrorExportacion(t("error.emlearn_solo_arboles"))
             csv, n_nodos, n_arboles, n_hojas = emlearn_csv(m, motor)
             archivos[f"{nombre}.csv"] = csv
-            g = _Modulo(self, e, motor)
+            g = Modulo(self, e, motor)
             g.cuerpo += ["import emlearn_trees", "from array import array", "from binascii import a2b_base64", "",
                          "CLASES = (" + ", ".join(_cadena(c) for c in m["clases"]) + ",)",
                          "TIPO = 'numeros'",
@@ -410,7 +410,7 @@ class Exportador(Base):
                          "    return CLASES[mejor], p[mejor], {CLASES[i]: p[i] for i in range(len(p))}"]
             modulo = "\n".join(cabecera + g.cuerpo) + "\n"
         else:
-            modulo = _Modulo(self, e, motor).escribir(cabecera)
+            modulo = Modulo(self, e, motor).escribir(cabecera)
         archivos[f"{nombre}.py"] = modulo
         e.avance(1, 3, "empaquetando")
         archivos["main.py"] = self._plantilla(f"main_{m['tipo']}.py", t, variables)

@@ -70,9 +70,12 @@ def cabeza_bosque(bosque, clases_vistas) -> dict:
         t = est.tree_
         valor = t.value[:, 0, :].astype(np.float64)
         valor = valor / np.maximum(valor.sum(1, keepdims=True), 1e-12)
+        # Hacia abajo: con entradas float32, «x <= umbral» da lo mismo que con el umbral float64 de scikit-learn.
+        umbral = t.threshold.astype(np.float32)
+        umbral = np.where(umbral > t.threshold, np.nextafter(umbral, np.float32(-np.inf)), umbral)
         arboles.append({"izq": tabla(t.children_left, "i32"), "der": tabla(t.children_right, "i32"),
                         "rasgo": tabla(np.maximum(t.feature, 0), "i32"),
-                        "umbral": tabla(t.threshold, "f32"), "valor": tabla(valor, "f32")})
+                        "umbral": tabla(umbral, "f32"), "valor": tabla(valor, "f32")})
     return {"tipo": "bosque", "arboles": arboles, "clases_vistas": [int(c) for c in clases_vistas]}
 
 

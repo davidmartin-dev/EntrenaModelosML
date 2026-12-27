@@ -1,6 +1,6 @@
 # ADR 0024: registro de datos con CyberPi
 
-- Estado: propuesta (2026-12-27), pendiente de que David la valide. David pidió que sirva para cualquier combinación de kits y sensores, y, tras las pruebas en su placa, que los datos salgan solo por el cable. El modo de hacerlo son decisiones propias.
+- Estado: aceptada (2026-12-27), validada por David en su placa el 2026-12-27. David pidió que sirva para cualquier combinación de kits y sensores, y, tras las pruebas en su placa, que los datos salgan solo por el cable. El modo de hacerlo son decisiones propias.
 
 ## Un catálogo y una receta
 
@@ -19,4 +19,4 @@
 
 - Cada fila se envía al medirla, con su número y el identificador del arranque. `lector.html` detecta las que faltan y no mezcla arranques.
 - El lector es un archivo que se abre en el ordenador, no una página de la plataforma: Web Serial exige HTTPS, y muchos centros usan la plataforma por HTTP. Un archivo local sí está permitido en Chrome y Edge.
-- Abrir el puerto reinicia la placa. Por eso hay que conectar antes de grabar, y no se puede grabar sin cable.
+- Abrir el puerto puede reiniciar la placa. Por eso hay que conectar antes de grabar, y no se puede grabar sin cable.

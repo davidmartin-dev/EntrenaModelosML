@@ -16,7 +16,7 @@
   "cyberpi.pantalla_reenviar": "Right: resend",
   "cyberpi.lector_titulo": "Read data from the CyberPi",
   "cyberpi.lector_paso1": "In mBlock, disconnect the board or close the tab. The cable only allows one program at a time.",
-  "cyberpi.lector_paso2": "Press “Connect” and choose the board's port. Connecting restarts the board, so do it before recording.",
+  "cyberpi.lector_paso2": "Press “Connect” and choose the board's port. Connecting may restart the board, so do it before recording.",
   "cyberpi.lector_paso3": "Record on the board with button B. The rows appear here. Keep the cable plugged in until you finish, and save the CSV before closing.",
   "cyberpi.lector_conectar": "Connect",
   "cyberpi.lector_guardar": "Save CSV",

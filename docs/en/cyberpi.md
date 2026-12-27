@@ -1,21 +1,21 @@
-# Recording data with CyberPi (experimental)
+# CyberPi (experimental)
 
 > English version of [cyberpi.md](../cyberpi.md). If the two differ, the Spanish version applies.
 
-A Makeblock CyberPi can measure with its sensors and create the rows of a **Numbers (sensors)** project. It works with the board alone or with any combination of modules: you choose the ones you have. The platform prepares the program and you load it with [mBlock](https://ide.mblock.cc). No programming is needed.
+A Makeblock CyberPi can measure with its sensors and create the rows of a **Numbers (sensors)** project. It works with the board alone or with any combination of modules: you choose the ones you have. The platform prepares the program and you load it with [mBlock](https://ide.mblock.cc). No programming is needed. Afterwards, [you take the trained model to the board](#taking-the-model-to-the-board).
 
 ![The “Record with CyberPi” window, in Spanish](../img/manual/30-cyberpi.png)
 
 You need Chrome or Edge on a computer and the USB cable, which must stay connected while you record.
 
-## Steps
+## Recording the data
 
 1. Create the project's classes. The program carries them inside: if you change them later, download it again.
 2. Press **Record with CyberPi**, tick your sensors and type how many you have of each.
 3. Download the **program** (`.mblock`) and the **reader** (`lector.html`). The same reader works for every project.
 4. At ide.mblock.cc, open the `.mblock` from your computer and upload it to the board in **Upload** mode.
 5. In mBlock, disconnect the board or close the tab, without unplugging the cable.
-6. **Before recording**, open `lector.html` with a double click, press **Connect** and choose the port. The board restarts when connecting, and a restart loses any rows it had.
+6. **Before recording**, open `lector.html` with a double click, press **Connect** and choose the port. The board may restart when connecting, and a restart loses any rows it had.
 7. On the board:
 
    | Control | What it does |
@@ -53,6 +53,46 @@ With two identical modules, the columns of the second one end in `_2`. The maxim
 
 With the Smart Camera, on the sensors screen hold a brightly coloured object in front of it and press **B** so that it learns the colour.
 
+## Taking the model to the board
+
+The board measures with its sensors and answers on its own, without a computer or internet. It needs the experimental module **CyberPi (mBlock)** (`cyberpi_mblock`), which the administrator installs in *Administration > Modules*.
+
+1. Train with any of the numbers algorithms. **Decision tree** and **Random forest** take the least space.
+2. In **4. Downloads**, choose **CyberPi (mBlock)** and download the `.mblock`.
+3. Open it at ide.mblock.cc and upload it to the board in **Upload** mode. The sensors must be the same as when recording.
+4. Every second, the screen shows the class and the percentages, and the lights change colour with the class. If the percentage is below 60 %, it says `NOT SURE`.
+
+Hold **A** to see the sensors live, and press **A** again to continue. With the Smart Camera, teach it the colour there with **B**.
+
+### Changing what it does
+
+The part that students can change is at the start of the program:
+
+```python
+SEGURIDAD = 60
+
+def al_empezar(clase):
+    if clase == "Covered":
+        cyberpi.led.on(0, 120, 0)
+    else:
+        cyberpi.led.on(0, 0, 0)
+
+def en_cada_medida(clase, seguridad, valores):
+    pass          # valores["distancia"] is what has just been measured
+```
+
+`al_empezar` runs when the class changes, and `en_cada_medida` every second. `"?"` means “I don't know”. If there is an error in that part, the screen shows it and the program starts again after five seconds.
+
+### Checking that it answers like the platform
+
+Open `lector.html`, connect the board and let it measure. The CSV has the class the board chose, ignoring the minimum confidence. Upload it in **3. Tests**: the model must get 100 % of the rows right, because the “class” is the board's answer.
+
+### Limits
+
+- The whole program takes 60 KB at most. If it does not fit, the download says so. A forest of 50 trees with 450 very mixed rows takes about 50 KB. **Nearest neighbours** stores every row and fills up first.
+- If you change the names or the order of the columns, it cannot be downloaded.
+- It answers one to two seconds after something happens.
+
 ## What has been tested on a real board
 
-With firmware 44.01.016: the cable, and the distance, light, temperature, Humiture, soil moisture, flame, magnetic, joystick, slider and MQ2 modules. The others are read as Makeblock's documentation says, but are untested.
+With firmware 44.01.016: the cable, and the distance, light, temperature, Humiture, soil moisture, flame, magnetic, joystick, slider and MQ2 modules. The others are read as Makeblock's documentation says, but are untested. The program with the model has been compared with the server on a simulated board and in MicroPython 1.11; it has yet to be tried on a real board.

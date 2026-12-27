@@ -214,17 +214,27 @@ def codigo_medida(receta: dict[str, int]) -> str:
     return _rellenar(_recurso("medida.py"), {"modulos": ", ".join(modulos), "senales": "\n".join(filas)})
 
 
+def _textos(codigo: str, t) -> dict[str, str]:
+    """Los textos de la pantalla que pide ese código, en ASCII."""
+    return {f"t.{c}": json.dumps(etiqueta_pantalla(t(f"cyberpi.pantalla_{c}")))
+            for c in re.findall(r"\{\{t\.(\w+)\}\}", codigo)}
+
+
+def codigo_pantalla(receta: dict[str, int], t) -> str:
+    """Pantalla, teclas y `revisar` (sensores en directo): lo que comparten el registro y el modelo exportado."""
+    codigo = _recurso("pantalla.py")
+    return _rellenar(codigo, _textos(codigo, t) | {"camara": str("camara" in receta)})
+
+
 def programa(receta: dict[str, int], clases: list[str], t) -> str:
     """Programa de Python que registra datos. Los textos de la pantalla van en ASCII, como las clases."""
     if not clases:
         raise ErrorReceta("microbit_sin_clases")
     registro = _recurso("registro.py")
-    valores = {f"t.{c}": json.dumps(etiqueta_pantalla(t(f"cyberpi.pantalla_{c}")))
-               for c in re.findall(r"\{\{t\.(\w+)\}\}", registro)}
-    valores |= {"medida": codigo_medida(receta).rstrip(), "clases": repr(tuple(etiquetas(clases))),
-                "cabecera": repr(",".join(["clase", *columnas(receta)])), "filas": str(FILAS_POR_GRABACION),
-                "camara": str("camara" in receta)}
-    return _rellenar(registro, valores)
+    return _rellenar(registro, _textos(registro, t) | {
+        "medida": codigo_medida(receta).rstrip(), "pantalla": codigo_pantalla(receta, t).rstrip(),
+        "clases": repr(tuple(etiquetas(clases))), "cabecera": repr(",".join(["clase", *columnas(receta)])),
+        "filas": str(FILAS_POR_GRABACION)})
 
 
 def etiqueta_pantalla(texto: str) -> str:

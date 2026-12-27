@@ -1,0 +1,20 @@
+{
+  "nombre": "CyberPi (mBlock)",
+  "descripcion": "Expérimental. Projet mBlock avec un programme Python qui contient le modèle. La carte mesure avec ses capteurs et répond seule, sans ordinateur ni internet.",
+  "titulo": "« {proyecto} » : modèle d'EntrenaModelosML pour CyberPi",
+  "subir": "Téléverse-le sur la carte en mode « Téléverser ».",
+  "tu_parte": "Ta partie : change ce que fait la carte",
+  "no_cambiar": "À partir d'ici, ne change rien",
+  "ayuda_seguridad": "Avec moins de certitude (de 0 à 100), la classe est \"?\" : je ne sais pas.",
+  "ayuda_empezar": "S'exécute une fois, quand la carte reconnaît une classe différente de la précédente.",
+  "ayuda_medida": "S'exécute chaque seconde. « valores » contient ce qui a été mesuré, par nom de colonne.",
+  "seccion_modelo": "Le modèle entraîné",
+  "seccion_programa": "Le programme",
+  "pantalla_falla": "CAPTEUR EN PANNE",
+  "pantalla_no_lo_se": "JE NE SAIS PAS",
+  "pantalla_sensores": "Maintiens A: capteurs",
+  "error.columnas": "Les colonnes de ce modèle ne sont pas celles que mesure une CyberPi. Enregistre les lignes avec « Enregistrer avec CyberPi » et ne change ni les noms ni l'ordre des colonnes.",
+  "error.no_cabe": "Le programme occuperait {kb} Ko et la CyberPi accepte {limite} Ko. Entraîne à nouveau avec moins d'arbres, moins de profondeur ou moins de neurones. Avec « Plus proches voisins », utilise moins de lignes.",
+  "error.no_admitido": "Ce type de modèle ne peut pas aller sur la CyberPi.",
+  "saber_mas": "**Expérimental.** Tu télécharges un projet mBlock (`.mblock`) pour une **CyberPi**. Il contient le modèle et le même code qui a servi à enregistrer les lignes. Il te faut les mêmes capteurs qu'à l'enregistrement.\n\n## Étapes\n1. Sur [ide.mblock.cc](https://ide.mblock.cc), ouvre le `.mblock` depuis l'ordinateur.\n2. Branche la carte en USB, choisis le mode **Téléverser** et téléverse-le.\n3. Utilise la carte comme à l'enregistrement. Chaque seconde, l'écran affiche la classe et le pourcentage de chacune. Les lumières changent de couleur avec la classe.\n4. Maintiens **A** pour voir les capteurs en direct. Appuie de nouveau sur **A** pour continuer.\n\n## Modifie-le\nAu début du programme se trouve **ta partie** :\n- `SEGURIDAD` (certitude) : avec un pourcentage plus faible, la réponse est « je ne sais pas » (`\"?\"`). La valeur de départ est 60.\n- `al_empezar(clase)` : ce que fait la carte quand la classe change. Au départ, elle allume les lumières d'une couleur.\n- `en_cada_medida(clase, seguridad, valores)` : s'exécute chaque seconde. `valores[\"luz\"]` est ce qu'a mesuré ce capteur.\n\n## Vérifie le modèle\nOuvre `lector.html` (celui de **Enregistrer avec CyberPi**), connecte la carte et laisse-la mesurer un moment. Le CSV enregistré contient la classe choisie par la carte. Envoie-le dans **Tests** : le serveur doit choisir la même classe pour toutes les lignes.\n\n## À savoir\n- Un capteur débranché mesure 0 et la carte ne s'en aperçoit pas. Branche les modules identiques dans le même ordre qu'à l'enregistrement.\n- La carte mesure une seconde entière puis décide : elle répond une à deux secondes plus tard.\n- Devant quelque chose qu'il n'a jamais vu, le modèle peut se tromper avec beaucoup de certitude. Pour l'éviter, enregistre aussi une classe avec d'autres choses.\n- Si tu entraînes à nouveau, télécharge encore le projet et copies-y ta partie."
+}

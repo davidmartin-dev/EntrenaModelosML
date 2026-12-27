@@ -1,0 +1,20 @@
+{
+  "nombre": "CyberPi (mBlock)",
+  "descripcion": "Sperimentale. Progetto di mBlock con un programma Python che contiene il modello. La scheda misura con i suoi sensori e risponde da sola, senza computer né internet.",
+  "titulo": "«{proyecto}»: modello di EntrenaModelosML per CyberPi",
+  "subir": "Caricalo sulla scheda in modalità «Carica».",
+  "tu_parte": "La tua parte: cambia quello che fa la scheda",
+  "no_cambiar": "Da qui in poi non cambiare nulla",
+  "ayuda_seguridad": "Con meno sicurezza (da 0 a 100), la classe è \"?\": non lo so.",
+  "ayuda_empezar": "Si esegue una volta, quando la scheda riconosce una classe diversa dalla precedente.",
+  "ayuda_medida": "Si esegue ogni secondo. In «valores» c'è ciò che è stato misurato, per nome della colonna.",
+  "seccion_modelo": "Il modello addestrato",
+  "seccion_programa": "Il programma",
+  "pantalla_falla": "SENSORE GUASTO",
+  "pantalla_no_lo_se": "NON LO SO",
+  "pantalla_sensores": "Tieni A: sensori",
+  "error.columnas": "Le colonne di questo modello non sono quelle che misura una CyberPi. Registra le righe con «Registra con CyberPi» e non cambiare i nomi né l'ordine delle colonne.",
+  "error.no_cabe": "Il programma occuperebbe {kb} KB e nella CyberPi ci stanno {limite} KB. Addestra di nuovo con meno alberi, meno profondità o meno neuroni. Con «Vicini più prossimi», usa meno righe.",
+  "error.no_admitido": "Questo tipo di modello non si può portare sulla CyberPi.",
+  "saber_mas": "**Sperimentale.** Scarichi un progetto di mBlock (`.mblock`) per una **CyberPi**. Contiene il modello e lo stesso codice con cui sono state registrate le righe. Ti servono gli stessi sensori della registrazione.\n\n## Passi\n1. Su [ide.mblock.cc](https://ide.mblock.cc), apri il `.mblock` dal computer.\n2. Collega la scheda via USB, scegli la modalità **Carica** e caricalo.\n3. Usa la scheda come durante la registrazione. Ogni secondo lo schermo mostra la classe e la percentuale di ciascuna. Le luci cambiano colore con la classe.\n4. Tieni premuto **A** per vedere i sensori dal vivo. Premi di nuovo **A** per continuare.\n\n## Cambialo\nAll'inizio del programma c'è **la tua parte**:\n- `SEGURIDAD` (sicurezza): con una percentuale minore, la risposta è «non lo so» (`\"?\"`). Parte da 60.\n- `al_empezar(clase)`: quello che fa la scheda quando cambia la classe. In partenza accende le luci di un colore.\n- `en_cada_medida(clase, seguridad, valores)`: si esegue ogni secondo. `valores[\"luz\"]` è ciò che ha misurato quel sensore.\n\n## Controlla il modello\nApri `lector.html` (quello di **Registra con CyberPi**), collega la scheda e lasciala misurare per un po'. Il CSV che salvi contiene la classe scelta dalla scheda. Caricalo in **Prove**: il server deve scegliere la stessa classe in tutte le righe.\n\n## Tieni presente\n- Un sensore scollegato misura 0 e la scheda non se ne accorge. Collega i moduli uguali nello stesso ordine della registrazione.\n- La scheda misura per un secondo intero e poi decide: risponde da uno a due secondi dopo.\n- Davanti a qualcosa che non ha mai visto, il modello può sbagliare con molta sicurezza. Per evitarlo, registra anche una classe con altre cose.\n- Se addestri di nuovo, scarica ancora il progetto e copiaci la tua parte."
+}

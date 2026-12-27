@@ -16,7 +16,7 @@
   "cyberpi.pantalla_reenviar": "Direita: reenviar",
   "cyberpi.lector_titulo": "Ler dados da CyberPi",
   "cyberpi.lector_paso1": "No mBlock, desliga a placa ou fecha o separador. O cabo só aceita um programa de cada vez.",
-  "cyberpi.lector_paso2": "Carrega em «Ligar» e escolhe a porta da placa. Ao ligar, a placa reinicia: fá-lo antes de gravar.",
+  "cyberpi.lector_paso2": "Carrega em «Ligar» e escolhe a porta da placa. Ao ligar, a placa pode reiniciar: fá-lo antes de gravar.",
   "cyberpi.lector_paso3": "Grava na placa com o botão B. As linhas aparecem aqui. Não tires o cabo até terminares e guarda o CSV antes de fechar.",
   "cyberpi.lector_conectar": "Ligar",
   "cyberpi.lector_guardar": "Guardar CSV",
