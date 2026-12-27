@@ -58,7 +58,7 @@ With the Smart Camera, on the sensors screen hold a brightly coloured object in 
 The board measures with its sensors and answers on its own, without a computer or internet. It needs the experimental module **CyberPi (mBlock)** (`cyberpi_mblock`), which the administrator installs in *Administration > Modules*.
 
 1. Train with any of the numbers algorithms. **Decision tree** and **Random forest** take the least space.
-2. In **4. Downloads**, choose **CyberPi (mBlock)** and download the `.mblock`.
+2. In **4. Downloads**, find **CyberPi (mBlock)**, choose **Python** and download the `.mblock`. To program with blocks, go to [With blocks](#with-blocks).
 3. Open it at ide.mblock.cc and upload it to the board in **Upload** mode. The sensors must be the same as when recording.
 4. Every second, the screen shows the class and the percentages, and the lights change colour with the class. If the percentage is below 60 %, it says `NOT SURE`.
 
@@ -83,9 +83,30 @@ def en_cada_medida(clase, seguridad, valores):
 
 `al_empezar` runs when the class changes, and `en_cada_medida` every second. `"?"` means “I don't know”. If there is an error in that part, the screen shows it and the program starts again after five seconds.
 
+### With blocks
+
+Choose **Blocks** when downloading. The `.zip` has the extension (`emml_modelo.mext`), the model as text (`model.txt`), an example program and a LEEME with the names of the classes and the columns.
+
+1. **Once per Makeblock account:** at [ext.mblock.cc](https://ext.mblock.cc), press **Import data**, choose `emml_modelo.mext` and press **Preview**. The extension is the same for every model.
+2. Choose the CyberPi and **Upload** mode. At the start, put **use the model** and paste all the text of `model.txt` into it. The block becomes very wide: that is normal.
+3. In a **forever**, put **measure and decide** and **show the answer on the screen**. Upload it.
+
+| Block | What it is for |
+| --- | --- |
+| **use the model** | Reads the model and waits for its sensors to answer |
+| **measure and decide** | Measures for one second and chooses the class |
+| **recognised class**, **is the class…?** | The answer. `?` means “I don't know” |
+| **has … just started?** | True only in the measurement in which the class changes |
+| **confidence**, **percentage of…** | From 0 to 100 |
+| **measured value of…** | What that column measured |
+| **minimum confidence** | Below it, the answer is “I don't know”. It starts at 60 |
+| **show the answer**, **send the measurement over the cable** | On the screen, or to `lector.html` |
+
+If you train again, paste the new text: the rest of the program still works. Until the extension is published, it has to be loaded in each project and does not work without the account where it was installed. The text can take 24 KB at most. A tree takes less than 1 KB.
+
 ### Checking that it answers like the platform
 
-Open `lector.html`, connect the board and let it measure. The CSV has the class the board chose, ignoring the minimum confidence. Upload it in **3. Tests**: the model must get 100 % of the rows right, because the “class” is the board's answer.
+Open `lector.html`, connect the board and let it measure. The CSV has the class the board chose, ignoring the minimum confidence. With blocks, you need **send the measurement over the cable**. Upload it in **3. Tests**: the model must get 100 % of the rows right, because the “class” is the board's answer.
 
 ### Limits
 
@@ -95,4 +116,4 @@ Open `lector.html`, connect the board and let it measure. The CSV has the class 
 
 ## What has been tested on a real board
 
-With firmware 44.01.016: the cable, and the distance, light, temperature, Humiture, soil moisture, flame, magnetic, joystick, slider and MQ2 modules. The others are read as Makeblock's documentation says, but are untested. The program with the model has been compared with the server on a simulated board and in MicroPython 1.11; it has yet to be tried on a real board.
+With firmware 44.01.016: the cable, and the distance, light, temperature, Humiture, soil moisture, flame, magnetic, joystick, slider and MQ2 modules. The others are read as Makeblock's documentation says, but are untested. The Python program with the model has also been tested on the board. The blocks have been compared with the server on a simulated board and in MicroPython 1.11; they have yet to be tried in mBlock and on a real board.

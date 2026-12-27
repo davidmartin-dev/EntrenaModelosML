@@ -56,7 +56,7 @@ Con la Smart Camera, en la pantalla de sensores pon delante un objeto de un colo
 La placa mide con sus sensores y responde sola, sin ordenador ni internet. Hace falta el módulo experimental **CyberPi (mBlock)** (`cyberpi_mblock`), que instala la administración en *Administración > Módulos*.
 
 1. Entrena con cualquier algoritmo de números. **Árbol de decisión** y **Bosque aleatorio** son los que menos ocupan.
-2. En **4. Descargas**, elige **CyberPi (mBlock)** y descarga el `.mblock`.
+2. En **4. Descargas**, busca **CyberPi (mBlock)**, elige **Python** y descarga el `.mblock`. Para programar con bloques, ve a [Con bloques](#con-bloques).
 3. Ábrelo en ide.mblock.cc y súbelo a la placa en modo **Subir**. Los sensores tienen que ser los mismos que al grabar.
 4. Cada segundo, la pantalla muestra la clase y los porcentajes, y las luces cambian de color con la clase. Si el porcentaje no llega al 60 %, pone `NO LO SE`.
 
@@ -81,9 +81,30 @@ def en_cada_medida(clase, seguridad, valores):
 
 `al_empezar` se ejecuta al cambiar de clase, y `en_cada_medida`, cada segundo. `"?"` es «no lo sé». Si hay un error en esa parte, la pantalla lo muestra y el programa empieza de nuevo a los cinco segundos.
 
+### Con bloques
+
+Elige **Bloques** al descargar. El `.zip` lleva la extensión (`emml_modelo.mext`), el modelo como texto (`modelo.txt`), un programa de ejemplo y un LEEME con los nombres de las clases y las columnas.
+
+1. **Una vez por cuenta de Makeblock:** en [ext.mblock.cc](https://ext.mblock.cc), pulsa **Import data**, elige `emml_modelo.mext` y pulsa **Preview**. La extensión es la misma para todos los modelos.
+2. Elige la CyberPi y el modo **Subir**. Al empezar, pon **usar el modelo** y pega dentro todo el texto de `modelo.txt`. El bloque queda muy ancho: es normal.
+3. En un **por siempre**, pon **medir y decidir** y **mostrar la respuesta en la pantalla**. Súbelo.
+
+| Bloque | Para qué sirve |
+| --- | --- |
+| **usar el modelo** | Lee el modelo y espera a que respondan sus sensores |
+| **medir y decidir** | Mide un segundo y elige la clase |
+| **clase reconocida**, **¿la clase es…?** | La respuesta. `?` es «no lo sé» |
+| **¿acaba de empezar…?** | Verdadero solo en la medida en la que cambia la clase |
+| **seguridad**, **porcentaje de…** | De 0 a 100 |
+| **valor medido de…** | Lo que ha medido esa columna |
+| **seguridad mínima** | Con menos, la respuesta es «no lo sé». Empieza en 60 |
+| **mostrar la respuesta**, **enviar la medida por el cable** | En la pantalla, o hacia `lector.html` |
+
+Si vuelves a entrenar, pega el texto nuevo: el resto del programa sirve igual. Mientras la extensión no esté publicada, hay que cargarla en cada proyecto y no funciona sin la cuenta en la que se instaló. El texto puede ocupar 24 KB como mucho. Un árbol ocupa menos de 1 KB.
+
 ### Comprobar que responde igual que la plataforma
 
-Abre `lector.html`, conecta la placa y déjala medir. El CSV lleva la clase que ha elegido la placa, sin tener en cuenta la seguridad mínima. Súbelo en **3. Pruebas**: el modelo tiene que acertar el 100 % de las filas, porque la «clase» es la respuesta de la placa.
+Abre `lector.html`, conecta la placa y déjala medir. El CSV lleva la clase que ha elegido la placa, sin tener en cuenta la seguridad mínima. Con bloques, hace falta **enviar la medida por el cable**. Súbelo en **3. Pruebas**: el modelo tiene que acertar el 100 % de las filas, porque la «clase» es la respuesta de la placa.
 
 ### Límites
 
@@ -93,4 +114,4 @@ Abre `lector.html`, conecta la placa y déjala medir. El CSV lleva la clase que 
 
 ## Qué se ha probado en una placa real
 
-Con el firmware 44.01.016: el cable, y los módulos de distancia, luz, temperatura, Humiture, humedad del suelo, llama, imán, joystick, deslizador y MQ2. Los demás se leen como indica la documentación de Makeblock, pero están por probar. El programa con el modelo se ha comparado con el servidor en una placa simulada y en MicroPython 1.11; falta probarlo en una placa real.
+Con el firmware 44.01.016: el cable, y los módulos de distancia, luz, temperatura, Humiture, humedad del suelo, llama, imán, joystick, deslizador y MQ2. Los demás se leen como indica la documentación de Makeblock, pero están por probar. El programa de Python con el modelo también está probado en la placa. Los bloques se han comparado con el servidor en una placa simulada y en MicroPython 1.11; falta probarlos en mBlock y en una placa real.

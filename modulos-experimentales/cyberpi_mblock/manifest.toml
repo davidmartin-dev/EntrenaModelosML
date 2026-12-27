@@ -1,9 +1,10 @@
-# «CyberPi (mBlock)» (experimental, 2.1): proyecto de mBlock con un programa de Python que lleva el modelo.
+# «CyberPi (mBlock)» (experimental, 2.1): proyecto de mBlock con un programa de Python que lleva el modelo,
+# o una extensión de bloques y el modelo como texto.
 # Para los modelos de números cuyas columnas ha medido una CyberPi. Necesita la plataforma 2.1 o posterior
 # (entrenamodelosml.cyberpi).
 id = "cyberpi_mblock"
 api = 1
-version = "0.1.0"
+version = "0.2.0"
 experimental = true
 destinos = ["cyberpi"]
 tipos = ["numeros"]
@@ -11,3 +12,9 @@ extension = "mblock"
 orden = 82
 licencia = "MIT"
 formatos = ["rasgos:vector", "cabeza:ninguna", "cabeza:lineal", "cabeza:bosque", "cabeza:knn", "red"]
+
+[[opciones]]
+nombre = "formato"
+tipo = "opcion"
+defecto = "python"
+opciones = [{ valor = "python" }, { valor = "bloques" }]

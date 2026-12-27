@@ -1,6 +1,6 @@
 # ADR 0025: el modelo dentro de la CyberPi
 
-- Estado: propuesta (2026-12-27), pendiente de que David la valide en su placa. David pidió llevar el modelo a mBlock como bloques o como Python, por fases. Todo lo demás son decisiones propias.
+- Estado: aceptada (2026-12-27), validada por David en su placa. David pidió llevar el modelo a mBlock como bloques o como Python, por fases. Todo lo demás son decisiones propias.
 
 ## Un programa de Python en un proyecto
 
@@ -22,5 +22,5 @@
 
 ## Descartado
 
-- Bloques propios: una extensión sin publicar hay que cargarla en cada proyecto. Se estudia en la fase siguiente.
+- Bloques propios: una extensión sin publicar hay que cargarla en cada proyecto. Ver ADR 0026.
 - Escribir el modelo en un archivo de la placa: la reinicia (ADR 0024).

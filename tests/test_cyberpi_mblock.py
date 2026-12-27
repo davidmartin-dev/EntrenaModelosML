@@ -129,6 +129,104 @@ def test_la_placa_decide_como_el_servidor(app, docente, base, modulo, tmp_path):
     assert len(luces) == 1 + sum(a != b for a, b in zip(seguras, seguras[1:]))
 
 
+def _descargar_bloques(docente, base, m, idioma="es"):
+    r = docente.get(f"{base}/modelos/{m['id']}/descargar/cyberpi",
+                    params={"idioma": idioma, "opciones": json.dumps({"formato": "bloques"})})
+    assert r.status_code == 200, r.text
+    assert 'filename="cyberpi-mi_placa-bloques.zip"' in r.headers["content-disposition"]
+    z = zipfile.ZipFile(io.BytesIO(r.content))
+    return {n.split("/", 1)[1]: z.read(n) for n in z.namelist()}
+
+
+def _info(mext: bytes) -> dict:
+    js = zipfile.ZipFile(io.BytesIO(mext)).read("index.js").decode()
+    return json.loads(js.split("var INFO = ", 1)[1].split(";\n  function Extension", 1)[0])
+
+
+def _traducir(mext: bytes, mblock: bytes) -> str:
+    """El Python que haría mBlock con los bloques del proyecto y el código de la extensión."""
+    info = _info(mext)
+    codigos = {f"{info['id']}.{b['opcode']}": b["codes"]["python"] for b in info["categories"][0]["blocks"]}
+    placa = next(x for x in json.loads(zipfile.ZipFile(io.BytesIO(mblock)).read("project.json"))["targets"]
+                 if x.get("deviceId") == "cyberpi")
+    assert placa["loadedExtIds"] == [info["id"]] and placa["editorMode"] == "block"
+    lib = []
+
+    def pila(id_, sangria):
+        s = []
+        while id_:
+            b = placa["blocks"][id_]
+            if b["opcode"] == "control_forever":
+                s += [f"{sangria}while True:", *pila(b["inputs"]["SUBSTACK"][1], sangria + "    ")]
+            else:
+                c = codigos[b["opcode"]]
+                lib.append(c.get("sections", {}).get("lib", ""))
+                s.append(sangria + re.sub(r"\{(\w+)\}", lambda m, b=b: json.dumps(b["inputs"][m.group(1)][1][1]), c["code"]))
+            id_ = b["next"]
+        return s
+
+    inicio = next(b for b in placa["blocks"].values() if b["opcode"] == "cyberpi.cyberpi_when_launch")
+    cuerpo = pila(inicio["next"], "    ")
+    return "\n".join(["import event, cyberpi", *filter(None, lib), "@event.start", "def on_start():", *cuerpo]) + "\n"
+
+
+@pytest.mark.parametrize("modulo", ALGORITMOS)
+def test_los_bloques_deciden_como_el_servidor(app, docente, base, modulo, tmp_path):
+    _importar(docente, base, _csv())
+    for c, nombre in zip(docente.get(f"{base}/clases").json()["clases"], CLASES):
+        docente.patch(f"{base}/clases/{c['id']}", json={"nombre": nombre})
+    m = _entrenar(app, docente, base, modulo)
+    archivos = _descargar_bloques(docente, base, m)
+    assert set(archivos) == {"emml_modelo.mext", "modelo.txt", "ejemplo.mblock", "LEEME.md"}
+    assert re.fullmatch(rb"EMML1[A-Za-z0-9+/]+=*", archivos["modelo.txt"])        # nada que mBlock tenga que escapar
+    leeme = archivos["LEEME.md"].decode()
+    assert "`Tapado`" in leeme and "`acel_x_media`" in leeme and "{" not in leeme
+    codigo = _traducir(archivos["emml_modelo.mext"], archivos["ejemplo.mblock"])
+    # Los demás bloques, después de cada medida.
+    codigo = codigo.replace("        emml_mostrar()\n", """        emml_mostrar()
+        p = emml_clase()
+        assert emml_es(p) and emml_es(" " + p.lower()) and not emml_es("otra")
+        assert emml_empieza(p) == (p != emml__anterior)
+        assert emml_porcentaje("TAPADO") == round(100 * emml__probabilidades[emml_CLASES.index("Tapado")])
+        assert emml_valor("distancia") == emml__fila[14] and emml_valor("nada") == 0
+        assert emml_porcentaje('A\\u00f1il "a"') == emml_porcentaje("anil a")
+        assert (emml_seguridad() < 60) == emml_es("?") == (p == "?")
+""") + "def probabilidades(f):\n    return []\n"        # la que cambia `_ejecutar`
+    codigo = codigo.replace("    p = emml_probabilidades(emml__fila)\n",
+                            "    p = emml_probabilidades(emml__fila)\n    print('P', ' '.join('%.7f' % v for v in p))\n")
+    mensajes, p, _ = _ejecutar(tmp_path, codigo)
+    filas = [x[3].split(",", 1) for x in mensajes[1::2]]
+    assert len(filas) == len(p) >= 10 and mensajes[0][3] == ",".join(["clase", *COLUMNAS])
+    r = docente.post(f"{base}/probar", data={"modelos": str(m["id"]), "texto": "\n".join(f for _, f in filas)}).json()
+    servidor = np.array([x["predicciones"][0]["probabilidades"] for x in r["resultados"]])
+    assert np.abs(p - servidor).max() < 1e-4
+
+
+def test_extension(app, docente, base):
+    """Es la misma para todos los modelos y tiene lo que piden mBlock y su creador de extensiones."""
+    _importar(docente, base, _csv(8))
+    una = _descargar_bloques(docente, base, _entrenar(app, docente, base, "numeros_arbol"))["emml_modelo.mext"]
+    otra = _descargar_bloques(docente, base, _entrenar(app, docente, base, "numeros_red"))["emml_modelo.mext"]
+    leer = lambda x: {n: zipfile.ZipFile(io.BytesIO(x)).read(n) for n in zipfile.ZipFile(io.BytesIO(x)).namelist()}  # noqa: E731
+    assert leer(una) == leer(otra)
+    archivos, info = leer(una), _info(una)
+    creador = json.loads(archivos["data.bak/block.json"])
+    assert [b["opcode"] for b in creador] == [b["opcode"] for b in info["categories"][0]["blocks"]]
+    for b, c in zip(info["categories"][0]["blocks"], creador):
+        texto = info["translationMap"]["es"][b["opcode"]]
+        assert re.findall(r"\[(\w+)\]", texto) == list(b["arguments"]) == [a["name"] for a in c.get("args", [])]
+        assert set(re.findall(r"\{(\w+)\}", b["codes"]["python"]["code"])) == set(b["arguments"])
+        assert "[" not in c["name"].replace("@[String]", "").replace("@[Number]", "")
+    # mBlock trata las llaves y estas marcas como plantillas: no pueden salir en el código.
+    lib = creador[0]["codes"]["python"]["lib"]
+    assert not re.search(r"[{}`]|###|#\$\$|<%", lib) and "#" not in lib
+    ast.parse(lib)
+    globales = {n.name for n in ast.parse(lib).body if isinstance(n, ast.FunctionDef)}
+    assert all(x.startswith("emml_") for x in globales)
+    js = _descargar_bloques(docente, base, docente.get(f"{base}/modelos").json()[0], "de")["emml_modelo.mext"]
+    assert _info(js)["translationMap"]["es"] == info["translationMap"]["es"]
+
+
 def test_columnas_de_otro_origen(app, docente, base):
     _importar(docente, base, "clase,x,y\n" + "\n".join(f"{c},{i + 5 * (c == 'b')},{i}" for c in "ab" for i in range(6)))
     m = _entrenar(app, docente, base, "numeros_arbol")
@@ -175,5 +273,5 @@ def test_textos_de_la_pantalla():
         for clave, texto in textos.items():
             if clave.startswith("pantalla_"):       # unos 21 caracteres por línea en la pantalla
                 assert len(cyberpi.etiqueta_pantalla(texto)) <= 21, (idioma, clave)
-            elif clave not in ("saber_mas", "descripcion"):     # van en comentarios de una línea
+            elif clave not in ("saber_mas", "descripcion", "bloques.leeme"):     # van en comentarios de una línea
                 assert "\n" not in texto, (idioma, clave)
