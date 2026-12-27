@@ -1,0 +1,111 @@
+{
+ "targets": [
+  {
+   "isStage": true,
+   "name": "Stage",
+   "variables": {},
+   "lists": {},
+   "broadcasts": {},
+   "blocks": {},
+   "comments": {},
+   "currentCostume": 0,
+   "costumes": [
+    {
+     "name": "escenario",
+     "dataFormat": "svg",
+     "assetId": "{{escenario}}",
+     "md5ext": "{{escenario}}.svg",
+     "rotationCenterX": 240,
+     "rotationCenterY": 180
+    }
+   ],
+   "sounds": [],
+   "volume": 100,
+   "layerOrder": 0,
+   "tempo": 60,
+   "videoTransparency": 50,
+   "videoState": "off",
+   "textToSpeechLanguage": null
+  },
+  {
+   "isStage": false,
+   "name": "EntrenaModelosML",
+   "variables": {},
+   "lists": {},
+   "broadcasts": {},
+   "blocks": {},
+   "comments": {},
+   "currentCostume": 0,
+   "costumes": [
+    {
+     "name": "objeto",
+     "dataFormat": "svg",
+     "assetId": "{{objeto}}",
+     "md5ext": "{{objeto}}.svg",
+     "rotationCenterX": 48,
+     "rotationCenterY": 48,
+     "bitmapResolution": 1
+    }
+   ],
+   "sounds": [],
+   "volume": 100,
+   "layerOrder": 1,
+   "visible": true,
+   "x": 0,
+   "y": 0,
+   "size": 100,
+   "direction": 90,
+   "draggable": false,
+   "rotationStyle": "all around",
+   "deviceId": null,
+   "loadedExtIds": [],
+   "editorMode": "block",
+   "codes": null,
+   "codeTypes": []
+  },
+  {
+   "isStage": false,
+   "name": "cyberpi",
+   "variables": {},
+   "lists": {},
+   "broadcasts": {},
+   "blocks": {},
+   "comments": {},
+   "currentCostume": 0,
+   "costumes": [
+    {
+     "name": "placa",
+     "dataFormat": "svg",
+     "assetId": "{{placa}}",
+     "md5ext": "{{placa}}.svg",
+     "rotationCenterX": 1,
+     "rotationCenterY": 1,
+     "bitmapResolution": 1
+    }
+   ],
+   "sounds": [],
+   "volume": 100,
+   "layerOrder": 2,
+   "visible": false,
+   "x": 0,
+   "y": 0,
+   "size": 100,
+   "direction": 90,
+   "draggable": false,
+   "rotationStyle": "all around",
+   "deviceId": "cyberpi",
+   "loadedExtIds": [],
+   "editorMode": "python",
+   "codes": null,
+   "codeTypes": "python",
+   "online": false
+  }
+ ],
+ "monitors": [],
+ "extensions": [],
+ "meta": {
+  "semver": "3.0.0",
+  "vm": "2.0.14",
+  "agent": "EntrenaModelosML"
+ }
+}

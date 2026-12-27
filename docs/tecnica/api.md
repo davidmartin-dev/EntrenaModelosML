@@ -87,6 +87,8 @@ Todas las peticiones que cambian algo (POST, PUT, PATCH, DELETE) necesitan la ca
 | POST | `/api/proyectos/{pid}/clases/{cid}/ejemplos` | Subir Ejemplos |
 | POST | `/api/proyectos/{pid}/clases/{cid}/frases` | Anadir Frases |
 | PUT | `/api/proyectos/{pid}/columnas` | Nombres de las columnas de un proyecto de números. Su número solo se puede cambiar mientras el proyecto no tenga filas (ni en la papelera). |
+| GET | `/api/proyectos/{pid}/cyberpi` | Sensores que se pueden registrar con una CyberPi, por grupos, y las columnas que da cada uno. |
+| GET | `/api/proyectos/{pid}/cyberpi/{parte}` | Lo que hace falta para registrar con una CyberPi: `programa` (proyecto de mBlock con los sensores pedidos, p. ej. «distancia:2,luz») o `lector` (página que recibe los datos por el cable). |
 | POST | `/api/proyectos/{pid}/ejemplos/mover` | Mover Ejemplos |
 | POST | `/api/proyectos/{pid}/ejemplos/papelera` | A La Papelera |
 | GET | `/api/proyectos/{pid}/ejemplos/{mid}/archivo` | Archivo De Ejemplo |

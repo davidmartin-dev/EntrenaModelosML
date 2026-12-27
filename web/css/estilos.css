@@ -200,7 +200,7 @@ button.peligro:not(.enlace) { background: var(--peligro); border-color: var(--pe
 .tabla tr.fila-detalle > td { background: var(--fondo); padding: 0.5rem 0.75rem 1rem 1.5rem; }
 .ancho-completo { grid-column: 1 / -1; display: grid; gap: 0.25rem; }
 .etiqueta-campo { font-weight: 500; font-size: 0.95rem; }
-.botonera { display: flex; gap: 0.75rem; align-items: center; }
+.botonera { display: flex; gap: 0.75rem; align-items: center; flex-wrap: wrap; }
 
 /* Diálogo amplio para leer o editar instrucciones */
 .dialogo.ancho { width: min(820px, 100% - 2rem); }
@@ -641,3 +641,7 @@ ul.listado > li:hover { background: var(--primario-claro); }
 .descargas-microbit { position: sticky; bottom: 0; display: grid; gap: 0.5rem; padding: 0.6rem 0; background: var(--superficie); border-top: 1px solid var(--borde); }
 .descargas-microbit p { font-weight: 600; }
 .descargas-microbit p.error { color: var(--peligro); }
+.sensor-cyberpi { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
+.sensor-cyberpi [type=number] { width: 4.5rem; flex: none; }
+.sensor-cyberpi [hidden] { display: none; }
+.microbit ol { margin: 0; padding-left: 1.4rem; }

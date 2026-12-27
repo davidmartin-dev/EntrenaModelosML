@@ -7,6 +7,7 @@ administrador. Todas las rutas cuelgan de /api/proyectos/{pid}/.
 from __future__ import annotations
 
 import logging
+import re
 from pathlib import Path
 
 from fastapi import APIRouter, Depends, File, Form, Query, Request, UploadFile
@@ -18,7 +19,7 @@ from sqlalchemy.orm import Session
 from starlette.background import BackgroundTask
 
 from .. import ejemplos as ej
-from .. import medios, microbit
+from .. import cyberpi, medios, microbit
 from ..operaciones import Avance
 from ..dependencias import Actual, actual, bd
 from ..informes import salida_proyecto
@@ -412,3 +413,41 @@ def programa_microbit(papel: str, request: Request, sensores: str = "", radio: i
     archivo = "_".join(microbit.etiqueta(nombre).split()) or papel
     return Response(microbit.empaquetar(archivos, nombre), media_type="application/octet-stream",
                     headers={"Content-Disposition": f'attachment; filename="{archivo}.mkcd"'})
+
+
+# --- CyberPi (experimental) --------------------------------------------------------------
+
+@router.get("/cyberpi")
+def sensores_cyberpi(p: Proyecto = Depends(proyecto_accesible)):
+    """Sensores que se pueden registrar con una CyberPi, por grupos, y las columnas que da cada uno."""
+    if p.tipo != "numeros":
+        raise ErrorApi(409, "solo_numeros")
+    return {"sensores": [{"id": x.id, "grupo": x.grupo, "columnas": list(x.columnas),
+                          "maximo": cyberpi.MAX_IGUALES if x.repetible else 1} for x in cyberpi.SENSORES],
+            "max_columnas": cyberpi.MAX_COLUMNAS, "elegidos": cyberpi.receta_de(p.columnas)}
+
+
+@router.get("/cyberpi/{parte}")
+def programa_cyberpi(parte: str, request: Request, sensores: str = "", p: Proyecto = Depends(proyecto_accesible),
+                     s: Session = Depends(bd)):
+    """Lo que hace falta para registrar con una CyberPi: `programa` (proyecto de mBlock con los sensores
+    pedidos, p. ej. «distancia:2,luz») o `lector` (página que recibe los datos por el cable)."""
+    if p.tipo != "numeros":
+        raise ErrorApi(409, "solo_numeros")
+    if parte not in ("programa", "lector"):
+        raise no_encontrado()
+    idioma = request.query_params.get("idioma", "es")[:5]
+    traducir = cyberpi.traductor(idioma)
+    if parte == "lector":
+        idioma = idioma if re.fullmatch(r"[a-z]{2}", idioma) else "es"
+        contenido, nombre = cyberpi.lector(idioma, traducir).encode(), "lector.html"
+    else:
+        clases = s.scalars(select(Clase.nombre).where(Clase.proyecto_id == p.id).order_by(Clase.orden, Clase.id)).all()
+        try:
+            contenido = cyberpi.proyecto(cyberpi.programa(cyberpi.leer_receta(sensores), list(clases), traducir))
+        except cyberpi.ErrorReceta as e:
+            raise ErrorApi(422, e.motivo) from None
+        nombre = "_".join(cyberpi.etiqueta(f"{traducir('cyberpi.nombre')} {p.nombre}").split()) + ".mblock"
+    auditoria.anotar(elemento=f"CyberPi ({parte})")
+    return Response(contenido, media_type="application/octet-stream",
+                    headers={"Content-Disposition": f'attachment; filename="{nombre}"'})

@@ -7,6 +7,7 @@
 - [Manual del docente](manual-docente.md): grupos, proyectos, seguimiento y consejos para el aula.
 - [Guía rápida para el alumnado](guia-alumnado.md): para repartir o imprimir.
 - [Registrar datos con micro:bit V2](microbit.md) (experimental): programas para la placa y CSV con columna «clase».
+- [Registrar datos con CyberPi](cyberpi.md) (experimental): programa de mBlock para cualquier combinación de sensores y lector por cable.
 - [Actividades de aula](actividades/): cuatro actividades listas para usar (textos, imágenes, sonidos y números) y cinco más para [micro:bit V2](actividades/microbit/README.md).
 
 ## Para instalarla y administrarla

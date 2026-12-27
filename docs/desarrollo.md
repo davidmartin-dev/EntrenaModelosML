@@ -45,6 +45,7 @@ node tests/e2e/recorrido_fase6.mjs http://127.0.0.1:8000 capturas /tmp/conjuntos
 node tests/e2e/capturas_manual.mjs http://127.0.0.1:8000 docs/img/manual /tmp/conjuntos girasol.jpg   # capturas del manual (base de datos vacía; VIDEO_CAMARA=camara.y4m para la cámara simulada)
 node tests/e2e/idiomas.mjs http://127.0.0.1:8000 capturas de,fr,it,pt   # la web en otros idiomas: sin claves a la vista y con el aviso de traducción (base de datos vacía)
 SALIDA=capturas node tests/e2e/microbit.mjs   # Registrar con micro:bit y CSV con columna «clase» (base de datos vacía, puerto 8060)
+SALIDA=capturas node tests/e2e/cyberpi.mjs [datos.csv]   # Registrar con CyberPi, lector con un puerto simulado y entrenamiento (base de datos vacía, puerto 8060, con trabajadores)
 SALIDA=capturas node tests/e2e/microbit_palabras.mjs audio_palabras.zip microbit_palabras.zip palabra.wav otras.wav   # palabras propias para micro:bit; «palabra.wav»: una palabra repetida 12 veces o más con silencios (base de datos vacía, puerto 8060, con trabajadores y TensorFlow)
 SALIDA=capturas node tests/e2e/microbit_algoritmo.mjs numeros_microbit.zip registro.csv [microbit_makecode.zip]   # «Árbol para micro:bit V2» y su exportador (base de datos vacía, puerto 8060, con trabajadores)
 node tests/e2e/auditoria.mjs http://127.0.0.1:8000 capturas   # Auditoría, tablas ordenables, mensajes, cancelar y versión (base de datos vacía)
@@ -137,6 +138,7 @@ Arriba aparece la cola de entrenamientos (los de sus proyectos para el docente, 
 - `paquetes.py`: instalar y eliminar módulos y exportadores desde .zip; `pip` en segundo plano.
 - `caducidad.py`, `copias.py` (copias lógicas y migración entre bases de datos) y `periodicas.py` (hilo de `servir`: caducidad cada hora y copia diaria).
 - `microbit/`: programas de MakeCode para registrar datos con una micro:bit V2 (ADR 0019). `recursos/medida.ts` se comparte con el exportador `microbit_makecode` (ADR 0021): si cambia una cuenta, los modelos ya entrenados dejan de valer. `modelo.py` genera el código de los árboles enteros y estima lo que ocupan (ADR 0020).
+- `cyberpi/`: programa de mBlock para registrar datos con una CyberPi y página que los lee por el cable (ADR 0024). Un sensor nuevo es una entrada en `SENSORES` y su nombre en `locales/` (`cyberpi.sensor.…`). `tests/test_cyberpi.py` ejecuta el programa en una placa simulada; con `EMML_MICROPYTHON`, en MicroPython.
 - `auditoria.py` y `rutas/auditoria.py`: registro de actividad en `<datos>/registros/auditoria-AAAA-MM.log` y su búsqueda (ADR 0018). **Al añadir una ruta que cambie datos**, ponla en `auditoria.RUTAS` con su tipo de suceso (o `None`), y si el tipo es nuevo añádelo a `CATEGORIAS` y a `locales/` (`auditoria.tipo.*`); la suite falla si falta. Los detalles se completan desde la ruta con `auditoria.anotar(...)`.
 - Web: `web/js/vistas/admin.js` (pestañas), `admin_paneles.js` y `auditoria.js`. Las tablas con `paginar()` ya se ordenan por columnas; en las demás, `ordenar()` (`web/js/listado.js`). `data-orden` en una celda da el valor por el que se ordena si no es su texto.
 - Prueba en navegador: `tests/e2e/recorrido_fase7.mjs` (con MariaDB opcional para la migración).

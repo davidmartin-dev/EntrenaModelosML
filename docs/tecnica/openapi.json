@@ -2204,6 +2204,107 @@
     }
    }
   },
+  "/api/proyectos/{pid}/cyberpi": {
+   "get": {
+    "tags": [
+     "clases y ejemplos"
+    ],
+    "summary": "Sensores Cyberpi",
+    "description": "Sensores que se pueden registrar con una CyberPi, por grupos, y las columnas que da cada uno.",
+    "operationId": "sensores_cyberpi_api_proyectos__pid__cyberpi_get",
+    "parameters": [
+     {
+      "name": "pid",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Pid"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/proyectos/{pid}/cyberpi/{parte}": {
+   "get": {
+    "tags": [
+     "clases y ejemplos"
+    ],
+    "summary": "Programa Cyberpi",
+    "description": "Lo que hace falta para registrar con una CyberPi: `programa` (proyecto de mBlock con los sensores\npedidos, p. ej. «distancia:2,luz») o `lector` (página que recibe los datos por el cable).",
+    "operationId": "programa_cyberpi_api_proyectos__pid__cyberpi__parte__get",
+    "parameters": [
+     {
+      "name": "parte",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Parte"
+      }
+     },
+     {
+      "name": "pid",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Pid"
+      }
+     },
+     {
+      "name": "sensores",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "default": "",
+       "title": "Sensores"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
   "/api/proyectos/{pid}/algoritmos": {
    "get": {
     "tags": [
@@ -5045,6 +5146,11 @@
       "type": "string",
       "title": "Op",
       "default": ""
+     },
+     "por_palabras": {
+      "type": "boolean",
+      "title": "Por Palabras",
+      "default": false
      }
     },
     "type": "object",
