@@ -26,9 +26,10 @@ dependencies = [
 pruebas = ["pytest>=8", "httpx>=0.27"]
 # Redes neuronales (MobileNet, YAMNet, CNN y red de texto). Sin ellas solo funcionan los
 # módulos de scikit-learn; los demás aparecen deshabilitados con el paquete que falta.
-redes = ["tensorflow-cpu>=2.16", "tf-keras>=2.16", "ai-edge-litert>=1.0"]
+# NumPy 2.6 impide cargar TensorFlow (visto con la 2.22.1): se podrá quitar el límite cuando TensorFlow lo admita.
+redes = ["tensorflow-cpu>=2.16", "tf-keras>=2.16", "ai-edge-litert>=1.0", "numpy<2.6"]
 # Lo mismo con GPU NVIDIA (CUDA incluida en los paquetes de pip; hace falta el controlador de NVIDIA).
-redes-gpu = ["tensorflow[and-cuda]>=2.16", "tf-keras>=2.16", "ai-edge-litert>=1.0"]
+redes-gpu = ["tensorflow[and-cuda]>=2.16", "tf-keras>=2.16", "ai-edge-litert>=1.0", "numpy<2.6"]
 
 [project.scripts]
 entrenamodelosml = "entrenamodelosml.cli:main"
