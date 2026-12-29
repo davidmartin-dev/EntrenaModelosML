@@ -12,7 +12,6 @@
 - **Cuatro actividades para CyberPi**, en castellano e inglés: con la placa sola, con los sensores de los kits y con la Smart Camera. Ver [docs/actividades/cyberpi](docs/actividades/cyberpi/README.md).
 - **Registrar con el kit de Arduino** (experimental), en los proyectos de números: programa para la Arduino UNO R4 WiFi con los sensores del kit escolar, hoja de conexiones y página con gráfica en directo. Las filas se guardan en la placa y no se pierden al apagarla. Ver [la guía](docs/kit-arduino.md).
 - **Árbol para el kit de Arduino** (`numeros_kit_arduino`) y **Kit de Arduino UNO R4 WiFi** (`kit_arduino`), módulos experimentales aparte: el primero entrena y comprueba si el modelo cabe en la placa; el segundo entrega el programa completo, que mide, decide y responde con la pantalla, el led y el zumbador. Ver [la guía](docs/kit-arduino.md#llevar-el-modelo-a-la-placa).
-- **Arreglo:** en las instalaciones nuevas, NumPy 2.6 impedía cargar TensorFlow y fallaban las redes neuronales. Se instala una versión anterior.
 - **Arreglo:** en los árboles descargados, una medida justo en el límite de una pregunta podía ir por el lado contrario que en el servidor.
 - **Cortar una grabación por palabras**, en los proyectos de sonidos: el botón «Grabar palabras» del micrófono y una casilla al subir archivos guardan un ejemplo por palabra, sin partirla.
 - **Importar un CSV con una columna «clase»**: cada fila va a su clase, y las que faltan se crean. También al pegarlo o subirlo dentro de una clase.
@@ -20,6 +19,10 @@
 - **Pruebas con un CSV que trae la clase** (como el de una micro:bit): cuenta los aciertos por clase de uno o dos modelos y enseña las filas que fallan.
 - **Cómo decide el modelo**: gráficos en la ficha de cada modelo (árbol, bosque, red neuronal, mapa de zonas, palabras y sonido medio) y el botón «¿Por qué?» en Pruebas, que sigue el camino de una fila o enseña qué palabra, momento o parte de la foto decide. Se descargan en SVG. Ver [el manual](docs/manual-docente.md#cómo-decide-el-modelo).
 - **La versión de cada módulo**, junto a su nombre, al elegir el algoritmo y en las descargas.
+
+## 2.0.1 (diciembre de 2026)
+
+- **Arreglo:** en las instalaciones nuevas con redes neuronales, NumPy 2.6 impedía cargar TensorFlow y fallaban los modelos de imagen, los de sonido con redes y la red de texto. Ahora se instala una versión anterior de NumPy. No hay más cambios respecto a la 2.0.0.
 
 ## 2.0.0 (26 de diciembre de 2026)
 

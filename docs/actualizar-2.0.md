@@ -32,7 +32,7 @@ Los requisitos no cambian: el mismo sistema, la misma memoria y las mismas depen
 
 ```bash
 cd EntrenaModelosML
-git fetch --tags && git checkout v2.0.0
+git fetch --tags && git checkout v2.0.1
 sudo ./instalacion/actualizar.sh
 ```
 
@@ -40,7 +40,7 @@ sudo ./instalacion/actualizar.sh
 
 ```bash
 cd EntrenaModelosML/docker
-git fetch --tags && git checkout v2.0.0
+git fetch --tags && git checkout v2.0.1
 docker compose up -d --build
 ```
 
@@ -49,14 +49,14 @@ Al arrancar, la base de datos pasa por dos migraciones:
 - la 0007 añade las columnas de los proyectos de números;
 - la 0008 crea la tabla de centros y lleva todas las cuentas, grupos y proyectos a un centro llamado **«Centro por defecto»**.
 
-Entra como administrador y comprueba la versión en *Administración → Servidor* (2.0.0).
+Entra como administrador y comprueba la versión en *Administración → Servidor* (2.0.1).
 
 ## Desde una versión de prueba
 
 Para pasar de la 2.0.0rc1, la rc2 o la rc3 a la 2.0.0, desde la carpeta del código:
 
 ```bash
-git fetch --tags && git checkout v2.0.0
+git fetch --tags && git checkout v2.0.1
 sudo ./instalacion/actualizar.sh          # instalación clásica
 docker compose up -d --build              # Docker, desde la carpeta docker/
 ```
