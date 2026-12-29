@@ -200,6 +200,8 @@ RECURSOS: dict[tuple[str, str], tuple[dict, str]] = {
     ("GET", "/api/proyectos/{pid}/microbit/{papel}"): ({"pid": "proyecto", "papel": "=registro"}, "proyecto"),
     ("GET", "/api/proyectos/{pid}/cyberpi"): ({"pid": "proyecto"}, "proyecto"),
     ("GET", "/api/proyectos/{pid}/cyberpi/{parte}"): ({"pid": "proyecto", "parte": "=lector"}, "proyecto"),
+    ("GET", "/api/proyectos/{pid}/kits/arduino"): ({"pid": "proyecto"}, "proyecto"),
+    ("GET", "/api/proyectos/{pid}/kits/arduino/programa"): ({"pid": "proyecto"}, "proyecto"),
     ("GET", "/api/proyectos/{pid}/algoritmos"): ({"pid": "proyecto"}, "proyecto"),
     ("POST", "/api/proyectos/{pid}/estimar"): ({"pid": "proyecto"}, "proyecto"),
     ("POST", "/api/proyectos/{pid}/entrenar"): ({"pid": "proyecto"}, "proyecto"),
@@ -357,8 +359,8 @@ def test_cada_uno_alcanza_lo_suyo(centros):
             for quien in ("director", "docente", "alumno"):
                 r = c[quien].get(url)
                 if quien in esperados:
-                    # El proyecto de la prueba es de texto: micro:bit y CyberPi pasan el permiso y responden que es solo para números.
-                    esperado = 409 if "/microbit" in plantilla or "/cyberpi" in plantilla else 200
+                    # El proyecto de la prueba es de texto: micro:bit, CyberPi y los kits pasan el permiso y responden que es solo para números.
+                    esperado = 409 if "/microbit" in plantilla or "/cyberpi" in plantilla or "/kits/" in plantilla else 200
                     assert r.status_code == esperado, f"{nombre} {quien} GET {plantilla}: {r.status_code} {r.text[:120]}"
                 else:
                     assert r.status_code in (401, 403), f"{nombre} {quien} GET {plantilla}: {r.status_code}"

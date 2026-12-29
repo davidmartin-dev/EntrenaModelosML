@@ -8,6 +8,7 @@
 - [Guía rápida para el alumnado](guia-alumnado.md): para repartir o imprimir.
 - [Registrar datos con micro:bit V2](microbit.md) (experimental): programas para la placa y CSV con columna «clase».
 - [CyberPi](cyberpi.md) (experimental): registrar datos con cualquier combinación de sensores y llevar el modelo a la placa con mBlock.
+- [Kit de Arduino UNO R4 WiFi](kit-arduino.md) (experimental): registrar datos con los sensores del kit escolar, con el cable o lejos del ordenador.
 - [Actividades de aula](actividades/): cuatro actividades listas para usar (textos, imágenes, sonidos y números) cinco más para [micro:bit V2](actividades/microbit/README.md) y cuatro para [CyberPi](actividades/cyberpi/README.md).
 
 ## Para instalarla y administrarla

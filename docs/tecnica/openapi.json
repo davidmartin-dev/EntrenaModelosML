@@ -2305,6 +2305,98 @@
     }
    }
   },
+  "/api/proyectos/{pid}/kits/arduino": {
+   "get": {
+    "tags": [
+     "clases y ejemplos"
+    ],
+    "summary": "Sensores Kit Arduino",
+    "description": "Sensores y mandos del kit de Arduino UNO R4 WiFi, con su puerto, sus columnas y la biblioteca que necesitan.",
+    "operationId": "sensores_kit_arduino_api_proyectos__pid__kits_arduino_get",
+    "parameters": [
+     {
+      "name": "pid",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Pid"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/proyectos/{pid}/kits/arduino/programa": {
+   "get": {
+    "tags": [
+     "clases y ejemplos"
+    ],
+    "summary": "Programa Kit Arduino",
+    "description": "Un .zip con el programa para registrar datos con el kit de Arduino (sensores y mandos pedidos, p. ej.\n«luz,sonido,mandos,pantalla»), la página que los recibe por el cable y la hoja de conexiones.",
+    "operationId": "programa_kit_arduino_api_proyectos__pid__kits_arduino_programa_get",
+    "parameters": [
+     {
+      "name": "pid",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Pid"
+      }
+     },
+     {
+      "name": "sensores",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "default": "",
+       "title": "Sensores"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
   "/api/proyectos/{pid}/algoritmos": {
    "get": {
     "tags": [
@@ -3284,6 +3376,290 @@
       }
      }
     ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/proyectos/{pid}/modelos/{mid}/graficos": {
+   "get": {
+    "tags": [
+     "gráficos"
+    ],
+    "summary": "Graficos",
+    "operationId": "graficos_api_proyectos__pid__modelos__mid__graficos_get",
+    "parameters": [
+     {
+      "name": "mid",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Mid"
+      }
+     },
+     {
+      "name": "pid",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Pid"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/proyectos/{pid}/modelos/{mid}/graficos/{tipo}.svg": {
+   "get": {
+    "tags": [
+     "gráficos"
+    ],
+    "summary": "Dibujo",
+    "operationId": "dibujo_api_proyectos__pid__modelos__mid__graficos__tipo__svg_get",
+    "parameters": [
+     {
+      "name": "mid",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Mid"
+      }
+     },
+     {
+      "name": "tipo",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Tipo"
+      }
+     },
+     {
+      "name": "pid",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Pid"
+      }
+     },
+     {
+      "name": "x",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "default": "",
+       "title": "X"
+      }
+     },
+     {
+      "name": "y",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "default": "",
+       "title": "Y"
+      }
+     },
+     {
+      "name": "niveles",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "default": 3,
+       "title": "Niveles"
+      }
+     },
+     {
+      "name": "arbol",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "default": 0,
+       "title": "Arbol"
+      }
+     },
+     {
+      "name": "detalle",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean",
+       "default": false,
+       "title": "Detalle"
+      }
+     },
+     {
+      "name": "fila",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "default": "",
+       "title": "Fila"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/proyectos/{pid}/modelos/{mid}/recorrido": {
+   "post": {
+    "tags": [
+     "gráficos"
+    ],
+    "summary": "Recorrido",
+    "operationId": "recorrido_api_proyectos__pid__modelos__mid__recorrido_post",
+    "parameters": [
+     {
+      "name": "mid",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Mid"
+      }
+     },
+     {
+      "name": "pid",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Pid"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/Fila"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/proyectos/{pid}/modelos/{mid}/explicar": {
+   "post": {
+    "tags": [
+     "gráficos"
+    ],
+    "summary": "Explicar",
+    "operationId": "explicar_api_proyectos__pid__modelos__mid__explicar_post",
+    "parameters": [
+     {
+      "name": "mid",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Mid"
+      }
+     },
+     {
+      "name": "pid",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Pid"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "multipart/form-data": {
+       "schema": {
+        "$ref": "#/components/schemas/Body_explicar_api_proyectos__pid__modelos__mid__explicar_post"
+       }
+      }
+     }
+    },
     "responses": {
      "200": {
       "description": "Successful Response",
@@ -5023,6 +5399,35 @@
     ],
     "title": "AltaAlumnado"
    },
+   "Body_explicar_api_proyectos__pid__modelos__mid__explicar_post": {
+    "properties": {
+     "texto": {
+      "type": "string",
+      "title": "Texto",
+      "default": ""
+     },
+     "fragmento": {
+      "type": "integer",
+      "title": "Fragmento",
+      "default": 0
+     },
+     "archivo": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "binary",
+        "contentMediaType": "application/octet-stream"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Archivo"
+     }
+    },
+    "type": "object",
+    "title": "Body_explicar_api_proyectos__pid__modelos__mid__explicar_post"
+   },
    "Body_importar_api_proyectos__pid__importar_post": {
     "properties": {
      "archivo": {
@@ -5614,6 +6019,23 @@
      "clave"
     ],
     "title": "EntradaUsuario"
+   },
+   "Fila": {
+    "properties": {
+     "valores": {
+      "items": {
+       "type": "number"
+      },
+      "type": "array",
+      "maxItems": 1000,
+      "title": "Valores"
+     }
+    },
+    "type": "object",
+    "required": [
+     "valores"
+    ],
+    "title": "Fila"
    },
    "Frases": {
     "properties": {

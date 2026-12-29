@@ -95,6 +95,8 @@ Todas las peticiones que cambian algo (POST, PUT, PATCH, DELETE) necesitan la ca
 | GET | `/api/proyectos/{pid}/ejemplos/{mid}/miniatura` | Miniatura De Ejemplo |
 | GET | `/api/proyectos/{pid}/exportar` | Exportar |
 | POST | `/api/proyectos/{pid}/importar` | Importa un .zip con una carpeta por clase (o un proyecto exportado) en este proyecto. En los de números, también un CSV con una columna «clase». |
+| GET | `/api/proyectos/{pid}/kits/arduino` | Sensores y mandos del kit de Arduino UNO R4 WiFi, con su puerto, sus columnas y la biblioteca que necesitan. |
+| GET | `/api/proyectos/{pid}/kits/arduino/programa` | Un .zip con el programa para registrar datos con el kit de Arduino (sensores y mandos pedidos, p. ej. «luz,sonido,mandos,pantalla»), la página que los recibe por el cable y la hoja de conexiones. |
 | GET | `/api/proyectos/{pid}/microbit` | Sensores que se pueden registrar con una micro:bit y las columnas que da cada uno. |
 | GET | `/api/proyectos/{pid}/microbit/{papel}` | Proyecto de MakeCode (.mkcd) que registra datos: una placa (`registro`) o una pareja (`emisora` y `receptora`). |
 | DELETE | `/api/proyectos/{pid}/papelera` | Vaciar Papelera |
@@ -147,6 +149,15 @@ Todas las peticiones que cambian algo (POST, PUT, PATCH, DELETE) necesitan la ca
 | PATCH | `/api/proyectos/{id_}` | Cambiar Proyecto |
 | GET | `/api/proyectos/{id_}/instrucciones` | Ver Instrucciones |
 | PUT | `/api/proyectos/{id_}/instrucciones` | Editar Instrucciones |
+
+## Gráficos
+
+| Método | Ruta | Qué hace |
+| --- | --- | --- |
+| POST | `/api/proyectos/{pid}/modelos/{mid}/explicar` | Explicar |
+| GET | `/api/proyectos/{pid}/modelos/{mid}/graficos` | Graficos |
+| GET | `/api/proyectos/{pid}/modelos/{mid}/graficos/{tipo}.svg` | Dibujo |
+| POST | `/api/proyectos/{pid}/modelos/{mid}/recorrido` | Recorrido |
 
 ## Panel
 

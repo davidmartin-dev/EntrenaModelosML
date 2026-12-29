@@ -8,6 +8,7 @@
 - [Quick guide for students](student-guide.md): to hand out or print.
 - [Recording data with the micro:bit V2](microbit.md) (experimental): programs for the board and CSV with a “class” column.
 - [CyberPi](cyberpi.md) (experimental): record data with any combination of sensors and take the model to the board with mBlock.
+- [Arduino UNO R4 WiFi kit](arduino-kit.md) (experimental): record data with the sensors of the school kit, with the cable or away from the computer.
 - [Classroom activities](activities/): four ready-to-use activities (texts, images, sounds and numbers) five more for the [micro:bit V2](activities/microbit/README.md) and four for the [CyberPi](activities/cyberpi/README.md).
 
 ## Installing and administering it

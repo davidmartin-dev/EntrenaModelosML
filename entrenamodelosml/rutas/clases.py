@@ -19,7 +19,8 @@ from sqlalchemy.orm import Session
 from starlette.background import BackgroundTask
 
 from .. import ejemplos as ej
-from .. import cyberpi, medios, microbit
+from .. import cyberpi, kits, medios, microbit
+from ..kits import arduino as kit_arduino
 from ..operaciones import Avance
 from ..dependencias import Actual, actual, bd
 from ..informes import salida_proyecto
@@ -450,4 +451,39 @@ def programa_cyberpi(parte: str, request: Request, sensores: str = "", p: Proyec
         nombre = "_".join(cyberpi.etiqueta(f"{traducir('cyberpi.nombre')} {p.nombre}").split()) + ".mblock"
     auditoria.anotar(elemento=f"CyberPi ({parte})")
     return Response(contenido, media_type="application/octet-stream",
+                    headers={"Content-Disposition": f'attachment; filename="{nombre}"'})
+
+
+# --- Kits escolares (experimental) -------------------------------------------------------
+
+@router.get("/kits/arduino")
+def sensores_kit_arduino(request: Request, p: Proyecto = Depends(proyecto_accesible)):
+    """Sensores y mandos del kit de Arduino UNO R4 WiFi, con su puerto, sus columnas y la biblioteca que necesitan."""
+    if p.tipo != "numeros":
+        raise ErrorApi(409, "solo_numeros")
+    t = kits.traductor(request.query_params.get("idioma", "es")[:5])
+    return {"sensores": [{"id": x.id, "nombre": t(f"kits.modulo.{x.id}"), "puerto": x.puerto, "columnas": list(x.nombres),
+                          "biblioteca": x.biblioteca} for x in kit_arduino.SENSORES],
+            "opciones": [{"id": o, "nombre": t(f"kits.opcion.{o}"), "biblioteca": b} for o, b in kit_arduino.OPCIONES.items()],
+            "elegidos": kit_arduino.receta_de(p.columnas), "memoria": kit_arduino.MEMORIA - kit_arduino.PORTADA}
+
+
+@router.get("/kits/arduino/programa")
+def programa_kit_arduino(request: Request, sensores: str = "", p: Proyecto = Depends(proyecto_accesible),
+                         s: Session = Depends(bd)):
+    """Un .zip con el programa para registrar datos con el kit de Arduino (sensores y mandos pedidos, p. ej.
+    «luz,sonido,mandos,pantalla»), la página que los recibe por el cable y la hoja de conexiones."""
+    if p.tipo != "numeros":
+        raise ErrorApi(409, "solo_numeros")
+    idioma = request.query_params.get("idioma", "es")[:5]
+    idioma = idioma if re.fullmatch(r"[a-z]{2}", idioma) else "es"
+    traducir = kits.traductor(idioma)
+    clases = s.scalars(select(Clase.nombre).where(Clase.proyecto_id == p.id).order_by(Clase.orden, Clase.id)).all()
+    try:
+        contenido = kit_arduino.paquete(*kit_arduino.leer_receta(sensores), list(clases), idioma, traducir)
+    except kit_arduino.ErrorReceta as e:
+        raise ErrorApi(422, e.motivo) from None
+    auditoria.anotar(elemento="kit de Arduino (programa)")
+    nombre = "_".join(kit_arduino.etiqueta(f"{traducir('kits.nombre')} {p.nombre}".replace(".", " ")).split()) + ".zip"
+    return Response(contenido, media_type="application/zip",
                     headers={"Content-Disposition": f'attachment; filename="{nombre}"'})

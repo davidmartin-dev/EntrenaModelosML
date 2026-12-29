@@ -10,6 +10,7 @@ import { renombrarProyecto } from "../acciones.js";
 import { botonIcono } from "../iconos.js";
 import { paginar } from "../listado.js";
 import { registrarConCyberpi } from "../cyberpi.js";
+import { registrarConKitArduino } from "../kits.js";
 import { registrarConMicrobit } from "../microbit.js";
 
 const MINIMO_RECOMENDADO = 10;
@@ -41,7 +42,8 @@ export async function vistaEditor(proyecto, { esDocente = false } = {}) {
       <div class="botonera">
         <button class="secundario" id="b-instrucciones">${esc(t("instrucciones.ver"))}</button>
         ${tipo === "numeros" ? `<button class="secundario" id="b-microbit">${esc(t("microbit.boton"))}</button>
-        <button class="secundario" id="b-cyberpi">${esc(t("cyberpi.boton"))}</button>` : ""}
+        <button class="secundario" id="b-cyberpi">${esc(t("cyberpi.boton"))}</button>
+        <button class="secundario" id="b-kit-arduino">${esc(t("kits.arduino.boton"))}</button>` : ""}
         ${botonIcono("importar", "importar", t(tipo === "numeros" ? "editor.importar_zip_csv" : "editor.importar_zip"), { clase: "contorno", extra: 'id="b-importar"' })}
         ${botonIcono("exportar", "exportar", t("editor.exportar_zip"), { clase: "contorno", extra: 'id="b-exportar"' })}
         <button class="secundario" id="b-papelera"></button>
@@ -543,6 +545,9 @@ export async function vistaEditor(proyecto, { esDocente = false } = {}) {
   });
   v.querySelector("#b-cyberpi")?.addEventListener("click", () => {
     registrarConCyberpi(base, estado.resumen, estado.clases).catch(avisoError);
+  });
+  v.querySelector("#b-kit-arduino")?.addEventListener("click", () => {
+    registrarConKitArduino(base, estado.resumen, estado.clases).catch(avisoError);
   });
   v.querySelector("[data-accion=columnas]")?.addEventListener("click", () => cambiarColumnas().catch(avisoError));
   // La exportación se descarga con fetch para poder avisar del resultado.

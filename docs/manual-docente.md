@@ -101,7 +101,7 @@ Al abrir un proyecto (icono de la carpeta) ves lo mismo que tu alumnado. Los cua
 
   ![Clases y filas de números](img/manual/25-clases-numeros.png)
 
-  Si el `.csv` tiene una columna `clase`, **Importar** reparte cada fila en su clase. Con placas micro:bit V2, el botón **Registrar con micro:bit** (experimental) prepara el programa que mide y crea ese archivo: ver [Registrar datos con micro:bit V2](microbit.md). **Registrar con CyberPi** (experimental) hace lo mismo con la placa de Makeblock y sus módulos: ver [Registrar datos con CyberPi](cyberpi.md).
+  Si el `.csv` tiene una columna `clase`, **Importar** reparte cada fila en su clase. Con placas micro:bit V2, el botón **Registrar con micro:bit** (experimental) prepara el programa que mide y crea ese archivo: ver [Registrar datos con micro:bit V2](microbit.md). **Registrar con CyberPi** (experimental) hace lo mismo con la placa de Makeblock y sus módulos: ver [Registrar datos con CyberPi](cyberpi.md). **Registrar con el kit de Arduino** (experimental) es para la Arduino UNO R4 WiFi con los módulos del kit escolar: ver [Kit de Arduino](kit-arduino.md).
 
 - **Mover y borrar:** se marcan ejemplos y se mueven a otra clase o se mandan a la **Papelera**. Desde la papelera se pueden restaurar o borrar del todo.
 - **Duplicados:** la plataforma descarta los ejemplos repetidos.

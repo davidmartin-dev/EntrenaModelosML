@@ -89,6 +89,7 @@ RUTAS: dict[tuple[str, str], str | None] = {
     ("GET", "/api/proyectos/{pid}/exportar"): "proyecto_exportado",
     ("GET", "/api/proyectos/{pid}/microbit/{papel}"): "programa_descargado",
     ("GET", "/api/proyectos/{pid}/cyberpi/{parte}"): "programa_descargado",
+    ("GET", "/api/proyectos/{pid}/kits/arduino/programa"): "programa_descargado",
     ("POST", "/api/proyectos/{pid}/clases"): "clase_creada",
     ("PATCH", "/api/proyectos/{pid}/clases/{cid}"): "clase_modificada",
     ("PUT", "/api/proyectos/{pid}/clases/orden"): "clase_modificada",

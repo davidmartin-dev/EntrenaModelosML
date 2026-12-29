@@ -644,6 +644,7 @@ ul.listado > li:hover { background: var(--primario-claro); }
 .sensor-cyberpi { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
 .sensor-cyberpi [type=number] { width: 4.5rem; flex: none; }
 .sensor-cyberpi [hidden] { display: none; }
+.pieza-kit.casilla { flex-wrap: nowrap; align-items: baseline; }
 .microbit ol { margin: 0; padding-left: 1.4rem; }
 
 /* Gráficos de los modelos (web/js/graficos.js). El SVG lleva los colores del tema claro; aquí, los del oscuro. */
