@@ -34,7 +34,7 @@ The requirements don't change: the same system, the same memory and the same Pyt
 
 ```bash
 cd EntrenaModelosML
-git fetch --tags && git checkout v2.0.0
+git fetch --tags && git checkout v2.0.1
 sudo ./instalacion/actualizar.sh
 ```
 
@@ -42,7 +42,7 @@ sudo ./instalacion/actualizar.sh
 
 ```bash
 cd EntrenaModelosML/docker
-git fetch --tags && git checkout v2.0.0
+git fetch --tags && git checkout v2.0.1
 docker compose up -d --build
 ```
 
@@ -51,14 +51,14 @@ On start, the database goes through two migrations:
 - 0007 adds the columns for number projects;
 - 0008 creates the schools table and puts every account, group and project in a school called **"Centro por defecto"** (default school).
 
-Sign in as administrator and check the version in *Administration → Server* (2.0.0).
+Sign in as administrator and check the version in *Administration → Server* (2.0.1).
 
 ## From a pre-release
 
 To go from 2.0.0rc1, rc2 or rc3 to 2.0.0, from the code folder:
 
 ```bash
-git fetch --tags && git checkout v2.0.0
+git fetch --tags && git checkout v2.0.1
 sudo ./instalacion/actualizar.sh          # classic installation
 docker compose up -d --build              # Docker, from the docker/ folder
 ```
