@@ -78,5 +78,10 @@
   "kits.lector_falta_acelerometro": "The accelerometer does not answer: check its cable. You cannot record without it.",
   "kits.lector_falta_ambiente": "The temperature and humidity sensor does not answer: check its cable. You cannot record without it.",
   "kits.lector_falta_presion": "The pressure sensor does not answer: check its cable. You cannot record without it.",
-  "kits.lector_falta_memoria": "The board's memory is not storing the data properly. Switch it off, switch it on and try again."
+  "kits.lector_falta_memoria": "The board's memory is not storing the data properly. Switch it off, switch it on and try again.",
+  "kits.lector_reconoce": "The board recognises",
+  "kits.lector_no_lo_se": "Not sure",
+  "kits.lector_modelo_titulo": "See what the board recognises",
+  "kits.lector_modelo_paso2": "Press “Connect” and choose the board's port. Every second you will see what it measures and the class it recognises.",
+  "kits.lector_modelo_paso3": "To check the model, save the CSV and upload it in “Tests”: the platform must choose the same class in every row."
 }

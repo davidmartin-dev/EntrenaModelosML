@@ -78,5 +78,10 @@
   "kits.lector_falta_acelerometro": "El acelerómetro no contesta: revisa su cable. No se puede grabar sin él.",
   "kits.lector_falta_ambiente": "El sensor de temperatura y humedad no contesta: revisa su cable. No se puede grabar sin él.",
   "kits.lector_falta_presion": "El sensor de presión no contesta: revisa su cable. No se puede grabar sin él.",
-  "kits.lector_falta_memoria": "La memoria de la placa no guarda bien los datos. Apágala, enciéndela y vuelve a intentarlo."
+  "kits.lector_falta_memoria": "La memoria de la placa no guarda bien los datos. Apágala, enciéndela y vuelve a intentarlo.",
+  "kits.lector_reconoce": "La placa reconoce",
+  "kits.lector_no_lo_se": "No lo sé",
+  "kits.lector_modelo_titulo": "Ver lo que reconoce la placa",
+  "kits.lector_modelo_paso2": "Pulsa «Conectar» y elige el puerto de la placa. Cada segundo verás lo que mide y la clase que reconoce.",
+  "kits.lector_modelo_paso3": "Para comprobar el modelo, guarda el CSV y súbelo en «Pruebas»: la plataforma tiene que elegir la misma clase en todas las filas."
 }

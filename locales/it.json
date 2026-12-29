@@ -767,6 +767,7 @@
   "destino.esp32p4_espdl": "ESP32-P4 (ESP-DL)",
   "destino.microbit": "micro:bit V2 (MakeCode)",
   "destino.cyberpi": "CyberPi (mBlock)",
+  "destino.kit_arduino": "Kit scolastico Arduino (UNO R4 WiFi)",
   "rol.director": "Dirigente",
   "menu.mi_centro": "La mia scuola",
   "admin.pestana.centros": "Scuole",

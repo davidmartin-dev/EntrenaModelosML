@@ -35,10 +35,13 @@ def html(texto: str) -> str:
     return texto.replace("&", "&amp;").replace("<", "&lt;").replace('"', "&quot;")
 
 
-def lector(idioma: str, t) -> str:
-    """Página que recibe las filas por el cable (Web Serial) y las guarda en un CSV. Funciona sin internet."""
+def lector(idioma: str, t, modelo: bool = False) -> str:
+    """Página que recibe las filas por el cable (Web Serial) y las guarda en un CSV. Funciona sin internet.
+    Con `modelo`, el título y los pasos son los del programa que reconoce."""
     pagina = recurso("lector.html")
     fijos = {f"h.{c}": html(t(f"kits.lector_{c}")) for c in re.findall(r"\{\{h\.(\w+)\}\}", pagina)}
     vivos = {c: t(f"kits.lector_{c}") for c in re.findall(r"\bT\.(\w+)", pagina)}
     vivos |= {c: t(f"kits.lector_{c}") for c in ("falta_acelerometro", "falta_ambiente", "falta_presion", "falta_memoria")}
+    if modelo:
+        fijos |= {f"h.{c}": html(t(f"kits.lector_modelo_{c}")) for c in ("titulo", "paso2", "paso3")}
     return rellenar(pagina, fijos | {"idioma": idioma, "textos": json.dumps(vivos, ensure_ascii=False).replace("<", "\\u003c")})

@@ -82,7 +82,7 @@ def dibujo_arbol(arbol, columnas: list[str], clases: list[str], clases_vistas, m
             return {"clase": clase, "ejemplos": n, "seguridad": round(max(reparto), 3), "recortado": True}
         f = int(t.feature[i])
         umbral = float(t.threshold[i]) * float(escala[f]) + float(media[f])
-        return {"columna": columnas[f], "umbral": float(f"{umbral:.4g}"), "ejemplos": n,
+        return {"columna": columnas[f], "umbral": float(f"{umbral:.4g}" if abs(umbral) < 1000 else f"{umbral:.1f}"), "ejemplos": n,
                 "si": nodo(int(t.children_left[i]), profundidad + 1),
                 "no": nodo(int(t.children_right[i]), profundidad + 1)}
 

@@ -52,6 +52,34 @@ Each row sums up one second, with 50 readings.
 - **If the accelerometer, the pressure or the temperature sensor does not answer,** the board says so and does not record. It cannot tell with light and sound: check them on the chart.
 - **Repeated rows are discarded when importing.** Temperature, humidity and pressure change slowly: use them together with other sensors.
 
+## Taking the model to the board
+
+The board measures and answers on its own, without a computer or internet. It needs two experimental modules, which the administrator installs in *Administration > Modules*: **Tree for the Arduino kit** (`numeros_kit_arduino`) and **Arduino UNO R4 WiFi kit** (`kit_arduino`).
+
+1. In step 2, train with **Tree for the Arduino kit**. The model details say how much room it takes on the board and warn about problems in the data. The other number algorithms also work.
+2. In step 4, download **Arduino UNO R4 WiFi kit** and unzip it.
+3. With the same modules connected, upload the program `kit_….ino` to the board. It uses the same libraries as for recording.
+
+Every second, the matrix shows the class number, or a question mark if the confidence is below 60%. The screen shows the name and the percentages. When the class changes, the LED lights up and the buzzer beeps.
+
+### Changing what it does
+
+**Your part** is at the beginning of the program:
+
+| What | What for |
+| --- | --- |
+| `SEGURIDAD` | Percentage below which the answer is “I don't know” |
+| `alEmpezar(clase)` | Runs once when the class changes. Each class has its place: `led(true)`, `led(false)`, `pitar(2)` (beep twice) |
+| `enCadaMedida(clase, seguridad)` | Runs every second. `valorDe("brillo_media")` gives what a sensor has measured |
+
+### Checking that it answers like the platform
+
+![Page showing what the board recognises, in Spanish](../img/manual/32-kit-arduino-modelo.png)
+
+1. Open the `lector.html` of that download and connect the board. You will see the class, the percentages and the measurements.
+2. Move the board or change what it measures for a minute and save the CSV. It contains the class the board has chosen.
+3. Upload it in step 3, the tests: the total must be 100%. That percentage says that both calculations are the same, not that the model is right.
+
 ## If something fails
 
 | What happens | What to do |
@@ -59,8 +87,10 @@ Each row sums up one second, with 50 readings.
 | The board does not answer | Check that you have uploaded the project's program and chosen its port |
 | The port cannot be opened | Close the Serial Monitor and any other tab with the reader |
 | A library is missing when uploading | Install it from *Tools > Manage Libraries*, with its dependencies |
+| The matrix shows a cross | A sensor does not answer. The screen and the reader say which one |
+| The board always answers the same | Check on the chart that the measurements change and that each module is in its port |
 | Lines are missing | Press **Read again** |
 
 ## What has been tested
 
-This program has been compiled for the board and run on a simulated board. On a real Arduino, an earlier program has confirmed that the light, sound, potentiometer, push button, accelerometer and screen answer, and that the memory is kept. Temperature and humidity, and pressure, are still to be tested.
+Recording data has been validated on a real Arduino. The program with the model has been compiled for the board and, on a simulated board, gives the same answers as the platform with all five algorithms: it is still to be tested on a real one. On the board, the light, sound, potentiometer, push button, accelerometer and screen answer, and the memory is kept. Temperature and humidity, and pressure, are still to be tested.

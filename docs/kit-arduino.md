@@ -50,6 +50,34 @@ Cada fila resume un segundo, con 50 lecturas.
 - **Si no contesta el acelerómetro, la presión o la temperatura,** la placa lo dice y no graba. Con la luz y el sonido no puede saberlo: compruébalos en la gráfica.
 - **Las filas repetidas se descartan al importar.** La temperatura, la humedad y la presión cambian despacio: úsalas junto a otros sensores.
 
+## Llevar el modelo a la placa
+
+La placa mide y responde sola, sin ordenador ni internet. Hacen falta dos módulos experimentales, que instala la administración en *Administración > Módulos*: **Árbol para el kit de Arduino** (`numeros_kit_arduino`) y **Kit de Arduino UNO R4 WiFi** (`kit_arduino`).
+
+1. En **2. Generar modelo**, entrena con **Árbol para el kit de Arduino**. La ficha dice cuánto ocupa en la placa y avisa de los problemas de los datos. También sirven los otros algoritmos de números.
+2. En **4. Descargas**, descarga **Kit de Arduino UNO R4 WiFi** y descomprímelo.
+3. Con los mismos módulos conectados, sube a la placa el programa `kit_….ino`. Usa las mismas bibliotecas que para registrar.
+
+Cada segundo, la matriz enseña el número de la clase, o un signo de interrogación si la seguridad es menor del 60 %. La pantalla enseña el nombre y los porcentajes. Cuando la clase cambia, el led se enciende y el zumbador pita.
+
+### Cambiar lo que hace
+
+Al principio del programa está **tu parte**:
+
+| Qué | Para qué |
+| --- | --- |
+| `SEGURIDAD` | Porcentaje por debajo del cual la respuesta es «no lo sé» |
+| `alEmpezar(clase)` | Se ejecuta una vez cuando cambia la clase. Cada clase tiene su sitio: `led(true)`, `led(false)`, `pitar(2)` |
+| `enCadaMedida(clase, seguridad)` | Se ejecuta cada segundo. `valorDe("brillo_media")` da lo que ha medido un sensor |
+
+### Comprobar que responde igual que la plataforma
+
+![Página que enseña lo que reconoce la placa](img/manual/32-kit-arduino-modelo.png)
+
+1. Abre el `lector.html` de esa descarga y conecta la placa. Verás la clase, los porcentajes y las medidas.
+2. Mueve la placa o cambia lo que mide durante un minuto y guarda el CSV. Lleva la clase que ha elegido la placa.
+3. Súbelo en **3. Pruebas**: el total tiene que ser del 100 %. Ese porcentaje dice que las dos cuentas son iguales, no que el modelo acierte.
+
 ## Si algo falla
 
 | Qué pasa | Qué hacer |
@@ -57,8 +85,10 @@ Cada fila resume un segundo, con 50 lecturas.
 | La placa no contesta | Comprueba que has subido el programa del proyecto y que has elegido su puerto |
 | No se puede abrir el puerto | Cierra el Monitor Serie y las otras pestañas con el lector |
 | Falta una biblioteca al subir el programa | Instálala desde *Herramientas > Gestionar bibliotecas*, con sus dependencias |
+| La matriz enseña un aspa | No contesta un sensor. La pantalla y el lector dicen cuál |
+| La placa siempre responde lo mismo | Comprueba en la gráfica que las medidas cambian y que cada módulo está en su puerto |
 | Faltan líneas | Pulsa **Leer otra vez** |
 
 ## Qué se ha probado
 
-Este programa se ha compilado para la placa y se ha ejecutado en una placa simulada. En una Arduino real se ha comprobado, con un programa anterior, que contestan la luz, el sonido, el potenciómetro, el pulsador, el acelerómetro y la pantalla, y que la memoria se conserva. La temperatura y humedad y la presión están por probar.
+El registro de datos está validado en una Arduino real. El programa con el modelo se ha compilado para la placa y, en una placa simulada, da las mismas respuestas que la plataforma con los cinco algoritmos: falta probarlo en una real. En la placa contestan la luz, el sonido, el potenciómetro, el pulsador, el acelerómetro y la pantalla, y que la memoria se conserva. La temperatura y humedad y la presión están por probar.

@@ -1,7 +1,7 @@
 """Kit de Arduino UNO R4 WiFi: programa que mide, guarda en la placa y envía los datos por el cable.
 
 La receta son los sensores elegidos. De ella salen las columnas, el esquema de conexiones y el programa.
-Las cuentas de `recursos/arduino/medida.h` son las que usará también el programa con el modelo.
+Las cuentas de `recursos/arduino/medida.h` son las que usa también el programa con el modelo (exportador `kit_arduino`).
 """
 
 from __future__ import annotations
@@ -83,6 +83,19 @@ def bibliotecas(sensores: list[str], opciones: list[str]) -> list[str]:
     return [b for b in [*(POR_ID[s].biblioteca for s in sensores), *(OPCIONES[o] for o in opciones)] if b]
 
 
+# --- Memoria para el modelo ---------------------------------------------------------------
+
+# Medida compilando siete modelos con el núcleo 1.6.0 de Arduino. Con todos los sensores y la pantalla, el programa sin
+# modelo ocupa 86 KB de los 245 que hay para programas.
+BYTES_ARBOL, BYTES_PREGUNTA = 28, 22.5
+LIBRES, AVISO_BYTES, MAX_BYTES = 159_000, 60_000, 120_000
+
+
+def bytes_estimados(arboles: int, preguntas: int, votos: int) -> int:
+    """Memoria de programa de un árbol o un bosque. `votos`: números de las hojas distintas (hojas por clases)."""
+    return round(BYTES_ARBOL * arboles + BYTES_PREGUNTA * preguntas + 4 * votos)
+
+
 # --- Programa ----------------------------------------------------------------------------
 
 def _vistas(sensores: list[str]) -> list[str]:
@@ -132,8 +145,9 @@ def programa(sensores: list[str], opciones: list[str], clases: list[str], t) -> 
             **{n: recurso(f"arduino/{n}") for n in ("medida.h", "memoria.h", "pantalla.h")}}
 
 
-def guia(sensores: list[str], opciones: list[str], clases: list[str], carpeta: str, idioma: str, t) -> str:
-    """Hoja para imprimir: qué va en cada puerto, bibliotecas y pasos."""
+def guia(sensores: list[str], opciones: list[str], clases: list[str], carpeta: str, idioma: str, t, titulo: str = "",
+         pasos_propios: list[str] | None = None) -> str:
+    """Hoja para imprimir: qué va en cada puerto, bibliotecas y pasos (los de registrar datos, si no se dan otros)."""
     def fila(modulo, puerto):
         return f"<tr><td>{html(puerto if puerto != 'I2C' else t('kits.puerto_i2c'))}</td><td>{html(t(f'kits.modulo.{modulo}'))}</td></tr>"
     datos = {"carpeta": carpeta, "n": str(filas_que_caben(sensores))}
@@ -146,13 +160,13 @@ def guia(sensores: list[str], opciones: list[str], clases: list[str], carpeta: s
     pasos = ["paso_montar", "paso_bibliotecas", "paso_subir", "paso_lector",
              "paso_grabar" if "mandos" in opciones else "paso_grabar_lector", "paso_lejos", "paso_guardar"]
     return rellenar(recurso("arduino/guia.html"), {
-        "idioma": idioma, "titulo": texto("titulo"), "conexiones": texto("conexiones"), "puerto": texto("puerto"),
+        "idioma": idioma, "titulo": html(titulo) or texto("titulo"), "conexiones": texto("conexiones"), "puerto": texto("puerto"),
         "modulo": texto("modulo"), "aviso": texto("aviso"), "bibliotecas": texto("bibliotecas"), "clases": texto("clases"),
         "pasos_titulo": texto("pasos"),
         "filas": "".join(fila(m, p) for m, p in conexiones(sensores, opciones)),
         "lista_bibliotecas": "".join(f"<li>{html(b)}</li>" for b in bibliotecas(sensores, opciones)) or "<li>–</li>",
         "lista_clases": "".join(f"<li>{html(c)}</li>" for c in etiquetas(clases)),
-        "pasos": "".join(f"<li>{texto(p)}</li>" for p in pasos)})
+        "pasos": "".join(f"<li>{x}</li>" for x in (map(html, pasos_propios) if pasos_propios else map(texto, pasos)))})
 
 
 def paquete(sensores: list[str], opciones: list[str], clases: list[str], idioma: str, t) -> bytes:

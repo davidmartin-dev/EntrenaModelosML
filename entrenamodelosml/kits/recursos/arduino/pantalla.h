@@ -10,14 +10,14 @@ bool hayOled = false;
 
 ArduinoLEDMatrix matriz;
 
-// Cifras de 3 x 5: cada fila son tres bits.
-const uint8_t CIFRAS[10][5] = {{7, 5, 5, 5, 7}, {2, 6, 2, 2, 7}, {7, 1, 7, 4, 7}, {7, 1, 7, 1, 7}, {5, 5, 7, 1, 1},
-                               {7, 4, 7, 1, 7}, {7, 4, 7, 5, 7}, {7, 1, 1, 1, 1}, {7, 5, 7, 5, 7}, {7, 5, 7, 1, 7}};
+// Cifras de 3 x 5 y un signo de interrogación: cada fila son tres bits.
+const uint8_t CIFRAS[11][5] = {{7, 5, 5, 5, 7}, {2, 6, 2, 2, 7}, {7, 1, 7, 4, 7}, {7, 1, 7, 1, 7}, {5, 5, 7, 1, 1},
+                               {7, 4, 7, 1, 7}, {7, 4, 7, 5, 7}, {7, 1, 1, 1, 1}, {7, 5, 7, 5, 7}, {7, 5, 7, 1, 7}, {7, 1, 3, 0, 2}};
 
 void prepararPantalla() { matriz.begin(); }
 
-// El número de la clase y, abajo, una barra de 10 puntos con lo que falta por grabar. Un aspa si algo falla.
-void dibujarMatriz(int numero, int faltan, bool falla) {
+// El número de la clase (-1: ?) y, abajo, una barra de hasta 10 puntos. Un aspa si algo falla.
+void dibujarMatriz(int numero, int puntos, bool falla) {
   uint8_t d[8][12] = {};
   if (falla) for (int i = 0; i < 7; i++) d[i][2 + i] = d[i][8 - i] = 1;
   else {
@@ -26,8 +26,8 @@ void dibujarMatriz(int numero, int faltan, bool falla) {
       for (int f = 0; f < 5; f++) for (int c = 0; c < 3; c++) d[f][x + c] = CIFRAS[numero / 10 % 10][f] >> (2 - c) & 1;
       x += 4;
     }
-    for (int f = 0; f < 5; f++) for (int c = 0; c < 3; c++) d[f][x + c] = CIFRAS[numero % 10][f] >> (2 - c) & 1;
-    for (int c = 0; c < faltan && c < 10; c++) d[7][1 + c] = 1;
+    for (int f = 0; f < 5; f++) for (int c = 0; c < 3; c++) d[f][x + c] = CIFRAS[numero < 0 ? 10 : numero % 10][f] >> (2 - c) & 1;
+    for (int c = 0; c < puntos && c < 10; c++) d[7][1 + c] = 1;
   }
   matriz.renderBitmap(d, 8, 12);
 }

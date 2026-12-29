@@ -40,13 +40,13 @@ class ArbolEntero:
         return n
 
 
-def repartir(valores) -> list[int]:
-    """Votos enteros proporcionales a `valores` que suman exactamente VOTOS (método del resto mayor)."""
+def repartir(valores, votos_arbol: int = VOTOS) -> list[int]:
+    """Votos enteros proporcionales a `valores` que suman exactamente `votos_arbol` (método del resto mayor)."""
     total = float(sum(valores)) or 1.0
-    exactos = [float(v) * VOTOS / total for v in valores]
+    exactos = [float(v) * votos_arbol / total for v in valores]
     votos = [int(e + 1e-9) for e in exactos]
     orden = sorted(range(len(votos)), key=lambda i: (votos[i] - exactos[i], i))
-    for i in orden[:VOTOS - sum(votos)]:
+    for i in orden[:votos_arbol - sum(votos)]:
         votos[i] += 1
     return votos
 

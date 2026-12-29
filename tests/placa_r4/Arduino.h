@@ -14,6 +14,7 @@ struct Placa {
   uint64_t us = 0;
   int pote = 0, boton = 0;
   bool acel = true, presion = true, ambiente = true, oled = true, rota = false;
+  const bool varia = getenv("VARIA");     // cada segundo, otro movimiento y otra luz; y cuenta lo que hacen el led y el zumbador
   char pendiente[256] = "";              // lo que ha enviado el ordenador y aún no se ha leído
 };
 extern Placa placa;
@@ -23,13 +24,13 @@ inline uint32_t millis() { return placa.us / 1000; }
 inline void delay(int ms) { pasar(ms * 1000); }
 inline int analogRead(int pin) {
   pasar(21);
-  if (pin == A0) return 400;
+  if (pin == A0) return placa.varia ? millis() / 1000 * 1517 % 4096 : 400;
   if (pin == A1) return placa.pote;
   if (pin == A2) return millis() / 1000 % 2 ? 2028 : 1400 + (micros() / 21 % 2) * 2000;   // un segundo de ruido y otro de silencio
   return 7;
 }
 inline int digitalRead(int) { return placa.boton; }
-inline void digitalWrite(int, int) {}
+inline void digitalWrite(int pin, int v) { if (placa.varia) printf("PIN %d %d\r\n", pin, v); }
 inline void pinMode(int, int) {}
 inline void analogReadResolution(int) {}
 struct Cable {

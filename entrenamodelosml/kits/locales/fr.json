@@ -78,5 +78,10 @@
   "kits.lector_falta_acelerometro": "L'accéléromètre ne répond pas : vérifie son câble. Impossible d'enregistrer sans lui.",
   "kits.lector_falta_ambiente": "Le capteur de température et d'humidité ne répond pas : vérifie son câble. Impossible d'enregistrer sans lui.",
   "kits.lector_falta_presion": "Le capteur de pression ne répond pas : vérifie son câble. Impossible d'enregistrer sans lui.",
-  "kits.lector_falta_memoria": "La mémoire de la carte ne garde pas bien les données. Éteins-la, rallume-la et réessaie."
+  "kits.lector_falta_memoria": "La mémoire de la carte ne garde pas bien les données. Éteins-la, rallume-la et réessaie.",
+  "kits.lector_reconoce": "La carte reconnaît",
+  "kits.lector_no_lo_se": "Je ne sais pas",
+  "kits.lector_modelo_titulo": "Voir ce que la carte reconnaît",
+  "kits.lector_modelo_paso2": "Appuie sur « Connecter » et choisis le port de la carte. Chaque seconde, tu verras ce qu'elle mesure et la classe qu'elle reconnaît.",
+  "kits.lector_modelo_paso3": "Pour vérifier le modèle, enregistre le CSV et envoie-le dans « Tests » : la plateforme doit choisir la même classe pour toutes les lignes."
 }

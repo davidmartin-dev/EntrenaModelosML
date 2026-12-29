@@ -6,5 +6,10 @@ struct Adafruit_LIS3DH {
   bool begin(int) { return true; }
   void setRange(int) {}
   void setDataRate(int) {}
-  bool getEvent(sensors_event_t* e) { pasar(2100); e->acceleration = {n++ % 2 ? 1.0f : -1.0f, 0, 9.81f}; return true; }
+  bool getEvent(sensors_event_t* e) {
+    pasar(2100);
+    float f = placa.varia ? millis() / 1000 * 7 % 11 * 1.37f : 1;
+    e->acceleration = {n++ % 2 ? f : -f, 0, 9.81f};
+    return true;
+  }
 };

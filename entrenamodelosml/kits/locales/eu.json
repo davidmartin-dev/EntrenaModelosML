@@ -78,5 +78,10 @@
   "kits.lector_falta_acelerometro": "Azelerometroak ez du erantzuten: begiratu haren kablea. Ezin da hura gabe grabatu.",
   "kits.lector_falta_ambiente": "Tenperatura eta hezetasun sentsoreak ez du erantzuten: begiratu haren kablea. Ezin da hura gabe grabatu.",
   "kits.lector_falta_presion": "Presio sentsoreak ez du erantzuten: begiratu haren kablea. Ezin da hura gabe grabatu.",
-  "kits.lector_falta_memoria": "Plakaren memoriak ez ditu datuak ondo gordetzen. Itzali, piztu eta saiatu berriro."
+  "kits.lector_falta_memoria": "Plakaren memoriak ez ditu datuak ondo gordetzen. Itzali, piztu eta saiatu berriro.",
+  "kits.lector_reconoce": "Plakak ezagutzen duena",
+  "kits.lector_no_lo_se": "Ez dakit",
+  "kits.lector_modelo_titulo": "Ikusi plakak zer ezagutzen duen",
+  "kits.lector_modelo_paso2": "Sakatu «Konektatu» eta aukeratu plakaren ataka. Segundoro ikusiko duzu zer neurtzen duen eta zein klase ezagutzen duen.",
+  "kits.lector_modelo_paso3": "Eredua egiaztatzeko, gorde CSVa eta igo «Probak» atalera: plataformak klase bera aukeratu behar du errenkada guztietan."
 }

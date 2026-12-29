@@ -78,5 +78,10 @@
   "kits.lector_falta_acelerometro": "L'acceleròmetre no contesta: revisa'n el cable. No es pot gravar sense ell.",
   "kits.lector_falta_ambiente": "El sensor de temperatura i humitat no contesta: revisa'n el cable. No es pot gravar sense ell.",
   "kits.lector_falta_presion": "El sensor de pressió no contesta: revisa'n el cable. No es pot gravar sense ell.",
-  "kits.lector_falta_memoria": "La memòria de la placa no desa bé les dades. Apaga-la, encén-la i torna-ho a provar."
+  "kits.lector_falta_memoria": "La memòria de la placa no desa bé les dades. Apaga-la, encén-la i torna-ho a provar.",
+  "kits.lector_reconoce": "La placa reconeix",
+  "kits.lector_no_lo_se": "No ho sé",
+  "kits.lector_modelo_titulo": "Veure el que reconeix la placa",
+  "kits.lector_modelo_paso2": "Prem «Connectar» i tria el port de la placa. Cada segon veuràs el que mesura i la classe que reconeix.",
+  "kits.lector_modelo_paso3": "Per comprovar el model, desa el CSV i puja'l a «Proves»: la plataforma ha de triar la mateixa classe a totes les files."
 }

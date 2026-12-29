@@ -78,5 +78,10 @@
   "kits.lector_falta_acelerometro": "Der Beschleunigungssensor antwortet nicht: Prüfe sein Kabel. Ohne ihn ist keine Aufnahme möglich.",
   "kits.lector_falta_ambiente": "Der Sensor für Temperatur und Luftfeuchte antwortet nicht: Prüfe sein Kabel. Ohne ihn ist keine Aufnahme möglich.",
   "kits.lector_falta_presion": "Der Luftdrucksensor antwortet nicht: Prüfe sein Kabel. Ohne ihn ist keine Aufnahme möglich.",
-  "kits.lector_falta_memoria": "Der Speicher der Platine speichert die Daten nicht richtig. Schalte sie aus und wieder ein und versuche es noch einmal."
+  "kits.lector_falta_memoria": "Der Speicher der Platine speichert die Daten nicht richtig. Schalte sie aus und wieder ein und versuche es noch einmal.",
+  "kits.lector_reconoce": "Die Platine erkennt",
+  "kits.lector_no_lo_se": "Weiß nicht",
+  "kits.lector_modelo_titulo": "Sehen, was die Platine erkennt",
+  "kits.lector_modelo_paso2": "Klicke auf „Verbinden“ und wähle den Port der Platine. Jede Sekunde siehst du die Messwerte und die erkannte Klasse.",
+  "kits.lector_modelo_paso3": "Um das Modell zu prüfen, speichere die CSV und lade sie unter „Testen“ hoch: Die Plattform muss in allen Zeilen dieselbe Klasse wählen."
 }

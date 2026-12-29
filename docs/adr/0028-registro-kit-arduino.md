@@ -1,6 +1,6 @@
 # ADR 0028: registro de datos con el kit de Arduino UNO R4 WiFi
 
-- Estado: propuesta (2026-12-30), pendiente de probarse en una placa. David pidió módulos propios para los kits escolares, con los datos en la memoria de la placa o por el cable. El modo de hacerlo son decisiones propias, a partir de las medidas de la fase 1 en su placa.
+- Estado: aceptada (2026-12-30), validada por David en su placa. David pidió módulos propios para los kits escolares, con los datos en la memoria de la placa o por el cable. El modo de hacerlo son decisiones propias, a partir de las medidas de la fase 1 en su placa.
 
 ## Un puerto fijo para cada módulo
 

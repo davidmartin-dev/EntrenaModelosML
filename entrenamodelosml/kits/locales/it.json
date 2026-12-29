@@ -78,5 +78,10 @@
   "kits.lector_falta_acelerometro": "L'accelerometro non risponde: controlla il suo cavo. Senza non si può registrare.",
   "kits.lector_falta_ambiente": "Il sensore di temperatura e umidità non risponde: controlla il suo cavo. Senza non si può registrare.",
   "kits.lector_falta_presion": "Il sensore di pressione non risponde: controlla il suo cavo. Senza non si può registrare.",
-  "kits.lector_falta_memoria": "La memoria della scheda non salva bene i dati. Spegnila, riaccendila e riprova."
+  "kits.lector_falta_memoria": "La memoria della scheda non salva bene i dati. Spegnila, riaccendila e riprova.",
+  "kits.lector_reconoce": "La scheda riconosce",
+  "kits.lector_no_lo_se": "Non lo so",
+  "kits.lector_modelo_titulo": "Vedere cosa riconosce la scheda",
+  "kits.lector_modelo_paso2": "Premi «Connetti» e scegli la porta della scheda. Ogni secondo vedrai cosa misura e la classe che riconosce.",
+  "kits.lector_modelo_paso3": "Per controllare il modello, salva il CSV e caricalo in «Prove»: la piattaforma deve scegliere la stessa classe in tutte le righe."
 }
