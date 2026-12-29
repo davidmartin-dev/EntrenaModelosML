@@ -1,5 +1,9 @@
 # Cambios
 
+## 2.0.1 (diciembre de 2026)
+
+- **Arreglo:** en las instalaciones nuevas con redes neuronales, NumPy 2.6 impedía cargar TensorFlow y fallaban los modelos de imagen, los de sonido con redes y la red de texto. Ahora se instala una versión anterior de NumPy. No hay más cambios respecto a la 2.0.0.
+
 ## 2.0.0 (26 de diciembre de 2026)
 
 Segunda versión definitiva. Tiene el mismo código que la candidata 2.0.0rc3. Para actualizar desde la 1.0 o desde una versión de prueba, ver [docs/actualizar-2.0.md](docs/actualizar-2.0.md). Respecto a la 1.0.0:
