@@ -2,7 +2,7 @@
 
 > English version of [actualizar-2.0.md](../actualizar-2.0.md). If the two differ, the Spanish version is the reference.
 
-If you already have 2.0, go straight to [From 2.0 to 2.1](#from-20-to-21). The rest of the guide is for those coming from 1.0, who can go to 2.1 in one step.
+If you already have 2.1.0, go straight to [From 2.1.0 to 2.1.1](#from-210-to-211). If you have 2.0, to [From 2.0 to 2.1](#from-20-to-21). The rest of the guide is for those coming from 1.0, who can go to 2.1 in one step.
 
 2.0 installs on top of 1.0 without losing anything: accounts, passwords, groups, projects, examples, models and downloads stay the same. The database upgrades itself. This guide says what changes, how to upgrade and how to go back if needed.
 
@@ -36,7 +36,7 @@ The requirements don't change: the same system, the same memory and the same Pyt
 
 ```bash
 cd EntrenaModelosML
-git fetch --tags && git checkout v2.1.0
+git fetch --tags && git checkout v2.1.1
 sudo ./instalacion/actualizar.sh
 ```
 
@@ -44,7 +44,7 @@ sudo ./instalacion/actualizar.sh
 
 ```bash
 cd EntrenaModelosML/docker
-git fetch --tags && git checkout v2.1.0
+git fetch --tags && git checkout v2.1.1
 docker compose up -d --build
 ```
 
@@ -53,14 +53,40 @@ On start, the database goes through two migrations:
 - 0007 adds the columns for number projects;
 - 0008 creates the schools table and puts every account, group and project in a school called **"Centro por defecto"** (default school).
 
-Sign in as administrator and check the version in *Administration → Server* (2.1.0).
+Sign in as administrator and check the version in *Administration → Server* (2.1.1).
+
+## From 2.1.0 to 2.1.1
+
+**First, check the expiry settings of each school** in *My school → Expiry and quotas* (visible to the head of school). Up to 2.1.0 they were not applied if the expiry of the installation was off, which is the default. From 2.1.1 they are, and within the first minute after upgrading unused projects are archived and **those archived for longer than the days set are deleted for good**. To see the list beforehand, without changing anything:
+
+```bash
+sudo -u entrenamodelosml env ENTRENAMODELOSML_CONFIG=/etc/entrenamodelosml/config.toml /opt/entrenamodelosml/venv/bin/entrenamodelosml caducidad --revisar   # classic installation
+docker compose exec api entrenamodelosml caducidad --revisar   # Docker, from the docker/ folder
+```
+
+If you don't want anything deleted, set the school's days before deletion to 0.
+
+Then, from the code folder:
+
+```bash
+git fetch --tags && git checkout v2.1.1
+sudo ./instalacion/actualizar.sh          # classic installation
+docker compose up -d --build              # Docker, from the docker/ folder
+```
+
+There are no database migrations, `config.toml` still works and the modules don't need reinstalling. `actualizar.sh` may install a newer version of FastAPI, so the server needs internet access. Reload the page in each browser with Ctrl + F5.
+
+To go back to 2.1.0: `git checkout v2.1.0` and the same upgrade command. The database is the same, but projects deleted by the expiry only come back with the earlier backup.
 
 ## From 2.0 to 2.1
+
+First check the expiry settings of the schools, as explained in the previous section.
+
 
 The command is the same, from the code folder:
 
 ```bash
-git fetch --tags && git checkout v2.1.0
+git fetch --tags && git checkout v2.1.1
 sudo ./instalacion/actualizar.sh          # classic installation
 docker compose up -d --build              # Docker, from the docker/ folder
 ```
@@ -78,16 +104,16 @@ There are no database migrations and no changes in `config.toml`, and the models
 | Arduino UNO R4 WiFi kit | `numeros_kit_arduino` and `kit_arduino` |
 | micro:bit V2 kit | `numeros_kit_microbit` and `kit_microbit` |
 
-If you tried any of them before the final release, install the 2.1.0 .zip on top.
+If you tried any of them before the final release, install the 2.1.1 .zip on top, which is the same as the 2.1.0 one.
 
 To go back to 2.0: `git checkout v2.0.1` and `sudo ./instalacion/actualizar.sh`. The database is the same. First delete the modules from the table that you have installed, because they need 2.1.
 
 ## From a pre-release
 
-To go from 2.0.0rc1, rc2 or rc3 to 2.1.0, from the code folder:
+To go from 2.0.0rc1, rc2 or rc3 to 2.1.1, from the code folder:
 
 ```bash
-git fetch --tags && git checkout v2.1.0
+git fetch --tags && git checkout v2.1.1
 sudo ./instalacion/actualizar.sh          # classic installation
 docker compose up -d --build              # Docker, from the docker/ folder
 ```
@@ -136,4 +162,6 @@ With MySQL 8.0 and MariaDB 10.11, the database upgrade from 1.0.0 to 2.0.0 was t
 
 From 2.0.1 to 2.1.0, with SQLite and the same steps as `actualizar.sh`: the text and number models from 2.0 give the same answers and download as before, the module .zip files install and, going back to 2.0.1, everything still works.
 
-Not tested: `actualizar.sh` on a server with MySQL or MariaDB, and upgrading with Docker.
+From 2.1.0 to 2.1.1 and back, with `actualizar.sh` and MariaDB on Ubuntu 26.04 and with Docker and SQLite, both without TensorFlow: a text model gives the same answers, training works in each version and the expiry of a school archives and deletes exactly what `caducidad --revisar` listed.
+
+Not tested: upgrading with Docker and MySQL or MariaDB, and with a GPU.

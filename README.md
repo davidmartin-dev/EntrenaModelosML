@@ -40,7 +40,7 @@ Todo el índice está en [docs/](docs/README.md). Los manuales están en castell
 
 ## Estado
 
-Versión **2.1.0**. Ver [CHANGELOG.md](CHANGELOG.md).
+Versión **2.1.1**. Ver [CHANGELOG.md](CHANGELOG.md).
 
 ## Licencia
 
