@@ -1,5 +1,9 @@
 # Cambios
 
+## Sin publicar
+
+- **Arreglo en ESP-DL** (`espdl` 0.2.1): el botón de instalar sus paquetes fallaba con Python 3.14, el de Ubuntu 26.04 («Failed building wheel for onnx»). Basta con subir el .zip nuevo marcando *Sustituir si ya está instalado* y volver a pulsar el botón; vale con la 2.1.1.
+
 ## 2.1.1 (30 de diciembre de 2026)
 
 Corrige lo encontrado al probar la 2.1.0 y en una auditoría del código. No hay migraciones de la base de datos, `config.toml` sigue valiendo y los .zip de los módulos son los mismos. Para actualizar, ver [docs/actualizar-2.0.md](docs/actualizar-2.0.md#desde-la-210-a-la-211).

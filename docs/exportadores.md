@@ -296,7 +296,7 @@ No vienen con la plataforma: se instalan con los `.zip` de `modulos-experimental
 | Destinos | `esp32s3_espnn`, `esp32s31_espnn`, `esp32p4_espnn` | `esp32s3_espdl`, `esp32s31_espdl`, `esp32p4_espdl` |
 | Motor en la placa | TensorFlow Lite Micro + ESP-NN | ESP-DL 3 |
 | Red | `modelo_int8.tflite`, el de Arduino | `.espdl`, cuantizada en el servidor (8 o 16 bits) |
-| Dependencias en el servidor | ninguna | PyTorch sin CUDA, esp-ppq, onnx, onnxruntime (~1,2 GB) |
+| Dependencias en el servidor | ninguna | PyTorch sin CUDA, onnx, onnxruntime (~1,2 GB); esp-ppq va en el módulo |
 
 - Algoritmos: «CNN de imagen», «MobileNet 96», «Reconocedor de sonidos (espectrograma)» y «Detector de sonidos para placas». Los de
   imagen y audio guardan `calibracion.npz` al entrenar.

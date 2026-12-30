@@ -204,7 +204,7 @@ They don't come with the platform: they are installed with the `.zip` files from
 | Targets | `esp32s3_espnn`, `esp32s31_espnn`, `esp32p4_espnn` | `esp32s3_espdl`, `esp32s31_espdl`, `esp32p4_espdl` |
 | Engine on the board | TensorFlow Lite Micro + ESP-NN | ESP-DL 3 |
 | Network | `modelo_int8.tflite`, the Arduino one | `.espdl`, quantised on the server (8 or 16 bits) |
-| Dependencies on the server | none | PyTorch without CUDA, esp-ppq, onnx, onnxruntime (~1.2 GB) |
+| Dependencies on the server | none | PyTorch without CUDA, onnx, onnxruntime (~1.2 GB); esp-ppq comes with the module |
 
 - Algorithms: "Image CNN", "MobileNet 96", "Sound recogniser (spectrogram)" and "Sound detector for boards". The image and audio ones save `calibracion.npz` when training.
 - `espdl`'s `cuantizar.py` (separate process): portable network → ONNX (opset 13, NCHW) → check with onnxruntime → `esp_ppq.api.espdl_quantize_onnx` (if at 8 bits it matches less than 90 %, the depthwise convolutions go to 16 bits) → `informe.json`. It is saved in `<model>/espdl/<chip>_<bits>/` with a hash of the model and of `cuantizar.py` itself.
