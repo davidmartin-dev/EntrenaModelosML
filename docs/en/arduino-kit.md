@@ -13,7 +13,7 @@ There are [four activities ready to use](activities/kit-arduino/README.md) for s
 ## Recording the data
 
 1. Create the project's classes. The program carries them inside: if you change them later, download it again.
-2. Press **Record with the Arduino kit**, tick the sensors you have and download the `.zip`. Unzip it.
+2. Press the board icon with “+kit”, **Record with the Arduino kit**, tick the sensors you have and download the `.zip`. Unzip it.
 3. Open `conexiones.html` and connect each module to its port, with the board unpowered. It can be printed.
 4. Install the libraries in the list, open `datos_kit_arduino.ino` and upload it to the board. Close the Serial Monitor.
 5. Double-click `lector.html` and press **Connect**. Touch or cover each sensor and see whether it changes on the chart.

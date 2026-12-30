@@ -11,7 +11,7 @@ Hay [cuatro actividades preparadas](actividades/cyberpi/README.md): una solo con
 ## Registrar los datos
 
 1. Crea las clases del proyecto. El programa las lleva dentro: si después las cambias, vuelve a descargarlo.
-2. Pulsa **Registrar con CyberPi**, marca tus sensores y escribe cuántos tienes de cada uno.
+2. Pulsa el icono de la placa, **Registrar con CyberPi**, marca tus sensores y escribe cuántos tienes de cada uno.
 3. Descarga el **programa** (`.mblock`) y el **lector** (`lector.html`). El lector sirve para todos los proyectos.
 4. En ide.mblock.cc, abre el `.mblock` desde el ordenador y súbelo a la placa en modo **Subir**.
 5. En mBlock, desconecta la placa o cierra la pestaña, sin quitar el cable.

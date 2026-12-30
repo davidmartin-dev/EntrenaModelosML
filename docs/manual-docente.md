@@ -80,7 +80,7 @@ En la lista hay un buscador y se puede elegir cuántos proyectos ver por página
 
 ## 3. Lo que hace el alumnado
 
-Al abrir un proyecto (icono de la carpeta) ves lo mismo que tu alumnado. Los cuatro pasos están arriba.
+Al abrir un proyecto (pulsa su nombre) ves lo mismo que tu alumnado. Los cuatro pasos están arriba.
 
 ### Paso 1: Datos
 

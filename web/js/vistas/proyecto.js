@@ -2,6 +2,7 @@
 import { api } from "../api.js";
 import { estado } from "../app.js";
 import { t } from "../i18n.js";
+import { dibujo } from "../iconos.js";
 import { verInstrucciones } from "../instrucciones.js";
 import { avisoError, esc, html } from "../ui.js";
 import { vistaDescargas } from "./descargas.js";
@@ -17,7 +18,10 @@ async function abrirInstrucciones(p) {
 // Pasos del trabajo: datos, modelo, pruebas y descargas.
 function pasos(raiz, actual) {
   const paso = (id, href) => {
-    const contenido = `<strong>${esc(t(`proyecto.paso_${id}`))}</strong><span>${esc(t(`proyecto.paso_${id}_ayuda`))}</span>`;
+    // «1. Datos»: el número va aparte para poder darle otro tamaño.
+    const [, numero, titulo] = t(`proyecto.paso_${id}`).match(/^(\d+\.)?\s*(.*)$/);
+    const contenido = `${dibujo(`pasos/${id === "modelo" ? "generar-modelo" : id}`, 32)}<span class="paso-texto">
+      <strong>${numero ? `<span class="paso-numero">${esc(numero)}</span> ` : ""}${esc(titulo)}</strong><span>${esc(t(`proyecto.paso_${id}_ayuda`))}</span></span>`;
     if (!href) return `<li class="paso-${id} proximamente" title="${esc(t("proyecto.paso_proximamente"))}">${contenido}</li>`;
     return `<li class="paso-${id}${id === actual ? " actual" : ""}"><a href="${href}" ${id === actual ? 'aria-current="step"' : ""}>${contenido}</a></li>`;
   };

@@ -55,6 +55,8 @@ const TRAZOS = {
   rol: '<circle cx="9" cy="8" r="4"/><path d="M2 21v-1a6 6 0 0 1 6-6h2"/><path d="M17.5 13.5l1.2 2.4 2.6.4-1.9 1.8.5 2.6-2.4-1.2-2.4 1.2.5-2.6-1.9-1.8 2.6-.4z"/>',
   // Edificio: gestionar un centro
   centro: '<path d="M3 21h18M5 21V8l7-5 7 5v13"/><path d="M9 21v-5h6v5M9 11h.01M15 11h.01"/>',
+  // Puerta con flecha hacia fuera: cerrar la sesión
+  salir: '<path d="M10 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h4"/><path d="M15 8l4 4-4 4M19 12H9"/>',
   // Ficha con gráfico de barras: ver la ficha de un modelo
   ficha: '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M8 17v-4M12 17V8M16 17v-6"/>',
 };
@@ -71,4 +73,36 @@ export function botonIcono(accion, nombreIcono, titulo, { peligro = false, extra
 // Enlace con icono (para navegar, p. ej. abrir el editor de un proyecto).
 export function enlaceIcono(href, nombreIcono, titulo) {
   return `<a class="boton-icono" data-icono="${esc(nombreIcono)}" href="${esc(href)}" title="${esc(titulo)}" aria-label="${esc(titulo)}">${icono(nombreIcono)}</a>`;
+}
+
+// --- Iconos de web/img/iconos (pasos, tipos, exportadores y algoritmos; ver docs/tecnica/iconos.md) ---
+
+const ICONO_ALGORITMO = {
+  audio_cnn: "espectrograma", audio_mfcc: "arboles-sonido", audio_yamnet: "yamnet", audio_palabras: "palabras-habladas",
+  audio_sonidos: "detector-sonidos", imagen_cnn: "red-convolucional", imagen_knn: "k-vecinos", imagen_mobilenet: "mobilenet",
+  imagen_mobilenet96: "mobilenet", numeros_arbol: "arbol-decision", numeros_microbit: "arbol-decision",
+  numeros_kit_arduino: "arbol-decision", numeros_kit_microbit: "arbol-decision", numeros_bosque: "bosque-aleatorio",
+  numeros_red: "red-neuronal", numeros_vecinos: "vecinos-cercanos", texto_naive_bayes: "naive-bayes", texto_red: "red-palabras",
+  texto_regresion: "regresion-logistica", texto_frases: "multilingue", demo_lineal: "clasificador-lineal",
+};
+const ICONO_EXPORTADOR = {
+  microbit_makecode: "microbit", microbit_palabras: "microbit", kit_microbit: "microbit", cyberpi_mblock: "cyberpi",
+  kit_arduino: "arduino", espdl: "esp32", espnn: "esp32", html: "html", appinventor: "appinventor", micropython: "micropython",
+  python: "python", turbowarp: "turbowarp",
+};
+
+// Dibujo de un archivo de web/img/iconos, p. ej. dibujo("pasos/datos"). Toma el color del texto.
+export function dibujo(ruta, tamano = 24) {
+  return `<svg class="dibujo" viewBox="0 0 24 24" width="${tamano}" height="${tamano}" aria-hidden="true" focusable="false"><use href="img/iconos/${ruta}.svg#icono"></use></svg>`;
+}
+
+export function dibujoAlgoritmo(id, tamano) {
+  return dibujo(`algoritmos/${Object.hasOwn(ICONO_ALGORITMO, id) ? ICONO_ALGORITMO[id] : "generico"}`, tamano);
+}
+
+// El exportador «arduino» sirve a la UNO R4 y a las ESP32: ahí decide el destino.
+export function dibujoExportador(id, destino, tamano) {
+  const nombre = id === "arduino" ? (destino.startsWith("esp32") ? "esp32" : "arduino")
+    : Object.hasOwn(ICONO_EXPORTADOR, id) ? ICONO_EXPORTADOR[id] : "generico";
+  return dibujo(`exportadores/${nombre}`, tamano);
 }

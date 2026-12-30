@@ -19,9 +19,11 @@ const CAMPOS = {
 
 const nombrePerfil = (p) => t(["admin", "director", "docente"].includes(p) ? `rol.${p}` : `auditoria.perfil.${p}`);
 
+// Fecha y, debajo, hora.
 function momento(iso) {
-  return new Date(iso + "Z").toLocaleString(document.documentElement.lang,
-    { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit", second: "2-digit" });
+  const d = new Date(iso + "Z"), idioma = document.documentElement.lang;
+  return `${esc(d.toLocaleDateString(idioma, { day: "2-digit", month: "2-digit", year: "numeric" }))}<br>${
+    esc(d.toLocaleTimeString(idioma, { hour: "2-digit", minute: "2-digit", second: "2-digit" }))}`;
 }
 
 // Medianoche (hora del navegador) del día elegido, o del siguiente, en UTC.
@@ -43,7 +45,7 @@ function detalle(r) {
 
 function tabla(registros, conCentro) {
   const filas = registros.map((r) => `<tr>
-      <td class="sin-salto" data-orden="${esc(r.momento)}">${esc(momento(r.momento))}</td>
+      <td class="sin-salto" data-orden="${esc(r.momento)}">${momento(r.momento)}</td>
       <td>${esc(nombrePerfil(r.perfil))}</td><td>${esc(r.usuario ?? "")}</td>
       ${conCentro ? `<td>${esc(r.centro ?? "")}</td>` : ""}
       <td>${esc(r.grupo ?? "")}</td><td>${esc(r.proyecto ?? "")}</td>

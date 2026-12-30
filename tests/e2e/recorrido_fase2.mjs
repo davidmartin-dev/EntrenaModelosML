@@ -185,7 +185,7 @@ await pagina.locator("#dialogo").getByRole("button", { name: "Aceptar" }).click(
 await pagina.locator(".aviso", { hasText: "El proyecto «Saludos» ahora se llama «Saludos y despedidas»." }).waitFor();
 await pagina.getByRole("cell", { name: "Saludos y despedidas" }).waitFor();
 comprobar(true, "la docente renombra un proyecto y la lista se actualiza");
-await pagina.getByRole("row", { name: /Frutas/ }).getByRole("link", { name: "Abrir el proyecto (clases y ejemplos)" }).click();
+await pagina.getByRole("row", { name: /Frutas/ }).getByRole("link", { name: "Frutas" }).click();
 await pagina.getByRole("heading", { name: "Clases" }).waitFor();
 await claseEnLista("limón").waitFor();
 await foto("17-docente-editor");

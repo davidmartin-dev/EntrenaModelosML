@@ -1,8 +1,10 @@
 // Trabajos de la cola: tarjeta con el progreso de un entrenamiento, acciones (pausar,
 // reanudar, cancelar) y la lista de la cola que ven docentes y administración en el panel.
 import { api } from "./api.js";
-import { t } from "./i18n.js";
+import { estado } from "./app.js";
+import { idioma, t } from "./i18n.js";
 import { botonIcono } from "./iconos.js";
+import { paginar } from "./listado.js";
 import { aviso, avisoError, dialogo, duracion, esc, hora, html } from "./ui.js";
 
 export const ACTIVOS = new Set(["en_cola", "ejecutando", "pausando", "pausado", "cancelando"]);
@@ -78,15 +80,16 @@ export function repetir(nodo, ms, funcion) {
 
 // --- Cola en el panel (docentes y administración) ------------------------------------------
 
-function filaCola(tr) {
+function filaCola(tr, conCentro) {
   const proyecto = tr.proyecto_id
     ? `<a href="#/proyecto/${tr.proyecto_id}/modelo">${esc(tr.proyecto_nombre)}</a>`
     : `<em>${esc(t("trabajo.prueba_modulo"))}</em>`;
   const situacion = ACTIVOS.has(tr.estado) ? textoSituacion(tr) : (tr.terminado ? hora(tr.terminado) : "");
   return `<tr data-id="${tr.id}">
     <td>${proyecto}<br><span class="ayuda">${esc(tr.modulo_nombre)}</span></td>
+    ${conCentro ? `<td class="celda-centro">${esc(tr.centro_nombre)}</td>` : ""}<td class="celda-grupo">${esc(tr.grupo_nombre)}</td>
     <td>${etiquetaEstado(tr.estado)}</td>
-    <td class="celda-progreso">${ACTIVOS.has(tr.estado) ? barraProgreso(tr) : ""}<span class="ayuda">${esc(situacion)}</span></td>
+    <td class="celda-progreso" data-orden="${tr.progreso}">${ACTIVOS.has(tr.estado) ? barraProgreso(tr) : ""}<span class="ayuda">${esc(situacion)}</span></td>
     <td class="acciones">${tr.proyecto_id ? botonesTrabajo(tr) : ""}</td>
   </tr>`;
 }
@@ -98,15 +101,27 @@ export async function seccionCola() {
     </section>`).firstElementChild;
   const cuerpo = seccion.querySelector("#cola-cuerpo");
   const resumen = seccion.querySelector("#cola-resumen");
+  // La administración y la dirección ven también el centro de cada proyecto.
+  const conCentro = ["admin", "director"].includes(estado.sesion.usuario.rol);
   let datos = null;
+  let ultimaTecla = 0;
 
   async function pintar() {
-    datos = await api.get("/api/cola");
+    datos = await api.get(`/api/cola?idioma=${idioma()}`);
     resumen.textContent = t("panel.cola_resumen", { marcha: datos.en_marcha, trabajadores: datos.trabajadores, cola: datos.en_cola });
     cuerpo.innerHTML = datos.trabajos.length
-      ? `<div class="tabla-desplazable"><table class="tabla compacta tabla-cola"><tbody>${datos.trabajos.map(filaCola).join("")}</tbody></table></div>`
+      ? `<div class="tabla-desplazable"><table class="tabla compacta tabla-cola"><thead><tr>
+          <th>${esc(t("panel.identidad_proyecto"))}</th>${conCentro ? `<th>${esc(t("centros.centro"))}</th>` : ""}
+          <th>${esc(t("admin.grupo"))}</th><th>${esc(t("admin.estado"))}</th><th>${esc(t("trabajo.progreso"))}</th><th class="acciones"></th>
+        </tr></thead><tbody>${datos.trabajos.map((tr) => filaCola(tr, conCentro)).join("")}</tbody></table></div>`
       : `<p class="vacio">${esc(t("panel.cola_vacia"))}</p>`;
+    if (datos.trabajos.length) paginar(cuerpo.querySelector("table"), { clave: "panel-cola" });
   }
+
+  // Repintar mientras se escribe en la búsqueda o con el desplegable abierto perdería lo que se está haciendo.
+  cuerpo.addEventListener("input", (ev) => { if (ev.target.type === "search") ultimaTecla = Date.now(); });
+  cuerpo.addEventListener("change", (ev) => { if (ev.target.tagName === "SELECT") ev.target.blur(); });
+  const ocupado = () => Date.now() - ultimaTecla < 500 || (document.activeElement?.tagName === "SELECT" && cuerpo.contains(document.activeElement));
 
   cuerpo.addEventListener("click", async (ev) => {
     const boton = ev.target.closest("[data-accion]");
@@ -119,6 +134,7 @@ export async function seccionCola() {
   // Más a menudo mientras hay trabajos activos.
   let ultima = 0;
   repetir(seccion, 3000, async () => {
+    if (ocupado()) return;
     const activos = datos?.trabajos.some((x) => ACTIVOS.has(x.estado));
     if (!activos && Date.now() - ultima < 15000) return;
     ultima = Date.now();

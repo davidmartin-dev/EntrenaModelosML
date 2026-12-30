@@ -2,6 +2,7 @@
 // Cada destino es una tarjeta con sus opciones, sus instrucciones (Markdown) y el botón de descargar.
 import { api } from "../api.js";
 import { idioma, t } from "../i18n.js";
+import { dibujoExportador } from "../iconos.js";
 import { cuerpoInstrucciones } from "../instrucciones.js";
 import { descargarConProgreso } from "../progreso.js";
 import { aviso, avisoError, dialogo, esc, html, tamano } from "../ui.js";
@@ -57,7 +58,7 @@ function etiquetaExperimental(d) {
 function tarjetaDestino(d) {
   const opciones = d.opciones.map((o) => campoOpcion(d, o)).filter(Boolean).join("");
   return `<article class="tarjeta destino" data-destino="${esc(d.destino)}">
-    <h3>${esc(d.nombre)} <span class="version-modulo">v${esc(d.version)}</span> <span class="etiqueta">.${esc(d.extension)}</span>${etiquetaExperimental(d)}</h3>
+    <h3>${dibujoExportador(d.exportador, d.destino, 32)} ${esc(d.nombre)} <span class="version-modulo">v${esc(d.version)}</span> <span class="etiqueta">.${esc(d.extension)}</span>${etiquetaExperimental(d)}</h3>
     <p>${esc(d.descripcion)}</p>
     ${d.experimental ? `<p class="texto-aviso">${esc(t("experimental.aviso_destino"))}</p>` : ""}
     ${opciones ? `<form class="opciones-destino">${opciones}</form>` : ""}

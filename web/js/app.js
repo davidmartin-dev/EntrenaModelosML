@@ -1,5 +1,6 @@
 // Punto de entrada: carga el idioma, comprueba la sesión y muestra la vista.
 import { api } from "./api.js";
+import { icono } from "./iconos.js";
 import { olvidarPreferencias } from "./listado.js";
 import { cargarIdioma, definirIdiomas, t } from "./i18n.js";
 import { BASES, COLORES, aplicar, elegir } from "./preferencias.js";
@@ -49,8 +50,11 @@ function menu() {
   }
   if (s.tipo) {
     const b = document.createElement("button");
-    b.className = "enlace";
-    b.textContent = t("menu.salir");
+    b.type = "button";
+    b.className = "boton-icono";
+    b.title = t("menu.salir");
+    b.setAttribute("aria-label", b.title);
+    b.innerHTML = icono("salir");
     b.addEventListener("click", () => salir().catch(avisoError));
     nav.append(b);
   }

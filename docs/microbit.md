@@ -7,7 +7,7 @@ Una micro:bit V2 puede medir con sus sensores y crear las filas de un proyecto d
 ## Con una placa
 
 1. Crea las clases del proyecto (por ejemplo, *Quieto*, *Andando* y *Saltando*). El programa las lleva dentro: si después las cambias, vuelve a descargarlo.
-2. Pulsa **Registrar con micro:bit**, elige los sensores y pulsa **Descargar programa**.
+2. Pulsa el icono de la placa, **Registrar con micro:bit**, elige los sensores y pulsa **Descargar programa**.
 3. En makecode.microbit.org, pulsa **Importar**, **Importar archivo** y elige el archivo `.mkcd`. Después carga el programa en la placa con **Descargar**.
 4. En la placa:
 

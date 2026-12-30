@@ -82,7 +82,7 @@ The list has a search box and you can choose how many projects to see per page.
 
 ## 3. What students do
 
-When you open a project (folder icon) you see the same as your students. The four steps are at the top.
+When you open a project (press its name) you see the same as your students. The four steps are at the top.
 
 ### Step 1: Data
 

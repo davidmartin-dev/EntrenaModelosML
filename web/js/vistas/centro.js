@@ -32,7 +32,9 @@ export function panelCentros() {
       <h2 data-i18n="centros.titulo"></h2>
       <p class="ayuda" data-i18n="centros.ayuda"></p>
       <div id="tabla-centros"></div>
-      <h3 data-i18n="centros.nuevo"></h3>
+    </section>
+    <section class="tarjeta">
+      <h2 data-i18n="centros.nuevo"></h2>
       <form id="f-centro" class="formulario fila-formulario">
         <label><span data-i18n="campo.nombre"></span><input name="nombre" required minlength="2" maxlength="120"></label>
         ${botonIcono("crear", "crear", t("centros.crear"), { tipo: "submit", clase: "principal" })}

@@ -131,7 +131,9 @@ export async function seccionDocentes({ centroId = null } = {}) {
     <section class="tarjeta">
       <h2 data-i18n="${centroId !== null ? "centros.cuentas" : "admin.docentes"}"></h2>
       <div id="tabla-docentes"></div>
-      <h3 data-i18n="admin.nuevo_docente"></h3>
+    </section>
+    <section class="tarjeta">
+      <h2 data-i18n="admin.nuevo_docente"></h2>
       <form id="f-docente" class="formulario rejilla-campos">
         <label><span data-i18n="campo.usuario"></span><input name="usuario" required minlength="3" pattern="[A-Za-z0-9._\\-]+" autocomplete="off"></label>
         <label><span data-i18n="campo.nombre"></span><input name="nombre" maxlength="120"></label>

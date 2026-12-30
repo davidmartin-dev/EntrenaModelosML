@@ -11,7 +11,7 @@ Hay [cinco actividades preparadas](actividades/kit-microbit/README.md) para ESO 
 ## Registrar los datos
 
 1. Crea las clases del proyecto. El programa las lleva dentro: si después las cambias, vuelve a descargarlo.
-2. Pulsa **Registrar con el kit de micro:bit**, marca los módulos y los sensores, y descarga el `.zip`. Descomprímelo.
+2. Pulsa el icono de la placa con «+kit», **Registrar con el kit de micro:bit**, marca los módulos y los sensores, y descarga el `.zip`. Descomprímelo.
 3. Abre `conexiones.html` y conecta cada módulo como dice la tabla, con la placa de expansión apagada y sin el cable USB. Se puede imprimir.
 4. Enciende la placa de expansión con sus pilas.
 5. En [makecode.microbit.org](https://makecode.microbit.org), pulsa **Importar > Importar archivo**, elige el `.mkcd` y descárgalo a la placa. Después **cierra esa pestaña**: si sigue abierta, se queda con los datos del cable.
