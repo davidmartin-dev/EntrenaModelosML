@@ -1,5 +1,12 @@
 # Cambios
 
+## Sin publicar
+
+- **«Dibujar el modelo» funciona con todos los algoritmos** de textos, imágenes, sonidos y números. El dibujo nuevo «Cómo está hecho» enseña qué entra, en qué números se convierte, cómo decide el modelo y qué responde, con las capas de la red si la tiene. Si no se pueden leer las cifras del modelo, dibuja el modelo teórico. Ver [el manual](docs/manual-docente.md#cómo-decide-el-modelo).
+- **Aviso de versión nueva** en la página de acceso de docentes, con un enlace a GitHub. El servidor lo consulta una vez al día, sin enviar datos. Se desactiva con `avisar_versiones = false` en `config.toml`.
+- **Centro deshabilitado:** quien intenta entrar con su contraseña correcta, o crear un proyecto con el código de su grupo, lee que su centro está deshabilitado y no «Nombre o contraseña incorrectos».
+- **Arreglo:** la columna «Recursos» de los proyectos de números decía siempre «sin datos». Ahora cuenta sus filas, también en el panel y en las tablas de administración.
+
 ## 2.1.0 (30 de diciembre de 2026)
 
 Lleva los proyectos de números a las placas del aula: micro:bit V2, CyberPi y los kits escolares de Arduino y micro:bit. Todo lo de las placas es **experimental**. No hay migraciones de la base de datos ni cambios en `config.toml`. Para actualizar, ver [docs/actualizar-2.0.md](docs/actualizar-2.0.md#desde-la-20-a-la-21).

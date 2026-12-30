@@ -1063,7 +1063,6 @@
   "grafico.fila_mal": "Escreve {n} números separados por vírgulas.",
   "grafico.lista": "Ver a árvore em forma de lista",
   "grafico.neurona": "Neurónio",
-  "grafico.ninguno": "Este modelo não tem um desenho próprio. Em «Testes», o botão «Porquê?» mostra que parte de cada exemplo decide.",
   "grafico.niveles": "Níveis visíveis",
   "grafico.paso_no": "{columna} vale {valor}, mais do que {limite}: não.",
   "grafico.paso_si": "{columna} vale {valor}, que não passa de {limite}: sim.",
@@ -1084,5 +1083,12 @@
   "grafico.todos_los_arboles": "Ver todas as árvores",
   "grafico.vecino": "Linha mais parecida",
   "grafico.ver": "Desenhar o modelo",
-  "grafico.votos": "{n} de {total} árvores dizem «{clase}»."
+  "grafico.votos": "{n} de {total} árvores dizem «{clase}».",
+  "recursos.numeros": "Números",
+  "recursos.numeros_n": "{n} linhas de números",
+  "error.centro_deshabilitado": "A tua escola está desativada nesta plataforma e, por agora, não é possível entrar. Os dados não foram apagados. Fala com a administração da plataforma.",
+  "acceso.version_nueva": "Há uma versão nova do EntrenaModelosML: a {version}. Este servidor tem a {instalada}.",
+  "acceso.version_nueva_enlace": "Ver as alterações e descarregá-la no GitHub",
+  "grafico.tipo.esquema": "Como é feito",
+  "grafico.ayuda.esquema": "O caminho de cada exemplo, da esquerda para a direita: o que entra, em que números se transforma, como decide o modelo e o que responde."
 }

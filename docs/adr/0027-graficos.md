@@ -19,8 +19,10 @@
 | Cualquiera de números | Mapa de zonas de dos medidas; en «vecinos», unido a las filas más parecidas |
 | Texto (Bayes y regresión) | Las palabras que más empujan hacia cada clase |
 | Sonido | El espectrograma medio de las grabaciones de cada clase |
+| Todos | Cómo está hecho: entrada, preparación, red por capas, clasificador y respuesta |
 | Texto, sonido e imagen, en Pruebas | Qué parte decide: se quita una palabra, se silencia un momento o se tapa una casilla, y se mide cuánto baja la seguridad |
 
+- «Cómo está hecho» se añadió después de la 2.1.0, a petición de David: la ficha de cualquier modelo debe poder dibujarse. Sale de la descripción del modelo portable, sin abrir los pesos. Sin modelo portable se dibuja el teórico (`esquema.TEORIA`), que se guarda aparte. Las capas seguidas con el mismo tamaño se juntan.
 - Lo que no cabe se deja fuera por su peso y el dibujo lo dice («10 de 23»).
 - Cada clase tiene color y forma. La paleta está comprobada para daltonismo en los dos temas. Desde la novena clase comparten el gris y se distinguen por el nombre.
 

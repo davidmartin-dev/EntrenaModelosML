@@ -1063,7 +1063,6 @@
   "grafico.fila_mal": "Escriu {n} nombres separats per comes.",
   "grafico.lista": "Veure l'arbre en forma de llista",
   "grafico.neurona": "Neurona",
-  "grafico.ninguno": "Aquest model no té un dibuix propi. A «Proves», el botó «Per què?» ensenya quina part de cada exemple decideix.",
   "grafico.niveles": "Nivells que es veuen",
   "grafico.paso_no": "{columna} val {valor}, més que {limite}: no.",
   "grafico.paso_si": "{columna} val {valor}, que no passa de {limite}: sí.",
@@ -1084,5 +1083,12 @@
   "grafico.todos_los_arboles": "Veure tots els arbres",
   "grafico.vecino": "Fila més semblant",
   "grafico.ver": "Dibuixa el model",
-  "grafico.votos": "{n} de {total} arbres diuen «{clase}»."
+  "grafico.votos": "{n} de {total} arbres diuen «{clase}».",
+  "recursos.numeros": "Números",
+  "recursos.numeros_n": "{n} files de números",
+  "error.centro_deshabilitado": "El teu centre està deshabilitat en aquesta plataforma i ara no s'hi pot entrar. Les dades no s'han esborrat. Parla amb l'administració de la plataforma.",
+  "acceso.version_nueva": "Hi ha una versió nova d'EntrenaModelosML: la {version}. Aquest servidor té la {instalada}.",
+  "acceso.version_nueva_enlace": "Mostra els canvis i baixa-la a GitHub",
+  "grafico.tipo.esquema": "Com està fet",
+  "grafico.ayuda.esquema": "El camí de cada exemple, d'esquerra a dreta: què entra, en quins números es converteix, com decideix el model i què respon."
 }

@@ -72,12 +72,12 @@ def test_recursos_por_proyecto_y_por_docente(app, admin, docente):
 
     lista = docente.get(f"/api/grupos/{g['id']}/proyectos").json()
     ra = next(p for p in lista if p["nombre"] == "Animales")["recursos"]
-    assert ra == {"textos": 1, "imagenes": 2, "audios": 1, "bytes": 184}
+    assert ra == {"textos": 1, "imagenes": 2, "audios": 1, "numeros": 0, "bytes": 184}
 
     docentes = {u["usuario"]: u for u in admin.get("/api/admin/docentes").json()}
     ana = docentes["ana"]
     assert ana["num_grupos"] == 1 and ana["num_proyectos"] == 2
-    assert ana["recursos"] == {"textos": 1, "imagenes": 3, "audios": 1, "bytes": 194}
+    assert ana["recursos"] == {"textos": 1, "imagenes": 3, "audios": 1, "numeros": 0, "bytes": 194}
     assert docentes["admin"]["num_proyectos"] == 0
 
     detalle = admin.get(f"/api/admin/docentes/{ana['id']}/proyectos").json()
@@ -115,3 +115,15 @@ def test_panel_segun_rol(app, admin, docente, nuevo_cliente):
     assert a["rol"] == "admin" and a["docentes"] == 2 and a["proyectos"] == 2
     assert a["disco"]["total"] > 0 and a["intentos_fallidos_24h"] >= 1
     assert alumno.get("/api/panel").status_code == 401
+
+
+def test_recursos_de_un_proyecto_de_numeros(docente, admin):
+    g = _grupo(docente)
+    p = docente.post(f"/api/grupos/{g['id']}/proyectos", json={"nombre": "Sensores", "clave": "clave1234", "tipo": "numeros"}).json()
+    base = f"/api/proyectos/{p['id']}"
+    c = docente.post(f"{base}/clases", json={"nombre": "quieto"}).json()
+    docente.post(f"{base}/clases/{c['id']}/frases", json={"texto": "1;2\n3;4\n5;6"})
+    r = docente.get(f"/api/grupos/{g['id']}/proyectos").json()[0]["recursos"]
+    assert r["numeros"] == 3 and r["textos"] == 0 and r["bytes"] > 0
+    assert next(u for u in admin.get("/api/admin/docentes").json() if u["usuario"] == "ana")["recursos"]["numeros"] == 3
+    assert docente.get("/api/panel").json()["recursos"]["numeros"] == 3

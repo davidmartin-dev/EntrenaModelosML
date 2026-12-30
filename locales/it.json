@@ -1063,7 +1063,6 @@
   "grafico.fila_mal": "Scrivi {n} numeri separati da virgole.",
   "grafico.lista": "Vedi l'albero come elenco",
   "grafico.neurona": "Neurone",
-  "grafico.ninguno": "Questo modello non ha un disegno proprio. In «Prove», il pulsante «Perché?» mostra quale parte di ogni esempio decide.",
   "grafico.niveles": "Livelli visibili",
   "grafico.paso_no": "{columna} vale {valor}, più di {limite}: no.",
   "grafico.paso_si": "{columna} vale {valor}, che non supera {limite}: sì.",
@@ -1084,5 +1083,12 @@
   "grafico.todos_los_arboles": "Vedi tutti gli alberi",
   "grafico.vecino": "Riga più simile",
   "grafico.ver": "Disegna il modello",
-  "grafico.votos": "{n} alberi su {total} dicono «{clase}»."
+  "grafico.votos": "{n} alberi su {total} dicono «{clase}».",
+  "recursos.numeros": "Numeri",
+  "recursos.numeros_n": "{n} righe di numeri",
+  "error.centro_deshabilitado": "La tua scuola è disabilitata su questa piattaforma e per ora non è possibile entrare. I dati non sono stati cancellati. Rivolgiti all'amministrazione della piattaforma.",
+  "acceso.version_nueva": "È disponibile una nuova versione di EntrenaModelosML: la {version}. Questo server ha la {instalada}.",
+  "acceso.version_nueva_enlace": "Vedi le novità e scaricala da GitHub",
+  "grafico.tipo.esquema": "Com'è fatto",
+  "grafico.ayuda.esquema": "Il percorso di ogni esempio, da sinistra a destra: che cosa entra, in quali numeri si trasforma, come decide il modello e che cosa risponde."
 }

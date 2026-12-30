@@ -55,7 +55,7 @@ function contenido(d) {
     tile(t("docente.grupos"), numero(d.grupos), t("panel.activos_n", { n: d.grupos_activos })),
     tile(t("admin.proyectos"), numero(d.proyectos), t("panel.archivados_n", { n: d.proyectos_archivados })),
     tile(t("panel.conectados_ahora"), numero(d.proyectos_con_sesion), t("panel.proyectos_con_sesion")),
-    tile(t("panel.recursos"), numero(r.textos + r.imagenes + r.audios), resumenRecursos(r)),
+    tile(t("panel.recursos"), numero(r.textos + r.imagenes + r.audios + r.numeros), resumenRecursos(r)),
   ];
   const global = d.rol === "admin" && !d.centro;
   if (d.centro || d.rol === "admin") {

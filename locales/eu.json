@@ -1063,7 +1063,6 @@
   "grafico.fila_mal": "Idatzi {n} zenbaki komaz bereizita.",
   "grafico.lista": "Ikusi zuhaitza zerrenda moduan",
   "grafico.neurona": "Neurona",
-  "grafico.ninguno": "Eredu honek ez du marrazki propiorik. «Probak» atalean, «Zergatik?» botoiak erakusten du adibide bakoitzaren zein zatik erabakitzen duen.",
   "grafico.niveles": "Ikusten diren mailak",
   "grafico.paso_no": "{columna} {valor} da, {limite} baino gehiago: ez.",
   "grafico.paso_si": "{columna} {valor} da, ez du {limite} gainditzen: bai.",
@@ -1084,5 +1083,12 @@
   "grafico.todos_los_arboles": "Ikusi zuhaitz guztiak",
   "grafico.vecino": "Errenkada antzekoena",
   "grafico.ver": "Marraztu eredua",
-  "grafico.votos": "{total} zuhaitzetatik {n} zuhaitzek «{clase}» diote."
+  "grafico.votos": "{total} zuhaitzetatik {n} zuhaitzek «{clase}» diote.",
+  "recursos.numeros": "Zenbakiak",
+  "recursos.numeros_n": "{n} zenbaki-errenkada",
+  "error.centro_deshabilitado": "Zure ikastetxea desgaituta dago plataforma honetan, eta orain ezin da sartu. Datuak ez dira ezabatu. Hitz egin plataformaren administrazioarekin.",
+  "acceso.version_nueva": "EntrenaModelosML-ren bertsio berri bat dago: {version}. Zerbitzari honek {instalada} dauka.",
+  "acceso.version_nueva_enlace": "Ikusi aldaketak eta deskargatu GitHub-en",
+  "grafico.tipo.esquema": "Nola eginda dagoen",
+  "grafico.ayuda.esquema": "Adibide bakoitzaren bidea, ezkerretik eskuinera: zer sartzen den, zer zenbaki bihurtzen den, nola erabakitzen duen ereduak eta zer erantzuten duen."
 }

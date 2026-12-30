@@ -2,6 +2,7 @@
 
 import io
 import re
+import shutil
 import wave
 import xml.etree.ElementTree as ET
 
@@ -9,8 +10,8 @@ import numpy as np
 import pytest
 from PIL import Image
 
-from entrenamodelosml import cola, copias
-from entrenamodelosml.graficos import Textos, cache, lienzo, numeros as gn, otros
+from entrenamodelosml import cola, copias, pesos
+from entrenamodelosml.graficos import Textos, cache, esquema, lienzo, numeros as gn, otros
 from entrenamodelosml.modulos.comun import numeros as comun, portable
 from entrenamodelosml.prediccion import _version
 from test_cola import FRASES
@@ -18,6 +19,7 @@ from test_numeros import numeros  # noqa: F401 (fixture)
 from test_pruebas import _entrenar, _proyecto
 
 ES = Textos("es")
+PESOS = pesos.carpeta_pesos().resolve()   # antes de que las pruebas cambien la carpeta de datos
 
 
 def _svg(texto: str) -> ET.Element:
@@ -37,8 +39,8 @@ def _dibujo(cliente, base, mid, tipo, **opciones):
 
 # --- Números ------------------------------------------------------------------------------------
 
-@pytest.mark.parametrize("modulo, tipos", [("numeros_arbol", ["arbol", "mapa"]), ("numeros_bosque", ["bosque", "mapa"]),
-                                           ("numeros_red", ["red", "mapa"]), ("numeros_vecinos", ["mapa"])])
+@pytest.mark.parametrize("modulo, tipos", [("numeros_arbol", ["arbol", "mapa", "esquema"]), ("numeros_bosque", ["bosque", "mapa", "esquema"]),
+                                           ("numeros_red", ["red", "mapa", "esquema"]), ("numeros_vecinos", ["mapa", "esquema"])])
 def test_dibujos_de_numeros(app, docente, numeros, modulo, tipos):  # noqa: F811
     _, base = numeros
     m = _entrenar(app, docente, base, modulo)
@@ -195,7 +197,7 @@ def test_palabras_y_frase(app, docente):
         docente.post(f"{base}/clases/{c['id']}/frases", json={"texto": frases})
     for modulo in ("texto_naive_bayes", "texto_regresion"):
         m = _entrenar(app, docente, base, modulo)
-        assert docente.get(f"{base}/modelos/{m['id']}/graficos").json()["tipos"] == ["palabras"]
+        assert docente.get(f"{base}/modelos/{m['id']}/graficos").json()["tipos"] == ["palabras", "esquema"]
         dibujo = _dibujo(docente, base, m["id"], "palabras").text
         assert "hola" in dibujo and "adios" in dibujo
         r = docente.post(f"{base}/modelos/{m['id']}/explicar", data={"texto": "hola <b>amiga</b>"}).json()
@@ -226,7 +228,7 @@ def test_sonidos(app, docente):
         archivos = [("archivos", (f"{i}.wav", _tono(tono + 10 * i), "audio/wav")) for i in range(6)]
         assert docente.post(f"{base}/clases/{c['id']}/ejemplos", files=archivos).json()["anadidas"] == 6
     m = _entrenar(app, docente, base, "audio_mfcc")
-    assert docente.get(f"{base}/modelos/{m['id']}/graficos").json()["tipos"] == ["sonidos"]
+    assert docente.get(f"{base}/modelos/{m['id']}/graficos").json()["tipos"] == ["sonidos", "esquema"]
     assert "grabaciones: 6" in _dibujo(docente, base, m["id"], "sonidos").text
     archivo = {"archivo": ("x.wav", _tono(3000), "audio/wav")}
     r = docente.post(f"{base}/modelos/{m['id']}/explicar", files=archivo).json()
@@ -263,3 +265,96 @@ def test_un_proyecto_no_ve_los_dibujos_de_otro(app, docente, numeros, nuevo_clie
     c = nuevo_cliente()
     assert c.get(f"{base}/modelos/{m['id']}/graficos/arbol.svg").status_code == 401
     assert c.post(f"{base}/modelos/{m['id']}/explicar", data={"texto": "x"}).status_code == 401
+
+
+# --- Cómo está hecho: todos los modelos -----------------------------------------------------------------
+
+def _foto(i: int, color: str) -> bytes:
+    b = io.BytesIO()
+    img = Image.new("RGB", (120, 90), color)
+    img.paste("white", (10 * i, 10, 10 * i + 30, 50))
+    img.save(b, "PNG")
+    return b.getvalue()
+
+
+def _proyecto_con_ejemplos(cliente, tipo):
+    p = _proyecto(cliente, tipo, f"Esquema {tipo}")
+    base = f"/api/proyectos/{p['id']}"
+    for k, nombre in enumerate(("uno", "dos")):
+        c = cliente.post(f"{base}/clases", json={"nombre": nombre}).json()
+        if tipo == "texto":
+            cliente.post(f"{base}/clases/{c['id']}/frases", json={"texto": list(FRASES.values())[k]})
+        elif tipo == "numeros":
+            cliente.post(f"{base}/clases/{c['id']}/frases", json={"texto": "\n".join(f"{i + 20 * k};{i}" for i in range(8))})
+        else:
+            archivos = [("archivos", (f"{i}.wav", _tono((200, 3000)[k] + 10 * i), "audio/wav") if tipo == "audio"
+                         else (f"{i}.png", _foto(i, ("red", "blue")[k]), "image/png")) for i in range(6)]
+            assert cliente.post(f"{base}/clases/{c['id']}/ejemplos", files=archivos).json()["anadidas"] == 6
+    return base
+
+
+def _integrados() -> list[tuple[str, str]]:
+    from pathlib import Path
+
+    from entrenamodelosml.modulos import leer_manifiesto
+    carpetas = sorted((Path(comun.__file__).parents[1] / "integrados").iterdir())
+    return [(c.name, leer_manifiesto(c)["tipos"][0]) for c in carpetas if (c / "manifest.toml").exists()]
+
+
+@pytest.mark.parametrize("modulo, tipo", _integrados())
+def test_todos_los_algoritmos_se_dibujan(app, admin, docente, modulo, tipo):
+    """Un algoritmo nuevo entra solo en esta prueba: su ficha no puede quedarse sin dibujo."""
+    if modulo in ("imagen_mobilenet", "imagen_mobilenet96", "imagen_knn", "audio_yamnet"):
+        if not PESOS.is_dir():
+            pytest.skip("sin las redes preentrenadas (entrenamodelosml descargar-pesos)")
+        shutil.copytree(PESOS, app.state.config.datos / "pesos")
+    base = _proyecto_con_ejemplos(docente, tipo)
+    r = admin.patch(f"/api/admin/modulos/{modulo}", json={"habilitado": True})
+    if r.status_code != 200:
+        pytest.skip(f"{modulo}: {r.text}")
+    m = _entrenar(app, docente, base, modulo)
+    assert docente.get(f"{base}/modelos/{m['id']}/graficos").json()["tipos"][-1] == "esquema"
+    dibujo = _dibujo(docente, base, m["id"], "esquema").text
+    assert "uno" in dibujo and "dos" in dibujo
+    assert (ES("esquema_teorico") in dibujo) == (modulo == "demo_lineal")   # el único que no se puede exportar
+    assert modulo in esquema.TEORIA
+    if tipo == "imagen" or modulo in ("audio_cnn", "audio_yamnet", "texto_red", "numeros_red"):
+        assert ES("esquema_por_dentro") in dibujo
+
+
+@pytest.mark.parametrize("idioma", ["es", "en", "ca", "gl", "eu", "de", "fr", "it", "pt"])
+def test_modelo_teorico_en_todos_los_idiomas(idioma):
+    t = Textos(idioma)
+    assert t.idioma == idioma
+    for modulo in [*esquema.TEORIA, "modulo_de_otro_centro"]:
+        for tipo in ("texto", "imagen", "audio", "numeros"):
+            _svg(esquema.esquema(esquema.teorico(tipo, [f"Clase <{i}> & más" for i in range(10)], modulo), t))
+
+
+def test_sin_modulo_queda_el_modelo_teorico(app, docente, monkeypatch):
+    base = _proyecto_con_ejemplos(docente, "texto")
+    m = _entrenar(app, docente, base, "texto_naive_bayes")
+    completo = _dibujo(docente, base, m["id"], "esquema").text
+    monkeypatch.setattr("entrenamodelosml.rutas.graficos._ruta_modulo", lambda s, id_: None)
+    assert docente.get(f"{base}/modelos/{m['id']}/graficos").json()["tipos"] == ["esquema"]
+    teorico = _dibujo(docente, base, m["id"], "esquema").text
+    assert ES("esquema_teorico") in teorico and ES("esquema_teorico") not in completo
+    monkeypatch.undo()
+    # El teórico no sustituye al completo cuando el modelo vuelve a poder leerse.
+    assert _dibujo(docente, base, m["id"], "esquema").text == completo
+
+
+def test_etapas_de_una_red():
+    def peso(*forma):
+        return {"tipo": "f32", "forma": list(forma), "b64": ""}
+    red = {"entrada": [96, 96, 3], "nodos": [
+        {"op": "conv", "x": [0], "w": peso(3, 3, 3, 16), "paso": [2, 2], "relleno": [0, 1, 0, 1]},
+        {"op": "dwconv", "x": [1], "w": peso(3, 3, 16, 1), "paso": [1, 1], "relleno": [1, 1, 1, 1]},
+        {"op": "suma", "x": [1, 2]},
+        {"op": "maxpool", "x": [3], "tam": [2, 2], "paso": [2, 2], "relleno": [0, 0, 0, 0]},
+        {"op": "media", "x": [4]},
+        {"op": "densa", "x": [5], "w": peso(16, 5)}]}
+    e = [(x.forma, x.papel, x.capas) for x in esquema.etapas(red)]
+    assert e == [((96, 96, 3), "entrada", 0), ((48, 48, 16), "formas", 2), ((24, 24, 16), "resumen", 1), ((16,), "resumen", 1),
+                 ((5,), "neuronas", 1)]
+    assert esquema._pesos(red) == 3 * 3 * 3 * 16 + 3 * 3 * 16 + 16 * 5

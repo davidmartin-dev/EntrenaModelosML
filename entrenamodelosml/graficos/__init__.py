@@ -5,6 +5,7 @@ Se dibujan en el servidor a partir del modelo portable, sin bibliotecas nuevas n
 - `lienzo`: piezas comunes (marcas de cada clase, textos, leyenda y tramas).
 - `numeros`: árbol, bosque, red y mapa de zonas, y por dónde pasa una fila en cada dibujo.
 - `otros`: palabras de cada clase, sonido medio de cada clase, y qué parte de una entrada decide.
+- `esquema`: cómo está hecho cualquier modelo, aunque sea solo el teórico.
 - `cache`: guarda los dibujos en la carpeta del modelo.
 
 Un dibujo lleva los colores del tema claro como atributos (así se ve igual en cualquier programa) y una

@@ -8,6 +8,7 @@
 ## Privacidad
 
 - **Dónde están los datos**: todo lo que se sube (ejemplos, modelos, instrucciones) se guarda solo en el servidor del centro. La plataforma no envía datos a terceros ni usa servicios externos de análisis o publicidad.
+- **Aviso de versión nueva**: una vez al día, el servidor pregunta a GitHub cuál es la última versión publicada del programa. No envía datos de los usuarios ni de los proyectos.
 - **Qué se guarda**: el nombre y la contraseña de cada proyecto (la contraseña, cifrada), los ejemplos y modelos del proyecto, los usuarios docentes, y un registro técnico de accesos fallidos para proteger el servidor.
 - **Registro de actividad**: para la seguridad del servidor se guarda qué hace cada usuario (entradas, cambios, entrenamientos, pruebas y descargas), con la fecha y la dirección IP. No incluye contraseñas ni el contenido de los ejemplos. Lo consultan la administración y, en su centro, la dirección, y se borra pasado un tiempo (un año si la administración no indica otro).
 - **Cookies**: solo una cookie técnica para mantener la sesión abierta. Las preferencias de idioma y estilo se guardan en el propio navegador.
