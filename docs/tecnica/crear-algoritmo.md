@@ -142,3 +142,5 @@ En *Administración → Módulos → Instalar*, sube el .zip:
 Para publicar una versión nueva, sube el .zip con una `version` mayor y marca *Sustituir si ya está instalado*.
 
 La prueba automática `tests/test_administracion.py::test_ejemplos_instalables_de_la_guia` hace este recorrido completo: instala, entrena y descarga.
+
+**Icono:** mira en [iconos.md](iconos.md) si alguno describe tu algoritmo o hay que dibujar uno nuevo.

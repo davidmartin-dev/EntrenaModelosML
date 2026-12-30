@@ -110,3 +110,5 @@ python ejemplos/exportadores/empaquetar.py python_ligero    # crea ejemplos/expo
 La prueba `tests/test_administracion.py::test_ejemplos_instalables_de_la_guia` hace este recorrido y compara el resultado del programa descargado con el del servidor.
 
 **Paridad:** si escribes un motor nuevo, en otro lenguaje o para otra placa, añade su caso a `tests/test_exportadores.py`. Esas pruebas comprueban que cada motor da las mismas probabilidades que el servidor con los mismos ejemplos.
+
+**Icono:** mira en [iconos.md](iconos.md) si alguno describe tu exportador o hay que dibujar uno nuevo.

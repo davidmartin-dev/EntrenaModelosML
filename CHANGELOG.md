@@ -2,6 +2,7 @@
 
 ## Sin publicar
 
+- **Iconos nuevos** para los pasos, los tipos de datos, los exportadores y los algoritmos, en `web/img/iconos/`. Todavía no se usan en las pantallas. Ver [docs/tecnica/iconos.md](docs/tecnica/iconos.md).
 - **Arreglo en ESP-DL** (`espdl` 0.2.1): el botón de instalar sus paquetes fallaba con Python 3.14, el de Ubuntu 26.04 («Failed building wheel for onnx»). Basta con subir el .zip nuevo marcando *Sustituir si ya está instalado* y volver a pulsar el botón; vale con la 2.1.1.
 
 ## 2.1.1 (30 de diciembre de 2026)
