@@ -18,7 +18,7 @@ instalan desde *Administración > Módulos* con su .zip y la web los marca como 
 | `numeros_kit_microbit` | Algoritmo «Árbol para el kit de micro:bit» (números): árbol o bosque pequeño con números enteros, con límites y avisos. Ver [la guía](../docs/kit-microbit.md). | La plataforma 2.1 o posterior. |
 | `kit_microbit` | Exportador del proyecto de MakeCode para la micro:bit V2 y el kit escolar, con bloques para sus salidas. Para los modelos de «Árbol para el kit de micro:bit». | La plataforma 2.1 o posterior. En el ordenador, un navegador. |
 | `espnn` | Exportador de proyectos de ESP-IDF para ESP32-S3, ESP32-S31 y ESP32-P4 con TensorFlow Lite Micro y ESP-NN. Imagen y audio, con cámara o micrófono en escucha continua. | Nada en el servidor. ESP-IDF 5.4 o posterior en el ordenador (6.1 para el ESP32-S31). |
-| `espdl` | Lo mismo con el motor ESP-DL: la red se cuantiza en el servidor. | PyTorch (sin CUDA), esp-ppq, onnx y onnxruntime: ~1,2 GB. El panel los instala con el botón «Instalar dependencias». ESP-IDF como en `espnn`. |
+| `espdl` | Lo mismo con el motor ESP-DL: la red se cuantiza en el servidor. | PyTorch (sin CUDA), onnx y onnxruntime: ~1,2 GB (esp-ppq va dentro del .zip). El panel los instala con el botón «Instalar dependencias». ESP-IDF como en `espnn`. |
 
 `comun_idf/` no es un módulo: es el programa de la placa que comparten `espnn` y `espdl`. Se copia
 dentro de sus .zip al crearlos. Por qué están estos y no otros:
@@ -51,4 +51,4 @@ Quedan en `modulos-experimentales/dist/<id>-<versión>.zip`, listos para adjunta
   servidor. Validado por David en sus placas.
 - `espnn` y `espdl`: compilan con ESP-IDF 6.1.1 para los tres chips. Ejecutado en un ESP32-S3 simulado.
   **Sin probar en una placa real.**
-- `espdl` 0.1.0 reiniciaba la placa al cargar la red: usa la 0.2.0.
+- `espdl` 0.1.0 reiniciaba la placa al cargar la red: usa la 0.2.1. La 0.2.0 no puede instalar sus paquetes con Python 3.14 (Ubuntu 26.04).

@@ -129,6 +129,13 @@ def test_entiende_frases_marcado_y_con_los_mismos_porcentajes(app, docente, fras
 
 # --- ESP-DL ------------------------------------------------------------------------------
 
+def _hay_paquetes_espdl() -> bool:
+    from entrenamodelosml import exportadores
+    from entrenamodelosml.modulos import dependencias_que_faltan
+
+    return not dependencias_que_faltan(exportadores.leer_manifiesto(RAIZ / "espdl"))
+
+
 def test_espdl_se_instala_marcado_y_pide_pytorch(app, admin, monkeypatch):
     """Sin PyTorch el exportador se instala, sale marcado y sin destinos hasta instalar sus paquetes."""
     import importlib.util
@@ -140,13 +147,15 @@ def test_espdl_se_instala_marcado_y_pide_pytorch(app, admin, monkeypatch):
     x = next(e for e in admin.get("/api/admin/exportadores").json()["exportadores"] if e["id"] == "espdl")
     assert x["experimental"] and x["destinos"] == ["esp32s3_espdl", "esp32s31_espdl", "esp32p4_espdl"]
     cfg = app.state.config
-    hay_torch = importlib.util.find_spec("torch") is not None and importlib.util.find_spec("esp_ppq") is not None
-    assert ("esp32s3_espdl" in exportadores.por_destino(cfg.datos)) == hay_torch
-    if not hay_torch:
+    hay_todo = _hay_paquetes_espdl()
+    assert ("esp32s3_espdl" in exportadores.por_destino(cfg.datos)) == hay_todo
+    if importlib.util.find_spec("torch") is None:
         assert "torch" in x["faltan"]
     d = admin.get("/api/admin/exportadores/espdl/dependencias").json()
-    assert d["opciones"] == ["--extra-index-url", "https://download.pytorch.org/whl/cpu", "--ignore-requires-python"]
-    assert d["espacio_mb"] == 1500 and "esp-ppq" in d["paquetes"]
+    assert d["opciones"] == ["--extra-index-url", "https://download.pytorch.org/whl/cpu"]
+    # esp-ppq va dentro del módulo: pip instalaría con él un onnx sin compilar para Python 3.14.
+    assert d["espacio_mb"] == 1500 and "torch" in d["paquetes"] and not any("ppq" in p for p in d["paquetes"])
+    assert list((exportadores.carpeta_instalados(cfg.datos) / "espdl" / "paquetes").glob("esp_ppq-*.whl"))
 
     ordenes = []
 
@@ -162,8 +171,7 @@ def test_espdl_se_instala_marcado_y_pide_pytorch(app, admin, monkeypatch):
         import time
         time.sleep(0.05)
     assert ordenes[0][3:] == ["install", "--disable-pip-version-check", "--no-input", "--extra-index-url",
-                              "https://download.pytorch.org/whl/cpu", "--ignore-requires-python",
-                              "torch", "torchvision", "esp-ppq", "onnx", "onnxruntime"]
+                              "https://download.pytorch.org/whl/cpu", *d["paquetes"]]
 
 
 def _red_de_prueba(lado=16):
@@ -191,10 +199,8 @@ def _red_de_prueba(lado=16):
 
 @pytest.mark.parametrize("destino,opciones", [("esp32s3_espdl", {"entrada": "camara"}), ("esp32p4_espdl", {"bits": "16"})])
 def test_espdl_cuantiza_y_genera_el_proyecto(tmp_path, destino, opciones):
-    import importlib.util
-
-    if importlib.util.find_spec("torch") is None or importlib.util.find_spec("esp_ppq") is None:
-        pytest.skip("sin PyTorch ni esp-ppq (dependencias del exportador ESP-DL)")
+    if not _hay_paquetes_espdl():
+        pytest.skip("sin PyTorch, onnx… (dependencias del exportador ESP-DL)")
     from entrenamodelosml import exportadores
     from entrenamodelosml.exportadores.api import Exportacion
 
