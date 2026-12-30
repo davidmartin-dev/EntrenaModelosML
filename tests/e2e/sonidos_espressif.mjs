@@ -23,7 +23,7 @@ const zip = (ruta) => ({ name: ruta.split("/").pop(), mimeType: "application/zip
 
 await api("POST", "/api/instalacion/admin", { usuario: "admin", clave: "clave-admin" });
 await api("POST", "/api/admin/docentes", { usuario: "ana", clave: "clave-ana-1", nombre: "Ana" });
-for (const z of ["audio_sonidos-0.1.0", "espnn-0.1.0", "espdl-0.2.0"]) {
+for (const z of ["audio_sonidos-0.1.0", "espnn-0.1.0", "espdl-0.2.1"]) {
   await api("POST", "/api/admin/paquetes", null, { archivo: zip(`${dist}/${z}.zip`), reemplazar: "false" });
 }
 for (let i = 0; i < 300; i++) {

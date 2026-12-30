@@ -29,6 +29,12 @@ def _motor(ruta: str):
     return m
 
 
+def _esp_ppq():
+    """esp-ppq viene con el módulo (paquetes/): Python lo importa del .whl sin instalarlo. Ver manifest.toml."""
+    paquete = next((Path(__file__).resolve().parent / "paquetes").glob("esp_ppq-*.whl"))
+    sys.path.insert(0, str(paquete))
+
+
 def a_onnx(red, entrada: list[int], n_salida: int):
     """Grafo portable (alto × ancho × canales) → modelo ONNX (NCHW, lote 1)."""
     import onnx
@@ -176,6 +182,8 @@ def main():
         raise SystemExit(f"la red en ONNX no da lo mismo que la plataforma (diferencia {diferencia:.4f})")
 
     import torch
+
+    _esp_ppq()
     from esp_ppq import QuantizationSettingFactory
     from esp_ppq.api import espdl_quantize_onnx
     from esp_ppq.executor import TorchExecutor

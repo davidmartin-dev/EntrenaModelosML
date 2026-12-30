@@ -64,8 +64,13 @@ Dos mejoras pedían dependencias o tamaños que no deben cargar todas las instal
   del entrenamiento) junto al modelo; los modelos antiguos hay que generarlos otra vez.
 - La cuantización se hace en un proceso aparte (PyTorch no entra en el servidor) y se guarda en la
   carpeta del modelo: la segunda descarga es inmediata.
-- esp-ppq 1.3 declara `Python < 3.13`, pero funciona en 3.13 (probado): por eso
+- esp-ppq 1.3 declara `Python < 3.13`, pero funciona en 3.13 y 3.14 (probado): por eso existe
   `pip_ignorar_version_python`.
+- **Desde `espdl` 0.2.1, esp-ppq va dentro del módulo** (`paquetes/`, el `.whl` oficial 1.3.18 sin cambios,
+  Apache 2.0) y no se pide a pip. Exige `onnx < 1.20`, sin paquete compilado para Python 3.14: pip
+  intentaba compilarlo y la instalación fallaba en Ubuntu 26.04. Con onnx 1.24 funciona. `cuantizar.py`
+  lo importa del `.whl`; sus dependencias están en `paquetes_pip`. Al cambiar de versión de esp-ppq hay
+  que revisar esa lista.
 
 ## Consecuencias
 
