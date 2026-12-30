@@ -47,7 +47,7 @@ Con un solo centro no hace falta nada de esto: la plataforma funciona como en la
 | Situación | Qué hacer |
 | --- | --- |
 | Un docente cambia de centro | La administración lo mueve con *Cambiar el rol o el centro*. Solo se puede si no tiene grupos: antes, que otro docente del centro se quede con ellos o que se archiven |
-| Un centro deja de usar la plataforma un tiempo | *Desactivar* el centro: nadie de él puede entrar y no se borra nada |
+| Un centro deja de usar la plataforma un tiempo | *Desactivar* el centro: nadie de él puede entrar y no se borra nada. Quien lo intenta con su contraseña lee que el centro está deshabilitado |
 | Un centro se va a su propio servidor | La dirección descarga una copia del centro; en el servidor nuevo, vacío, se restaura con `entrenamodelosml copia restaurar` y se crea un administrador con `entrenamodelosml crear-admin`. Después, la administración borra el centro del servidor compartido |
 | Un centro se queda sin espacio | Los ejemplos nuevos se rechazan con el aviso «Se ha llenado el espacio del centro». La administración sube la cuota, o la dirección borra proyectos viejos |
 | Se va la persona de la dirección | La administración nombra a otra cuenta *Director/a* y desactiva la anterior |

@@ -8,6 +8,7 @@
 ## Privadesa
 
 - **On són les dades**: tot el que s'hi puja (exemples, models, instruccions) es desa només al servidor del centre. La plataforma no envia dades a tercers ni fa servir serveis externs d'anàlisi o publicitat.
+- **Avís de versió nova**: un cop al dia, el servidor pregunta a GitHub quina és l'última versió publicada del programa. No envia dades dels usuaris ni dels projectes.
 - **Què es desa**: el nom i la contrasenya de cada projecte (la contrasenya, xifrada), els exemples i models del projecte, els usuaris docents i un registre tècnic d'accessos fallits per protegir el servidor.
 - **Registre d'activitat**: per a la seguretat del servidor es guarda què fa cada usuari (entrades, canvis, entrenaments, proves i descàrregues), amb la data i l'adreça IP. No inclou contrasenyes ni el contingut dels exemples. El consulten l'administració i, al seu centre, la direcció, i s'esborra passat un temps (un any si l'administració no n'indica un altre).
 - **Galetes**: només una galeta tècnica per mantenir la sessió oberta. Les preferències d'idioma i d'estil es desen al mateix navegador.

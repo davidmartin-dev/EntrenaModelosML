@@ -1063,7 +1063,6 @@
   "grafico.fila_mal": "Type {n} numbers separated by commas.",
   "grafico.lista": "See the tree as a list",
   "grafico.neurona": "Neuron",
-  "grafico.ninguno": "This model has no drawing of its own. In “Tests”, the “Why?” button shows which part of each example decides.",
   "grafico.niveles": "Levels shown",
   "grafico.paso_no": "{columna} is {valor}, more than {limite}: no.",
   "grafico.paso_si": "{columna} is {valor}, not above {limite}: yes.",
@@ -1084,5 +1083,12 @@
   "grafico.todos_los_arboles": "See all the trees",
   "grafico.vecino": "Most similar row",
   "grafico.ver": "Draw the model",
-  "grafico.votos": "{n} of {total} trees say “{clase}”."
+  "grafico.votos": "{n} of {total} trees say “{clase}”.",
+  "recursos.numeros": "Numbers",
+  "recursos.numeros_n": "{n} number rows",
+  "error.centro_deshabilitado": "Your school is disabled on this platform, so you cannot sign in right now. No data has been deleted. Contact the platform administrator.",
+  "acceso.version_nueva": "A new version of EntrenaModelosML is available: {version}. This server has {instalada}.",
+  "acceso.version_nueva_enlace": "See the changes and download it from GitHub",
+  "grafico.tipo.esquema": "How it is built",
+  "grafico.ayuda.esquema": "The path of each example, from left to right: what goes in, which numbers it becomes, how the model decides and what it answers."
 }

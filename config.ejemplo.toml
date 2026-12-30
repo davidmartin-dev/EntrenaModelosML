@@ -7,6 +7,9 @@ datos = "/var/lib/entrenamodelosml"
 idioma = "es"
 # Permite que el alumnado cree sus propios proyectos con el código de su grupo.
 alta_alumnado = true
+# Preguntar a GitHub una vez al día si hay una versión nueva y avisar en el acceso de docentes.
+# Solo se consulta una dirección pública: no se envía ningún dato. Sin internet no pasa nada.
+avisar_versiones = true
 
 [base_datos]
 # SQLite (por defecto): sqlite:////var/lib/entrenamodelosml/entrenamodelosml.sqlite

@@ -8,6 +8,7 @@
 ## Privacy
 
 - **Where the data is**: everything uploaded (examples, models, instructions) is stored only on the school's server. The platform sends no data to third parties and uses no external analytics or advertising services.
+- **New version notice**: once a day, the server asks GitHub which is the latest published version of the program. It sends no data about users or projects.
 - **What is stored**: each project's name and password (the password encrypted), the project's examples and models, teacher accounts, and a technical log of failed sign-ins to protect the server.
 - **Activity log**: for the security of the server, a record is kept of what each user does (sign-ins, changes, training, tests and downloads), with the date and the IP address. It does not include passwords or the content of the examples. It can be viewed by the administrators and, for their own school, by the head of school, and it is deleted after some time (one year unless the administrators set another period).
 - **Cookies**: only one technical cookie to keep the session open. Language and style preferences are stored in the browser itself.

@@ -8,6 +8,7 @@
 ## Privacidade
 
 - **Onde estão os dados**: tudo o que se carrega (exemplos, modelos, instruções) fica guardado só no servidor da escola. A plataforma não envia dados a terceiros nem usa serviços externos de análise ou publicidade.
+- **Aviso de versão nova**: uma vez por dia, o servidor pergunta ao GitHub qual é a última versão publicada do programa. Não envia dados dos utilizadores nem dos projetos.
 - **O que se guarda**: o nome e a palavra-passe de cada projeto (a palavra-passe, cifrada), os exemplos e modelos do projeto, as contas dos docentes e um registo técnico de acessos falhados para proteger o servidor.
 - **Registo de atividade**: para a segurança do servidor guarda-se o que cada utilizador faz (entradas, alterações, treinos, testes e transferências), com a data e o endereço IP. Não inclui palavras-passe nem o conteúdo dos exemplos. É consultado pela administração e, na sua escola, pela direção, e é eliminado passado algum tempo (um ano, se a administração não indicar outro).
 - **Cookies**: só um cookie técnico para manter a sessão aberta. As preferências de idioma e estilo ficam guardadas no próprio navegador.

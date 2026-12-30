@@ -492,13 +492,18 @@ def test_solo_el_administrador_gestiona_centros(centros):
 def test_centro_desactivado_no_deja_entrar(centros, nuevo_cliente):
     admin, b = centros["admin"], centros["B"]
     assert admin.patch(f"/api/centros/{b['centro']}", json={"activo": False}).status_code == 200
-    r = nuevo_cliente().post("/api/sesion/usuario", json={"usuario": "docb", "clave": "clave-docente"})
-    assert r.status_code == 401
-    r = nuevo_cliente().post("/api/sesion/proyecto", json={"nombre": "Robots", "clave": b["clave"]})
-    assert r.status_code == 401
-    r = nuevo_cliente().post("/api/proyectos/alta", json={"codigo_grupo": b["codigo"], "nombre": "Nuevo",
-                                                          "clave": "clave-nuevo", "tipo": "texto"})
-    assert r.status_code == 404
+    def error(ruta, **datos):
+        r = nuevo_cliente().post(ruta, json=datos)
+        return r.status_code, r.json()["detail"]["error"], "emml_sesion" in r.cookies
+
+    deshabilitado = (403, "error.centro_deshabilitado", False)
+    incorrectas = (401, "error.credenciales_incorrectas", False)
+    assert error("/api/sesion/usuario", usuario="docb", clave="clave-docente") == deshabilitado
+    assert error("/api/sesion/proyecto", nombre="Robots", clave=b["clave"]) == deshabilitado
+    assert error("/api/proyectos/alta", codigo_grupo=b["codigo"], nombre="Nuevo", clave="clave-nuevo", tipo="texto") == deshabilitado
+    # Sin la contraseña correcta no se dice nada del centro ni de si la cuenta existe.
+    assert error("/api/sesion/usuario", usuario="docb", clave="otra-clave") == incorrectas
+    assert error("/api/sesion/proyecto", nombre="Robots", clave="otra-clave") == incorrectas
     # Las sesiones abiertas dejan de valer.
     assert b["docente"].get("/api/grupos").status_code == 401
     assert b["alumno"].get("/api/proyecto").status_code == 401

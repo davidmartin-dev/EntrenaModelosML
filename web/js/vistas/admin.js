@@ -27,6 +27,7 @@ export function tablaProyectos(proyectos, { conDocente = true, conCentro = false
       <td class="num">${numero(p.recursos.textos)}</td>
       <td class="num">${numero(p.recursos.imagenes)}</td>
       <td class="num">${numero(p.recursos.audios)}</td>
+      <td class="num">${numero(p.recursos.numeros)}</td>
       <td class="num" data-orden="${p.recursos.bytes}">${esc(tamano(p.recursos.bytes))}</td>
       <td data-orden="${esc(p.ultimo_acceso ?? "")}">${esc(p.ultimo_acceso ? fechaHora(p.ultimo_acceso) : t("panel.nunca"))}</td>
       <td class="acciones">
@@ -39,7 +40,7 @@ export function tablaProyectos(proyectos, { conDocente = true, conCentro = false
       <th>${esc(t("campo.nombre_proyecto"))}</th>${conCentro ? `<th>${esc(t("centros.centro"))}</th>` : ""}${conDocente ? `<th>${esc(t("rol.docente"))}</th>` : ""}
       <th>${esc(t("admin.grupo"))}</th><th>${esc(t("campo.tipo_corto"))}</th>
       <th class="num">${esc(t("recursos.textos"))}</th><th class="num">${esc(t("recursos.imagenes"))}</th>
-      <th class="num">${esc(t("recursos.audios"))}</th><th class="num">${esc(t("recursos.espacio"))}</th>
+      <th class="num">${esc(t("recursos.audios"))}</th><th class="num">${esc(t("recursos.numeros"))}</th><th class="num">${esc(t("recursos.espacio"))}</th>
       <th>${esc(t("panel.ultimo_acceso"))}</th><th class="acciones"></th>
     </tr></thead><tbody>${filas}</tbody></table></div>`);
   for (const fila of tabla.querySelectorAll("tbody tr")) {
@@ -169,6 +170,7 @@ export async function seccionDocentes({ centroId = null } = {}) {
         <td class="num">${numero(u.recursos.textos)}</td>
         <td class="num">${numero(u.recursos.imagenes)}</td>
         <td class="num">${numero(u.recursos.audios)}</td>
+        <td class="num">${numero(u.recursos.numeros)}</td>
         <td class="num" data-orden="${u.recursos.bytes}">${esc(tamano(u.recursos.bytes))}</td>
         <td class="acciones">
           ${u.num_proyectos ? botonIcono("detalle", abiertos.has(u.id) ? "ocultar" : "ver", t(abiertos.has(u.id) ? "admin.ocultar_proyectos" : "admin.ver_proyectos"), { extra: `aria-expanded="${abiertos.has(u.id)}"` }) : ""}
@@ -177,14 +179,14 @@ export async function seccionDocentes({ centroId = null } = {}) {
           ${u.id === estado.sesion.usuario.id ? "" : botonIcono("activo", u.activo ? "desactivar" : "activar", t(u.activo ? "admin.desactivar" : "admin.activar"), { peligro: u.activo })}
         </td>
       </tr>
-      ${abiertos.has(u.id) ? `<tr class="fila-detalle" data-detalle="${u.id}"><td colspan="${varios ? 12 : 11}"></td></tr>` : ""}`).join("");
+      ${abiertos.has(u.id) ? `<tr class="fila-detalle" data-detalle="${u.id}"><td colspan="${varios ? 13 : 12}"></td></tr>` : ""}`).join("");
     const tabla = html(`<div class="tabla-desplazable"><table class="tabla"><thead><tr>
       <th>${esc(t("campo.usuario"))}</th><th>${esc(t("campo.nombre"))}</th><th>${esc(t("campo.rol"))}</th>
       ${varios ? `<th>${esc(t("centros.centro"))}</th>` : ""}
       <th>${esc(t("admin.estado"))}</th><th class="num">${esc(t("docente.grupos"))}</th>
       <th class="num">${esc(t("admin.proyectos"))}</th>
       <th class="num">${esc(t("recursos.textos"))}</th><th class="num">${esc(t("recursos.imagenes"))}</th>
-      <th class="num">${esc(t("recursos.audios"))}</th><th class="num">${esc(t("recursos.espacio"))}</th>
+      <th class="num">${esc(t("recursos.audios"))}</th><th class="num">${esc(t("recursos.numeros"))}</th><th class="num">${esc(t("recursos.espacio"))}</th>
       <th class="acciones"></th></tr></thead><tbody>${filas}</tbody></table></div>`);
     const pendientes = [];
     for (const fila of tabla.querySelectorAll("tbody tr[data-id]")) {

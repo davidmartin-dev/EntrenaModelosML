@@ -68,6 +68,8 @@ The recommended workers are half the threads, with 4 GB per worker and 8 at most
 
 The panel settings are saved in the database (`ajustes` table) and **take precedence over config.toml**. config.toml keeps the initial values.
 
+**New version:** once a day the server asks GitHub which is the latest published version. If it is newer than the installed one, the teachers' sign-in page says so, with a link to the changes. Test versions do not count and no data is sent. Without internet access there is no notice. To turn it off, set `avisar_versiones = false` in `[general]` in config.toml and restart the service.
+
 ## Expiry
 
 For data protection (GDPR): archive projects after N days without anyone entering and delete them for good after M days archived. 0 turns off each step; it comes turned off. *See which projects it affects* shows the list before saving. It is checked every hour while the server is running; *Apply now* does it at once. Projects with a training running or queued are not touched. From the console: `entrenamodelosml caducidad --revisar` and `entrenamodelosml caducidad`. The days in this tab are the server's: schools that set their own in *My school* use theirs.

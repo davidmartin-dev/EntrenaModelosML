@@ -116,7 +116,6 @@ function textoRecorrido(r, info, tipo, detalle) {
 export async function visorGraficos(base, modelo, { fila = null } = {}) {
   const ruta = `${base}/modelos/${modelo.id}`;
   const info = await api.get(`${ruta}/graficos?idioma=${idioma()}`);
-  if (!info.tipos.length) return html(`<p class="ayuda">${esc(t("grafico.ninguno"))}</p>`);
   const estado = { tipo: info.tipos[0], x: info.ejes?.[0], y: info.ejes?.[1], niveles: info.niveles?.defecto, arbol: 0, detalle: false, fila, turno: 0 };
   const recorrido = { fila: null, datos: null };
   const caja = document.createElement("div");
