@@ -178,4 +178,6 @@ De la 2.0.1 a la 2.1.0, con SQLite y los mismos pasos que hace `actualizar.sh`: 
 
 De la 2.1.0 a la 2.1.1 y vuelta, con `actualizar.sh` y MariaDB en Ubuntu 26.04 y con Docker y SQLite, en los dos casos sin TensorFlow: un modelo de textos da las mismas respuestas, se vuelve a entrenar en cada versión y la caducidad de un centro archiva y borra justo lo que decía `caducidad --revisar`.
 
-Sin probar: la actualización con Docker y MySQL o MariaDB, y con GPU.
+De la 2.1.1 a la 2.1.2 y vuelta, con MariaDB: con `actualizar.sh` en Ubuntu 26.04 y con las imágenes de Docker, en los dos casos sin TensorFlow. El modelo de textos da las mismas respuestas y se vuelve a entrenar en cada versión.
+
+Sin probar: la actualización con GPU, y con Docker y MySQL.

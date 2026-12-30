@@ -180,4 +180,6 @@ From 2.0.1 to 2.1.0, with SQLite and the same steps as `actualizar.sh`: the text
 
 From 2.1.0 to 2.1.1 and back, with `actualizar.sh` and MariaDB on Ubuntu 26.04 and with Docker and SQLite, both without TensorFlow: a text model gives the same answers, training works in each version and the expiry of a school archives and deletes exactly what `caducidad --revisar` listed.
 
-Not tested: upgrading with Docker and MySQL or MariaDB, and with a GPU.
+From 2.1.1 to 2.1.2 and back, with MariaDB: with `actualizar.sh` on Ubuntu 26.04 and with the Docker images, both without TensorFlow. The text model gives the same answers and training works in each version.
+
+Not tested: upgrading with a GPU, and with Docker and MySQL.
