@@ -13,6 +13,7 @@ Para quien mantiene la plataforma o quiere ampliarla. Para instalarla, ver [../i
 | [../exportadores.md](../exportadores.md) | Formato portable de los modelos y formato de los exportadores |
 | [crear-algoritmo.md](crear-algoritmo.md) | Guía paso a paso: escribir, probar e instalar un algoritmo |
 | [crear-exportador.md](crear-exportador.md) | Guía paso a paso: escribir, probar e instalar un exportador |
+| [iconos.md](iconos.md) | Iconos SVG: cuál lleva cada módulo, cómo usarlos y cómo añadir uno |
 | [../desarrollo.md](../desarrollo.md) | Arrancar en local, pruebas y detalles de cada fase |
 | [../administracion.md](../administracion.md) | Panel de administración |
 | [../traducir.md](../traducir.md) | Traducciones: herramienta, revisar un idioma y añadir otro |
