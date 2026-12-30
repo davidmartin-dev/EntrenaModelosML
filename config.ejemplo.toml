@@ -44,6 +44,10 @@ trabajadores = 2
 espera_cancelacion = 5
 # Épocas máximas de cualquier entrenamiento (0 = las que permita cada algoritmo).
 max_epocas = 0
+# Tiempo (en minutos) y memoria (en MB) máximos de cada entrenamiento (0 = sin límite). El que se pasa se detiene
+# y queda como fallido. Las pausas no cuentan. Una red necesita alrededor de 1000 MB: no pongas menos de 2000.
+max_minutos = 0
+max_memoria_mb = 0
 
 [pruebas]
 # La sección de Pruebas usa los modelos en un proceso aparte que los guarda en memoria.

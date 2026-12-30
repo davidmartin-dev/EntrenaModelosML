@@ -20,7 +20,7 @@ from sqlalchemy.orm import Session
 
 from .almacen import borrar_carpeta_proyecto
 from .config import Config
-from . import auditoria, centros
+from . import auditoria, centros, cola
 from .modelos import ESTADOS_ACTIVOS, Centro, Proyecto, Sesion, Trabajo, ahora
 
 registro = logging.getLogger("entrenamodelosml.caducidad")
@@ -78,6 +78,7 @@ def aplicar(cfg: Config, s: Session, momento: datetime | None = None) -> dict:
         sucesos.append(("proyecto_borrado", auditoria.de_proyecto(p)))
         borrados.append(p.nombre)
         s.execute(delete(Sesion).where(Sesion.proyecto_id == id_))
+        cola.olvidar_proyecto(s, cfg, id_)
         s.delete(p)
         s.flush()
         borrar_carpeta_proyecto(cfg.datos, id_)

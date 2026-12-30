@@ -47,6 +47,7 @@ node tests/e2e/recorrido_usabilidad.mjs http://127.0.0.1:8000 capturas imagen_fl
 node tests/e2e/recorrido_fase6.mjs http://127.0.0.1:8000 capturas /tmp/conjuntos   # Downloads for the seven targets
 node tests/e2e/capturas_manual.mjs http://127.0.0.1:8000 docs/img/manual /tmp/conjuntos girasol.jpg   # manual screenshots (empty database; VIDEO_CAMARA=camara.y4m for the simulated camera)
 node tests/e2e/idiomas.mjs http://127.0.0.1:8000 capturas de,fr,it,pt   # the website in other languages: no keys on view and the translation notice (empty database)
+node tests/e2e/grupos.mjs http://127.0.0.1:8000 capturas   # close a group and move a project to another one (empty database)
 node tests/e2e/auditoria.mjs http://127.0.0.1:8000 capturas   # audit log, sortable tables, messages, cancel and version (empty database)
 node tests/e2e/recorrido_fase5.mjs http://127.0.0.1:8000 capturas /tmp/conjuntos entradas   # Tests with text, image and audio with simulated camera and microphone; "entradas" has margarita.jpg, girasol.jpg, tulipan.jpg, si.wav, no.wav and izquierda.wav not in the zips
 ```

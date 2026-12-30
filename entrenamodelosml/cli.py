@@ -309,7 +309,7 @@ def _probar_modulo(cfg, id_: str) -> int:
         except KeyError:
             print("Ese módulo no existe o su manifiesto no es válido.", file=sys.stderr)
             return 1
-        t = encolar(s, None, id_, manifiesto, validar_parametros(manifiesto, {}), 24, "cli", tipo="probar_modulo")
+        t = encolar(s, cfg, None, id_, manifiesto, validar_parametros(manifiesto, {}), 24, "cli", tipo="probar_modulo")
         t.prioridad = 10
         s.commit()
         id_trabajo = t.id

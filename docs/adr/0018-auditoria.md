@@ -1,6 +1,6 @@
 # ADR 0018: auditoría en archivos de texto
 
-- Estado: propuesta (2026-12-25), pendiente de que David la valide. David pidió registrar en un archivo
+- Estado: aceptada (2026-12-25), publicada con la 2.0.0. David pidió registrar en un archivo
   de texto toda la actividad de los usuarios, buscarla desde el panel con filtros y que la dirección vea
   solo la de su centro. El modo de hacerlo son decisiones propias.
 

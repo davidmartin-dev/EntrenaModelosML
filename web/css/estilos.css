@@ -193,6 +193,8 @@ button.peligro:not(.enlace) { background: var(--peligro); border-color: var(--pe
 .panel-lateral > *, .rejilla-2 > *, .rejilla-modelo > *, .rejilla-pruebas > * { min-width: 0; }
 .tabla-desplazable .tabla td.acciones, .tabla-desplazable .tabla th.acciones {
   position: sticky; right: 0; background: var(--superficie); box-shadow: -6px 0 6px -6px rgb(0 0 0 / 0.25); }
+/* Con muchos botones, en dos filas: así no tapan la columna anterior */
+@media (min-width: 901px) { .tabla td.acciones.varias { white-space: normal; width: 11.5rem; min-width: 11.5rem; } }
 .markdown .tabla-desplazable { margin: 0.75rem 0; }
 .tabla .num { text-align: right; font-variant-numeric: tabular-nums; }
 .tabla td.recursos { color: var(--texto-suave); white-space: nowrap; }
@@ -305,7 +307,7 @@ h1 .etiqueta { font-size: 0.85rem; vertical-align: middle; }
 .fila-numeros .valor { display: inline-block; min-width: 4.5em; margin-right: 0.5em; font-variant-numeric: tabular-nums;
   font-family: ui-monospace, "Cascadia Mono", Menlo, Consolas, monospace; }
 .fila-numeros .valor:last-child { margin-right: 0; }
-textarea.monoespaciada, .entrada-filas { font-family: ui-monospace, "Cascadia Mono", Menlo, Consolas, monospace; }
+textarea.monoespaciada { font-family: ui-monospace, "Cascadia Mono", Menlo, Consolas, monospace; }
 .columnas-proyecto { display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap; }
 .rechazados { max-height: 50vh; overflow-y: auto; padding-left: 1.25rem; }
 .importar-proyecto { margin-top: 1.25rem; }

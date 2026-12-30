@@ -24,7 +24,7 @@ from sqlalchemy.orm import Session
 from starlette.background import BackgroundTask
 
 from .. import auditoria, centros, cola, exportadores
-from ..dependencias import Actual, actual, bd
+from ..dependencias import Actual, actual, BD
 from ..errores import ErrorApi, no_autenticado, no_encontrado
 from ..exportadores.api import ErrorExportacion, Exportacion
 from ..modelos import Modelo, Proyecto
@@ -61,7 +61,7 @@ def _destinos_del_algoritmo(s: Session, m: Modelo) -> list[str] | None:
 
 
 @router.get("/proyectos/{pid}/modelos/{mid}/descargas")
-def destinos(mid: int, request: Request, p: Proyecto = Depends(proyecto_accesible), s: Session = Depends(bd)):
+def destinos(mid: int, request: Request, p: Proyecto = Depends(proyecto_accesible), s: Session = BD):
     m = _modelo(s, p, mid)
     del_algoritmo = _destinos_del_algoritmo(s, m)
     idioma = _idioma(request)
@@ -96,7 +96,7 @@ def instrucciones(id_: str, request: Request, destino: str = "", a: Actual = Dep
 
 @router.get("/proyectos/{pid}/modelos/{mid}/descargar/{destino}")
 def descargar(mid: int, destino: str, request: Request, opciones: str = "{}", op: str = "",
-              p: Proyecto = Depends(proyecto_accesible), s: Session = Depends(bd)):
+              p: Proyecto = Depends(proyecto_accesible), s: Session = BD):
     cfg = request.app.state.config
     m = _modelo(s, p, mid)
     auditoria.anotar(elemento=m.nombre)

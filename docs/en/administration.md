@@ -66,6 +66,8 @@ Processor, memory, data disk, queue and live workers (each worker sends a signal
 
 The recommended workers are half the threads, with 4 GB per worker and 8 at most. All the values can be changed by hand (*Custom* profile). The maximum epochs limit each algorithm's epochs parameter (`coste.parametro_epocas` in the manifest). The number of workers is applied when the service restarts; the rest, immediately.
 
+**Limits per training run**: in the `[cola]` section of `config.toml`, `max_minutos` and `max_memoria_mb` cap the time and memory of each training run (0, the initial value, means no limit). A run that goes over is stopped and marked as failed, with the reason shown. Pauses do not count. A neural network needs about 1000 MB, so do not set less than 2000. They are applied when the workers' service restarts.
+
 The panel settings are saved in the database (`ajustes` table) and **take precedence over config.toml**. config.toml keeps the initial values.
 
 **New version:** once a day the server asks GitHub which is the latest published version. If it is newer than the installed one, the teachers' sign-in page says so, with a link to the changes. Test versions do not count and no data is sent. Without internet access there is no notice. To turn it off, set `avisar_versiones = false` in `[general]` in config.toml and restart the service.

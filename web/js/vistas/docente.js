@@ -60,7 +60,8 @@ export async function vistaDocente() {
 
   async function pintarDetalle(g) {
     detalle.dataset.grupo = g.id;
-    const proyectos = await api.get(`/api/grupos/${g.id}/proyectos`);
+    const [proyectos, grupos] = await Promise.all([api.get(`/api/grupos/${g.id}/proyectos`), api.get("/api/grupos")]);
+    const otros = grupos.filter((x) => x.id !== g.id && x.centro_id === g.centro_id);
     const filas = proyectos.map((p) => `
       <tr data-id="${p.id}" class="${p.archivado ? "archivado" : ""}">
         <td><a href="#/proyecto/${p.id}">${esc(p.nombre)}</a></td>
@@ -69,25 +70,28 @@ export async function vistaDocente() {
         <td data-orden="${esc(p.creado)}">${esc(fecha(p.creado))}</td>
         <td data-orden="${esc(p.ultimo_acceso ?? "")}">${esc(p.ultimo_acceso ? fechaHora(p.ultimo_acceso) : t("panel.nunca"))}</td>
         <td class="recursos" data-orden="${p.recursos?.bytes ?? 0}">${esc(resumenRecursos(p.recursos))}</td>
-        <td class="acciones">
+        <td class="acciones varias">
           ${enlaceIcono(`#/proyecto/${p.id}`, "abrir", t("docente.abrir_proyecto"))}
           ${botonIcono("instrucciones", p.tiene_instrucciones ? "instrucciones" : "instrucciones_anadir", t(p.tiene_instrucciones ? "instrucciones.ver" : "instrucciones.anadir"))}
           ${botonIcono("renombrar", "renombrar", t("docente.renombrar"))}
           ${botonIcono("clave", "clave", t("docente.cambiar_clave_proyecto"))}
           ${botonIcono("cuota", "cuota", t("docente.cuota"))}
+          ${otros.length ? botonIcono("mover", "mover", t("docente.mover_proyecto")) : ""}
           ${botonIcono("archivar", p.archivado ? "restaurar" : "archivar", t(p.archivado ? "docente.restaurar" : "docente.archivar"))}
           ${p.archivado ? botonIcono("borrar", "borrar", t("docente.borrar_proyecto"), { peligro: true }) : ""}
         </td>
       </tr>`).join("");
+    const textoAltas = t(g.activo ? "docente.cerrar_altas" : "docente.abrir_altas");
     const contenido = html(`
       <div class="barra-titulo">
         <h2>${esc(g.nombre)} <button type="button" class="boton-icono" id="b-renombrar-grupo" title="${esc(t("docente.renombrar_grupo"))}" aria-label="${esc(t("docente.renombrar_grupo"))}">${icono("renombrar")}</button></h2>
         <div class="codigo-grupo">
           <span>${esc(t("docente.codigo"))}</span> <strong class="codigo">${esc(g.codigo)}</strong>
           <button type="button" class="boton-icono" id="b-codigo" title="${esc(t("docente.nuevo_codigo"))}" aria-label="${esc(t("docente.nuevo_codigo"))}">${icono("regenerar")}</button>
+          <button type="button" class="boton-icono" id="b-altas" title="${esc(textoAltas)}" aria-label="${esc(textoAltas)}">${icono(g.activo ? "desactivar" : "activar")}</button>
         </div>
       </div>
-      <p class="ayuda">${esc(t("docente.explicacion_codigo"))}</p>
+      <p class="${g.activo ? "ayuda" : "texto-aviso"}">${esc(t(g.activo ? "docente.explicacion_codigo" : "docente.altas_cerradas"))}</p>
       ${proyectos.length ? `
       <div class="tabla-desplazable"><table class="tabla">
         <thead><tr>
@@ -125,6 +129,14 @@ export async function vistaDocente() {
       if (g2) {
         aviso(t("docente.codigo_cambiado", { codigo: g2.codigo }));
         pintarDetalle(g2).catch(avisoError);
+      }
+    });
+    contenido.querySelector("#b-altas").addEventListener("click", async () => {
+      const g2 = await api.patch(`/api/grupos/${g.id}`, { activo: !g.activo }).catch(avisoError);
+      if (g2) {
+        aviso(t(g2.activo ? "docente.altas_abiertas_aviso" : "docente.altas_cerradas_aviso", { nombre: g2.nombre }));
+        await pintarDetalle(g2).catch(avisoError);
+        pintarGrupos();
       }
     });
     contenido.querySelector("#b-renombrar-grupo").addEventListener("click", async () => {
@@ -172,14 +184,14 @@ export async function vistaDocente() {
     });
     for (const fila of contenido.querySelectorAll("tbody tr")) {
       const p = proyectos.find((x) => x.id === Number(fila.dataset.id));
-      fila.addEventListener("click", (ev) => accionProyecto(ev, p, g).catch(avisoError));
+      fila.addEventListener("click", (ev) => accionProyecto(ev, p, g, otros).catch(avisoError));
     }
     const tablaProyectos = contenido.querySelector("table.tabla");
     if (tablaProyectos) paginar(tablaProyectos, { clave: "docente-proyectos" });
     detalle.replaceChildren(contenido);
   }
 
-  async function accionProyecto(ev, p, g) {
+  async function accionProyecto(ev, p, g, otros) {
     const accion = ev.target.closest("[data-accion]")?.dataset.accion;
     if (!accion) return;
     if (accion === "renombrar") {
@@ -199,9 +211,16 @@ export async function vistaDocente() {
     } else if (accion === "clave") {
       const d = await dialogo({ titulo: t("docente.cambiar_clave_de", { nombre: p.nombre }),
         cuerpo: `<label class="formulario"><span>${esc(t("campo.clave_nueva"))}</span><input name="clave" minlength="8" required autocomplete="off"></label>` });
-      if (!d || d.clave.length < 4) return;
+      if (!d) return;
       await api.patch(`/api/proyectos/${p.id}`, { clave: d.clave });
       aviso(t("docente.clave_cambiada"));
+    } else if (accion === "mover") {
+      const d = await dialogo({ titulo: t("docente.mover_de", { nombre: p.nombre }), aceptar: "comun.guardar",
+        cuerpo: `<label class="formulario"><span>${esc(t("docente.mover_destino"))}</span><select name="grupo">${
+          otros.map((x) => `<option value="${x.id}">${esc(x.nombre)}</option>`).join("")}</select></label>` });
+      if (!d) return;
+      await api.patch(`/api/proyectos/${p.id}`, { grupo_id: Number(d.grupo) });
+      aviso(t("docente.proyecto_movido", { nombre: p.nombre, grupo: otros.find((x) => x.id === Number(d.grupo)).nombre }));
     } else if (accion === "archivar") {
       await api.patch(`/api/proyectos/${p.id}`, { archivado: !p.archivado });
       aviso(t(p.archivado ? "docente.proyecto_restaurado" : "docente.proyecto_archivado", { nombre: p.nombre }));

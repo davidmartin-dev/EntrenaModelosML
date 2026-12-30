@@ -6,6 +6,15 @@
 - **Aviso de versión nueva** en la página de acceso de docentes, con un enlace a GitHub. El servidor lo consulta una vez al día, sin enviar datos. Se desactiva con `avisar_versiones = false` en `config.toml`.
 - **Centro deshabilitado:** quien intenta entrar con su contraseña correcta, o crear un proyecto con el código de su grupo, lee que su centro está deshabilitado y no «Nombre o contraseña incorrectos».
 - **Arreglo:** la columna «Recursos» de los proyectos de números decía siempre «sin datos». Ahora cuenta sus filas, también en el panel y en las tablas de administración.
+- **Arreglo importante:** con las versiones recientes de FastAPI, el servidor contestaba antes de guardar. La web podía enseñar los datos anteriores justo después de un cambio, y un fallo al guardar pasaba por bueno. Ahora guarda y después contesta. Al actualizar se instala FastAPI 0.121 o posterior.
+- **Arreglo:** la caducidad propia de un centro no se aplicaba si la de la instalación estaba desactivada, que es lo inicial. **Al actualizar empezará a archivar y a borrar en los centros que la tengan puesta:** revisadla antes en *Mi centro → Caducidad y cuotas*.
+- **Cerrar un grupo** a proyectos nuevos del alumnado y volver a abrirlo, y **mover un proyecto a otro grupo**, desde la lista del docente.
+- **Límites por entrenamiento**, opcionales: `max_minutos` y `max_memoria_mb` en `[cola]` de `config.toml`.
+- **Arreglo:** borrar un proyecto con un entrenamiento en marcha paraba al trabajador. Ahora la web pide cancelarlo antes, y el trabajador sigue aunque desaparezca un trabajo.
+- **Arreglo:** los datos de un entrenamiento fallido, o de un proyecto borrado con una pausa, se quedaban en el disco, y con SQLite un proyecto nuevo podía heredarlos. También los archivos de una importación fallida.
+- **Arreglo:** un módulo que tira su proceso al probarse se quedaba en «probando», y un entrenamiento que se pausaba al caerse el servidor volvía a empezar solo.
+- **Arreglos pequeños:** los modelos no repiten nombre después de borrar uno, no valen los nombres en blanco, un módulo con el manifiesto roto ya no da un error interno y los archivos temporales de más de un día se borran solos.
+- Guía para **permitir solo algunas direcciones IP** en la [instalación clásica](docs/instalacion-clasica.md#permitir-solo-algunas-direcciones-ip).
 
 ## 2.1.0 (30 de diciembre de 2026)
 

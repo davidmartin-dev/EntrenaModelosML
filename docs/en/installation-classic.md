@@ -120,6 +120,26 @@ The installer requests the certificate with certbot and sets up Apache with a re
 
 If the platform was already installed with the self-signed certificate, you can run the installer again with those options: it keeps the data and the configuration.
 
+### Allowing only some IP addresses
+
+If the platform is only used from the school, or from the school and some other known place, you can close it to the rest of the Internet. In `/etc/apache2/sites-available/entrenamodelosml.conf`, inside the `<VirtualHost>` that has `DocumentRoot`, add before `</VirtualHost>`:
+
+```apache
+<Location "/">
+    Require local
+    Require ip 192.168.0.0/16 10.0.0.0/8
+    Require ip 203.0.113.25
+</Location>
+```
+
+Replace the addresses with the school's network and the public IPs you want to let in, and apply the change:
+
+```bash
+sudo apache2ctl configtest && sudo systemctl reload apache2
+```
+
+From any other address, Apache answers "Forbidden" (403). `actualizar.sh` does not touch this file, but `instalar.sh` writes it again: if you run it again, repeat the change.
+
 ## Common problems
 
 | What happens | What to do |

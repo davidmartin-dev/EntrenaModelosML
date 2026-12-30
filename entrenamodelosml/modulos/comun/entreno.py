@@ -167,6 +167,3 @@ def softmax_lineal(E, W, b) -> np.ndarray:
     z = np.asarray(E, dtype=np.float32) @ W + b
     z = np.exp(z - z.max(axis=1, keepdims=True))
     return z / z.sum(axis=1, keepdims=True)
-
-
-PARAMETRO_AUMENTACION = "aumentacion"

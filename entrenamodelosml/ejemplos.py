@@ -385,6 +385,12 @@ def importar_zip(s: Session, cfg: Config, p: Proyecto, contenido: bytes, clase_d
     return alta.resultado
 
 
+def _principio(zf: zipfile.ZipFile, nombre: str, maximo: int) -> bytes:
+    """Sin descomprimir el resto: un archivo preparado para ello llenaría la memoria."""
+    with zf.open(nombre) as f:
+        return f.read(maximo)
+
+
 def leer_cabecera_exportacion(contenido: bytes) -> dict:
     """Lee proyecto.json e instrucciones.md de un .zip exportado (si los tiene)."""
     with abrir_zip(contenido) as zf:
@@ -392,11 +398,11 @@ def leer_cabecera_exportacion(contenido: bytes) -> dict:
         datos = {}
         if "proyecto.json" in nombres:
             try:
-                datos = json.loads(zf.read(nombres["proyecto.json"])[:100_000].decode("utf-8"))
+                datos = json.loads(_principio(zf, nombres["proyecto.json"], 100_000).decode("utf-8"))
             except (ValueError, UnicodeDecodeError):
                 datos = {}
         if "instrucciones.md" in nombres:
-            datos["instrucciones"] = zf.read(nombres["instrucciones.md"])[:240_000].decode("utf-8", "replace")
+            datos["instrucciones"] = _principio(zf, nombres["instrucciones.md"], 240_000).decode("utf-8", "replace")
     return datos if isinstance(datos, dict) else {}
 
 

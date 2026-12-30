@@ -14,7 +14,7 @@ from sqlalchemy.orm import Session
 from .. import __version__, auditoria, paquetes, versiones
 from ..ejemplos import FACTOR_ZIP
 from ..textos import idiomas_interfaz
-from ..dependencias import COOKIE, Actual, actual, bd, centro_activo, docente, ip_cliente
+from ..dependencias import COOKIE, Actual, actual, BD, centro_activo, docente, ip_cliente
 from ..errores import ErrorApi
 from ..esquemas import CambioClavePropia, CambioPerfil, EntradaProyecto, EntradaUsuario, NuevoAdmin, SalidaUsuario
 from ..informes import salida_proyecto
@@ -52,17 +52,19 @@ def _comprobar_bloqueo(request: Request, s: Session, identidad: str) -> None:
 
 
 @router.get("/estado")
-def estado(request: Request, s: Session = Depends(bd)):
+def estado(request: Request, s: Session = BD):
     cfg = request.app.state.config
-    hay_admin = s.scalar(select(func.count()).select_from(Usuario).where(Usuario.rol == "admin")) > 0
-    return {"version": __version__, "version_nueva": versiones.nueva(cfg), "instalado": hay_admin, "alta_alumnado": cfg.alta_alumnado,
+    # Con cuentas pero sin administrador (la copia de un centro) no sale el asistente: se crea por consola.
+    hay_cuentas = s.scalar(select(func.count()).select_from(Usuario)) > 0
+    return {"version": __version__, "version_nueva": versiones.nueva(cfg), "instalado": hay_cuentas,
+            "alta_alumnado": cfg.alta_alumnado,
             "idioma": cfg.idioma, "idiomas": list(_idiomas()), "max_archivo": cfg.max_archivo_mb * 1024 * 1024,
             "max_zip": cfg.max_archivo_mb * 1024 * 1024 * FACTOR_ZIP, "max_paquete": paquetes.MAX_BYTES}
 
 
 @router.post("/instalacion/admin", status_code=201)
-def crear_primer_admin(datos: NuevoAdmin, request: Request, respuesta: Response, s: Session = Depends(bd)):
-    """Solo funciona mientras no exista ningún administrador (asistente de primera instalación)."""
+def crear_primer_admin(datos: NuevoAdmin, request: Request, respuesta: Response, s: Session = BD):
+    """Solo funciona mientras no exista ninguna cuenta (asistente de primera instalación)."""
     if s.scalar(select(func.count()).select_from(Usuario)) > 0:
         raise ErrorApi(409, "ya_instalado")
     centro = s.scalar(select(Centro).order_by(Centro.id))
@@ -82,7 +84,7 @@ def crear_primer_admin(datos: NuevoAdmin, request: Request, respuesta: Response,
 
 
 @router.post("/sesion/usuario")
-def entrar_usuario(datos: EntradaUsuario, request: Request, respuesta: Response, s: Session = Depends(bd)):
+def entrar_usuario(datos: EntradaUsuario, request: Request, respuesta: Response, s: Session = BD):
     identidad = f"usuario:{datos.usuario.lower()}"
     auditoria.anotar(usuario=datos.usuario)
     _comprobar_bloqueo(request, s, identidad)
@@ -105,7 +107,7 @@ def entrar_usuario(datos: EntradaUsuario, request: Request, respuesta: Response,
 
 
 @router.post("/sesion/proyecto")
-def entrar_proyecto(datos: EntradaProyecto, request: Request, respuesta: Response, s: Session = Depends(bd)):
+def entrar_proyecto(datos: EntradaProyecto, request: Request, respuesta: Response, s: Session = BD):
     nombre = normalizar_nombre(datos.nombre)
     identidad = f"proyecto:{nombre}"
     auditoria.anotar(perfil="alumnado", usuario=" ".join(datos.nombre.split()))
@@ -150,7 +152,7 @@ def quien_soy(request: Request, a: Actual = Depends(actual)):
 
 
 @router.delete("/sesion", status_code=204)
-def salir(request: Request, respuesta: Response, a: Actual = Depends(actual), s: Session = Depends(bd)):
+def salir(request: Request, respuesta: Response, a: Actual = Depends(actual), s: Session = BD):
     token = request.cookies.get(COOKIE)
     if token:
         s.execute(delete(Sesion).where(Sesion.token_hash == huella(token)))
@@ -159,7 +161,7 @@ def salir(request: Request, respuesta: Response, a: Actual = Depends(actual), s:
 
 @router.put("/sesion/clave", status_code=204)
 def cambiar_clave_propia(datos: CambioClavePropia, request: Request, u: Usuario = Depends(docente),
-                         s: Session = Depends(bd)):
+                         s: Session = BD):
     if not comprobar_clave(u.clave_hash, datos.actual):
         raise ErrorApi(400, "clave_actual_incorrecta")
     u = s.merge(u)
@@ -170,7 +172,7 @@ def cambiar_clave_propia(datos: CambioClavePropia, request: Request, u: Usuario 
 
 
 @router.put("/sesion/perfil")
-def cambiar_perfil(datos: CambioPerfil, u: Usuario = Depends(docente), s: Session = Depends(bd)):
+def cambiar_perfil(datos: CambioPerfil, u: Usuario = Depends(docente), s: Session = BD):
     """Idioma y estilo por defecto del docente (y del alumnado de sus grupos)."""
     if datos.idioma is not None and datos.idioma not in {i["codigo"] for i in _idiomas()}:
         raise ErrorApi(422, "datos_no_validos", campo="idioma")

@@ -50,7 +50,7 @@ await pagina.getByPlaceholder("Nuevo grupo, p. ej. 1º ESO A").fill("1º ESO A")
 await pagina.getByRole("button", { name: "Añadir" }).click();
 await pagina.getByRole("heading", { name: "1º ESO A" }).waitFor();
 const codigo = (await pagina.locator(".codigo").textContent()).trim();
-comprobar(/^[A-Z2-9]{6}$/.test(codigo), `la docente crea un grupo con código ${codigo}`);
+comprobar(/^[A-Z2-9]{8}$/.test(codigo), `la docente crea un grupo con código ${codigo}`);
 const fProyecto = pagina.locator("#f-proyecto");
 await fProyecto.getByLabel("Nombre del proyecto").fill("Frutas de Ana");
 await fProyecto.getByLabel("¿Qué quieres reconocer?").selectOption("imagen");

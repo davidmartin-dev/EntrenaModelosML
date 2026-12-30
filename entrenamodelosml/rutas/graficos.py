@@ -26,7 +26,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from .. import auditoria, cola, medios
-from ..dependencias import bd
+from ..dependencias import BD
 from ..ejemplos import ruta_muestra
 from ..errores import ErrorApi, no_encontrado
 from ..exportadores.motor.motor import Modelo as Motor
@@ -106,7 +106,7 @@ def _leer_fila(valores: str, dimension: int) -> list[float]:
 
 
 @router.get("/graficos")
-def graficos(mid: int, request: Request, p: Proyecto = Depends(proyecto_accesible), s: Session = Depends(bd)):
+def graficos(mid: int, request: Request, p: Proyecto = Depends(proyecto_accesible), s: Session = BD):
     """Todos los modelos tienen al menos el dibujo de cómo están hechos («esquema»)."""
     m = _modelo(s, p, mid)
     try:
@@ -142,7 +142,7 @@ def _propios(request: Request, s: Session, p: Proyecto, m: Modelo) -> dict:
 
 @router.get("/graficos/{tipo}.svg")
 def dibujo(mid: int, tipo: str, request: Request, x: str = "", y: str = "", niveles: int = numeros.NIVELES_DEFECTO, arbol: int = 0,
-           detalle: bool = False, fila: str = "", p: Proyecto = Depends(proyecto_accesible), s: Session = Depends(bd)):
+           detalle: bool = False, fila: str = "", p: Proyecto = Depends(proyecto_accesible), s: Session = BD):
     m = _modelo(s, p, mid)
     t = Textos(_idioma(request))
     carpeta = cola.carpeta_modelo(request.app.state.config, p.id, m.id)
@@ -233,14 +233,14 @@ class Fila(BaseModel):
 
 
 @router.post("/recorrido")
-def recorrido(mid: int, datos: Fila, request: Request, p: Proyecto = Depends(proyecto_accesible), s: Session = Depends(bd)):
+def recorrido(mid: int, datos: Fila, request: Request, p: Proyecto = Depends(proyecto_accesible), s: Session = BD):
     modelo = _numeros(_abrir(request, s, p, _modelo(s, p, mid)))
     return numeros.recorrido(modelo, _leer_fila(",".join(map(str, datos.valores)), len(modelo.columnas)))
 
 
 @router.post("/explicar")
 def explicar(mid: int, request: Request, texto: str = Form(""), fragmento: int = Form(0), archivo: UploadFile | None = File(None),
-             p: Proyecto = Depends(proyecto_accesible), s: Session = Depends(bd)):
+             p: Proyecto = Depends(proyecto_accesible), s: Session = BD):
     cfg = request.app.state.config
     m = _modelo(s, p, mid)
     auditoria.anotar(modulo=m.modulo_id, elemento=m.nombre)

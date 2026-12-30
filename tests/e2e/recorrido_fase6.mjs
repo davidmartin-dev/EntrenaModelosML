@@ -78,8 +78,8 @@ await pagina.getByRole("link", { name: /4\. Descargas/ }).click();
 await pagina.getByRole("heading", { name: "Llevar el modelo a otro sitio" }).waitFor();
 await pagina.locator(".tarjeta.destino").first().waitFor();
 const nombres = await pagina.locator(".tarjeta.destino h3").evaluateAll((h) => h.map((x) => x.firstChild.textContent.trim()));
-comprobar(nombres.join("|") === "TurboWarp|App Inventor|ESP32-S3|ESP32-P4|Arduino UNO R4|Librería Python 3|Página web (HTML)",
-  `texto: siete destinos (${nombres.join(", ")})`);
+comprobar(nombres.join("|") === "TurboWarp|App Inventor|ESP32-S3|ESP32-P4|Arduino UNO R4|MicroPython|Librería Python 3|Página web (HTML)",
+  `texto: ocho destinos (${nombres.join(", ")})`);
 await foto("61-descargas-texto");
 
 await tarjeta("turbowarp").getByRole("button", { name: "Instrucciones" }).click();

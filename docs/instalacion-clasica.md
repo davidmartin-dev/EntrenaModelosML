@@ -118,6 +118,26 @@ El instalador pide el certificado con certbot y deja Apache con redirección a H
 
 Si la plataforma ya estaba instalada con el certificado autofirmado, puedes volver a ejecutar el instalador con esas opciones: conserva los datos y la configuración.
 
+### Permitir solo algunas direcciones IP
+
+Si la plataforma solo se usa desde el centro, o desde el centro y algún otro sitio conocido, se puede cerrar al resto de Internet. En `/etc/apache2/sites-available/entrenamodelosml.conf`, dentro del `<VirtualHost>` que tiene `DocumentRoot`, añade antes de `</VirtualHost>`:
+
+```apache
+<Location "/">
+    Require local
+    Require ip 192.168.0.0/16 10.0.0.0/8
+    Require ip 203.0.113.25
+</Location>
+```
+
+Cambia las direcciones por la red del centro y por las IP públicas que quieras dejar entrar, y aplica el cambio:
+
+```bash
+sudo apache2ctl configtest && sudo systemctl reload apache2
+```
+
+Desde cualquier otra dirección, Apache contesta «Forbidden» (403). `actualizar.sh` no toca este archivo, pero `instalar.sh` lo vuelve a escribir: si lo ejecutas otra vez, repite el cambio.
+
 ## Problemas frecuentes
 
 | Qué pasa | Qué hacer |

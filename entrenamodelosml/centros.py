@@ -14,7 +14,6 @@ from .modelos import Centro, Modelo, Muestra, Proyecto
 
 MB = 1024 * 1024
 CLAVES_ADMIN = ("cuota_centro_mb", "cuota_proyecto_mb")
-CLAVES_DIRECTOR = ("caducidad_archivar_dias", "caducidad_borrar_dias")
 
 
 def ajustes(c: Centro | None) -> dict:

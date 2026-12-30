@@ -157,7 +157,7 @@ Todas las peticiones que cambian algo (POST, PUT, PATCH, DELETE) necesitan la ca
 | Método | Ruta | Qué hace |
 | --- | --- | --- |
 | POST | `/api/proyectos/{pid}/modelos/{mid}/explicar` | Explicar |
-| GET | `/api/proyectos/{pid}/modelos/{mid}/graficos` | Graficos |
+| GET | `/api/proyectos/{pid}/modelos/{mid}/graficos` | Todos los modelos tienen al menos el dibujo de cómo están hechos («esquema»). |
 | GET | `/api/proyectos/{pid}/modelos/{mid}/graficos/{tipo}.svg` | Dibujo |
 | POST | `/api/proyectos/{pid}/modelos/{mid}/recorrido` | Recorrido |
 
@@ -179,7 +179,7 @@ Todas las peticiones que cambian algo (POST, PUT, PATCH, DELETE) necesitan la ca
 | Método | Ruta | Qué hace |
 | --- | --- | --- |
 | GET | `/api/estado` | Estado |
-| POST | `/api/instalacion/admin` | Solo funciona mientras no exista ningún administrador (asistente de primera instalación). |
+| POST | `/api/instalacion/admin` | Solo funciona mientras no exista ninguna cuenta (asistente de primera instalación). |
 | GET | `/api/operaciones/{op}` | Progreso de una importación o exportación en marcha (ver operaciones.py). |
 | DELETE | `/api/sesion` | Salir |
 | GET | `/api/sesion` | Quien Soy |

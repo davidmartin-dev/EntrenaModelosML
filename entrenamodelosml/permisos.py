@@ -14,7 +14,7 @@ from __future__ import annotations
 from sqlalchemy import Select, select
 
 from .dependencias import Actual
-from .errores import ErrorApi, no_autenticado, no_encontrado, prohibido
+from .errores import no_autenticado, no_encontrado, prohibido
 from .modelos import Grupo, Proyecto, Usuario
 
 
@@ -24,14 +24,6 @@ def es_admin(u: Usuario | None) -> bool:
 
 def es_director(u: Usuario | None) -> bool:
     return u is not None and u.rol == "director"
-
-
-def centro_de(a: Actual) -> int | None:
-    if a.usuario is not None:
-        return a.usuario.centro_id
-    if a.proyecto is not None:
-        return a.proyecto.centro_id
-    return None
 
 
 def _mismo_centro(u: Usuario, centro_id: int | None) -> None:
@@ -108,14 +100,6 @@ def proyecto_visible(a: Actual, p: Proyecto) -> None:
     _mismo_centro(u, p.centro_id)
     if not (es_director(u) or (p.grupo is not None and p.grupo.docente_id == u.id)):
         raise prohibido()
-
-
-def puede_ver(a: Actual, p: Proyecto) -> bool:
-    try:
-        proyecto_visible(a, p)
-    except ErrorApi:
-        return False
-    return True
 
 
 def filtrar_grupos(q: Select, u: Usuario) -> Select:

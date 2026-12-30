@@ -3,9 +3,9 @@
 from __future__ import annotations
 
 from datetime import datetime
-from typing import Literal
+from typing import Annotated, Literal
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 
 from .almacen import MAX_INSTRUCCIONES
 
@@ -13,6 +13,8 @@ TipoProyecto = Literal["texto", "imagen", "audio", "numeros"]
 Rol = Literal["admin", "director", "docente"]
 EstiloBase = Literal["sistema", "claro", "oscuro"]
 EstiloColor = Literal["monocromo", "color"]
+# Los espacios de los extremos se quitan antes de medir: un nombre en blanco no vale.
+Nombre = Annotated[str, StringConstraints(strip_whitespace=True)]
 
 
 class EntradaUsuario(BaseModel):
@@ -45,11 +47,11 @@ class CambioDocente(BaseModel):
 
 
 class NuevoCentro(BaseModel):
-    nombre: str = Field(min_length=2, max_length=120)
+    nombre: Nombre = Field(min_length=2, max_length=120)
 
 
 class CambioCentro(BaseModel):
-    nombre: str | None = Field(default=None, min_length=2, max_length=120)
+    nombre: Nombre | None = Field(default=None, min_length=2, max_length=120)
     activo: bool | None = None
 
 
@@ -80,12 +82,12 @@ class CambioClavePropia(BaseModel):
 
 
 class NuevoGrupo(BaseModel):
-    nombre: str = Field(min_length=1, max_length=120)
+    nombre: Nombre = Field(min_length=1, max_length=120)
     docente_id: int | None = None  # solo para el administrador
 
 
 class CambioGrupo(BaseModel):
-    nombre: str | None = Field(default=None, min_length=1, max_length=120)
+    nombre: Nombre | None = Field(default=None, min_length=1, max_length=120)
     activo: bool | None = None
     nuevo_codigo: bool = False
 
@@ -95,7 +97,7 @@ MIN_CLAVE_PROYECTO = 8
 
 
 class NuevoProyecto(BaseModel):
-    nombre: str = Field(min_length=2, max_length=80)
+    nombre: Nombre = Field(min_length=2, max_length=80)
     clave: str = Field(min_length=MIN_CLAVE_PROYECTO, max_length=200)
     tipo: TipoProyecto
 
@@ -113,7 +115,7 @@ class AltaAlumnado(NuevoProyecto):
 
 
 class CambioProyecto(BaseModel):
-    nombre: str | None = Field(default=None, min_length=2, max_length=80)
+    nombre: Nombre | None = Field(default=None, min_length=2, max_length=80)
     clave: str | None = Field(default=None, min_length=MIN_CLAVE_PROYECTO, max_length=200)
     archivado: bool | None = None
     grupo_id: int | None = None

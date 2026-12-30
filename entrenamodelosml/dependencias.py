@@ -28,6 +28,11 @@ def bd(request: Request) -> Iterator[Session]:
         sesion.close()
 
 
+# Con scope="function" se guarda ANTES de contestar. Sin él, FastAPI (desde la 0.118) cierra la sesión después:
+# quien lee nada más guardar puede ver lo anterior, y un fallo al guardar llegaría al navegador como un acierto.
+BD = Depends(bd, scope="function")
+
+
 def ip_cliente(request: Request) -> str:
     # Detrás de Apache/Caddy la IP real llega en X-Forwarded-For (uvicorn --proxy-headers).
     return request.client.host if request.client else ""
@@ -39,7 +44,7 @@ class Actual:
     proyecto: Proyecto | None = None
 
 
-def actual(request: Request, s: Session = Depends(bd)) -> Actual:
+def actual(request: Request, s: Session = BD) -> Actual:
     token = request.cookies.get(COOKIE)
     if not token:
         return Actual()

@@ -1,6 +1,6 @@
 # ADR 0003: Especificación única del preprocesado y pruebas de paridad
 
-- Estado: propuesta (fase 0)
+- Estado: aceptada (en uso desde la 1.0)
 - Fecha: 2026-12-20
 
 ## Contexto

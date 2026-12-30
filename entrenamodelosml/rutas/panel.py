@@ -11,7 +11,7 @@ from sqlalchemy.orm import Session
 
 from ..almacen import Recursos, disco, recursos_proyecto
 from .. import centros, permisos
-from ..dependencias import bd, docente
+from ..dependencias import BD, docente
 from ..errores import no_encontrado
 from ..informes import salida_proyecto
 from ..modelos import Centro, Grupo, IntentoAcceso, Proyecto, Sesion, Usuario, ahora
@@ -24,7 +24,7 @@ LIMITE_LISTAS = 8
 
 @router.get("/panel")
 def panel(request: Request, centro_id: int | None = None, yo: Usuario = Depends(docente),
-          s: Session = Depends(bd)):
+          s: Session = BD):
     datos = request.app.state.config.datos
     es_admin = permisos.es_admin(yo)
     momento = ahora()

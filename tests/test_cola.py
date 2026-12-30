@@ -242,7 +242,7 @@ def test_recuperar_trabajo_abandonado(app, proyecto_texto):
         s.execute(update(Trabajo).where(Trabajo.id == t["id"]).values(
             latido=ahora() - timedelta(seconds=cola.LATIDO_PERDIDO + 5)))
         s.commit()
-        assert cola.recuperar_abandonados(s) == 1
+        assert cola.recuperar_abandonados(s, app.state.config) == 1
         s.commit()
     assert a.get(f"/api/trabajos/{t['id']}").json()["estado"] == "en_cola"
 
