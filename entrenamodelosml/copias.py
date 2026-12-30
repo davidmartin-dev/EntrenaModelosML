@@ -162,6 +162,9 @@ def _archivos(cfg: Config, proyectos: set[int] | None = None):
             relativa = f.relative_to(base)
             if nombre == "proyectos" and len(relativa.parts) > 2 and relativa.parts[2] in EXCLUIR:
                 continue
+            # proyectos/<id>/modelos/<id>/graficos: se vuelven a dibujar cuando se piden.
+            if nombre == "proyectos" and len(relativa.parts) > 4 and relativa.parts[2] == "modelos" and relativa.parts[4] == "graficos":
+                continue
             if nombre == "proyectos" and proyectos is not None and (
                     len(relativa.parts) < 2 or not relativa.parts[1].isdigit()
                     or int(relativa.parts[1]) not in proyectos):

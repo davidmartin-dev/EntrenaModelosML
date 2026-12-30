@@ -7,6 +7,9 @@
 Las entradas se normalizan igual que los ejemplos de entrenamiento (medios.py), se
 guardan en una carpeta temporal mientras se usan y se borran al terminar: probar no
 añade nada al proyecto.
+
+En los proyectos de números, un CSV con una columna «clase» (como el registro de una micro:bit)
+dice qué es cada fila: la respuesta lleva también los aciertos de cada modelo (`aciertos`).
 """
 
 from __future__ import annotations
@@ -21,7 +24,7 @@ from fastapi import APIRouter, Depends, File, Form, Request, UploadFile
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from .. import auditoria, cola, medios
+from .. import auditoria, cola, medios, microbit
 from ..dependencias import bd
 from ..errores import ErrorApi
 from ..modelos import Modelo, Modulo, Proyecto
@@ -33,6 +36,7 @@ router = APIRouter(prefix="/api/proyectos/{pid}", tags=["pruebas"])
 registro = logging.getLogger("entrenamodelosml.pruebas")
 
 MAX_MODELOS = 2
+MAX_FILAS_CON_CLASE = 500    # son números: probar muchas cuesta poco
 
 
 def predictor(request: Request) -> Predictor:
@@ -51,6 +55,31 @@ def _ruta_modulo(s: Session, modulo_id: str) -> Path | None:
     if fila.prueba == "fallido" and fila.prueba_mensaje.startswith("faltan los paquetes"):
         return None
     return Path(fila.ruta)
+
+
+def _aciertos(modelos: list[dict], resultados: list[dict]) -> dict | None:
+    """Cuenta los aciertos por clase de las filas que traían la suya, y anota en cada predicción si acierta."""
+    con_clase = [r for r in resultados if "esperada" in r["entrada"]]
+    if not con_clase:
+        return None
+    # La placa escribe los nombres sin tildes ni signos, como al importar.
+    indices = [{**{e.casefold(): i for i, e in enumerate(microbit.etiquetas(m["clases"]))},
+                **{c.casefold(): i for i, c in enumerate(m["clases"])}} for m in modelos]
+    por_clase: dict[str, dict] = {}
+    for r in con_clase:
+        esperada = r["entrada"]["esperada"]
+        for m, indice in zip(modelos, indices):
+            if esperada.casefold() in indice:
+                esperada = r["entrada"]["esperada"] = m["clases"][indice[esperada.casefold()]]
+                break
+        c = por_clase.setdefault(esperada, {"clase": esperada, "total": 0, "aciertos": [0] * len(modelos)})
+        c["total"] += 1
+        for k, (p, indice) in enumerate(zip(r["predicciones"], indices)):
+            p["acierto"] = p["clase"] is not None and p["clase"] == indice.get(esperada.casefold())
+            c["aciertos"][k] += p["acierto"]
+    clases = list(por_clase.values())
+    return {"total": len(con_clase), "aciertos": [sum(c["aciertos"][k] for c in clases) for k in range(len(modelos))],
+            "por_clase": clases}
 
 
 def _salida(m: Modelo, nombres: dict, disponible: bool) -> dict:
@@ -108,7 +137,7 @@ def probar(request: Request, modelos: str = Form(...), texto: str = Form(""),
 
     def anadir(descripcion: dict, valor) -> bool:
         nonlocal recortadas
-        if len(valores) >= cfg.pruebas_max_entradas:
+        if len(valores) >= (MAX_FILAS_CON_CLASE if "esperada" in descripcion else cfg.pruebas_max_entradas):
             recortadas = True
             return False
         descripciones.append(descripcion)
@@ -118,14 +147,20 @@ def probar(request: Request, modelos: str = Form(...), texto: str = Form(""),
     dimension = len(p.columnas or [])
 
     def filas(texto_filas: str, nombre: str | None, archivo: int | None) -> None:
-        r = medios.normalizar_filas(texto_filas[:200_000])
+        texto_filas = texto_filas[:200_000]
+        r = medios.separar_por_clase(texto_filas, p.columnas)
+        if r is None:
+            r = medios.normalizar_filas(texto_filas)
+            entradas = [(n, {}) for n in r.filas]
+        else:
+            entradas = [(n, {"esperada": c}) for c, lista in r.por_clase.items() for n in lista]
         for linea, motivo in r.rechazadas:
             rechazadas.append({"nombre": linea, "error": f"error.{motivo}"})
-        for n in r.filas:
+        for n, esperada in entradas:
             if dimension and len(n.valores) != dimension:
                 rechazadas.append({"nombre": n.texto[:40], "error": "error.columnas_distintas"})
                 continue
-            if not anadir({"texto": n.texto, "nombre": nombre, "archivo": archivo, "fragmento": None}, n.valores):
+            if not anadir({"texto": n.texto, "nombre": nombre, "archivo": archivo, "fragmento": None, **esperada}, n.valores):
                 break
 
     if texto.strip():
@@ -203,4 +238,5 @@ def probar(request: Request, modelos: str = Form(...), texto: str = Form(""),
             filas.append({"modelo_id": info["id"], "probabilidades": fila,
                           "clase": max(range(len(fila)), key=fila.__getitem__) if fila else None})
         resultados.append({"entrada": d, "predicciones": filas})
-    return {"modelos": salida_modelos, "resultados": resultados, "rechazadas": rechazadas, "recortadas": recortadas}
+    return {"modelos": salida_modelos, "resultados": resultados, "aciertos": _aciertos(salida_modelos, resultados),
+            "rechazadas": rechazadas, "recortadas": recortadas}

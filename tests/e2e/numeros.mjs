@@ -47,7 +47,7 @@ await p.keyboard.press("Escape");
 await p.goto(`${url}/#/proyecto/modelo`);
 await p.waitForSelector("[data-accion=ficha]");
 await p.locator("tr", { hasText: "Árbol" }).locator("[data-accion=ficha]").first().click();
-await p.waitForSelector("dialog[open] .arbol");
+await p.locator("dialog[open] details:has(.arbol) > summary").click();
 await p.locator("dialog[open] .arbol").scrollIntoViewIfNeeded();
 await p.screenshot({ path: `${salida}/n-ficha-arbol.png` });
 await p.locator("dialog[open] #dialogo-aceptar").click();

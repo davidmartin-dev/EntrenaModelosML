@@ -27,6 +27,8 @@ Each `LEEME.md` ends with a **technical summary** of the model (`e.resumen()`, t
  "tflite": {"archivo": "modelo_int8.tflite", "rasgos": {...}}}
 ```
 
+An experimental module can use a format of its own that only its exporter understands (`audio_palabras` and `microbit_palabras`). It then carries `"motor": false` and the platform does not compare it with the Python engine when it is installed.
+
 Matrices are `{"tipo": "f32"|"f16"|"i32"|"i16"|"i8"|"u8", "forma": [...], "b64": "..."}` (little-endian). With more than a million weights (YAMNet) they are stored as `f16`.
 
 **Features** (`rasgos`, from the input to the vector the network or the head receives):

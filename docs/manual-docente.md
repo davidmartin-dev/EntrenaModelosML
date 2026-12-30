@@ -89,7 +89,7 @@ Al abrir un proyecto (icono de la carpeta) ves lo mismo que tu alumnado. Los cua
 
   ![Cámara](img/manual/12b-camara.png)
 
-- **Ejemplos de sonidos:** archivos o el **Micrófono**. Cada segundo grabado es un ejemplo. Conviene tener una clase «fondo» con silencio y ruido del aula.
+- **Ejemplos de sonidos:** archivos o el **Micrófono**. Cada segundo grabado es un ejemplo. Con **Grabar palabras**, o marcando **Guardar cada palabra de la grabación como un ejemplo** antes de subir un archivo, cada ejemplo es una palabra entera: hay que dejar un segundo de silencio entre una y otra. Conviene tener una clase «fondo» con silencio y ruido del aula.
 
   ![Clases y ejemplos de sonidos](img/manual/23-clases-audio.png)
 
@@ -100,6 +100,8 @@ Al abrir un proyecto (icono de la carpeta) ves lo mismo que tu alumnado. Los cua
 - **Ejemplos de números** (proyectos de tipo *Números (sensores)*): cada ejemplo es una fila de medidas, por ejemplo de un acelerómetro. Se escriben o pegan, una fila por línea (separadas por comas, punto y coma o espacios; con punto y coma, la coma es decimal), o se suben archivos `.csv`. La primera fila fija cuántos números tiene cada fila; si el `.csv` trae una cabecera, da nombre a las columnas. Los nombres se cambian con el lápiz junto a **Columnas**.
 
   ![Clases y filas de números](img/manual/25-clases-numeros.png)
+
+  Si el `.csv` tiene una columna `clase`, **Importar** reparte cada fila en su clase. Con placas micro:bit V2, el botón **Registrar con micro:bit** (experimental) prepara el programa que mide y crea ese archivo: ver [Registrar datos con micro:bit V2](microbit.md). **Registrar con CyberPi** (experimental) hace lo mismo con la placa de Makeblock y sus módulos: ver [Registrar datos con CyberPi](cyberpi.md). **Registrar con el kit de Arduino** (experimental) es para la Arduino UNO R4 WiFi con los módulos del kit escolar: ver [Kit de Arduino](kit-arduino.md). **Registrar con el kit de micro:bit** (experimental) mezcla los módulos de su kit con los sensores de la placa: ver [Kit de micro:bit](kit-microbit.md).
 
 - **Mover y borrar:** se marcan ejemplos y se mueven a otra clase o se mandan a la **Papelera**. Desde la papelera se pueden restaurar o borrar del todo.
 - **Duplicados:** la plataforma descarta los ejemplos repetidos.
@@ -129,6 +131,26 @@ Al abrir un proyecto (icono de la carpeta) ves lo mismo que tu alumnado. Los cua
 
   ![Árbol de decisión en la ficha](img/manual/26-ficha-arbol.png)
 
+#### Cómo decide el modelo
+
+La ficha dibuja el modelo por dentro. En los de números sale solo; en los demás, pulsa **Dibujar el modelo**.
+
+| Dibujo | Modelos | Qué mirar |
+| --- | --- | --- |
+| **Árbol** | Árbol de decisión | Qué pregunta hace primero y dónde se mezclan las clases |
+| **Bosque** | Bosque aleatorio | En qué árboles no hay acuerdo. Pulsa uno para verlo grande |
+| **Red neuronal** | Red pequeña | Qué medidas pesan más. La línea discontinua resta |
+| **Mapa de zonas** | Todos los de números | Qué filas están cerca de una frontera |
+| **Palabras** | Bayes y regresión | Si hay palabras que no deberían importar |
+| **Sonido medio** | Todos los de sonido | Si las clases se distinguen a la vista |
+
+- **Sigue el camino de una fila** señala por dónde pasa y explica cada paso.
+- **Más detalle** añade porcentajes, pesos y la cuenta de una neurona, para Bachillerato.
+- **Descargar el dibujo** da un archivo SVG para un informe o una presentación. No pierde calidad al ampliarlo.
+- Los puntos son filas del proyecto que ya estaban al entrenar. Si las borras después, dejan de salir.
+
+En **Pruebas**, el botón **¿Por qué?** de cada resultado sigue el camino de esa fila. Con texto, sonido o fotos, enseña qué palabra, momento o parte decide. Sirve para descubrir trampas, como un modelo que mira el fondo de la foto. Nada de esto se guarda en el servidor.
+
 ### Paso 3: Pruebas
 
 Aquí se comprueba el modelo con ejemplos nuevos: archivos, la cámara (foto a foto o en vivo), el micrófono (un segundo o en continuo) o frases escritas, que también se pueden probar mientras se escribe. Lo que se prueba no se guarda en el proyecto.
@@ -137,7 +159,7 @@ Aquí se comprueba el modelo con ejemplos nuevos: archivos, la cámara (foto a f
 
 ![Pruebas con texto](img/manual/22-pruebas-texto.png)
 
-En los proyectos de números se escriben filas nuevas (con varias líneas se prueba cada una) o se sube un `.csv`.
+En los proyectos de números se escriben filas nuevas (con varias líneas se prueba cada una) o se sube un `.csv`. Si el `.csv` tiene una columna «clase», como el que guarda una micro:bit, se cuentan los aciertos de cada clase y se muestran las filas que falla.
 
 ![Pruebas con filas de números](img/manual/27-pruebas-numeros.png)
 

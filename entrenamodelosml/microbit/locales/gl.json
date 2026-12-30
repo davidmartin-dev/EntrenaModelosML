@@ -1,0 +1,13 @@
+{
+  "microbit.categoria": "EntrenaModelosML",
+  "microbit.nombre_registro": "Rexistrar",
+  "microbit.nombre_emisora": "Medir",
+  "microbit.nombre_receptora": "Gardar",
+  "microbit.bloque_registro": "rexistrar datos",
+  "microbit.bloque_emisora": "medir e enviar por radio",
+  "microbit.bloque_receptora": "recibir e gardar datos",
+  "microbit.leeme_registro": "**B** cambia de clase: a pantalla mostra o seu número. **A** grava 10 filas, unha por segundo, ou para. **A+B**, dúas veces seguidas, borra o gardado (a primeira mostra «?»). Unha caveira avisa de que a memoria está chea. Ao rematar, volve conectar a placa, abre MY_DATA.HTM na unidade MICROBIT e descarga o CSV.",
+  "microbit.leeme_emisora": "Placa que mide. Envía unha fila por segundo mentres teña pilas ou cable. Os seus botóns quedan libres. A outra placa precisa o programa que garda, co mesmo grupo de radio.",
+  "microbit.leeme_receptora": "Placa que garda, conectada ao ordenador. Un xis indica que non chega nada da outra placa. **B** cambia de clase: a pantalla mostra o seu número. **A** grava 10 filas, unha por segundo, ou para. **A+B**, dúas veces seguidas, borra o gardado (a primeira mostra «?»). Unha caveira avisa de que a memoria está chea. Ao rematar, volve conectar a placa, abre MY_DATA.HTM na unidade MICROBIT e descarga o CSV.",
+  "microbit.leeme_columnas": "Columnas:"
+}

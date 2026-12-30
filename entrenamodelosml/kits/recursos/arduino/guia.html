@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="{{idioma}}">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>{{titulo}}</title>
+<style>
+body { font: 17px/1.5 system-ui, sans-serif; max-width: 46rem; margin: 2rem auto; padding: 0 1rem; color: #1b1b1b; background: #fff; }
+h1 { font-size: 1.6rem; } h2 { font-size: 1.2rem; margin-top: 1.6rem; }
+table { border-collapse: collapse; }
+th, td { border: 1px solid #8a94a3; padding: .35rem 1rem; text-align: left; }
+th { background: #eef2f7; } td:first-child { font-weight: 600; }
+li { margin: .3rem 0; }
+@media print { body { margin: 0; } }
+</style>
+<main>
+<h1>{{titulo}}</h1>
+<h2>{{conexiones}}</h2>
+<table><tr><th>{{puerto}}</th><th>{{modulo}}</th></tr>{{filas}}</table>
+<p>{{aviso}}</p>
+<h2>{{bibliotecas}}</h2>
+<ul>{{lista_bibliotecas}}</ul>
+<h2>{{clases}}</h2>
+<ol>{{lista_clases}}</ol>
+<h2>{{pasos_titulo}}</h2>
+<ol>{{pasos}}</ol>
+</main>
+</html>

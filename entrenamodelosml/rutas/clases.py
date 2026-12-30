@@ -7,10 +7,11 @@ administrador. Todas las rutas cuelgan de /api/proyectos/{pid}/.
 from __future__ import annotations
 
 import logging
+import re
 from pathlib import Path
 
-from fastapi import APIRouter, Depends, File, Form, Request, UploadFile
-from fastapi.responses import FileResponse
+from fastapi import APIRouter, Depends, File, Form, Query, Request, UploadFile
+from fastapi.responses import FileResponse, Response
 from pydantic import BaseModel, Field
 from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
@@ -18,7 +19,9 @@ from sqlalchemy.orm import Session
 from starlette.background import BackgroundTask
 
 from .. import ejemplos as ej
-from .. import medios
+from .. import cyberpi, kits, medios, microbit
+from ..kits import arduino as kit_arduino
+from ..kits import microbit as kit_microbit
 from ..operaciones import Avance
 from ..dependencias import Actual, actual, bd
 from ..informes import salida_proyecto
@@ -186,8 +189,8 @@ def ejemplos_de_clase(cid: int, p: Proyecto = Depends(proyecto_accesible), s: Se
 
 @router.post("/clases/{cid}/ejemplos", status_code=201)
 def subir_ejemplos(cid: int, request: Request, archivos: list[UploadFile] = File(...),
-                   origen: str = Form("archivo"), op: str = Form(""), p: Proyecto = Depends(proyecto_editable),
-                   s: Session = Depends(bd)):
+                   origen: str = Form("archivo"), op: str = Form(""), por_palabras: bool = Form(False),
+                   p: Proyecto = Depends(proyecto_editable), s: Session = Depends(bd)):
     c = _clase(s, p, cid)
     auditoria.anotar(elemento=c.nombre)
     cfg = _cfg(request)
@@ -213,7 +216,7 @@ def subir_ejemplos(cid: int, request: Request, archivos: list[UploadFile] = File
             continue
         _sumar(resultado, r)
     if leidos:
-        _sumar(resultado, ej.anadir_archivos(s, cfg, p, c, leidos, origen))
+        _sumar(resultado, ej.anadir_archivos(s, cfg, p, c, leidos, origen, por_palabras))
     auditoria.anotar(n=resultado.anadidas)
     registro.info("Proyecto %s, clase %s: %d añadidos, %d duplicados, %d rechazados", p.nombre, c.nombre,
                   resultado.anadidas, resultado.duplicadas, len(resultado.rechazadas))
@@ -257,18 +260,23 @@ def cambiar_columnas(datos: Columnas, request: Request, p: Proyecto = Depends(pr
 @router.post("/importar", status_code=201)
 def importar(request: Request, archivo: UploadFile = File(...), op: str = Form(""),
              p: Proyecto = Depends(proyecto_editable), s: Session = Depends(bd)):
-    """Importa un .zip con una carpeta por clase (o un proyecto exportado) en este proyecto."""
+    """Importa un .zip con una carpeta por clase (o un proyecto exportado) en este proyecto.
+    En los de números, también un CSV con una columna «clase»."""
     cfg = _cfg(request)
     limite = cfg.max_archivo_mb * 1024 * 1024 * ej.FACTOR_ZIP
     contenido = archivo.file.read(limite + 1)
     if len(contenido) > limite:
         raise ErrorApi(413, "zip_demasiado_grande")
     avance = Avance(cfg, op)
+    nombre = archivo.filename or ""
     try:
-        resultado = ej.importar_zip(s, cfg, p, contenido, None, avance=avance)
+        if p.tipo == "numeros" and nombre.lower().endswith((".csv", ".txt")):
+            resultado = ej.importar_csv(s, cfg, p, nombre, contenido)
+        else:
+            resultado = ej.importar_zip(s, cfg, p, contenido, None, avance=avance)
     finally:
         avance.terminar()
-    auditoria.anotar(elemento=archivo.filename or "", n=resultado.anadidas)
+    auditoria.anotar(elemento=nombre, n=resultado.anadidas)
     return resultado.como_dict()
 
 
@@ -373,3 +381,145 @@ def exportar(request: Request, op: str = "", p: Proyecto = Depends(proyecto_acce
     nombre = "".join(ch if ch.isalnum() or ch in "-_" else "_" for ch in p.nombre) or "proyecto"
     return FileResponse(ruta, media_type="application/zip", filename=f"{nombre}.zip",
                         background=BackgroundTask(ruta.unlink, missing_ok=True))
+
+
+# --- micro:bit (experimental) ------------------------------------------------------------
+
+@router.get("/microbit")
+def sensores_microbit(p: Proyecto = Depends(proyecto_accesible)):
+    """Sensores que se pueden registrar con una micro:bit y las columnas que da cada uno."""
+    if p.tipo != "numeros":
+        raise ErrorApi(409, "solo_numeros")
+    return {"sensores": [{"id": x.id, "columnas": list(x.columnas), "solo_radio": x.solo_radio}
+                         for x in microbit.SENSORES],
+            "elegidos": microbit.sensores_de(p.columnas), "radio": microbit.grupo_radio(p.id)}
+
+
+@router.get("/microbit/{papel}")
+def programa_microbit(papel: str, request: Request, sensores: str = "", radio: int = Query(1, ge=0, le=255),
+                      p: Proyecto = Depends(proyecto_accesible), s: Session = Depends(bd)):
+    """Proyecto de MakeCode (.mkcd) que registra datos: una placa (`registro`) o una pareja (`emisora` y `receptora`)."""
+    if p.tipo != "numeros":
+        raise ErrorApi(409, "solo_numeros")
+    if papel not in microbit.PAPELES:
+        raise no_encontrado()
+    clases = s.scalars(select(Clase.nombre).where(Clase.proyecto_id == p.id).order_by(Clase.orden, Clase.id)).all()
+    traducir = microbit.traductor(request.query_params.get("idioma", "es")[:5])
+    nombre = " ".join(f"{traducir(f'microbit.nombre_{papel}')} {p.nombre}".split())
+    try:
+        archivos = microbit.proyecto(papel, [x for x in sensores.split(",") if x], list(clases), radio, nombre,
+                                     traducir)
+    except microbit.ErrorReceta as e:
+        raise ErrorApi(422, e.motivo) from None
+    auditoria.anotar(elemento=f"micro:bit ({papel})")
+    archivo = "_".join(microbit.etiqueta(nombre).split()) or papel
+    return Response(microbit.empaquetar(archivos, nombre), media_type="application/octet-stream",
+                    headers={"Content-Disposition": f'attachment; filename="{archivo}.mkcd"'})
+
+
+# --- CyberPi (experimental) --------------------------------------------------------------
+
+@router.get("/cyberpi")
+def sensores_cyberpi(p: Proyecto = Depends(proyecto_accesible)):
+    """Sensores que se pueden registrar con una CyberPi, por grupos, y las columnas que da cada uno."""
+    if p.tipo != "numeros":
+        raise ErrorApi(409, "solo_numeros")
+    return {"sensores": [{"id": x.id, "grupo": x.grupo, "columnas": list(x.columnas),
+                          "maximo": cyberpi.MAX_IGUALES if x.repetible else 1} for x in cyberpi.SENSORES],
+            "max_columnas": cyberpi.MAX_COLUMNAS, "elegidos": cyberpi.receta_de(p.columnas)}
+
+
+@router.get("/cyberpi/{parte}")
+def programa_cyberpi(parte: str, request: Request, sensores: str = "", p: Proyecto = Depends(proyecto_accesible),
+                     s: Session = Depends(bd)):
+    """Lo que hace falta para registrar con una CyberPi: `programa` (proyecto de mBlock con los sensores
+    pedidos, p. ej. «distancia:2,luz») o `lector` (página que recibe los datos por el cable)."""
+    if p.tipo != "numeros":
+        raise ErrorApi(409, "solo_numeros")
+    if parte not in ("programa", "lector"):
+        raise no_encontrado()
+    idioma = request.query_params.get("idioma", "es")[:5]
+    traducir = cyberpi.traductor(idioma)
+    if parte == "lector":
+        idioma = idioma if re.fullmatch(r"[a-z]{2}", idioma) else "es"
+        contenido, nombre = cyberpi.lector(idioma, traducir).encode(), "lector.html"
+    else:
+        clases = s.scalars(select(Clase.nombre).where(Clase.proyecto_id == p.id).order_by(Clase.orden, Clase.id)).all()
+        try:
+            contenido = cyberpi.proyecto(cyberpi.programa(cyberpi.leer_receta(sensores), list(clases), traducir))
+        except cyberpi.ErrorReceta as e:
+            raise ErrorApi(422, e.motivo) from None
+        nombre = "_".join(cyberpi.etiqueta(f"{traducir('cyberpi.nombre')} {p.nombre}").split()) + ".mblock"
+    auditoria.anotar(elemento=f"CyberPi ({parte})")
+    return Response(contenido, media_type="application/octet-stream",
+                    headers={"Content-Disposition": f'attachment; filename="{nombre}"'})
+
+
+# --- Kits escolares (experimental) -------------------------------------------------------
+
+@router.get("/kits/arduino")
+def sensores_kit_arduino(request: Request, p: Proyecto = Depends(proyecto_accesible)):
+    """Sensores y mandos del kit de Arduino UNO R4 WiFi, con su puerto, sus columnas y la biblioteca que necesitan."""
+    if p.tipo != "numeros":
+        raise ErrorApi(409, "solo_numeros")
+    t = kits.traductor(request.query_params.get("idioma", "es")[:5])
+    return {"sensores": [{"id": x.id, "nombre": t(f"kits.modulo.{x.id}"), "puerto": x.puerto, "columnas": list(x.nombres),
+                          "biblioteca": x.biblioteca} for x in kit_arduino.SENSORES],
+            "opciones": [{"id": o, "nombre": t(f"kits.opcion.{o}"), "biblioteca": b} for o, b in kit_arduino.OPCIONES.items()],
+            "elegidos": kit_arduino.receta_de(p.columnas), "memoria": kit_arduino.MEMORIA - kit_arduino.PORTADA}
+
+
+@router.get("/kits/arduino/programa")
+def programa_kit_arduino(request: Request, sensores: str = "", p: Proyecto = Depends(proyecto_accesible),
+                         s: Session = Depends(bd)):
+    """Un .zip con el programa para registrar datos con el kit de Arduino (sensores y mandos pedidos, p. ej.
+    «luz,sonido,mandos,pantalla»), la página que los recibe por el cable y la hoja de conexiones."""
+    if p.tipo != "numeros":
+        raise ErrorApi(409, "solo_numeros")
+    idioma = request.query_params.get("idioma", "es")[:5]
+    idioma = idioma if re.fullmatch(r"[a-z]{2}", idioma) else "es"
+    traducir = kits.traductor(idioma)
+    clases = s.scalars(select(Clase.nombre).where(Clase.proyecto_id == p.id).order_by(Clase.orden, Clase.id)).all()
+    try:
+        contenido = kit_arduino.paquete(*kit_arduino.leer_receta(sensores), list(clases), idioma, traducir)
+    except kit_arduino.ErrorReceta as e:
+        raise ErrorApi(422, e.motivo) from None
+    auditoria.anotar(elemento="kit de Arduino (programa)")
+    nombre = "_".join(kit_arduino.etiqueta(f"{traducir('kits.nombre')} {p.nombre}".replace(".", " ")).split()) + ".zip"
+    return Response(contenido, media_type="application/zip",
+                    headers={"Content-Disposition": f'attachment; filename="{nombre}"'})
+
+
+@router.get("/kits/microbit")
+def sensores_kit_microbit(request: Request, p: Proyecto = Depends(proyecto_accesible)):
+    """Sensores de la micro:bit V2 y módulos de su kit, con sus columnas, y los pines que se reparten."""
+    if p.tipo != "numeros":
+        raise ErrorApi(409, "solo_numeros")
+    t = kits.traductor(request.query_params.get("idioma", "es")[:5])
+    return {"placa": [{"id": x.id, "columnas": list(x.columnas)} for x in kit_microbit.DE_LA_PLACA],
+            "kit": [{"id": x.id, "nombre": t(f"kits.modulo.{x.id}"), "columnas": list(x.columnas), "cables": list(x.cables),
+                     "analogico": x.tipo == "analogico"} for x in kit_microbit.SENSORES],
+            "analogicos": list(kit_microbit.ANALOGICOS), "digitales": list(kit_microbit.DIGITALES), "memoria": kit_microbit.MEMORIA,
+            "elegidos": kit_microbit.receta_de(p.columnas)}
+
+
+@router.get("/kits/microbit/programa")
+def programa_kit_microbit(request: Request, sensores: str = "", p: Proyecto = Depends(proyecto_accesible),
+                          s: Session = Depends(bd)):
+    """Un .zip con el proyecto de MakeCode para registrar datos con el kit de micro:bit (sensores pedidos, p. ej.
+    «acelerometro,tierra,ldr»), la página que los recibe por el cable y la hoja de conexiones."""
+    if p.tipo != "numeros":
+        raise ErrorApi(409, "solo_numeros")
+    idioma = request.query_params.get("idioma", "es")[:5]
+    idioma = idioma if re.fullmatch(r"[a-z]{2}", idioma) else "es"
+    traducir = kits.traductor(idioma)
+    clases = s.scalars(select(Clase.nombre).where(Clase.proyecto_id == p.id).order_by(Clase.orden, Clase.id)).all()
+    nombre = f"{traducir('kits.mb_nombre')} {p.nombre}"
+    try:
+        contenido = kit_microbit.paquete(*kit_microbit.leer_receta(sensores), list(clases), nombre, idioma, traducir)
+    except kit_microbit.ErrorReceta as e:
+        raise ErrorApi(422, e.motivo) from None
+    auditoria.anotar(elemento="kit de micro:bit (programa)")
+    archivo = "_".join(kit_microbit.etiqueta(nombre.replace(".", " ")).split()) + ".zip"
+    return Response(contenido, media_type="application/zip",
+                    headers={"Content-Disposition": f'attachment; filename="{archivo}"'})

@@ -1,0 +1,18 @@
+{
+  "nombre": "Palabras en micro:bit V2 (MakeCode)",
+  "descripcion": "Experimental. Proxecto de MakeCode que escoita as vosas palabras, co bloque «ao oír». A placa funciona soa, sen ordenador nin internet.",
+  "categoria": "As miñas palabras",
+  "enum": "Palabras do modelo adestrado en EntrenaModelosML",
+  "bloque.oir": "ao oír {palabra}",
+  "ayuda.oir": "Execútase cando a placa oe esa palabra.",
+  "bloque.minima": "seguridade mínima {n} de 100",
+  "ayuda.minima": "Con máis seguridade hai menos falsas alarmas, pero escápanlle máis palabras.",
+  "bloque.seguridad": "seguridade de {palabra} agora",
+  "ayuda.seguridad": "De 0 a 100: o segura que está a placa de ter oído esa palabra no último segundo.",
+  "leeme.intro": "Programa cun modelo adestrado en EntrenaModelosML. A placa escoita todo o tempo. Ao oír unha palabra, a pantalla mostra un momento o seu número:",
+  "leeme.voces": "Recoñece sobre todo as voces que gravaron as palabras.",
+  "leeme.fallos": "Ás veces non oirá a palabra, e algunha vez crerá oíla. Non a uses para nada importante.",
+  "leeme.sonido": "Fala a menos dun metro. A placa óese a si mesma: se o teu programa fai soar algo, pode confundirse.",
+  "leeme.datos": "A rede de partida adestrouse con MLCommons Multilingual Spoken Words (CC-BY 4.0), a partir de Common Voice.",
+  "saber_mas": "**Experimental.** Descargas un proxecto de MakeCode (`.mkcd`) para unha **micro:bit V2**. Leva a rede que adestrastes e bloques propios no grupo **As miñas palabras**.\n\n## Pasos\n1. En [makecode.microbit.org](https://makecode.microbit.org), preme **Importar**, **Importar ficheiro** e elixe o `.mkcd`.\n2. Conecta a placa por USB e preme **Descargar**. A primeira vez tarda máis, porque MakeCode ten que preparar a rede.\n3. Di unha das palabras a menos dun metro. A pantalla mostra o seu número.\n4. Cambia o programa cos bloques.\n\n## Os bloques\n- **ao oír** unha palabra: fai algo cando a placa a recoñece.\n- **seguridade mínima**: empeza en 70. Súbea se salta soa. Báixaa se non oe a palabra.\n- **seguridade de** unha palabra **agora**: para ver na pantalla como cambia mentres falas.\n\n## Ten en conta\n- Escoitar ocupa preto dun terzo do procesador.\n- O simulador de MakeCode non escoita: hai que probalo na placa.\n- Tras oír unha palabra, a placa descansa un segundo.\n- Non borres nin cambies os ficheiros que empezan por `palabras`.\n- Se volves adestrar, descarga outra vez o proxecto. Os bloques que engadises non se copian ao novo.\n- Non serve a micro:bit V1."
+}

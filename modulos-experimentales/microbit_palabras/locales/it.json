@@ -1,0 +1,18 @@
+{
+  "nombre": "Parole su micro:bit V2 (MakeCode)",
+  "descripcion": "Sperimentale. Un progetto MakeCode che ascolta le vostre parole, con il blocco «quando sento». La scheda funziona da sola, senza computer né internet.",
+  "categoria": "Le mie parole",
+  "enum": "Parole del modello addestrato in EntrenaModelosML",
+  "bloque.oir": "quando sento {palabra}",
+  "ayuda.oir": "Si esegue quando la scheda sente quella parola.",
+  "bloque.minima": "sicurezza minima {n} su 100",
+  "ayuda.minima": "Con più sicurezza ci sono meno falsi allarmi, ma le sfuggono più parole.",
+  "bloque.seguridad": "sicurezza di {palabra} adesso",
+  "ayuda.seguridad": "Da 0 a 100: quanto la scheda è sicura di aver sentito quella parola nell'ultimo secondo.",
+  "leeme.intro": "Programma con un modello addestrato in EntrenaModelosML. La scheda ascolta sempre. Quando sente una parola, lo schermo mostra per un momento il suo numero:",
+  "leeme.voces": "Riconosce soprattutto le voci che hanno registrato le parole.",
+  "leeme.fallos": "A volte non sentirà la parola, e qualche volta crederà di sentirla. Non usarla per niente di importante.",
+  "leeme.sonido": "Parla a meno di un metro. La scheda sente se stessa: se il tuo programma suona qualcosa, può confondersi.",
+  "leeme.datos": "La rete di partenza è stata addestrata con MLCommons Multilingual Spoken Words (CC-BY 4.0), a partire da Common Voice.",
+  "saber_mas": "**Sperimentale.** Scarichi un progetto MakeCode (`.mkcd`) per una **micro:bit V2**. Contiene la rete che avete addestrato e blocchi propri nel gruppo **Le mie parole**.\n\n## Passi\n1. Su [makecode.microbit.org](https://makecode.microbit.org), premi **Importa**, **Importa file** e scegli il `.mkcd`.\n2. Collega la scheda con l'USB e premi **Scarica**. La prima volta ci mette di più, perché MakeCode deve preparare la rete.\n3. Di' una delle parole a meno di un metro. Lo schermo mostra il suo numero.\n4. Cambia il programma con i blocchi.\n\n## I blocchi\n- **quando sento** una parola: fa qualcosa quando la scheda la riconosce.\n- **sicurezza minima**: parte da 70. Alzala se scatta da sola. Abbassala se non sente la parola.\n- **sicurezza di** una parola **adesso**: per vedere sullo schermo come cambia mentre parli.\n\n## Tieni presente\n- Ascoltare occupa circa un terzo del processore.\n- Il simulatore di MakeCode non ascolta: bisogna provarlo sulla scheda.\n- Dopo aver sentito una parola, la scheda riposa un secondo.\n- Non cancellare e non cambiare i file che iniziano con `palabras`.\n- Se addestri di nuovo, scarica un'altra volta il progetto. I blocchi che hai aggiunto non si copiano nel nuovo.\n- La micro:bit V1 non va bene."
+}

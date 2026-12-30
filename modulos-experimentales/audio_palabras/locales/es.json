@@ -1,0 +1,21 @@
+{
+  "nombre": "Palabras para micro:bit V2",
+  "descripcion": "Aprende de una a tres palabras de activación grabadas por el grupo, para que la micro:bit V2 haga algo al oírlas. Reconoce sobre todo las voces que han grabado.",
+  "como_aprende": "Parte de una red pequeña que ya distingue cientos de palabras en castellano y la ajusta con vuestras grabaciones. A la vez escucha miles de palabras distintas para aprender cuándo tiene que callarse.",
+  "parametro.duracion.etiqueta": "Duración del aprendizaje",
+  "parametro.duracion.ayuda": "Con más pasos suele acertar más y tarda más. Usa «Rápido» solo para probar.",
+  "parametro.duracion.opcion.rapido": "Rápido",
+  "parametro.duracion.opcion.normal": "Normal",
+  "parametro.duracion.opcion.largo": "Largo",
+  "parametro.validacion.etiqueta": "Ejemplos reservados para validar",
+  "parametro.validacion.ayuda": "Se apartan para medir los aciertos con grabaciones que el modelo no ha oído. Con menos de 5 por clase no se aparta ninguna.",
+  "parametro.validacion.opcion.0": "Ninguno",
+  "parametro.validacion.opcion.20": "20 %",
+  "parametro.validacion.opcion.30": "30 %",
+  "aviso.falsas": "Falsas alarmas con {minutos} minutos de otras palabras en castellano: {n}. En el aula puede haber más.",
+  "aviso.voces": "Reconoce sobre todo las voces que han grabado. Quien vaya a usar la placa tiene que grabar la palabra al menos 3 veces.",
+  "aviso.pocas": "Hay pocas grabaciones válidas en: {clases}. Con {n} o más de cada palabra funciona mejor.",
+  "aviso.corta": "Estas palabras son muy cortas y se confunden con facilidad: {clases}. Mejor una palabra de tres sílabas o más.",
+  "aviso.cortadas": "No se han usado algunas grabaciones porque la palabra está cortada o no se oye: {clases}. Bórralas y grábalas otra vez con «Grabar palabras».",
+  "saber_mas": "Este algoritmo está pensado para la **micro:bit V2**. Aprende **de una a tres palabras** y, con la descarga para MakeCode, la placa hace lo que tú quieras al oírlas.\n\n## Qué clases crear\n- Una clase por palabra, con la palabra como nombre. Tres como mucho.\n- Una clase más, que se llame **Otras palabras**: palabras distintas, trozos de conversación y el ruido del aula.\n\n## Cómo grabar\n1. Elige palabras de **tres sílabas o más** y que no se parezcan entre ellas. «Luz» se confunde mucho y «abracadabra» casi nunca.\n2. En la clase de la palabra, abre el **Micrófono** y pulsa **Grabar palabras**. Di la palabra varias veces, con un segundo de silencio entre una y otra.\n3. Quien vaya a usar la placa tiene que grabar **al menos 3 veces**. En total, 24 o más de cada palabra.\n4. Cambia un poco la distancia, el volumen y el tono.\n\n## Cómo aprende\nLa red ya conoce los sonidos del castellano. Se ajusta con vuestras grabaciones y con copias cambiadas de ellas: más rápidas, más lentas, con eco o con ruido. También oye miles de palabras de otras personas y medias palabras, para no saltar cuando no toca.\n\n## Qué significan los aciertos\nSe miden como lo hace la placa, con ruido de fondo y la seguridad que propone el bloque, un 70 %. En la fila de una palabra, los fallos son las veces que no la oye. En la fila de «Otras palabras», las veces que salta sin deber.\n\n## Ten en cuenta\n- Las voces que no han grabado se reconocen mucho peor.\n- Alguna vez saltará sin que nadie diga la palabra. No la uses para nada importante.\n- La red de partida y las otras palabras están en castellano. En otros idiomas puede haber más falsas alarmas.\n- Datos de partida: MLCommons Multilingual Spoken Words (CC-BY 4.0), a partir de Common Voice."
+}

@@ -6,7 +6,11 @@
 
 - [Manual del docente](manual-docente.md): grupos, proyectos, seguimiento y consejos para el aula.
 - [Guía rápida para el alumnado](guia-alumnado.md): para repartir o imprimir.
-- [Actividades de aula](actividades/): cuatro actividades listas para usar (textos, imágenes, sonidos y números).
+- [Registrar datos con micro:bit V2](microbit.md) (experimental): programas para la placa y CSV con columna «clase».
+- [CyberPi](cyberpi.md) (experimental): registrar datos con cualquier combinación de sensores y llevar el modelo a la placa con mBlock.
+- [Kit de Arduino UNO R4 WiFi](kit-arduino.md) (experimental): registrar datos con los sensores del kit escolar, con el cable o lejos del ordenador, y llevar el modelo a la placa.
+- [Kit de micro:bit V2](kit-microbit.md) (experimental): registrar datos con los módulos del kit escolar y los sensores de la placa, y llevar el modelo a la placa con sus salidas.
+- [Actividades de aula](actividades/): cuatro actividades listas para usar (textos, imágenes, sonidos y números), cinco más para [micro:bit V2](actividades/microbit/README.md), cuatro para [CyberPi](actividades/cyberpi/README.md), cuatro para el [kit de Arduino](actividades/kit-arduino/README.md) y cinco para el [kit de micro:bit](actividades/kit-microbit/README.md).
 
 ## Para instalarla y administrarla
 
@@ -17,7 +21,7 @@
 - [Prueba rápida en Windows](prueba-windows.md) ([en](prueba-windows.en.md), [gl](prueba-windows.gl.md), [eu](prueba-windows.eu.md), [ca](prueba-windows.ca.md)): para conocer la plataforma en un PC, sin instalarla. No sirve para el aula.
 - [Panel de administración](administracion.md): cuentas, centros, módulos, servidor, caducidad, copias, base de datos y auditoría.
 - [Varios centros en un servidor](multicentro.md): planificar y poner en marcha una instalación compartida.
-- [Actualizar de la 1.0 a la 2.0](actualizar-2.0.md).
+- [Actualizar a la 2.0 y a la 2.1](actualizar-2.0.md).
 
 ## Para desarrollarla y ampliarla
 

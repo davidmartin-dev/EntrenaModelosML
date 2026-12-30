@@ -1,5 +1,31 @@
 # Cambios
 
+## 2.1.0 (30 de diciembre de 2026)
+
+Lleva los proyectos de números a las placas del aula: micro:bit V2, CyberPi y los kits escolares de Arduino y micro:bit. Todo lo de las placas es **experimental**. No hay migraciones de la base de datos ni cambios en `config.toml`. Para actualizar, ver [docs/actualizar-2.0.md](docs/actualizar-2.0.md#desde-la-20-a-la-21).
+
+- **Registrar con micro:bit V2** (experimental), en los proyectos de números: elige los sensores y descarga el programa de MakeCode para una placa que guarda los datos o para una pareja enlazada por radio. Ver [la guía](docs/microbit.md).
+- **Árbol para micro:bit V2**, módulo experimental aparte (`numeros_microbit`): un árbol o un bosque pequeño con números enteros, que comprueba si cabe en la placa y avisa de los problemas de los datos en la ficha del modelo.
+- **micro:bit V2 (MakeCode)**, exportador experimental aparte (`microbit_makecode`): un proyecto `.mkcd` con el modelo y bloques propios («al empezar», «al terminar», «se detecta», «seguridad mínima»...), que mide igual que el programa de registro y puede responder «no lo sé».
+- **Palabra de activación «música»** para micro:bit V2 (experimental), en castellano: una opción de ese exportador que añade el bloque «al oír «música»». Oye la palabra unas 8 de cada 10 veces. Ver [la guía](docs/microbit.md#la-palabra-de-activación).
+- **Vuestras propias palabras en la micro:bit V2** (experimental): dos módulos aparte para grabar de una a tres palabras, entrenarlas (`audio_palabras`) y llevarlas a la placa con el bloque «al oír» (`microbit_palabras`). Reconoce sobre todo las voces que grabaron. Ver [la guía](docs/microbit.md#vuestras-propias-palabras).
+- **Registrar con CyberPi** (experimental), en los proyectos de números: elige entre los sensores de la placa, los módulos de los kits, la Smart Camera y mBot2, y descarga el programa de mBlock y la página que recibe las filas por el cable. Ver [la guía](docs/cyberpi.md).
+- **CyberPi (mBlock)**, exportador experimental aparte (`cyberpi_mblock`): un proyecto `.mblock` con el modelo en Python, que mide igual que al grabar, o una extensión de bloques con el modelo como texto. Sirve para los cuatro algoritmos de números.
+- **Cuatro actividades para CyberPi**, en castellano e inglés: con la placa sola, con los sensores de los kits y con la Smart Camera. Ver [docs/actividades/cyberpi](docs/actividades/cyberpi/README.md).
+- **Registrar con el kit de Arduino** (experimental), en los proyectos de números: programa para la Arduino UNO R4 WiFi con los sensores del kit escolar, hoja de conexiones y página con gráfica en directo. Las filas se guardan en la placa y no se pierden al apagarla. Ver [la guía](docs/kit-arduino.md).
+- **Árbol para el kit de Arduino** (`numeros_kit_arduino`) y **Kit de Arduino UNO R4 WiFi** (`kit_arduino`), módulos experimentales aparte: el primero entrena y comprueba si el modelo cabe en la placa; el segundo entrega el programa completo, que mide, decide y responde con la pantalla, el led y el zumbador. Ver [la guía](docs/kit-arduino.md#llevar-el-modelo-a-la-placa).
+- **Registrar con el kit de micro:bit** (experimental), en los proyectos de números: veinte módulos del kit escolar junto a los sensores de la placa, con hoja de conexiones, las filas guardadas en la placa y la página con gráfica en directo. Ver [la guía](docs/kit-microbit.md).
+- **Árbol para el kit de micro:bit** (`numeros_kit_microbit`) y **Kit de micro:bit V2** (`kit_microbit`), módulos experimentales aparte: entrenan y entregan un proyecto de MakeCode que mide, decide y tiene bloques para el servo, el semáforo, la tira de ledes y el zumbador del kit. Ver [la guía](docs/kit-microbit.md#llevar-el-modelo-a-la-placa).
+- **Sonido por tonos en los dos kits** (experimental): un sensor más al registrar, que mide si lo que suena es grave o agudo sin guardar el sonido. Distingue, por ejemplo, palmadas, un silbato, voz y silencio. Ver las guías de [Arduino](docs/kit-arduino.md#reconocer-sonidos) y [micro:bit](docs/kit-microbit.md#reconocer-sonidos).
+- **Nueve actividades para los kits escolares**, en castellano e inglés: [cuatro con Arduino](docs/actividades/kit-arduino/README.md) y [cinco con micro:bit](docs/actividades/kit-microbit/README.md). Cada una compara el modelo con una regla «si... entonces» y enlaza con las situaciones de aprendizaje de los kits.
+- **Arreglo:** en los árboles descargados, una medida justo en el límite de una pregunta podía ir por el lado contrario que en el servidor.
+- **Cortar una grabación por palabras**, en los proyectos de sonidos: el botón «Grabar palabras» del micrófono y una casilla al subir archivos guardan un ejemplo por palabra, sin partirla.
+- **Importar un CSV con una columna «clase»**: cada fila va a su clase, y las que faltan se crean. También al pegarlo o subirlo dentro de una clase.
+- **Cinco actividades para micro:bit V2**, adaptadas de las de CreateAI, en castellano e inglés, con una guía para comparar los aciertos de las dos herramientas. Ver [docs/actividades/microbit](docs/actividades/microbit/README.md).
+- **Pruebas con un CSV que trae la clase** (como el de una micro:bit): cuenta los aciertos por clase de uno o dos modelos y enseña las filas que fallan.
+- **Cómo decide el modelo**: gráficos en la ficha de cada modelo (árbol, bosque, red neuronal, mapa de zonas, palabras y sonido medio) y el botón «¿Por qué?» en Pruebas, que sigue el camino de una fila o enseña qué palabra, momento o parte de la foto decide. Se descargan en SVG. Ver [el manual](docs/manual-docente.md#cómo-decide-el-modelo).
+- **La versión de cada módulo**, junto a su nombre, al elegir el algoritmo y en las descargas.
+
 ## 2.0.1 (diciembre de 2026)
 
 - **Arreglo:** en las instalaciones nuevas con redes neuronales, NumPy 2.6 impedía cargar TensorFlow y fallaban los modelos de imagen, los de sonido con redes y la red de texto. Ahora se instala una versión anterior de NumPy. No hay más cambios respecto a la 2.0.0.

@@ -1,0 +1,56 @@
+# «Árbol para micro:bit V2» (experimental, 2.1): árbol o bosque pequeño con números enteros, para las filas
+# que registra una micro:bit V2. Necesita la plataforma 2.1 o posterior (entrenamodelosml.microbit).
+id = "numeros_microbit"
+api = 1
+version = "0.1.0"
+experimental = true
+tipos = ["numeros"]
+nivel = "principiante"
+orden = 6
+pausable = false
+destinos = ["microbit", "turbowarp", "appinventor", "python", "html"]
+dependencias = ["numpy", "sklearn"]
+licencia = "MIT"
+autor = "EntrenaModelosML"
+habilitar_al_instalar = true
+
+[coste]
+fijo = 0.8
+por_ejemplo = 0.001
+
+[[parametros]]
+nombre = "modelo"
+tipo = "opcion"
+defecto = "arbol"
+avanzado = false
+opciones = [
+  { valor = "arbol" },
+  { valor = "bosque" },
+]
+
+[[parametros]]
+nombre = "profundidad"
+tipo = "entero"
+defecto = 4
+min = 1
+max = 8
+avanzado = true
+
+[[parametros]]
+nombre = "arboles"
+tipo = "entero"
+defecto = 10
+min = 5
+max = 30
+avanzado = true
+
+[[parametros]]
+nombre = "validacion"
+tipo = "opcion"
+defecto = "20"
+avanzado = true
+opciones = [
+  { valor = "0" },
+  { valor = "20" },
+  { valor = "30" },
+]

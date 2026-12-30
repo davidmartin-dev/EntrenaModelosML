@@ -23,7 +23,7 @@ Arriba tienes siempre los cuatro pasos. Puedes ir y volver entre ellos cuando qu
 - Crea una **clase** por cada cosa que quieras reconocer: «piedra», «papel», «tijera». Hacen falta al menos dos.
 - Añade **ejemplos** a cada clase:
   - en las imágenes, fotos con la **Cámara** o archivos;
-  - en los sonidos, grabaciones con el **Micrófono** (cada segundo es un ejemplo);
+  - en los sonidos, grabaciones con el **Micrófono** (cada segundo es un ejemplo; con **Grabar palabras**, cada palabra);
   - en los textos, frases, una por línea;
   - en los números, filas de medidas (por ejemplo, de un sensor), una por línea, o un archivo `.csv`. Todas las filas deben tener los mismos números, en el mismo orden.
 - Lo que no sirva, márcalo y mándalo a la **Papelera**. Desde allí se puede recuperar.
@@ -45,6 +45,7 @@ Arriba tienes siempre los cuatro pasos. Puedes ir y volver entre ellos cuando qu
 Prueba con ejemplos **nuevos**, que el modelo no haya visto: una foto distinta, otra voz, una frase inventada, una fila medida de nuevo. Mira la clase que elige y lo seguro que está (el porcentaje).
 
 - Si se equivoca, vuelve a **1. Datos**, añade ejemplos parecidos a los que falla y entrena otra vez.
+- Pulsa **¿Por qué?** para ver qué palabra, momento, parte de la foto o medida ha decidido. Comprueba si se fija en lo que debe.
 - Con **Comparar con otro modelo** puedes ver si el modelo nuevo es mejor que el anterior.
 
 Lo que pruebas aquí no se guarda en el proyecto.

@@ -128,7 +128,8 @@ export async function abrirCamara(nombreClase, alSubir) {
   d.showModal();
 }
 
-// alSubir(file) recibe la grabación completa; el servidor la trocea en fragmentos de 1 s.
+// alSubir(file, porPalabras) recibe la grabación completa; el servidor la trocea en fragmentos de 1 s,
+// o en uno por palabra.
 export async function abrirMicrofono(nombreClase, alSubir) {
   comprobarSoporte();
   let flujo;
@@ -143,8 +144,10 @@ export async function abrirMicrofono(nombreClase, alSubir) {
       <div class="botonera">
         <button data-grabar>● ${esc(t("captura.grabar"))}</button>
         <button class="secundario" data-un-segundo>${esc(t("captura.un_segundo"))}</button>
+        <button class="secundario" data-palabras>● ${esc(t("captura.palabras"))}</button>
       </div>
       <p class="ayuda">${esc(t("captura.microfono_ayuda"))}</p>
+      <p class="ayuda">${esc(t("captura.palabras_ayuda"))}</p>
       <p class="contador-captura" aria-live="polite"></p>
     </div>`);
   const d = ventana(t("captura.titulo_microfono", { clase: nombreClase }), cuerpo);
@@ -153,6 +156,7 @@ export async function abrirMicrofono(nombreClase, alSubir) {
   const contador = d.querySelector(".contador-captura");
   const botonGrabar = d.querySelector("[data-grabar]");
   const botonUno = d.querySelector("[data-un-segundo]");
+  const botonPalabras = d.querySelector("[data-palabras]");
 
   // Medidor de nivel para comprobar que el micrófono capta sonido.
   const contexto = new AudioContext();
@@ -177,40 +181,50 @@ export async function abrirMicrofono(nombreClase, alSubir) {
   let inicio = 0;
   let reloj = null;
   let segundos = 0;
+  let palabras = 0;
   let enviando = Promise.resolve();
 
-  function empezar(duracionMs = 0) {
+  function empezar(boton, { duracionMs = 0, porPalabras = false } = {}) {
     const trozos = [];
+    const texto = boton.textContent;
     grabador = new MediaRecorder(flujo, mime ? { mimeType: mime } : undefined);
     grabador.addEventListener("dataavailable", (e) => e.data.size && trozos.push(e.data));
     grabador.addEventListener("stop", () => {
       clearInterval(reloj);
-      botonGrabar.textContent = `● ${t("captura.grabar")}`;
-      botonGrabar.classList.remove("activo");
-      botonUno.disabled = false;
+      boton.textContent = texto;
+      boton.classList.remove("activo");
+      for (const b of [botonGrabar, botonUno, botonPalabras]) b.disabled = false;
       const duracion = (performance.now() - inicio) / 1000;
       if (duracion < 0.3) return;
-      segundos += Math.floor(duracion + 0.75);
-      contador.textContent = t("captura.segundos_grabados", { n: segundos });
+      if (!porPalabras) {
+        segundos += Math.floor(duracion + 0.75);
+        contador.textContent = t("captura.segundos_grabados", { n: segundos });
+      }
       const archivo = new File(trozos, `microfono-${Date.now()}.${extension}`, { type: mime || "audio/webm" });
-      enviando = enviando.then(() => alSubir(archivo)).catch(avisoError);
+      enviando = enviando.then(() => alSubir(archivo, porPalabras)).then((r) => {
+        if (!porPalabras || !r) return;
+        palabras += r.anadidas;
+        contador.textContent = t("captura.palabras_guardadas", { n: palabras });
+      }).catch(avisoError);
     });
     grabador.start();
     inicio = performance.now();
-    botonGrabar.textContent = `■ ${t("captura.parar")}`;
-    botonGrabar.classList.add("activo");
-    botonUno.disabled = true;
+    if (!duracionMs) boton.textContent = `■ ${t("captura.parar")}`;
+    boton.classList.add("activo");
+    for (const b of [botonGrabar, botonUno, botonPalabras]) b.disabled = b !== boton || duracionMs > 0;
     reloj = setInterval(() => {
       tiempo.textContent = `${((performance.now() - inicio) / 1000).toLocaleString(document.documentElement.lang, { minimumFractionDigits: 1, maximumFractionDigits: 1 })} s`;
     }, 100);
     if (duracionMs) setTimeout(() => grabador?.state === "recording" && grabador.stop(), duracionMs);
   }
 
-  botonGrabar.addEventListener("click", () => {
+  const alternar = (boton, opciones) => boton.addEventListener("click", () => {
     if (grabador?.state === "recording") grabador.stop();
-    else empezar();
+    else empezar(boton, opciones);
   });
-  botonUno.addEventListener("click", () => empezar(1150));
+  alternar(botonGrabar);
+  alternar(botonPalabras, { porPalabras: true });
+  botonUno.addEventListener("click", () => empezar(botonUno, { duracionMs: 1150 }));
 
   d.querySelector("[data-cerrar]").addEventListener("click", () => d.close());
   d.addEventListener("close", async () => {

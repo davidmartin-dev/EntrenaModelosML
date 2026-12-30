@@ -1,0 +1,21 @@
+{
+  "nombre": "Mots pour micro:bit V2",
+  "descripcion": "Apprend d'un à trois mots d'activation enregistrés par le groupe, pour que la micro:bit V2 fasse quelque chose en les entendant. Elle reconnaît surtout les voix enregistrées.",
+  "como_aprende": "Il part d'un petit réseau qui distingue déjà des centaines de mots espagnols et l'ajuste avec vos enregistrements. En même temps, il écoute des milliers d'autres mots pour apprendre quand il doit se taire.",
+  "parametro.duracion.etiqueta": "Durée de l'apprentissage",
+  "parametro.duracion.ayuda": "Avec plus d'étapes, il réussit en général mieux et prend plus de temps. Utilise « Rapide » seulement pour essayer.",
+  "parametro.duracion.opcion.rapido": "Rapide",
+  "parametro.duracion.opcion.normal": "Normal",
+  "parametro.duracion.opcion.largo": "Long",
+  "parametro.validacion.etiqueta": "Exemples réservés pour valider",
+  "parametro.validacion.ayuda": "Ils sont mis de côté pour mesurer les réussites avec des enregistrements que le modèle n'a pas entendus. Avec moins de 5 par classe, aucun n'est mis de côté.",
+  "parametro.validacion.opcion.0": "Aucun",
+  "parametro.validacion.opcion.20": "20 %",
+  "parametro.validacion.opcion.30": "30 %",
+  "aviso.falsas": "Fausses alertes avec {minutos} minutes d'autres mots espagnols : {n}. Il peut y en avoir plus en classe.",
+  "aviso.voces": "Il reconnaît surtout les voix enregistrées. Toute personne qui va utiliser la carte doit enregistrer le mot au moins 3 fois.",
+  "aviso.pocas": "Il y a peu d'enregistrements valables dans : {clases}. Avec {n} ou plus pour chaque mot, cela marche mieux.",
+  "aviso.corta": "Ces mots sont très courts et se confondent facilement : {clases}. Un mot de trois syllabes ou plus est préférable.",
+  "aviso.cortadas": "Certains enregistrements n'ont pas été utilisés, car le mot est coupé ou ne s'entend pas : {clases}. Supprime-les et enregistre-les à nouveau avec « Enregistrer des mots ».",
+  "saber_mas": "Cet algorithme est pensé pour la **micro:bit V2**. Il apprend **d'un à trois mots** et, avec le téléchargement pour MakeCode, la carte fait ce que tu veux en les entendant.\n\n## Quelles classes créer\n- Une classe par mot, avec le mot comme nom. Trois au maximum.\n- Une classe de plus, appelée **Autres mots** : des mots différents, des bouts de conversation et le bruit de la classe.\n\n## Comment enregistrer\n1. Choisis des mots de **trois syllabes ou plus** qui ne se ressemblent pas. « Feu » se confond souvent et « abracadabra » presque jamais.\n2. Dans la classe du mot, ouvre le **Micro** et appuie sur **Enregistrer des mots**. Dis le mot plusieurs fois, avec une seconde de silence entre chaque fois.\n3. Toute personne qui va utiliser la carte doit enregistrer **au moins 3 fois**. Au total, 24 ou plus pour chaque mot.\n4. Change un peu la distance, le volume et le ton.\n\n## Comment il apprend\nLe réseau connaît déjà les sons de l'espagnol. Il s'ajuste avec vos enregistrements et avec des copies modifiées : plus rapides, plus lentes, avec de l'écho ou du bruit. Il entend aussi des milliers de mots d'autres personnes et des moitiés de mots, pour ne pas se déclencher à tort.\n\n## Ce que signifient les réussites\nElles sont mesurées comme le fait la carte, avec un bruit de fond et la confiance proposée par le bloc, 70 %. Sur la ligne d'un mot, les erreurs sont les fois où il n'est pas entendu. Sur la ligne « Autres mots », les fois où la carte se déclenche à tort.\n\n## À savoir\n- Les voix non enregistrées sont beaucoup moins bien reconnues.\n- Elle se déclenchera parfois sans que personne ne dise le mot. Ne l'utilise pour rien d'important.\n- Le réseau de départ et les autres mots sont en espagnol. Dans d'autres langues, il peut y avoir plus de fausses alertes.\n- Données de départ : MLCommons Multilingual Spoken Words (CC-BY 4.0), à partir de Common Voice."
+}

@@ -6,9 +6,11 @@ import subprocess
 import wave
 import zipfile
 
+import numpy as np
 import pytest
 from PIL import Image
 
+from entrenamodelosml import medios
 from entrenamodelosml.almacen import carpeta_proyecto
 
 
@@ -99,6 +101,38 @@ def test_audio_troceado_en_segundos(proyecto):
     assert m["origen"] == "microfono"
     w = wave.open(io.BytesIO(a.get(f"/api/proyectos/{p['id']}/ejemplos/{m['id']}/archivo").content))
     assert (w.getnchannels(), w.getframerate(), w.getnframes()) == (1, 16000, 16000)
+
+
+def test_audio_cortado_por_palabras(proyecto):
+    azar = np.random.default_rng(0)
+    t = np.arange(16000 * 6) / 16000
+    x = azar.normal(0, 60, len(t))
+    # Tres «palabras»: la segunda tiene dos sílabas con una pausa corta. Y un clic, que no cuenta.
+    for desde, hasta in ((0.8, 1.3), (2.2, 2.45), (2.6, 2.9), (4.4, 5.1)):
+        x += 6000 * np.sin(2 * np.pi * 440 * t) * ((t > desde) & (t < hasta))
+    x[16000 * 35 // 10:16000 * 35 // 10 + 300] += 6000
+    trozos = [np.frombuffer(p, "<i2") for p in medios.separar_palabras(x.astype("<i2").tobytes())]
+    assert [len(p) for p in trozos] == [16000] * 3
+    for p, dura in zip(trozos, (0.5, 0.7, 0.7)):
+        suena = np.flatnonzero(np.abs(p) > 3000) / 16000
+        assert abs(suena[0] + suena[-1] - 1) < 0.06 and abs(suena[-1] - suena[0] - dura) < 0.03
+    assert medios.separar_palabras(azar.normal(0, 60, 32000).astype("<i2").tobytes()) == []
+
+    p, a = proyecto("audio", "Palabras")
+    c = a.post(f"/api/proyectos/{p['id']}/clases", json={"nombre": "música"}).json()
+    archivo = io.BytesIO()
+    with wave.open(archivo, "wb") as w:
+        w.setnchannels(1)
+        w.setsampwidth(2)
+        w.setframerate(16000)
+        w.writeframes(x.astype("<i2").tobytes())
+    url = f"/api/proyectos/{p['id']}/clases/{c['id']}/ejemplos"
+    r = a.post(url, files=[("archivos", ("larga.wav", archivo.getvalue()))], data={"por_palabras": "true"}).json()
+    assert r["anadidas"] == 3
+    r = a.post(url, files=[("archivos", ("larga.wav", archivo.getvalue()))]).json()
+    assert r["anadidas"] == 6
+    r = a.post(url, files=[("archivos", ("pitido.wav", sonido(1)))], data={"por_palabras": "true"}).json()
+    assert r["rechazadas"][0]["motivo"] == "error.sin_palabras"
 
 
 def test_frases_una_por_linea(proyecto):

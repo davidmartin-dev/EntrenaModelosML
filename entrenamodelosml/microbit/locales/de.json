@@ -1,0 +1,13 @@
+{
+  "microbit.categoria": "EntrenaModelosML",
+  "microbit.nombre_registro": "Aufzeichnen",
+  "microbit.nombre_emisora": "Messen",
+  "microbit.nombre_receptora": "Speichern",
+  "microbit.bloque_registro": "Daten aufzeichnen",
+  "microbit.bloque_emisora": "messen und per Funk senden",
+  "microbit.bloque_receptora": "Daten empfangen und speichern",
+  "microbit.leeme_registro": "**B** wechselt die Klasse: Das Display zeigt ihre Nummer. **A** zeichnet 10 Zeilen auf, eine pro Sekunde, oder stoppt. **A+B** zweimal hintereinander löscht das Gespeicherte (beim ersten Mal erscheint „?“). Ein Totenkopf zeigt an, dass der Speicher voll ist. Schließe die Platine am Ende neu an, öffne MY_DATA.HTM auf dem Laufwerk MICROBIT und lade die CSV herunter.",
+  "microbit.leeme_emisora": "Messende Platine. Sie sendet eine Zeile pro Sekunde, solange sie Strom hat. Ihre Tasten bleiben frei. Die andere Platine braucht das speichernde Programm mit derselben Funkgruppe.",
+  "microbit.leeme_receptora": "Speichernde Platine, am Computer angeschlossen. Ein Kreuz bedeutet, dass von der anderen Platine nichts ankommt. **B** wechselt die Klasse: Das Display zeigt ihre Nummer. **A** zeichnet 10 Zeilen auf, eine pro Sekunde, oder stoppt. **A+B** zweimal hintereinander löscht das Gespeicherte (beim ersten Mal erscheint „?“). Ein Totenkopf zeigt an, dass der Speicher voll ist. Schließe die Platine am Ende neu an, öffne MY_DATA.HTM auf dem Laufwerk MICROBIT und lade die CSV herunter.",
+  "microbit.leeme_columnas": "Spalten:"
+}

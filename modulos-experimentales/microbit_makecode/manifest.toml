@@ -1,0 +1,19 @@
+# «micro:bit V2 (MakeCode)» (experimental, 2.1): proyecto de MakeCode con el modelo y bloques propios para usarlo.
+# Para los modelos del algoritmo «Árbol para micro:bit V2» (numeros_microbit). Necesita la plataforma 2.1 o
+# posterior (entrenamodelosml.microbit).
+id = "microbit_makecode"
+api = 1
+version = "0.2.1"
+experimental = true
+destinos = ["microbit"]
+tipos = ["numeros"]
+extension = "mkcd"
+orden = 80
+licencia = "MIT"
+formatos = ["rasgos:vector", "cabeza:bosque"]
+
+[[opciones]]
+nombre = "palabra"
+tipo = "opcion"
+defecto = "no"
+opciones = [{ valor = "no" }, { valor = "musica" }]

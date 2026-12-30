@@ -1,0 +1,21 @@
+{
+  "nombre": "Words for micro:bit V2",
+  "descripcion": "Learns one to three wake words recorded by the group, so the micro:bit V2 does something when it hears them. It mainly recognises the voices that made the recordings.",
+  "como_aprende": "It starts from a small network that can already tell hundreds of Spanish words apart and adjusts it with your recordings. At the same time it listens to thousands of different words to learn when to stay quiet.",
+  "parametro.duracion.etiqueta": "Length of training",
+  "parametro.duracion.ayuda": "More steps are usually more accurate and take longer. Use “Quick” only to try things out.",
+  "parametro.duracion.opcion.rapido": "Quick",
+  "parametro.duracion.opcion.normal": "Normal",
+  "parametro.duracion.opcion.largo": "Long",
+  "parametro.validacion.etiqueta": "Examples kept for validation",
+  "parametro.validacion.ayuda": "They are set aside to measure accuracy with recordings the model has not heard. With fewer than 5 per class, none are set aside.",
+  "parametro.validacion.opcion.0": "None",
+  "parametro.validacion.opcion.20": "20%",
+  "parametro.validacion.opcion.30": "30%",
+  "aviso.falsas": "False alarms in {minutos} minutes of other Spanish words: {n}. There may be more in the classroom.",
+  "aviso.voces": "It mainly recognises the voices that made the recordings. Anyone who is going to use the board must record the word at least 3 times.",
+  "aviso.pocas": "There are few valid recordings in: {clases}. It works better with {n} or more of each word.",
+  "aviso.corta": "These words are very short and easily confused: {clases}. A word with three syllables or more is better.",
+  "aviso.cortadas": "Some recordings were not used because the word is cut off or cannot be heard: {clases}. Delete them and record them again with “Record words”.",
+  "saber_mas": "This algorithm is designed for the **micro:bit V2**. It learns **one to three words** and, with the MakeCode download, the board does what you want when it hears them.\n\n## Which classes to create\n- One class per word, named after the word. Three at most.\n- One more class, called **Other words**: different words, bits of conversation and classroom noise.\n\n## How to record\n1. Choose words with **three syllables or more** that do not sound alike. “Light” is easily confused and “abracadabra” almost never.\n2. In the word's class, open the **Microphone** and press **Record words**. Say the word several times, with one second of silence in between.\n3. Anyone who is going to use the board must record it **at least 3 times**. In total, 24 or more of each word.\n4. Vary the distance, the volume and the tone a little.\n\n## How it learns\nThe network already knows the sounds of Spanish. It is adjusted with your recordings and with altered copies of them: faster, slower, with echo or with noise. It also hears thousands of words from other people, and half words, so it does not go off when it shouldn't.\n\n## What the accuracy means\nIt is measured the way the board does it, with background noise and the confidence suggested by the block, 70%. In a word's row, the misses are the times it does not hear it. In the “Other words” row, the times it goes off by mistake.\n\n## Keep in mind\n- Voices that did not record are recognised much worse.\n- It will sometimes go off when nobody says the word. Do not use it for anything important.\n- The starting network and the other words are in Spanish. There may be more false alarms in other languages.\n- Starting data: MLCommons Multilingual Spoken Words (CC-BY 4.0), based on Common Voice."
+}

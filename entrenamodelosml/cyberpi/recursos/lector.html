@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="{{idioma}}">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>{{h.titulo}}</title>
+<style>
+:root { color-scheme: light dark; --fondo: #fff; --texto: #1b1b1b; --suave: #eef2f7; --marca: #1f5fbf; --sobre: #fff; --aviso: #9a3b00; }
+@media (prefers-color-scheme: dark) { :root { --fondo: #14181f; --texto: #eceff4; --suave: #222a35; --marca: #8ab8ff; --sobre: #10151c; --aviso: #ffb37a; } }
+body { font: 18px/1.5 system-ui, sans-serif; max-width: 46rem; margin: 2rem auto; padding: 0 1rem; color: var(--texto); background: var(--fondo); }
+h1 { font-size: 1.6rem; }
+button { font: inherit; padding: .6rem 1.2rem; margin: 0 .5rem .5rem 0; border: 2px solid var(--marca); border-radius: .5rem; background: var(--marca); color: var(--sobre); cursor: pointer; }
+button.contorno { background: none; color: var(--marca); }
+button:disabled { opacity: .5; cursor: default; }
+button:focus-visible { outline: 3px solid var(--texto); outline-offset: 2px; }
+#estado { font-weight: 600; }
+#aviso { color: var(--aviso); font-weight: 600; }
+table { border-collapse: collapse; margin: 0 0 1rem; }
+th, td { text-align: left; padding: .3rem 1rem; background: var(--suave); }
+pre { background: var(--suave); padding: 1rem; overflow: auto; max-height: 18rem; font-size: 14px; }
+[hidden] { display: none; }
+</style>
+<main>
+<h1>{{h.titulo}}</h1>
+<ol>
+  <li>{{h.paso1}}</li>
+  <li>{{h.paso2}}</li>
+  <li>{{h.paso3}}</li>
+</ol>
+<p><button id="conectar">{{h.conectar}}</button><button id="guardar" class="contorno" disabled>{{h.guardar}}</button></p>
+<p id="estado" role="status"></p>
+<p id="aviso" role="alert" hidden></p>
+<div id="cuenta"></div>
+<pre id="ultimas" hidden></pre>
+</main>
+<script>
+const T = {{textos}};
+const $ = (id) => document.getElementById(id);
+const decir = (texto) => { $("estado").textContent = texto; };
+const con = (texto, datos) => texto.replace(/\{(\w+)\}/g, (_, c) => datos[c]);
+// Cada arranque de la placa abre un bloque nuevo. Dentro, la línea 0 es la cabecera.
+const bloques = new Map();
+let guardadas = 0;
+
+function linea(texto) {
+  // La placa puede mezclar mensajes suyos: solo cuenta lo que lleva la marca.
+  const m = /EMML\|([0-9a-f]+)\|(FIN|\d+)\|(.*)$/.exec(texto);
+  if (!m) return;
+  const [, id, orden, valor] = m;
+  if (!bloques.has(id)) bloques.set(id, { lineas: [], total: 0 });
+  const b = bloques.get(id);
+  if (orden === "FIN") b.total = Number(valor);
+  else b.lineas[Number(orden)] = valor;
+  pintar();
+}
+
+function reunir() {
+  const lista = [...bloques.values()].filter((b) => b.lineas[0]);
+  const cabecera = lista.at(-1)?.lineas[0];
+  const filas = lista.filter((b) => b.lineas[0] === cabecera).flatMap((b) => b.lineas.slice(1).filter((x) => x !== undefined));
+  return { cabecera, filas, otra: lista.some((b) => b.lineas[0] !== cabecera) };
+}
+
+function faltan() {
+  let n = 0;
+  for (const { lineas, total } of bloques.values()) for (let i = 0; i <= total; i++) if (lineas[i] === undefined) n++;
+  return n;
+}
+
+function pintar() {
+  const { cabecera, filas, otra } = reunir();
+  const cuenta = new Map();
+  for (const f of filas) {
+    const clase = f.split(",")[0];
+    cuenta.set(clase, (cuenta.get(clase) ?? 0) + 1);
+  }
+  const tabla = document.createElement("table");
+  for (const fila of [[T.clase, T.numero], ...cuenta]) {
+    const tr = tabla.insertRow();
+    for (const x of fila) tr.append(Object.assign(document.createElement(fila[0] === T.clase && tr.rowIndex === 0 ? "th" : "td"), { textContent: x }));
+  }
+  $("cuenta").replaceChildren(...(cuenta.size ? [tabla] : []));
+  $("ultimas").hidden = !cabecera;
+  $("ultimas").textContent = [cabecera, ...filas.slice(-8)].join("\n");
+  $("guardar").disabled = !filas.length;
+  if (filas.length) decir(con(T.filas, { n: filas.length }));
+  const n = faltan();
+  $("aviso").hidden = !n && !otra;
+  $("aviso").textContent = [n ? con(T.faltan, { n }) : "", otra ? T.otra : ""].join(" ").trim();
+}
+
+$("guardar").onclick = () => {
+  const { cabecera, filas } = reunir();
+  const a = Object.assign(document.createElement("a"), { download: "cyberpi-datos.csv",
+    href: URL.createObjectURL(new Blob([[cabecera, ...filas].join("\n") + "\n"], { type: "text/csv" })) });
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+  guardadas = filas.length;
+};
+
+$("conectar").onclick = async () => {
+  let puerto, resto = "";
+  try {
+    puerto = await navigator.serial.requestPort();
+    await puerto.open({ baudRate: 115200, bufferSize: 65536 });
+    $("conectar").disabled = true;
+    decir(T.conectado);
+    const lector = puerto.readable.pipeThrough(new TextDecoderStream()).getReader();
+    for (;;) {
+      const { value, done } = await lector.read();
+      if (done) break;
+      const partes = (resto + value).split(/\r?\n/);
+      resto = partes.pop();
+      partes.forEach(linea);
+    }
+    decir(T.desconectado);
+  } catch (e) {
+    decir(e.name === "NotFoundError" ? T.sin_puerto : $("conectar").disabled ? T.desconectado : `${T.ocupado} (${e.message})`);
+  } finally {
+    await puerto?.close().catch(() => {});
+    $("conectar").disabled = false;
+  }
+};
+
+addEventListener("beforeunload", (e) => { if (reunir().filas.length > guardadas) e.preventDefault(); });
+if (navigator.serial) decir(T.listo);
+else {
+  $("conectar").disabled = true;
+  decir(T.navegador);
+}
+</script>
+</html>

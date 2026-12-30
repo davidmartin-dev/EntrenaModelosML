@@ -1,0 +1,12 @@
+# «Palabras en micro:bit V2 (MakeCode)» (experimental, 2.1): proyecto de MakeCode que escucha las palabras del grupo.
+# Para los modelos del algoritmo «Palabras para micro:bit V2» (audio_palabras). Necesita la plataforma 2.1 o posterior.
+id = "microbit_palabras"
+api = 1
+version = "0.1.0"
+experimental = true
+destinos = ["microbit"]
+tipos = ["audio"]
+extension = "mkcd"
+orden = 81
+licencia = "MIT"
+formatos = ["rasgos:palabra_microbit", "cabeza:palabras"]

@@ -1,4 +1,6 @@
-# Actualizar de la 1.0 a la 2.0
+# Actualizar a la 2.0 y a la 2.1
+
+Si ya tienes la 2.0, ve directamente a [Desde la 2.0 a la 2.1](#desde-la-20-a-la-21). El resto de la guía es para quien viene de la 1.0, que puede pasar a la 2.1 de una vez.
 
 La 2.0 se instala encima de la 1.0 sin perder nada: cuentas, contraseñas, grupos, proyectos, ejemplos, modelos y descargas siguen igual. La base de datos se actualiza sola. Esta guía dice qué cambia, cómo actualizar y cómo volver atrás si hiciera falta.
 
@@ -32,7 +34,7 @@ Los requisitos no cambian: el mismo sistema, la misma memoria y las mismas depen
 
 ```bash
 cd EntrenaModelosML
-git fetch --tags && git checkout v2.0.1
+git fetch --tags && git checkout v2.1.0
 sudo ./instalacion/actualizar.sh
 ```
 
@@ -40,7 +42,7 @@ sudo ./instalacion/actualizar.sh
 
 ```bash
 cd EntrenaModelosML/docker
-git fetch --tags && git checkout v2.0.1
+git fetch --tags && git checkout v2.1.0
 docker compose up -d --build
 ```
 
@@ -49,14 +51,41 @@ Al arrancar, la base de datos pasa por dos migraciones:
 - la 0007 añade las columnas de los proyectos de números;
 - la 0008 crea la tabla de centros y lleva todas las cuentas, grupos y proyectos a un centro llamado **«Centro por defecto»**.
 
-Entra como administrador y comprueba la versión en *Administración → Servidor* (2.0.1).
+Entra como administrador y comprueba la versión en *Administración → Servidor* (2.1.0).
+
+## Desde la 2.0 a la 2.1
+
+La orden es la misma, desde la carpeta del código:
+
+```bash
+git fetch --tags && git checkout v2.1.0
+sudo ./instalacion/actualizar.sh          # instalación clásica
+docker compose up -d --build              # Docker, desde la carpeta docker/
+```
+
+No hay migraciones de la base de datos ni cambios en `config.toml`, y los modelos ya entrenados siguen valiendo. Después:
+
+1. Recarga la página en cada navegador con Ctrl + F5 si no ves los botones nuevos.
+2. Para llevar modelos a las placas, instala en *Administración → Módulos* los .zip de la versión, sin descomprimir (ver [los módulos experimentales](../modulos-experimentales/README.md)). Para registrar datos con las placas no hace falta ninguno. Instala solo los que vayas a usar:
+
+| Placa | Módulos |
+| --- | --- |
+| micro:bit V2, sin kit | `numeros_microbit` y `microbit_makecode` |
+| micro:bit V2, palabras propias | `audio_palabras` (necesita TensorFlow) y `microbit_palabras` |
+| CyberPi | `cyberpi_mblock` |
+| Kit de Arduino UNO R4 WiFi | `numeros_kit_arduino` y `kit_arduino` |
+| Kit de micro:bit V2 | `numeros_kit_microbit` y `kit_microbit` |
+
+Si probaste alguno antes de la versión final, instala encima el .zip de la 2.1.0.
+
+Para volver a la 2.0: `git checkout v2.0.1` y `sudo ./instalacion/actualizar.sh`. La base de datos es la misma. Borra antes los módulos que hayas instalado de la tabla, porque necesitan la 2.1.
 
 ## Desde una versión de prueba
 
-Para pasar de la 2.0.0rc1, la rc2 o la rc3 a la 2.0.0, desde la carpeta del código:
+Para pasar de la 2.0.0rc1, la rc2 o la rc3 a la 2.1.0, desde la carpeta del código:
 
 ```bash
-git fetch --tags && git checkout v2.0.1
+git fetch --tags && git checkout v2.1.0
 sudo ./instalacion/actualizar.sh          # instalación clásica
 docker compose up -d --build              # Docker, desde la carpeta docker/
 ```
@@ -102,5 +131,7 @@ Con una instalación de la 1.0.0 con datos (administración, una docente, un gru
 - una copia de la 1.0 se restaura en una 2.0 vacía, y la vuelta a la 1.0 con la copia previa funciona.
 
 Con MySQL 8.0 y MariaDB 10.11 se ha probado el paso de la base de datos de la 1.0.0 a la 2.0.0 con los mismos datos: contraseñas, «Centro por defecto», el modelo de la 1.0, entrenamientos y proyectos de números.
+
+De la 2.0.1 a la 2.1.0, con SQLite y los mismos pasos que hace `actualizar.sh`: los modelos de textos y de números de la 2.0 dan las mismas respuestas y se descargan igual, los .zip de los módulos se instalan y, al volver a la 2.0.1, todo sigue funcionando.
 
 Sin probar: `actualizar.sh` en un servidor con MySQL o MariaDB, y la actualización en Docker.

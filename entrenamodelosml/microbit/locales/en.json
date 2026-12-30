@@ -1,0 +1,13 @@
+{
+  "microbit.categoria": "EntrenaModelosML",
+  "microbit.nombre_registro": "Record",
+  "microbit.nombre_emisora": "Measure",
+  "microbit.nombre_receptora": "Store",
+  "microbit.bloque_registro": "record data",
+  "microbit.bloque_emisora": "measure and send by radio",
+  "microbit.bloque_receptora": "receive and store data",
+  "microbit.leeme_registro": "**B** changes the class: the display shows its number. **A** records 10 rows, one per second, or stops. **A+B**, twice in a row, deletes what is stored (the first time shows “?”). A skull means the memory is full. When you finish, reconnect the board, open MY_DATA.HTM on the MICROBIT drive and download the CSV.",
+  "microbit.leeme_emisora": "Measuring board. It sends one row per second while it has batteries or a cable. Its buttons are free. The other board needs the storing program, with the same radio group.",
+  "microbit.leeme_receptora": "Storing board, connected to the computer. A cross means nothing is arriving from the other board. **B** changes the class: the display shows its number. **A** records 10 rows, one per second, or stops. **A+B**, twice in a row, deletes what is stored (the first time shows “?”). A skull means the memory is full. When you finish, reconnect the board, open MY_DATA.HTM on the MICROBIT drive and download the CSV.",
+  "microbit.leeme_columnas": "Columns:"
+}

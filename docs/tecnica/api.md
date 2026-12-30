@@ -1,6 +1,6 @@
 <!-- Generado por docs/tecnica/generar_referencia.py: no lo edites a mano. -->
 
-# API de EntrenaModelosML 2.0.1
+# API de EntrenaModelosML 2.1.0
 
 La especificación completa está en [openapi.json](openapi.json). Con el servidor en marcha se puede explorar y probar en `/api/docs`.
 
@@ -87,12 +87,20 @@ Todas las peticiones que cambian algo (POST, PUT, PATCH, DELETE) necesitan la ca
 | POST | `/api/proyectos/{pid}/clases/{cid}/ejemplos` | Subir Ejemplos |
 | POST | `/api/proyectos/{pid}/clases/{cid}/frases` | Anadir Frases |
 | PUT | `/api/proyectos/{pid}/columnas` | Nombres de las columnas de un proyecto de números. Su número solo se puede cambiar mientras el proyecto no tenga filas (ni en la papelera). |
+| GET | `/api/proyectos/{pid}/cyberpi` | Sensores que se pueden registrar con una CyberPi, por grupos, y las columnas que da cada uno. |
+| GET | `/api/proyectos/{pid}/cyberpi/{parte}` | Lo que hace falta para registrar con una CyberPi: `programa` (proyecto de mBlock con los sensores pedidos, p. ej. «distancia:2,luz») o `lector` (página que recibe los datos por el cable). |
 | POST | `/api/proyectos/{pid}/ejemplos/mover` | Mover Ejemplos |
 | POST | `/api/proyectos/{pid}/ejemplos/papelera` | A La Papelera |
 | GET | `/api/proyectos/{pid}/ejemplos/{mid}/archivo` | Archivo De Ejemplo |
 | GET | `/api/proyectos/{pid}/ejemplos/{mid}/miniatura` | Miniatura De Ejemplo |
 | GET | `/api/proyectos/{pid}/exportar` | Exportar |
-| POST | `/api/proyectos/{pid}/importar` | Importa un .zip con una carpeta por clase (o un proyecto exportado) en este proyecto. |
+| POST | `/api/proyectos/{pid}/importar` | Importa un .zip con una carpeta por clase (o un proyecto exportado) en este proyecto. En los de números, también un CSV con una columna «clase». |
+| GET | `/api/proyectos/{pid}/kits/arduino` | Sensores y mandos del kit de Arduino UNO R4 WiFi, con su puerto, sus columnas y la biblioteca que necesitan. |
+| GET | `/api/proyectos/{pid}/kits/arduino/programa` | Un .zip con el programa para registrar datos con el kit de Arduino (sensores y mandos pedidos, p. ej. «luz,sonido,mandos,pantalla»), la página que los recibe por el cable y la hoja de conexiones. |
+| GET | `/api/proyectos/{pid}/kits/microbit` | Sensores de la micro:bit V2 y módulos de su kit, con sus columnas, y los pines que se reparten. |
+| GET | `/api/proyectos/{pid}/kits/microbit/programa` | Un .zip con el proyecto de MakeCode para registrar datos con el kit de micro:bit (sensores pedidos, p. ej. «acelerometro,tierra,ldr»), la página que los recibe por el cable y la hoja de conexiones. |
+| GET | `/api/proyectos/{pid}/microbit` | Sensores que se pueden registrar con una micro:bit y las columnas que da cada uno. |
+| GET | `/api/proyectos/{pid}/microbit/{papel}` | Proyecto de MakeCode (.mkcd) que registra datos: una placa (`registro`) o una pareja (`emisora` y `receptora`). |
 | DELETE | `/api/proyectos/{pid}/papelera` | Vaciar Papelera |
 | GET | `/api/proyectos/{pid}/papelera` | Ver Papelera |
 | POST | `/api/proyectos/{pid}/papelera/borrar` | Borrar De La Papelera |
@@ -143,6 +151,15 @@ Todas las peticiones que cambian algo (POST, PUT, PATCH, DELETE) necesitan la ca
 | PATCH | `/api/proyectos/{id_}` | Cambiar Proyecto |
 | GET | `/api/proyectos/{id_}/instrucciones` | Ver Instrucciones |
 | PUT | `/api/proyectos/{id_}/instrucciones` | Editar Instrucciones |
+
+## Gráficos
+
+| Método | Ruta | Qué hace |
+| --- | --- | --- |
+| POST | `/api/proyectos/{pid}/modelos/{mid}/explicar` | Explicar |
+| GET | `/api/proyectos/{pid}/modelos/{mid}/graficos` | Graficos |
+| GET | `/api/proyectos/{pid}/modelos/{mid}/graficos/{tipo}.svg` | Dibujo |
+| POST | `/api/proyectos/{pid}/modelos/{mid}/recorrido` | Recorrido |
 
 ## Panel
 

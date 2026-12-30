@@ -1,0 +1,19 @@
+# «Kit Arduino UNO R4 WiFi» (experimental, 2.1): el programa completo para el kit escolar, con el modelo dentro.
+# Para los modelos de números cuyas columnas ha medido el kit. Necesita la plataforma 2.1 o posterior
+# (entrenamodelosml.kits).
+id = "kit_arduino"
+api = 1
+version = "0.2.0"
+experimental = true
+destinos = ["kit_arduino"]
+tipos = ["numeros"]
+extension = "zip"
+orden = 83
+licencia = "MIT"
+formatos = ["rasgos:vector", "cabeza:ninguna", "cabeza:lineal", "cabeza:bosque", "cabeza:knn", "red"]
+
+[[opciones]]
+nombre = "pantalla"
+tipo = "opcion"
+defecto = "si"
+opciones = [{ valor = "si" }, { valor = "no" }]

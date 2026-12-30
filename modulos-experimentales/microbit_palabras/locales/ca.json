@@ -1,0 +1,18 @@
+{
+  "nombre": "Paraules a la micro:bit V2 (MakeCode)",
+  "descripcion": "Experimental. Projecte de MakeCode que escolta les vostres paraules, amb el bloc «en sentir». La placa funciona sola, sense ordinador ni internet.",
+  "categoria": "Les meves paraules",
+  "enum": "Paraules del model entrenat a EntrenaModelosML",
+  "bloque.oir": "en sentir {palabra}",
+  "ayuda.oir": "S'executa quan la placa sent aquesta paraula.",
+  "bloque.minima": "seguretat mínima {n} de 100",
+  "ayuda.minima": "Amb més seguretat hi ha menys falses alarmes, però se li escapen més paraules.",
+  "bloque.seguridad": "seguretat de {palabra} ara",
+  "ayuda.seguridad": "De 0 a 100: com de segura està la placa d'haver sentit aquesta paraula en l'últim segon.",
+  "leeme.intro": "Programa amb un model entrenat a EntrenaModelosML. La placa escolta tota l'estona. En sentir una paraula, la pantalla mostra un moment el seu número:",
+  "leeme.voces": "Reconeix sobretot les veus que van gravar les paraules.",
+  "leeme.fallos": "De vegades no sentirà la paraula, i algun cop creurà que l'ha sentida. No la facis servir per a res important.",
+  "leeme.sonido": "Parla a menys d'un metre. La placa se sent a si mateixa: si el teu programa fa sonar alguna cosa, es pot confondre.",
+  "leeme.datos": "La xarxa de partida es va entrenar amb MLCommons Multilingual Spoken Words (CC-BY 4.0), a partir de Common Voice.",
+  "saber_mas": "**Experimental.** Descarregues un projecte de MakeCode (`.mkcd`) per a una **micro:bit V2**. Porta la xarxa que heu entrenat i blocs propis al grup **Les meves paraules**.\n\n## Passos\n1. A [makecode.microbit.org](https://makecode.microbit.org), prem **Importa**, **Importa un fitxer** i tria el `.mkcd`.\n2. Connecta la placa per USB i prem **Baixa**. La primera vegada triga més, perquè MakeCode ha de preparar la xarxa.\n3. Digues una de les paraules a menys d'un metre. La pantalla mostra el seu número.\n4. Canvia el programa amb els blocs.\n\n## Els blocs\n- **en sentir** una paraula: fa alguna cosa quan la placa la reconeix.\n- **seguretat mínima**: comença en 70. Puja-la si salta sola. Baixa-la si no sent la paraula.\n- **seguretat de** una paraula **ara**: per veure a la pantalla com canvia mentre parles.\n\n## Tingues en compte\n- Escoltar ocupa prop d'un terç del processador.\n- El simulador de MakeCode no escolta: cal provar-ho a la placa.\n- Després de sentir una paraula, la placa descansa un segon.\n- No esborris ni canviïs els fitxers que comencen per `palabras`.\n- Si tornes a entrenar, descarrega una altra vegada el projecte. Els blocs que hi hagis afegit no es copien al nou.\n- No serveix la micro:bit V1."
+}

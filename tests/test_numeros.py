@@ -109,3 +109,20 @@ def test_numeros_sin_algoritmos_de_otros_tipos(docente, numeros):
     _, base = numeros
     ids = {a["id"] for a in docente.get(f"{base}/algoritmos").json()["algoritmos"]}
     assert set(ALGORITMOS) <= ids and not any(i.startswith(("texto_", "imagen_", "audio_")) for i in ids)
+
+
+def test_probar_un_csv_con_clase_cuenta_los_aciertos(app, docente, numeros):
+    _, base = numeros
+    m = _entrenar(app, docente, base, "numeros_arbol")
+    a, b = m["clases"][0]["nombre"], m["clases"][1]["nombre"]
+    lineas = ["x,y,z,clase"] + [f"0.05,-0.1,9.85,{a.upper()}"] * 30 + [f"0.05,-0.1,9.85,{b}", f"2.2,1.1,8.7,{b}", "1,2,3,otra", "1,2,x"]
+    r = docente.post(f"{base}/probar", data={"modelos": str(m["id"])},
+                     files=[("archivos", ("f.csv", "\n".join(lineas).encode(), "text/csv"))]).json()
+    # Admite más filas que las pruebas normales, reconoce la clase sin mirar mayúsculas y cuenta la que no existe como fallo.
+    assert r["aciertos"] == {"total": 33, "aciertos": [31], "por_clase": [
+        {"clase": a, "total": 30, "aciertos": [30]}, {"clase": b, "total": 2, "aciertos": [1]},
+        {"clase": "otra", "total": 1, "aciertos": [0]}]}
+    assert [x["predicciones"][0]["acierto"] for x in r["resultados"]].count(False) == 2 and not r["recortadas"]
+    assert [x["error"] for x in r["rechazadas"]] == ["error.fila_no_valida"]
+    r = docente.post(f"{base}/probar", data={"modelos": str(m["id"]), "texto": "1,2,3"}).json()
+    assert r["aciertos"] is None and "acierto" not in r["resultados"][0]["predicciones"][0]

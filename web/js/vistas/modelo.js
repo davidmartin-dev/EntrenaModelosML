@@ -2,6 +2,7 @@
 // (pausar, reanudar, cancelar) y consultar el registro de modelos del proyecto con su ficha.
 import { api } from "../api.js";
 import { idioma, t } from "../i18n.js";
+import { visorGraficos } from "../graficos.js";
 import { botonIcono } from "../iconos.js";
 import { paginar } from "../listado.js";
 import { cuerpoInstrucciones } from "../instrucciones.js";
@@ -133,13 +134,17 @@ async function verFicha(base, modelo, algoritmos, editable, alCambiar) {
         <dt>${esc(t("modelo.destinos"))}</dt><dd>${esc(modelo.destinos.length ? modelo.destinos.map((d) => t("destino." + d)).join(", ") : t("modelo.sin_destinos"))}</dd>
       </dl>
     </div>
+    ${m.avisos_modulo?.length ? `<h3>${esc(t("modelo.avisos_modulo"))}</h3>
+      <ul class="consejos avisos-modulo">${m.avisos_modulo.map((a) => `<li class="${a.tipo === "info" ? "info" : ""}">${esc(a.texto)}</li>`).join("")}</ul>` : ""}
     <h3>${esc(t("modelo.acierto_por_clase"))}</h3>
     ${barrasPorClase(m)}
     <h3>${esc(t("modelo.matriz"))}</h3>
     ${matrizConfusion(m, clases)}
-    ${m.arbol ? `<h3>${esc(t("modelo.arbol"))}</h3>
+    <h3>${esc(t("grafico.titulo"))}</h3>
+    <div class="hueco-graficos"><button type="button" class="secundario">${esc(t("grafico.ver"))}</button></div>
+    ${m.arbol ? `<details><summary>${esc(t("grafico.lista"))}</summary>
       <p class="ayuda">${esc(t("modelo.arbol_ayuda", { profundidad: m.profundidad_real, hojas: m.hojas }))}</p>
-      <div class="tabla-desplazable"><ul class="arbol"><li>${dibujoArbol(m.arbol)}</li></ul></div>` : ""}
+      <div class="tabla-desplazable"><ul class="arbol"><li>${dibujoArbol(m.arbol)}</li></ul></div></details>` : ""}
     ${m.importancias?.length ? `<h3>${esc(t("modelo.importancias"))}</h3>
       <p class="ayuda">${esc(t("modelo.importancias_ayuda"))}</p>${importancias(m.importancias)}` : ""}
     ${m.iteraciones ? `<p class="ayuda">${esc(t("modelo.iteraciones", { n: m.iteraciones }))}</p>` : ""}
@@ -147,6 +152,18 @@ async function verFicha(base, modelo, algoritmos, editable, alCambiar) {
     <label class="formulario"><span class="etiqueta-campo">${esc(t("modelo.notas"))}</span>
       <textarea name="notas" rows="3" maxlength="5000" ${editable ? "" : "readonly"} placeholder="${esc(t("modelo.notas_ayuda"))}">${esc(modelo.notas)}</textarea></label>
   </div>`);
+  // Los de números se dibujan al abrir la ficha; los demás, al pedirlo, porque pueden tardar unos segundos.
+  const hueco = cuerpo.querySelector(".hueco-graficos");
+  const dibujar = async () => {
+    hueco.innerHTML = `<p class="ayuda">${esc(t("grafico.cargando"))}</p>`;
+    try {
+      hueco.replaceChildren(await visorGraficos(base, modelo));
+    } catch (e) {
+      hueco.innerHTML = `<p class="texto-aviso">${esc(t(e.clave ?? "error.inesperado", e.datos ?? {}))}</p>`;
+    }
+  };
+  if (m.columnas) dibujar();
+  else hueco.querySelector("button").addEventListener("click", dibujar);
   const r = await dialogo({ titulo: modelo.nombre, cuerpo, ancho: true, aceptar: editable ? "comun.guardar" : "comun.cerrar",
     cancelar: editable ? "comun.cerrar" : null });
   if (r && editable && r.notas !== modelo.notas) {
@@ -213,7 +230,7 @@ export async function vistaModelo(proyecto) {
         <fieldset class="opciones-algoritmo"><legend class="etiqueta-campo">${esc(t("modelo.algoritmo"))}</legend>
           ${algoritmos.map((x) => `<label class="opcion-algoritmo${x.id === a.id ? " elegida" : ""}">
             <input type="radio" name="__algoritmo" value="${esc(x.id)}" ${x.id === a.id ? "checked" : ""}>
-            <span><strong>${esc(x.nombre)}</strong> <span class="etiqueta etiqueta-nivel">${esc(t("nivel." + x.nivel))}</span>${x.experimental ? ` <span class="etiqueta etiqueta-experimental" title="${esc(t("experimental.ayuda"))}">${esc(t("experimental.etiqueta"))}</span>` : ""}
+            <span><strong>${esc(x.nombre)}</strong> <span class="version-modulo">v${esc(x.version)}</span> <span class="etiqueta etiqueta-nivel">${esc(t("nivel." + x.nivel))}</span>${x.experimental ? ` <span class="etiqueta etiqueta-experimental" title="${esc(t("experimental.ayuda"))}">${esc(t("experimental.etiqueta"))}</span>` : ""}
             <span class="ayuda">${esc(x.descripcion)}</span>
             ${x.experimental && x.id === a.id ? `<span class="texto-aviso">${esc(t("experimental.aviso_algoritmo"))}</span>` : ""}
             ${x.como_aprende && x.id === a.id ? `<details class="como-aprende"><summary>${esc(t("modelo.como_aprende"))}</summary>

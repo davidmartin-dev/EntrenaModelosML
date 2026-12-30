@@ -1,0 +1,41 @@
+{
+ "spritesState": {
+  "emml-objeto": {
+   "id": "emml-objeto",
+   "name": "EntrenaModelosML",
+   "deviceId": null,
+   "codeTypes": [
+    "python"
+   ],
+   "editorMode": "block",
+   "isEditing": false
+  },
+  "emml-escenario": {
+   "id": "emml-escenario",
+   "name": "Stage",
+   "deviceId": null,
+   "codeTypes": [
+    "python"
+   ],
+   "editorMode": "block",
+   "isEditing": false
+  },
+  "emml-cyberpi": {
+   "id": "emml-cyberpi",
+   "name": "cyberpi",
+   "deviceId": "cyberpi",
+   "codeTypes": [
+    "python"
+   ],
+   "editorMode": "python",
+   "online": false,
+   "isEditing": true
+  }
+ },
+ "extensions": {
+  "cyberpi": {
+   "isScratch": false,
+   "version": "{{version}}"
+  }
+ }
+}

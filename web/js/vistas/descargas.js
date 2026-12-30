@@ -57,7 +57,7 @@ function etiquetaExperimental(d) {
 function tarjetaDestino(d) {
   const opciones = d.opciones.map((o) => campoOpcion(d, o)).filter(Boolean).join("");
   return `<article class="tarjeta destino" data-destino="${esc(d.destino)}">
-    <h3>${esc(d.nombre)} <span class="etiqueta">.${esc(d.extension)}</span>${etiquetaExperimental(d)}</h3>
+    <h3>${esc(d.nombre)} <span class="version-modulo">v${esc(d.version)}</span> <span class="etiqueta">.${esc(d.extension)}</span>${etiquetaExperimental(d)}</h3>
     <p>${esc(d.descripcion)}</p>
     ${d.experimental ? `<p class="texto-aviso">${esc(t("experimental.aviso_destino"))}</p>` : ""}
     ${opciones ? `<form class="opciones-destino">${opciones}</form>` : ""}

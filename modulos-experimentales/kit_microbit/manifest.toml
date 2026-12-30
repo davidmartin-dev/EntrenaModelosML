@@ -1,0 +1,13 @@
+# «Kit de micro:bit V2» (experimental, 2.1): proyecto de MakeCode para el kit escolar, con el modelo y bloques para sus
+# salidas. Para los modelos de «Árbol para el kit de micro:bit» (numeros_kit_microbit). Necesita la plataforma 2.1 o
+# posterior (entrenamodelosml.kits).
+id = "kit_microbit"
+api = 1
+version = "0.2.0"
+experimental = true
+destinos = ["kit_microbit"]
+tipos = ["numeros"]
+extension = "zip"
+orden = 84
+licencia = "MIT"
+formatos = ["rasgos:vector", "cabeza:bosque"]

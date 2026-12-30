@@ -1,6 +1,8 @@
-# Upgrading from 1.0 to 2.0
+# Upgrading to 2.0 and 2.1
 
 > English version of [actualizar-2.0.md](../actualizar-2.0.md). If the two differ, the Spanish version is the reference.
+
+If you already have 2.0, go straight to [From 2.0 to 2.1](#from-20-to-21). The rest of the guide is for those coming from 1.0, who can go to 2.1 in one step.
 
 2.0 installs on top of 1.0 without losing anything: accounts, passwords, groups, projects, examples, models and downloads stay the same. The database upgrades itself. This guide says what changes, how to upgrade and how to go back if needed.
 
@@ -34,7 +36,7 @@ The requirements don't change: the same system, the same memory and the same Pyt
 
 ```bash
 cd EntrenaModelosML
-git fetch --tags && git checkout v2.0.1
+git fetch --tags && git checkout v2.1.0
 sudo ./instalacion/actualizar.sh
 ```
 
@@ -42,7 +44,7 @@ sudo ./instalacion/actualizar.sh
 
 ```bash
 cd EntrenaModelosML/docker
-git fetch --tags && git checkout v2.0.1
+git fetch --tags && git checkout v2.1.0
 docker compose up -d --build
 ```
 
@@ -51,14 +53,41 @@ On start, the database goes through two migrations:
 - 0007 adds the columns for number projects;
 - 0008 creates the schools table and puts every account, group and project in a school called **"Centro por defecto"** (default school).
 
-Sign in as administrator and check the version in *Administration → Server* (2.0.1).
+Sign in as administrator and check the version in *Administration → Server* (2.1.0).
+
+## From 2.0 to 2.1
+
+The command is the same, from the code folder:
+
+```bash
+git fetch --tags && git checkout v2.1.0
+sudo ./instalacion/actualizar.sh          # classic installation
+docker compose up -d --build              # Docker, from the docker/ folder
+```
+
+There are no database migrations and no changes in `config.toml`, and the models you have already trained still work. Afterwards:
+
+1. Reload the page in each browser with Ctrl + F5 if you can't see the new buttons.
+2. To take models to the boards, install the .zip files of the release in *Administration → Modules*, without unzipping them (see [the experimental modules](../../modulos-experimentales/README.md)). Recording data with the boards needs none of them. Install only the ones you will use:
+
+| Board | Modules |
+| --- | --- |
+| micro:bit V2, no kit | `numeros_microbit` and `microbit_makecode` |
+| micro:bit V2, your own words | `audio_palabras` (needs TensorFlow) and `microbit_palabras` |
+| CyberPi | `cyberpi_mblock` |
+| Arduino UNO R4 WiFi kit | `numeros_kit_arduino` and `kit_arduino` |
+| micro:bit V2 kit | `numeros_kit_microbit` and `kit_microbit` |
+
+If you tried any of them before the final release, install the 2.1.0 .zip on top.
+
+To go back to 2.0: `git checkout v2.0.1` and `sudo ./instalacion/actualizar.sh`. The database is the same. First delete the modules from the table that you have installed, because they need 2.1.
 
 ## From a pre-release
 
-To go from 2.0.0rc1, rc2 or rc3 to 2.0.0, from the code folder:
+To go from 2.0.0rc1, rc2 or rc3 to 2.1.0, from the code folder:
 
 ```bash
-git fetch --tags && git checkout v2.0.1
+git fetch --tags && git checkout v2.1.0
 sudo ./instalacion/actualizar.sh          # classic installation
 docker compose up -d --build              # Docker, from the docker/ folder
 ```
@@ -104,5 +133,7 @@ With a 1.0.0 installation with data (administration, a teacher, a group, a text 
 - a 1.0 backup is restored into an empty 2.0, and going back to 1.0 with the earlier backup works.
 
 With MySQL 8.0 and MariaDB 10.11, the database upgrade from 1.0.0 to 2.0.0 was tested with the same data: passwords, "Centro por defecto", the 1.0 model, trainings and number projects.
+
+From 2.0.1 to 2.1.0, with SQLite and the same steps as `actualizar.sh`: the text and number models from 2.0 give the same answers and download as before, the module .zip files install and, going back to 2.0.1, everything still works.
 
 Not tested: `actualizar.sh` on a server with MySQL or MariaDB, and upgrading with Docker.

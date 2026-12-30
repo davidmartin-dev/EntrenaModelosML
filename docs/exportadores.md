@@ -35,6 +35,9 @@ guarda en la carpeta del modelo (`portable.json`) la primera vez que se descarga
  "tflite": {"archivo": "modelo_int8.tflite", "rasgos": {...}}}
 ```
 
+Un módulo experimental puede usar un formato propio que solo entienda su exportador (`audio_palabras` y
+`microbit_palabras`). Entonces lleva `"motor": false` y la plataforma no lo compara con el motor de Python al instalarlo.
+
 Las matrices son `{"tipo": "f32"|"f16"|"i32"|"i16"|"i8"|"u8", "forma": [...], "b64": "..."}` (little-endian).
 Con más de un millón de pesos (YAMNet) se guardan en `f16`.
 

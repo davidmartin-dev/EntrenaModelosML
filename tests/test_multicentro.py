@@ -196,6 +196,14 @@ RECURSOS: dict[tuple[str, str], tuple[dict, str]] = {
     ("POST", "/api/proyectos/{pid}/papelera/restaurar"): ({"pid": "proyecto"}, "proyecto"),
     ("POST", "/api/proyectos/{pid}/papelera/borrar"): ({"pid": "proyecto"}, "proyecto"),
     ("GET", "/api/proyectos/{pid}/exportar"): ({"pid": "proyecto"}, "proyecto"),
+    ("GET", "/api/proyectos/{pid}/microbit"): ({"pid": "proyecto"}, "proyecto"),
+    ("GET", "/api/proyectos/{pid}/microbit/{papel}"): ({"pid": "proyecto", "papel": "=registro"}, "proyecto"),
+    ("GET", "/api/proyectos/{pid}/cyberpi"): ({"pid": "proyecto"}, "proyecto"),
+    ("GET", "/api/proyectos/{pid}/cyberpi/{parte}"): ({"pid": "proyecto", "parte": "=lector"}, "proyecto"),
+    ("GET", "/api/proyectos/{pid}/kits/arduino"): ({"pid": "proyecto"}, "proyecto"),
+    ("GET", "/api/proyectos/{pid}/kits/microbit"): ({"pid": "proyecto"}, "proyecto"),
+    ("GET", "/api/proyectos/{pid}/kits/arduino/programa"): ({"pid": "proyecto"}, "proyecto"),
+    ("GET", "/api/proyectos/{pid}/kits/microbit/programa"): ({"pid": "proyecto"}, "proyecto"),
     ("GET", "/api/proyectos/{pid}/algoritmos"): ({"pid": "proyecto"}, "proyecto"),
     ("POST", "/api/proyectos/{pid}/estimar"): ({"pid": "proyecto"}, "proyecto"),
     ("POST", "/api/proyectos/{pid}/entrenar"): ({"pid": "proyecto"}, "proyecto"),
@@ -211,6 +219,11 @@ RECURSOS: dict[tuple[str, str], tuple[dict, str]] = {
     ("GET", "/api/proyectos/{pid}/pruebas"): ({"pid": "proyecto"}, "proyecto"),
     ("POST", "/api/proyectos/{pid}/probar"): ({"pid": "proyecto"}, "proyecto"),
     ("GET", "/api/proyectos/{pid}/modelos/{mid}/descargas"): ({"pid": "proyecto", "mid": "modelo"}, "proyecto"),
+    ("GET", "/api/proyectos/{pid}/modelos/{mid}/graficos"): ({"pid": "proyecto", "mid": "modelo"}, "proyecto"),
+    ("GET", "/api/proyectos/{pid}/modelos/{mid}/graficos/{tipo}.svg"):
+        ({"pid": "proyecto", "mid": "modelo", "tipo": "=palabras"}, "proyecto"),
+    ("POST", "/api/proyectos/{pid}/modelos/{mid}/recorrido"): ({"pid": "proyecto", "mid": "modelo"}, "proyecto"),
+    ("POST", "/api/proyectos/{pid}/modelos/{mid}/explicar"): ({"pid": "proyecto", "mid": "modelo"}, "proyecto"),
     ("GET", "/api/proyectos/{pid}/modelos/{mid}/descargar/{destino}"):
         ({"pid": "proyecto", "mid": "modelo", "destino": "=python"}, "proyecto"),
     # Centros
@@ -256,6 +269,8 @@ CUERPOS: dict[tuple[str, str], dict] = {
     ("POST", "/api/proyectos/{pid}/entrenar"): {"json": {"modulo_id": "texto_naive_bayes"}},
     ("PATCH", "/api/proyectos/{pid}/modelos/{mid}"): {"json": {"nombre": "Cambiado"}},
     ("POST", "/api/proyectos/{pid}/probar"): {"data": {"modelos": "1", "texto": "hola"}},
+    ("POST", "/api/proyectos/{pid}/modelos/{mid}/recorrido"): {"json": {"valores": [1, 2]}},
+    ("POST", "/api/proyectos/{pid}/modelos/{mid}/explicar"): {"data": {"texto": "hola"}},
     ("PATCH", "/api/centros/{cid}"): {"json": {"nombre": "Cambiado"}},
     ("PATCH", "/api/centros/{cid}/ajustes"): {"json": {"caducidad_archivar_dias": 30}},
     ("PATCH", "/api/centros/{cid}/modulos/{id_}"): {"json": {"habilitado": False}},
@@ -335,7 +350,7 @@ def test_cada_uno_alcanza_lo_suyo(centros):
         c = centros[nombre]
         for (metodo, plantilla), (ids, quien_puede) in RECURSOS.items():
             # Las descargas necesitan un modelo entrenado de verdad (aquí es una fila sin archivos).
-            if metodo != "GET" or "copias/{nombre}" in plantilla or "descargar/" in plantilla:
+            if metodo != "GET" or "copias/{nombre}" in plantilla or "descargar/" in plantilla or "/graficos" in plantilla:
                 continue
             url = _url(plantilla, ids, c)
             esperados = {"admin": ("director",), "director": ("director",),
@@ -346,7 +361,9 @@ def test_cada_uno_alcanza_lo_suyo(centros):
             for quien in ("director", "docente", "alumno"):
                 r = c[quien].get(url)
                 if quien in esperados:
-                    assert r.status_code == 200, f"{nombre} {quien} GET {plantilla}: {r.status_code} {r.text[:120]}"
+                    # El proyecto de la prueba es de texto: micro:bit, CyberPi y los kits pasan el permiso y responden que es solo para números.
+                    esperado = 409 if "/microbit" in plantilla or "/cyberpi" in plantilla or "/kits/" in plantilla else 200
+                    assert r.status_code == esperado, f"{nombre} {quien} GET {plantilla}: {r.status_code} {r.text[:120]}"
                 else:
                     assert r.status_code in (401, 403), f"{nombre} {quien} GET {plantilla}: {r.status_code}"
 

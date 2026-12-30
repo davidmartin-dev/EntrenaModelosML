@@ -91,7 +91,7 @@ When you open a project (folder icon) you see the same as your students. The fou
 
   ![Camera](../img/manual/12b-camara.png)
 
-- **Sound examples:** files or the **Microphone**. Each recorded second is one example. It is a good idea to have a "background" class with silence and classroom noise.
+- **Sound examples:** files or the **Microphone**. Each recorded second is one example. With **Record words**, or by ticking **Save each word in the recording as an example** before uploading a file, each example is a whole word: leave one second of silence between words. It is a good idea to have a "background" class with silence and classroom noise.
 
   ![Classes and sound examples](../img/manual/23-clases-audio.png)
 
@@ -102,6 +102,8 @@ When you open a project (folder icon) you see the same as your students. The fou
 - **Number examples** (*Numbers (sensors)* projects): each example is a row of measurements, for example from an accelerometer. Type or paste them, one row per line (separated by commas, semicolons or spaces; with semicolons, the comma is the decimal mark), or upload `.csv` files. The first row sets how many numbers each row has; if the `.csv` has a header, it names the columns. Rename them with the pencil next to **Columns**.
 
   ![Classes and rows of numbers](../img/manual/25-clases-numeros.png)
+
+  If the `.csv` has a `class` column, **Import** puts each row in its class. With micro:bit V2 boards, the **Record with micro:bit** button (experimental) prepares the program that measures and creates that file: see [Recording data with the micro:bit V2](microbit.md). **Record with CyberPi** (experimental) does the same with the Makeblock board and its modules: see [Recording data with CyberPi](cyberpi.md). **Record with the Arduino kit** (experimental) is for the Arduino UNO R4 WiFi with the modules of the school kit: see [Arduino kit](arduino-kit.md). **Record with the micro:bit kit** (experimental) mixes the modules of its kit with the sensors on the board: see [micro:bit kit](microbit-kit.md).
 
 - **Move and delete:** tick examples and move them to another class or send them to the **Bin**. From the bin they can be restored or deleted completely.
 - **Duplicates:** the platform discards repeated examples.
@@ -131,6 +133,26 @@ When you open a project (folder icon) you see the same as your students. The fou
 
   ![Decision tree in the model card](../img/manual/26-ficha-arbol.png)
 
+#### How the model decides
+
+The model card draws the model from the inside. For number projects it appears by itself; for the others, press **Draw the model**.
+
+| Drawing | Models | What to look at |
+| --- | --- | --- |
+| **Tree** | Decision tree | What it asks first and where the classes mix |
+| **Forest** | Random forest | Which trees disagree. Click one to see it large |
+| **Neural network** | Small network | Which measurements weigh most. Dashed lines subtract |
+| **Zone map** | All number models | Which rows are close to a border |
+| **Words** | Bayes and regression | Whether there are words that should not matter |
+| **Average sound** | All sound models | Whether you can tell the classes apart by eye |
+
+- **Follow the path of a row** highlights where it goes and explains each step.
+- **More detail** adds percentages, weights and the sum of one neuron, for older students.
+- **Download the drawing** gives an SVG file for a report or a presentation. It stays sharp at any size.
+- The marks are project rows that were already there when training. If you delete them later, they disappear.
+
+In **Tests**, the **Why?** button on each result follows the path of that row. With text, sound or photos, it shows which word, moment or part decides. It helps to uncover tricks, such as a model that looks at the background of the photo. None of this is stored on the server.
+
 ### Step 3: Tests
 
 Here the model is checked with new examples: files, the camera (photo by photo or live), the microphone (one second or continuously) or typed sentences, which can also be tested while typing. What is tested is not saved in the project.
@@ -139,7 +161,7 @@ Here the model is checked with new examples: files, the camera (photo by photo o
 
 ![Testing with text](../img/manual/22-pruebas-texto.png)
 
-In number projects, type new rows (with several lines, each one is tested) or upload a `.csv`.
+In number projects, type new rows (with several lines, each one is tested) or upload a `.csv`. If the `.csv` has a “class” column, like the one a micro:bit stores, the hits per class are counted and the rows the model gets wrong are shown.
 
 ![Testing with rows of numbers](../img/manual/27-pruebas-numeros.png)
 

@@ -1,0 +1,13 @@
+{
+  "microbit.categoria": "EntrenaModelosML",
+  "microbit.nombre_registro": "Erregistratu",
+  "microbit.nombre_emisora": "Neurtu",
+  "microbit.nombre_receptora": "Gorde",
+  "microbit.bloque_registro": "erregistratu datuak",
+  "microbit.bloque_emisora": "neurtu eta bidali irratiz",
+  "microbit.bloque_receptora": "jaso eta gorde datuak",
+  "microbit.leeme_registro": "**B** botoiak klasea aldatzen du: pantailak haren zenbakia erakusten du. **A** botoiak 10 errenkada grabatzen ditu, segundoko bat, edo gelditu. **A+B** bi aldiz jarraian sakatzeak gordetakoa ezabatzen du (lehenengoan «?» agertzen da). Garezur batek memoria beteta dagoela adierazten du. Amaitzean, konektatu berriro plaka, ireki MY_DATA.HTM MICROBIT unitatean eta deskargatu CSVa.",
+  "microbit.leeme_emisora": "Neurtzen duen plaka. Segundoko errenkada bat bidaltzen du pilak edo kablea dituen bitartean. Botoiak libre geratzen dira. Beste plakak gordetzen duen programa behar du, irrati-talde berarekin.",
+  "microbit.leeme_receptora": "Gordetzen duen plaka, ordenagailura konektatuta. X batek adierazten du ez dela ezer iristen beste plakatik. **B** botoiak klasea aldatzen du: pantailak haren zenbakia erakusten du. **A** botoiak 10 errenkada grabatzen ditu, segundoko bat, edo gelditu. **A+B** bi aldiz jarraian sakatzeak gordetakoa ezabatzen du (lehenengoan «?» agertzen da). Garezur batek memoria beteta dagoela adierazten du. Amaitzean, konektatu berriro plaka, ireki MY_DATA.HTM MICROBIT unitatean eta deskargatu CSVa.",
+  "microbit.leeme_columnas": "Zutabeak:"
+}

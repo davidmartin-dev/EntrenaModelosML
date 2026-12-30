@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="{{idioma}}">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>{{h.titulo}}</title>
+<style>
+:root { color-scheme: light dark; --fondo: #fff; --texto: #1b1b1b; --suave: #eef2f7; --marca: #1f5fbf; --sobre: #fff; --aviso: #9a3b00; --linea: #c5ccd6; }
+@media (prefers-color-scheme: dark) { :root { --fondo: #14181f; --texto: #eceff4; --suave: #222a35; --marca: #8ab8ff; --sobre: #10151c; --aviso: #ffb37a; --linea: #465163; } }
+body { font: 18px/1.5 system-ui, sans-serif; max-width: 52rem; margin: 2rem auto; padding: 0 1rem; color: var(--texto); background: var(--fondo); }
+h1 { font-size: 1.6rem; } h2 { font-size: 1.2rem; margin: 1.6rem 0 .5rem; }
+button, select { font: inherit; }
+button { padding: .6rem 1.2rem; margin: 0 .5rem .5rem 0; border: 2px solid var(--marca); border-radius: .5rem; background: var(--marca); color: var(--sobre); cursor: pointer; }
+button.contorno { background: none; color: var(--marca); }
+button:disabled { opacity: .5; cursor: default; }
+select { padding: .5rem; border: 1px solid var(--marca); border-radius: .5rem; background: var(--fondo); color: var(--texto); max-width: 100%; margin: 0 .75rem .5rem .25rem; }
+:is(button, select):focus-visible { outline: 3px solid var(--texto); outline-offset: 2px; }
+#estado, #grabando { font-weight: 600; }
+#reconocida { font-size: 2rem; font-weight: 700; margin: 0 0 .5rem; }
+meter { width: min(12rem, 25vw); vertical-align: middle; }
+#aviso { color: var(--aviso); font-weight: 600; }
+table { border-collapse: collapse; margin: 0 0 1rem; }
+th, td { text-align: left; padding: .3rem 1rem; background: var(--suave); font-variant-numeric: tabular-nums; }
+pre { background: var(--suave); padding: 1rem; overflow: auto; max-height: 18rem; font-size: 14px; }
+svg { width: 100%; height: auto; display: block; background: var(--suave); border-radius: .5rem; }
+svg text { font: 13px system-ui, sans-serif; fill: var(--texto); }
+[hidden] { display: none !important; }
+</style>
+<main>
+<h1>{{h.titulo}}</h1>
+<ol>
+  <li>{{h.paso1}}</li>
+  <li>{{h.paso2}}</li>
+  <li>{{h.paso3}}</li>
+</ol>
+<p><button id="conectar">{{h.conectar}}</button><button id="guardar" class="contorno" disabled>{{h.guardar}}</button></p>
+<p id="estado" role="status"></p>
+<p id="aviso" role="alert" hidden></p>
+<section id="placa" hidden>
+  <div id="modelo" hidden>
+    <h2>{{h.reconoce}}</h2>
+    <p id="reconocida"></p>
+    <div id="reparto"></div>
+  </div>
+  <h2 class="graba">{{h.grabar_titulo}}</h2>
+  <p class="graba"><label>{{h.clase}} <select id="clase"></select></label><button id="grabar">{{h.grabar}}</button></p>
+  <p id="grabando"></p>
+  <h2>{{h.en_vivo}}</h2>
+  <p><label>{{h.medida}} <select id="medida"></select></label></p>
+  <svg id="grafica" viewBox="0 0 800 240" role="img"></svg>
+</section>
+<section id="datos" hidden>
+  <h2>{{h.datos}}</h2>
+  <div id="cuenta"></div>
+  <pre id="ultimas"></pre>
+</section>
+<section id="limpiar" hidden>
+  <h2>{{h.memoria}}</h2>
+  <p id="espacio"></p>
+  <p><button id="leer" class="contorno">{{h.leer}}</button><button id="borrar" class="contorno">{{h.borrar}}</button><button id="seguro" hidden>{{h.seguro}}</button></p>
+  <p id="porque">{{h.antes_guardar}}</p>
+</section>
+</main>
+<script>
+const T = {{textos}};
+const $ = (id) => document.getElementById(id);
+const decir = (texto) => { $("estado").textContent = texto; };
+const con = (texto, datos) => texto.replace(/\{(\w+)\}/g, (_, c) => datos[c]);
+const nuevo = (que, datos = {}, texto = "") => { const e = document.createElementNS("http://www.w3.org/2000/svg", que); for (const [c, v] of Object.entries(datos)) e.setAttribute(c, v); e.textContent = texto; return e; };
+// Cada vez que se borra la placa empieza un bloque nuevo. Dentro, la línea 0 es la cabecera.
+const bloques = new Map();
+const vivo = [];                         // los últimos 60 segundos medidos
+let columnas = [], placa = null, guardadas = 0, reparto = [], escritor = null, borrando = false, pedidas = 0, enlazada = false;
+
+function linea(texto) {
+  // La placa puede mezclar mensajes suyos: solo cuenta lo que lleva la marca.
+  const m = /EMML\|(\w+)\|(.*)$/.exec(texto);
+  if (!m) return;
+  const [, que, resto] = m;
+  if (que === "COL") {
+    columnas = resto.split(",").slice(1);
+    vivo.length = 0;
+    opciones($("medida"), columnas, columnas);
+    return;
+  }
+  if (que === "K") return opciones($("clase"), resto.split(","));
+  if (que === "V") {
+    const v = resto.split(",").map(Number);
+    if (v.length !== columnas.length || v.some(Number.isNaN)) return;
+    vivo.push(v);
+    if (vivo.length > 60) vivo.shift();
+    return dibujar();
+  }
+  if (que === "P") { reparto = resto.split(",").map(Number); return; }
+  if (que === "H") return estadoPlaca(Object.fromEntries(resto.split(";").map((x) => x.split("="))));
+  const f = /^(FIN|\d+)\|(.*)$/.exec(resto);
+  if (!f || !/^[0-9A-F]+$/.test(que)) return;
+  const [, orden, valor] = f;
+  if (borrando && !bloques.has(que)) { bloques.clear(); guardadas = 0; borrando = false; }   // ya estaban en el CSV
+  if (!bloques.has(que)) bloques.set(que, { lineas: [], total: 0 });
+  const b = bloques.get(que);
+  if (orden === "FIN") {
+    b.total = Number(valor);
+    // Si se ha perdido alguna línea, se piden todas otra vez, dos veces como mucho.
+    if (!faltan()) pedidas = 0;
+    else if (pedidas < 2 && !placa?.modelo) { pedidas++; mandar("?"); }
+  } else b.lineas[Number(orden)] = valor;
+  pintar();
+}
+
+function opciones(lista, textos, valores = textos.map((_, i) => i)) {
+  const antes = lista.value;
+  lista.replaceChildren(...textos.map((x, i) => new Option(x, valores[i])));
+  if ([...lista.options].some((o) => o.value === antes)) lista.value = antes;
+}
+
+function estadoPlaca(d) {
+  enlazada = true;
+  placa = d;
+  $("placa").hidden = false;
+  $("modelo").hidden = !d.modelo;
+  for (const x of document.querySelectorAll(".graba")) x.hidden = !!d.modelo;
+  if (d.modelo) return reconocida(d);
+  if (document.activeElement !== $("clase") || Number(d.graba)) $("clase").value = d.clase;
+  const graba = Number(d.graba), llena = Number(d.filas) >= Number(d.caben);
+  $("grabar").textContent = graba ? T.parar : T.grabar;
+  $("grabar").disabled = !graba && (!!d.falta || llena);
+  $("clase").disabled = !!graba;
+  $("grabando").textContent = graba ? con(T.grabando, { n: graba, clase: $("clase").selectedOptions[0]?.textContent ?? "" }) : llena ? T.llena : "";
+  $("espacio").textContent = con(T.espacio, { filas: d.filas, caben: d.caben });
+  $("limpiar").hidden = false;
+  avisos();
+}
+
+// El programa que lleva un modelo dice en cada medida qué clase reconoce y el porcentaje de todas.
+function reconocida(d) {
+  const nombres = [...$("clase").options].map((o) => o.textContent);
+  $("reconocida").textContent = d.falta ? "–" : Number(d.clase) < 0 ? T.no_lo_se : nombres[d.clase] ?? "";
+  $("reparto").hidden = !!d.falta;
+  if (reparto.length === nombres.length) {
+    const tabla = document.createElement("table");
+    nombres.forEach((x, i) => {
+      const tr = tabla.insertRow();
+      const barra = Object.assign(document.createElement("meter"), { value: reparto[i] });
+      barra.setAttribute("aria-hidden", "true");
+      tr.append(Object.assign(document.createElement("th"), { textContent: x }), document.createElement("td"),
+        Object.assign(document.createElement("td"), { textContent: `${Math.round(reparto[i] * 100)} %` }));
+      tr.cells[1].append(barra);
+    });
+    $("reparto").replaceChildren(tabla);
+  }
+  avisos();
+}
+
+function reunir() {
+  const lista = [...bloques.values()].filter((b) => b.lineas[0] && !(placa?.modelo && !b.lineas[1]));
+  const cabecera = lista.at(-1)?.lineas[0];
+  // Una línea vacía es una fila que la placa no guardó bien.
+  const filas = lista.filter((b) => b.lineas[0] === cabecera).flatMap((b) => b.lineas.slice(1).filter(Boolean));
+  return { cabecera, filas, otra: lista.some((b) => b.lineas[0] !== cabecera) };
+}
+
+function faltan() {
+  let n = 0;
+  if (placa?.modelo) return n;           // cada medida va por su cuenta: la que se pierde no vuelve
+  for (const { lineas, total } of bloques.values()) for (let i = 0; i <= Math.max(total, lineas.length - 1); i++) if (lineas[i] === undefined) n++;
+  return n;
+}
+
+function avisos() {
+  const { filas, otra } = reunir(), n = faltan(), falta = placa?.falta;
+  const lista = [falta ? T[`falta_${falta}`] ?? falta : "", placa?.ajena === "1" ? T.ajena : "", n ? con(T.faltan, { n }) : "", otra ? T.otra : ""].filter(Boolean);
+  if ($("aviso").textContent !== lista.join(" ")) $("aviso").textContent = lista.join(" ");
+  $("aviso").hidden = !lista.length;
+  const puede = escritor && !Number(placa?.graba) && !n && filas.length <= guardadas && Number(placa?.filas) > 0;
+  $("borrar").disabled = !puede;
+  $("leer").disabled = !escritor;
+  $("porque").hidden = !(filas.length > guardadas);
+  if (!puede) $("seguro").hidden = true;
+}
+
+function pintar() {
+  const { cabecera, filas } = reunir();
+  const cuenta = new Map();
+  for (const f of filas) {
+    const clase = f.split(",")[0];
+    cuenta.set(clase, (cuenta.get(clase) ?? 0) + 1);
+  }
+  const tabla = document.createElement("table");
+  for (const fila of [[T.clase, T.numero], ...cuenta]) {
+    const tr = tabla.insertRow();
+    for (const x of fila) tr.append(Object.assign(document.createElement(tr.rowIndex === 0 ? "th" : "td"), { textContent: x }));
+  }
+  $("cuenta").replaceChildren(tabla);
+  $("datos").hidden = !filas.length;
+  $("ultimas").textContent = [cabecera, ...filas.slice(-8)].join("\n");
+  $("guardar").disabled = !filas.length;
+  if (filas.length) decir(con(T.filas, { n: filas.length }));
+  avisos();
+}
+
+function dibujar() {
+  const k = Math.max(0, columnas.indexOf($("medida").value));
+  const v = vivo.map((x) => x[k]);
+  if (!v.length) return $("grafica").replaceChildren();
+  let menor = Math.min(...v), mayor = Math.max(...v);
+  const numero = (x) => x.toLocaleString(document.documentElement.lang, { maximumFractionDigits: 2 });
+  const rotulos = [numero(mayor), numero(menor)];
+  if (mayor === menor) { mayor += 1; menor -= 1; rotulos[0] = rotulos[1] = ""; }
+  const x = (i) => 90 + (60 - v.length + i) * (620 / 59), y = (n) => 210 - (n - menor) / (mayor - menor) * 180;
+  const ultimo = v.at(-1);
+  $("grafica").replaceChildren(
+    nuevo("line", { x1: 90, x2: 710, y1: 30, y2: 30, stroke: "var(--linea)" }), nuevo("line", { x1: 90, x2: 710, y1: 210, y2: 210, stroke: "var(--linea)" }),
+    nuevo("text", { x: 80, y: 34, "text-anchor": "end" }, rotulos[0]), nuevo("text", { x: 80, y: 214, "text-anchor": "end" }, rotulos[1]),
+    nuevo("text", { x: 90, y: 231 }, T.hace), nuevo("text", { x: 710, y: 231, "text-anchor": "end" }, T.ahora),
+    nuevo("polyline", { points: v.map((n, i) => `${x(i).toFixed(1)},${y(n).toFixed(1)}`).join(" "), fill: "none", stroke: "var(--marca)", "stroke-width": 2.5, "stroke-linejoin": "round" }),
+    nuevo("circle", { cx: 710, cy: y(ultimo), r: 5, fill: "var(--marca)" }), nuevo("text", { x: 720, y: y(ultimo) + 5, "font-weight": 600 }, numero(ultimo)));
+  $("grafica").setAttribute("aria-label", con(T.grafica, { medida: columnas[k], valor: numero(ultimo) }));
+}
+
+async function mandar(orden) {
+  try { await escritor?.write(new TextEncoder().encode(orden + "\n")); } catch { /* el lector avisará de que se ha desconectado */ }
+}
+
+$("medida").onchange = dibujar;
+$("clase").onchange = () => { mandar("C" + $("clase").value); $("clase").blur(); };
+$("grabar").onclick = () => mandar(Number(placa?.graba) ? "P" : "G");
+$("leer").onclick = () => { pedidas = 0; mandar("?"); };
+$("borrar").onclick = () => { $("seguro").hidden = false; $("seguro").focus(); };
+$("seguro").onclick = () => { $("seguro").hidden = true; borrando = true; mandar("B"); decir(T.borrado); $("datos").hidden = true; };
+
+$("guardar").onclick = () => {
+  const { cabecera, filas } = reunir();
+  const a = Object.assign(document.createElement("a"), { download: `${placa?.placa ?? "placa"}-${placa?.modelo ? "modelo" : "datos"}.csv`,
+    href: URL.createObjectURL(new Blob([[cabecera, ...filas].join("\n") + "\n"], { type: "text/csv" })) });
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+  guardadas = filas.length;
+  avisos();
+};
+
+$("conectar").onclick = async () => {
+  let puerto, resto = "", abierto = false;
+  try {
+    puerto = await navigator.serial.requestPort();
+    await puerto.open({ baudRate: 115200, bufferSize: 65536 });
+    abierto = true;
+    enlazada = false;
+    $("conectar").disabled = true;
+    escritor = puerto.writable.getWriter();
+    decir(T.conectado);
+    const lector = puerto.readable.pipeThrough(new TextDecoderStream()).getReader();
+    // Si la placa se reinicia al abrir el puerto, el primer aviso se pierde: se repite hasta que conteste.
+    let veces = 0;
+    const llamar = () => {
+      if (!escritor || enlazada) return;
+      if (veces++ < 5) { mandar("?"); setTimeout(llamar, 2500); } else decir(T.muda);
+    };
+    llamar();
+    for (;;) {
+      const { value, done } = await lector.read();
+      if (done) break;
+      const partes = (resto + value).split(/\r?\n/);
+      resto = partes.pop();
+      partes.forEach(linea);
+    }
+    decir(T.desconectado);
+  } catch (e) {
+    decir(e.name === "NotFoundError" ? T.sin_puerto : abierto ? T.desconectado : `${T.ocupado} (${e.message})`);
+  } finally {
+    try { escritor?.releaseLock(); } catch { /* ya estaba suelto */ }
+    escritor = null;
+    borrando = false;
+    await puerto?.close().catch(() => {});
+    $("conectar").disabled = false;
+    $("placa").hidden = $("limpiar").hidden = true;
+  }
+};
+
+addEventListener("beforeunload", (e) => { if (reunir().filas.length > guardadas) e.preventDefault(); });
+if (navigator.serial) decir(T.listo);
+else {
+  $("conectar").disabled = true;
+  decir(T.navegador);
+}
+</script>
+</html>
