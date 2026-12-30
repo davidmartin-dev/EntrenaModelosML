@@ -1,6 +1,6 @@
 # Actualizar a la 2.0 y a la 2.1
 
-Si ya tienes la 2.0, ve directamente a [Desde la 2.0 a la 2.1](#desde-la-20-a-la-21). El resto de la guía es para quien viene de la 1.0, que puede pasar a la 2.1 de una vez.
+Si ya tienes la 2.1.0, ve directamente a [Desde la 2.1.0 a la 2.1.1](#desde-la-210-a-la-211). Si tienes la 2.0, a [Desde la 2.0 a la 2.1](#desde-la-20-a-la-21). El resto de la guía es para quien viene de la 1.0, que puede pasar a la 2.1 de una vez.
 
 La 2.0 se instala encima de la 1.0 sin perder nada: cuentas, contraseñas, grupos, proyectos, ejemplos, modelos y descargas siguen igual. La base de datos se actualiza sola. Esta guía dice qué cambia, cómo actualizar y cómo volver atrás si hiciera falta.
 
@@ -34,7 +34,7 @@ Los requisitos no cambian: el mismo sistema, la misma memoria y las mismas depen
 
 ```bash
 cd EntrenaModelosML
-git fetch --tags && git checkout v2.1.0
+git fetch --tags && git checkout v2.1.1
 sudo ./instalacion/actualizar.sh
 ```
 
@@ -42,7 +42,7 @@ sudo ./instalacion/actualizar.sh
 
 ```bash
 cd EntrenaModelosML/docker
-git fetch --tags && git checkout v2.1.0
+git fetch --tags && git checkout v2.1.1
 docker compose up -d --build
 ```
 
@@ -51,14 +51,40 @@ Al arrancar, la base de datos pasa por dos migraciones:
 - la 0007 añade las columnas de los proyectos de números;
 - la 0008 crea la tabla de centros y lleva todas las cuentas, grupos y proyectos a un centro llamado **«Centro por defecto»**.
 
-Entra como administrador y comprueba la versión en *Administración → Servidor* (2.1.0).
+Entra como administrador y comprueba la versión en *Administración → Servidor* (2.1.1).
+
+## Desde la 2.1.0 a la 2.1.1
+
+**Antes, revisa la caducidad de cada centro** en *Mi centro → Caducidad y cuotas* (lo ve la dirección). Hasta la 2.1.0 no se aplicaba si la de la instalación estaba desactivada, que es lo inicial. Desde la 2.1.1 sí, y en el primer minuto después de actualizar se archivan los proyectos sin uso y **se borran del todo los que llevaban archivados más días de los fijados**. Para ver antes la lista, sin cambiar nada:
+
+```bash
+sudo -u entrenamodelosml env ENTRENAMODELOSML_CONFIG=/etc/entrenamodelosml/config.toml /opt/entrenamodelosml/venv/bin/entrenamodelosml caducidad --revisar   # instalación clásica
+docker compose exec api entrenamodelosml caducidad --revisar   # Docker, desde la carpeta docker/
+```
+
+Si no quieres que se borre nada, pon 0 en los días de borrado del centro.
+
+Después, desde la carpeta del código:
+
+```bash
+git fetch --tags && git checkout v2.1.1
+sudo ./instalacion/actualizar.sh          # instalación clásica
+docker compose up -d --build              # Docker, desde la carpeta docker/
+```
+
+No hay migraciones de la base de datos, `config.toml` sigue valiendo y no hay que volver a instalar los módulos. `actualizar.sh` instala una versión más nueva de FastAPI, así que el servidor necesita internet. Recarga la página en cada navegador con Ctrl + F5.
+
+Para volver a la 2.1.0: `git checkout v2.1.0` y la misma orden de actualizar. La base de datos es la misma, pero los proyectos que haya borrado la caducidad solo vuelven con la copia previa.
 
 ## Desde la 2.0 a la 2.1
+
+Revisa antes la caducidad de los centros, como se explica en el apartado anterior.
+
 
 La orden es la misma, desde la carpeta del código:
 
 ```bash
-git fetch --tags && git checkout v2.1.0
+git fetch --tags && git checkout v2.1.1
 sudo ./instalacion/actualizar.sh          # instalación clásica
 docker compose up -d --build              # Docker, desde la carpeta docker/
 ```
@@ -76,16 +102,16 @@ No hay migraciones de la base de datos ni cambios en `config.toml`, y los modelo
 | Kit de Arduino UNO R4 WiFi | `numeros_kit_arduino` y `kit_arduino` |
 | Kit de micro:bit V2 | `numeros_kit_microbit` y `kit_microbit` |
 
-Si probaste alguno antes de la versión final, instala encima el .zip de la 2.1.0.
+Si probaste alguno antes de la versión final, instala encima el .zip de la 2.1.1, que es el mismo que el de la 2.1.0.
 
 Para volver a la 2.0: `git checkout v2.0.1` y `sudo ./instalacion/actualizar.sh`. La base de datos es la misma. Borra antes los módulos que hayas instalado de la tabla, porque necesitan la 2.1.
 
 ## Desde una versión de prueba
 
-Para pasar de la 2.0.0rc1, la rc2 o la rc3 a la 2.1.0, desde la carpeta del código:
+Para pasar de la 2.0.0rc1, la rc2 o la rc3 a la 2.1.1, desde la carpeta del código:
 
 ```bash
-git fetch --tags && git checkout v2.1.0
+git fetch --tags && git checkout v2.1.1
 sudo ./instalacion/actualizar.sh          # instalación clásica
 docker compose up -d --build              # Docker, desde la carpeta docker/
 ```

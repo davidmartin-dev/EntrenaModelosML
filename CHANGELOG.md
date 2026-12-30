@@ -1,6 +1,8 @@
 # Cambios
 
-## Sin publicar
+## 2.1.1 (30 de diciembre de 2026)
+
+Corrige lo encontrado al probar la 2.1.0 y en una auditoría del código. No hay migraciones de la base de datos, `config.toml` sigue valiendo y los .zip de los módulos son los mismos. Para actualizar, ver [docs/actualizar-2.0.md](docs/actualizar-2.0.md#desde-la-210-a-la-211).
 
 - **«Dibujar el modelo» funciona con todos los algoritmos** de textos, imágenes, sonidos y números. El dibujo nuevo «Cómo está hecho» enseña qué entra, en qué números se convierte, cómo decide el modelo y qué responde, con las capas de la red si la tiene. Si no se pueden leer las cifras del modelo, dibuja el modelo teórico. Ver [el manual](docs/manual-docente.md#cómo-decide-el-modelo).
 - **Aviso de versión nueva** en la página de acceso de docentes, con un enlace a GitHub. El servidor lo consulta una vez al día, sin enviar datos. Se desactiva con `avisar_versiones = false` en `config.toml`.
