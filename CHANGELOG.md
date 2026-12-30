@@ -1,6 +1,8 @@
 # Cambios
 
-## 2.1.0 — en preparación
+## 2.1.0 (30 de diciembre de 2026)
+
+Lleva los proyectos de números a las placas del aula: micro:bit V2, CyberPi y los kits escolares de Arduino y micro:bit. Todo lo de las placas es **experimental**. No hay migraciones de la base de datos ni cambios en `config.toml`. Para actualizar, ver [docs/actualizar-2.0.md](docs/actualizar-2.0.md#desde-la-20-a-la-21).
 
 - **Registrar con micro:bit V2** (experimental), en los proyectos de números: elige los sensores y descarga el programa de MakeCode para una placa que guarda los datos o para una pareja enlazada por radio. Ver [la guía](docs/microbit.md).
 - **Árbol para micro:bit V2**, módulo experimental aparte (`numeros_microbit`): un árbol o un bosque pequeño con números enteros, que comprueba si cabe en la placa y avisa de los problemas de los datos en la ficha del modelo.

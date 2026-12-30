@@ -21,7 +21,7 @@
 - [Quick test on Windows](../prueba-windows.en.md): to try the platform on a PC without installing it. Not for classroom use.
 - [Administration panel](administration.md): accounts, schools, modules, server, expiry, backups, database and audit log.
 - [Several schools on one server](multi-school.md): planning and setting up a shared installation.
-- [Upgrading from 1.0 to 2.0](upgrading-2.0.md).
+- [Upgrading to 2.0 and 2.1](upgrading-2.0.md).
 
 ## Developing and extending it
 
