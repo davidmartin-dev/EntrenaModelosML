@@ -16,6 +16,7 @@ const api = async (metodo, ruta, data) => {
   return r.status() === 204 ? null : r.json();
 };
 await api("POST", "/api/instalacion/admin", { usuario: "admin", clave: "clave-admin" });
+await api("POST", "/api/grupos", { nombre: "3º ESO A" });  // con otro grupo sale también «Mover»
 const g = await api("POST", "/api/grupos", { nombre: "2º ESO B" });
 const crear = (nombre, tipo) => api("POST", `/api/grupos/${g.id}/proyectos`, { nombre, clave: "clave1234", tipo });
 const numeros = await crear("Movimiento", "numeros");
@@ -33,7 +34,7 @@ const abrir = async () => {
   p.on("pageerror", (e) => errores.push(e.message));
   p.on("console", (m) => m.type() === "error" && errores.push(m.text()));
   await p.goto(`${url}/#/docente`);
-  await p.locator("#lista-grupos button").first().click();
+  await p.locator("#lista-grupos button", { hasText: "2º ESO B" }).click();
   await p.locator("td.recursos").first().waitFor();
   return p;
 };
@@ -56,6 +57,8 @@ for (const [nombre, recuento] of [["Movimiento", /^\d+ filas de números$/], ["F
   const f = await filas(p, nombre);
   comprobar(f.length === 2 && recuento.test(f[0]) && /^[\d.,]+ (KB|MB)$/.test(f[1]), `${nombre}: ${f.join(" / ")}`);
 }
+const tapado = await p.locator("td.recursos").evaluateAll((celdas) => celdas.some((c) => c.getBoundingClientRect().right > c.nextElementSibling.getBoundingClientRect().left + 1));
+comprobar(!tapado, "las acciones no tapan la columna");
 await p.locator(".tabla-desplazable", { has: p.locator("td.recursos") }).screenshot({ path: `${salida}/columna-recursos.png` });
 comprobar(!errores.length, `sin errores de consola ${errores.join(" | ")}`);
 await b.close();

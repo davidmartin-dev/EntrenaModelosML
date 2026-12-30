@@ -198,6 +198,8 @@ button.peligro:not(.enlace) { background: var(--peligro); border-color: var(--pe
 .markdown .tabla-desplazable { margin: 0.75rem 0; }
 .tabla .num { text-align: right; font-variant-numeric: tabular-nums; }
 .tabla td.recursos { color: var(--texto-suave); white-space: nowrap; }
+/* Tres iconos por fila, para que las acciones no tapen el recuento */
+@media (min-width: 901px) { .tabla td.recursos + td.acciones.varias { width: 8.5rem; min-width: 8.5rem; } }
 .tabla td.recursos .espacio { font-size: 0.85rem; font-variant-numeric: tabular-nums; }
 .tabla.compacta td { padding: 0.35rem 0.5rem; }
 .tabla tr.fila-detalle > td { background: var(--fondo); padding: 0.5rem 0.75rem 1rem 1.5rem; }
