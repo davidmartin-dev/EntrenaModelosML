@@ -72,7 +72,7 @@ sudo ./instalacion/actualizar.sh          # instalación clásica
 docker compose up -d --build              # Docker, desde la carpeta docker/
 ```
 
-No hay migraciones de la base de datos, `config.toml` sigue valiendo y no hay que volver a instalar los módulos. `actualizar.sh` instala una versión más nueva de FastAPI, así que el servidor necesita internet. Recarga la página en cada navegador con Ctrl + F5.
+No hay migraciones de la base de datos, `config.toml` sigue valiendo y no hay que volver a instalar los módulos. `actualizar.sh` puede instalar una versión más nueva de FastAPI, así que el servidor necesita internet. Recarga la página en cada navegador con Ctrl + F5.
 
 Para volver a la 2.1.0: `git checkout v2.1.0` y la misma orden de actualizar. La base de datos es la misma, pero los proyectos que haya borrado la caducidad solo vuelven con la copia previa.
 
@@ -160,4 +160,6 @@ Con MySQL 8.0 y MariaDB 10.11 se ha probado el paso de la base de datos de la 1.
 
 De la 2.0.1 a la 2.1.0, con SQLite y los mismos pasos que hace `actualizar.sh`: los modelos de textos y de números de la 2.0 dan las mismas respuestas y se descargan igual, los .zip de los módulos se instalan y, al volver a la 2.0.1, todo sigue funcionando.
 
-Sin probar: `actualizar.sh` en un servidor con MySQL o MariaDB, y la actualización en Docker.
+De la 2.1.0 a la 2.1.1 y vuelta, con `actualizar.sh` y MariaDB en Ubuntu 26.04 y con Docker y SQLite, en los dos casos sin TensorFlow: un modelo de textos da las mismas respuestas, se vuelve a entrenar en cada versión y la caducidad de un centro archiva y borra justo lo que decía `caducidad --revisar`.
+
+Sin probar: la actualización con Docker y MySQL o MariaDB, y con GPU.

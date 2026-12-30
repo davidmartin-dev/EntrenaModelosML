@@ -74,7 +74,7 @@ sudo ./instalacion/actualizar.sh          # classic installation
 docker compose up -d --build              # Docker, from the docker/ folder
 ```
 
-There are no database migrations, `config.toml` still works and the modules don't need reinstalling. `actualizar.sh` installs a newer version of FastAPI, so the server needs internet access. Reload the page in each browser with Ctrl + F5.
+There are no database migrations, `config.toml` still works and the modules don't need reinstalling. `actualizar.sh` may install a newer version of FastAPI, so the server needs internet access. Reload the page in each browser with Ctrl + F5.
 
 To go back to 2.1.0: `git checkout v2.1.0` and the same upgrade command. The database is the same, but projects deleted by the expiry only come back with the earlier backup.
 
@@ -162,4 +162,6 @@ With MySQL 8.0 and MariaDB 10.11, the database upgrade from 1.0.0 to 2.0.0 was t
 
 From 2.0.1 to 2.1.0, with SQLite and the same steps as `actualizar.sh`: the text and number models from 2.0 give the same answers and download as before, the module .zip files install and, going back to 2.0.1, everything still works.
 
-Not tested: `actualizar.sh` on a server with MySQL or MariaDB, and upgrading with Docker.
+From 2.1.0 to 2.1.1 and back, with `actualizar.sh` and MariaDB on Ubuntu 26.04 and with Docker and SQLite, both without TensorFlow: a text model gives the same answers, training works in each version and the expiry of a school archives and deletes exactly what `caducidad --revisar` listed.
+
+Not tested: upgrading with Docker and MySQL or MariaDB, and with a GPU.
