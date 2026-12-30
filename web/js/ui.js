@@ -100,16 +100,30 @@ export function formatosAdmitidos(extensiones, maxArchivo, maxZip = null) {
   return `<p class="ayuda formatos">${esc(texto)}</p>`;
 }
 
-// Resumen de recursos de un proyecto o docente: «12 img · 3 aud · 1,2 MB»
-export function resumenRecursos(r) {
-  if (!r) return "";
+// Qué guarda un proyecto o docente: «12 imágenes · 3 sonidos»
+function recuentoRecursos(r) {
   const partes = [];
   if (r.textos) partes.push(t("recursos.textos_n", { n: r.textos }));
   if (r.imagenes) partes.push(t("recursos.imagenes_n", { n: r.imagenes }));
   if (r.audios) partes.push(t("recursos.audios_n", { n: r.audios }));
   if (r.numeros) partes.push(t("recursos.numeros_n", { n: r.numeros }));
   if (!partes.length) partes.push(t("recursos.ninguno"));
-  return `${partes.join(" · ")} · ${tamano(r.bytes)}`;
+  return partes.join(" · ");
+}
+
+// Resumen de recursos en una línea: «12 imágenes · 3 sonidos · 1,2 MB»
+export function resumenRecursos(r) {
+  return r ? `${recuentoRecursos(r)} · ${tamano(r.bytes)}` : "";
+}
+
+// Celda de recursos en dos filas: el recuento y, debajo, el espacio. La unidad menor es el KB,
+// y lo que no llega a 0,1 KB se redondea hacia arriba para no decir que no ocupa nada.
+export function celdaRecursos(r) {
+  if (!r) return "";
+  const bytes = r.bytes ? Math.max(r.bytes, 103) : 0;
+  const espacio = bytes >= 1024 ? tamano(bytes)
+    : `${(bytes / 1024).toLocaleString(document.documentElement.lang, { maximumFractionDigits: 1 })} KB`;
+  return `<div>${esc(recuentoRecursos(r))}</div><div class="espacio">${esc(espacio)}</div>`;
 }
 
 // Duración aproximada y legible: «unos 40 s», «unos 3 min», «1 h 20 min».

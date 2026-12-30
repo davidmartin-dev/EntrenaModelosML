@@ -198,6 +198,7 @@ button.peligro:not(.enlace) { background: var(--peligro); border-color: var(--pe
 .markdown .tabla-desplazable { margin: 0.75rem 0; }
 .tabla .num { text-align: right; font-variant-numeric: tabular-nums; }
 .tabla td.recursos { color: var(--texto-suave); white-space: nowrap; }
+.tabla td.recursos .espacio { font-size: 0.85rem; font-variant-numeric: tabular-nums; }
 .tabla.compacta td { padding: 0.35rem 0.5rem; }
 .tabla tr.fila-detalle > td { background: var(--fondo); padding: 0.5rem 0.75rem 1rem 1.5rem; }
 .ancho-completo { grid-column: 1 / -1; display: grid; gap: 0.25rem; }

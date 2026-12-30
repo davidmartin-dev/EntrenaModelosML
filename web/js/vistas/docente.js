@@ -8,7 +8,7 @@ import { renombrarProyecto } from "../acciones.js";
 import { botonIcono, enlaceIcono, icono } from "../iconos.js";
 import { paginar } from "../listado.js";
 import { campoInstrucciones, instruccionesDocente } from "../instrucciones.js";
-import { alEnviar, aviso, avisoError, dialogo, esc, fecha, fechaHora, formatosAdmitidos, html, resumenRecursos } from "../ui.js";
+import { alEnviar, aviso, avisoError, celdaRecursos, dialogo, esc, fecha, fechaHora, formatosAdmitidos, html } from "../ui.js";
 import { OPCIONES_TIPO } from "./inicio.js";
 
 let grupoSeleccionado = null;
@@ -69,7 +69,7 @@ export async function vistaDocente() {
         <td>${esc(t("origen." + p.creado_por))}</td>
         <td data-orden="${esc(p.creado)}">${esc(fecha(p.creado))}</td>
         <td data-orden="${esc(p.ultimo_acceso ?? "")}">${esc(p.ultimo_acceso ? fechaHora(p.ultimo_acceso) : t("panel.nunca"))}</td>
-        <td class="recursos" data-orden="${p.recursos?.bytes ?? 0}">${esc(resumenRecursos(p.recursos))}</td>
+        <td class="recursos" data-orden="${p.recursos?.bytes ?? 0}">${celdaRecursos(p.recursos)}</td>
         <td class="acciones varias">
           ${enlaceIcono(`#/proyecto/${p.id}`, "abrir", t("docente.abrir_proyecto"))}
           ${botonIcono("instrucciones", p.tiene_instrucciones ? "instrucciones" : "instrucciones_anadir", t(p.tiene_instrucciones ? "instrucciones.ver" : "instrucciones.anadir"))}

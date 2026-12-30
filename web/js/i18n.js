@@ -18,7 +18,9 @@ export async function cargarIdioma(pedido) {
   const elegido = IDIOMAS.includes(pedido) ? pedido : IDIOMAS.includes(pedido?.slice(0, 2)) ? pedido.slice(0, 2) : "es";
   if (elegido === idiomaActual && Object.keys(textos).length) return;
   // Si a un idioma le falta algún texto, se usa el castellano.
-  const leer = async (i) => (await fetch(`/locales/${i}.json`)).json();
+  // «no-cache» pregunta siempre al servidor si han cambiado: con un diccionario de la versión
+  // anterior, los textos nuevos se verían como su clave («recursos.numeros_n»).
+  const leer = async (i) => (await fetch(`/locales/${i}.json`, { cache: "no-cache" })).json();
   textos = elegido === "es" ? await leer("es") : { ...(await leer("es")), ...(await leer(elegido)) };
   idiomaActual = elegido;
   document.documentElement.lang = idiomaActual;

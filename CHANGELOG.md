@@ -1,5 +1,10 @@
 # Cambios
 
+## Sin publicar
+
+- **Arreglo:** después de actualizar, la web podía enseñar claves como «recursos.numeros_n» en lugar del texto, porque el navegador seguía usando las traducciones de la versión anterior. Ahora comprueba en cada carga si han cambiado.
+- La columna **«Recursos»** de los proyectos de un grupo va en dos filas: el recuento y, debajo, el espacio que ocupan.
+
 ## 2.1.1 (30 de diciembre de 2026)
 
 Corrige lo encontrado al probar la 2.1.0 y en una auditoría del código. No hay migraciones de la base de datos, `config.toml` sigue valiendo y los .zip de los módulos son los mismos. Para actualizar, ver [docs/actualizar-2.0.md](docs/actualizar-2.0.md#desde-la-210-a-la-211).
