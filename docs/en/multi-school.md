@@ -49,7 +49,7 @@ With a single school none of this is needed: the platform works as in 1.0 and no
 | Situation | What to do |
 | --- | --- |
 | A teacher moves to another school | The administration moves them with *Change role or school*. Only possible if they have no groups: first, another teacher in the school takes them over or they are archived |
-| A school stops using the platform for a while | *Disable* the school: nobody from it can sign in and nothing is deleted |
+| A school stops using the platform for a while | *Disable* the school: nobody from it can sign in and nothing is deleted. Anyone who tries with the right password is told that the school is disabled |
 | A school moves to its own server | The head downloads a school backup; on the new, empty server it is restored with `entrenamodelosml copia restaurar` and an administrator is created with `entrenamodelosml crear-admin`. Then the administration deletes the school from the shared server |
 | A school runs out of space | New examples are rejected with the notice "The school's storage is full". The administration raises the quota, or the head deletes old projects |
 | The head of school leaves | The administration makes another account *Head of school* and disables the previous one |

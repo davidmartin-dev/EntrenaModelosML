@@ -22,6 +22,7 @@ ARCHIVO_INSTRUCCIONES = "instrucciones.md"
 
 EXT_TEXTO = {".txt"}
 EXT_IMAGEN = {".jpg", ".jpeg", ".png", ".webp", ".gif", ".bmp"}
+EXT_NUMEROS = {".csv"}
 EXT_AUDIO = {".wav", ".ogg", ".oga", ".webm", ".mp3", ".flac", ".m4a"}
 
 
@@ -30,14 +31,16 @@ class Recursos:
     textos: int = 0
     imagenes: int = 0
     audios: int = 0
+    numeros: int = 0  # filas de los proyectos de números
     bytes: int = 0
 
     def __add__(self, otro: "Recursos") -> "Recursos":
         return Recursos(self.textos + otro.textos, self.imagenes + otro.imagenes,
-                        self.audios + otro.audios, self.bytes + otro.bytes)
+                        self.audios + otro.audios, self.numeros + otro.numeros, self.bytes + otro.bytes)
 
     def como_dict(self) -> dict:
-        return {"textos": self.textos, "imagenes": self.imagenes, "audios": self.audios, "bytes": self.bytes}
+        return {"textos": self.textos, "imagenes": self.imagenes, "audios": self.audios, "numeros": self.numeros,
+                "bytes": self.bytes}
 
 
 def carpeta_proyecto(datos: Path, proyecto_id: int) -> Path:
@@ -93,6 +96,8 @@ def recursos_proyecto(datos: Path, proyecto_id: int) -> Recursos:
                 r.imagenes += 1
             elif ext in EXT_AUDIO:
                 r.audios += 1
+            elif ext in EXT_NUMEROS:
+                r.numeros += 1
     return r
 
 

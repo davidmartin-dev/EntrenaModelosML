@@ -214,11 +214,6 @@ def _tira(m: ModeloNumeros, a: dict, i: int, x: float, y: float, datos: Datos, f
             texto(x + ancho / 2 + 4, y + 15, t.numero(mayor), 11, "end", suave=True)]
 
 
-def _recuento(m: ModeloNumeros, etiquetas: np.ndarray) -> list[tuple[int, int]]:
-    cuentas = np.bincount(etiquetas, minlength=len(m.clases))
-    return [(int(c), int(cuentas[c])) for c in np.argsort(-cuentas, kind="stable") if cuentas[c]]
-
-
 def arbol(m: ModeloNumeros, datos: Datos, t: Textos, niveles: int = NIVELES_DEFECTO, numero: int = 0, detalle: bool = False) -> str:
     a = m.arboles[numero]
     con_filas = len(datos.filas) > 0

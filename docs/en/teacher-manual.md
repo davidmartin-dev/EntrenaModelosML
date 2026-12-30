@@ -147,7 +147,9 @@ The model card draws the model from the inside. For number projects it appears b
 | **Zone map** | All number models | Which rows are close to a border |
 | **Words** | Bayes and regression | Whether there are words that should not matter |
 | **Average sound** | All sound models | Whether you can tell the classes apart by eye |
+| **How it is built** | All | What goes in, what it becomes, how it decides and what it answers. If there is a network, its layers |
 
+- **How it is built** shows the figures of the model (weights, layers, stored examples). The pictures on its cards are made up. If the model cannot be read, for instance because its algorithm was removed, you see the theoretical model, without figures.
 - **Follow the path of a row** highlights where it goes and explains each step.
 - **More detail** adds percentages, weights and the sum of one neuron, for older students.
 - **Download the drawing** gives an SVG file for a report or a presentation. It stays sharp at any size.

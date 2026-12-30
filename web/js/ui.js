@@ -107,6 +107,7 @@ export function resumenRecursos(r) {
   if (r.textos) partes.push(t("recursos.textos_n", { n: r.textos }));
   if (r.imagenes) partes.push(t("recursos.imagenes_n", { n: r.imagenes }));
   if (r.audios) partes.push(t("recursos.audios_n", { n: r.audios }));
+  if (r.numeros) partes.push(t("recursos.numeros_n", { n: r.numeros }));
   if (!partes.length) partes.push(t("recursos.ninguno"));
   return `${partes.join(" · ")} · ${tamano(r.bytes)}`;
 }

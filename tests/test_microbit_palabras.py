@@ -254,6 +254,9 @@ def test_instalar_entrenar_probar_y_descargar(app, admin, docente, monkeypatch):
     assert modelo["metricas"]["exactitud"] >= 0.7
     textos = [a["texto"] for a in modelo["metricas"]["avisos_modulo"]]
     assert re.search(r"161 minutos de otras palabras en castellano: \d+\.", textos[0]) and any("sésamo (12)" in x for x in textos)
+    assert docente.get(f"{base}/modelos/{modelo['id']}/graficos").json()["tipos"] == ["sonidos", "esquema"]
+    dibujo = docente.get(f"{base}/modelos/{modelo['id']}/graficos/esquema.svg").text
+    assert "sésamo" in dibujo and "pesos:" in dibujo
     nueva = _wav(_habla(azar, 150, 0.4, 0.9))
     r = docente.post(f"{base}/probar", data={"modelos": str(modelo["id"])}, files=[("archivos", ("n.wav", nueva))]).json()
     p = r["resultados"][0]["predicciones"][0]["probabilidades"]

@@ -35,11 +35,11 @@ Reglas:
 
 `entrenamodelosml trabajador` arranca un supervisor con N procesos. N sale de `[cola] trabajadores`, del panel o de `ENTRENAMODELOSML_TRABAJADORES`. Cada proceso hace esto:
 
-1. **Recupera los abandonados.** Un trabajo en marcha sin latido desde hace `LATIDO_PERDIDO` (90 s) vuelve a la cola: su trabajador murió o el servidor se reinició. Si tenía punto de control, sigue desde él.
+1. **Recupera los abandonados.** Un trabajo en marcha sin latido desde hace `LATIDO_PERDIDO` (90 s) vuelve a la cola: su trabajador murió o el servidor se reinició. Si tenía punto de control, sigue desde él. Si se estaba pausando o cancelando, queda pausado o cancelado.
 2. **Reclama un trabajo** con una actualización condicionada (`UPDATE … WHERE estado = 'en_cola'`). Si la cambian dos a la vez, solo uno ve `rowcount = 1`, y eso vale en SQLite y en MySQL.
 3. **Lo ejecuta en un proceso hijo** (`multiprocessing`, `spawn`). El hijo prepara `trabajos/<id>/`: copia la lista de ejemplos, carga el módulo y llama a `entrenar()`.
-4. **Supervisa.** Da un latido cada medio segundo y mira si se ha pedido pausar o cancelar. Si el módulo no atiende una cancelación en `espera_cancelacion` segundos, mata el hijo.
-5. **Registra el resultado.** Si sale bien, crea el modelo (`modelos`) y copia la salida a `proyectos/<id>/modelos/<id modelo>/`. Luego actualiza la calibración y borra la carpeta del trabajo.
+4. **Supervisa.** Da un latido cada medio segundo y mira si se ha pedido pausar o cancelar. Si el módulo no atiende una cancelación en `espera_cancelacion` segundos, mata el hijo. También lo mata, y el trabajo queda como fallido, si pasa de `max_minutos` o de `max_memoria_mb` (`[cola]` en `config.toml`, 0 = sin límite).
+5. **Registra el resultado.** Si sale bien, crea el modelo (`modelos`) y copia la salida a `proyectos/<id>/modelos/<id modelo>/`. Luego actualiza la calibración y borra la carpeta del trabajo. Si falla o se cancela, también la borra.
 
 Los hilos de cada trabajo se reparten: `EMML_HILOS`, `OMP_NUM_THREADS` y similares valen los núcleos entre el número de trabajadores. Así dos entrenamientos a la vez no se pisan. El servicio systemd de los trabajadores lleva `Nice=5` para que la web siga respondiendo.
 

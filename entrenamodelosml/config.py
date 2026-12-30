@@ -13,6 +13,8 @@ class Config:
     datos: Path = field(default_factory=lambda: Path("datos").resolve())
     idioma: str = "es"
     alta_alumnado: bool = True
+    # Preguntar a GitHub una vez al día si hay una versión nueva, para avisar en el acceso de docentes.
+    avisar_versiones: bool = True
     bd_url: str = ""
     # Texto delante de los nombres de las tablas, para compartir la base de datos con otras aplicaciones.
     bd_prefijo: str = ""
@@ -77,6 +79,7 @@ def cargar(ruta: str | os.PathLike | None = None) -> Config:
             c.datos = Path(g["datos"])
         c.idioma = g.get("idioma", c.idioma)
         c.alta_alumnado = bool(g.get("alta_alumnado", c.alta_alumnado))
+        c.avisar_versiones = bool(g.get("avisar_versiones", c.avisar_versiones))
         c.bd_url = b.get("url", c.bd_url)
         c.bd_prefijo = b.get("prefijo", c.bd_prefijo).strip()
         c.cookie_segura = bool(s.get("cookie_segura", c.cookie_segura))

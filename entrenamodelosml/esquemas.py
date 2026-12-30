@@ -152,6 +152,7 @@ class SalidaRecursos(BaseModel):
     textos: int = 0
     imagenes: int = 0
     audios: int = 0
+    numeros: int = 0
     bytes: int = 0
 
 

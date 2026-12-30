@@ -11,7 +11,7 @@ from fastapi import APIRouter, Depends, Request, Response
 from sqlalchemy import delete, func, select
 from sqlalchemy.orm import Session
 
-from .. import __version__, auditoria, paquetes
+from .. import __version__, auditoria, paquetes, versiones
 from ..ejemplos import FACTOR_ZIP
 from ..textos import idiomas_interfaz
 from ..dependencias import COOKIE, Actual, actual, BD, centro_activo, docente, ip_cliente
@@ -56,7 +56,8 @@ def estado(request: Request, s: Session = BD):
     cfg = request.app.state.config
     # Con cuentas pero sin administrador (la copia de un centro) no sale el asistente: se crea por consola.
     hay_cuentas = s.scalar(select(func.count()).select_from(Usuario)) > 0
-    return {"version": __version__, "instalado": hay_cuentas, "alta_alumnado": cfg.alta_alumnado,
+    return {"version": __version__, "version_nueva": versiones.nueva(cfg), "instalado": hay_cuentas,
+            "alta_alumnado": cfg.alta_alumnado,
             "idioma": cfg.idioma, "idiomas": list(_idiomas()), "max_archivo": cfg.max_archivo_mb * 1024 * 1024,
             "max_zip": cfg.max_archivo_mb * 1024 * 1024 * FACTOR_ZIP, "max_paquete": paquetes.MAX_BYTES}
 
@@ -90,13 +91,17 @@ def entrar_usuario(datos: EntradaUsuario, request: Request, respuesta: Response,
     u = s.scalar(select(Usuario).where(Usuario.usuario == datos.usuario.lower()))
     if u is not None:
         auditoria.anotar_actor(usuario=u)  # también si la contraseña no es: el intento es sobre esa cuenta
-    ok = comprobar_clave(u.clave_hash if u else None, datos.clave) and u is not None and u.activo \
-        and (u.rol == "admin" or centro_activo(u.centro))
+    ok = comprobar_clave(u.clave_hash if u else None, datos.clave) and u is not None and u.activo
     registrar_intento(s, identidad, ip_cliente(request), ok)
     registro.info("Acceso de usuario %s desde %s: %s", datos.usuario, ip_cliente(request), "correcto" if ok else "fallido")
     if not ok:
         s.commit()  # el intento fallido debe quedar guardado aunque se lance el error
         raise ErrorApi(401, "credenciales_incorrectas")
+    if u.rol != "admin" and not centro_activo(u.centro):
+        # Solo se dice a quien acierta la contraseña: así no se descubre qué cuentas existen.
+        s.commit()
+        registro.info("Usuario %s: su centro está deshabilitado", u.usuario)
+        raise ErrorApi(403, "centro_deshabilitado")
     _abrir_sesion(request, respuesta, s, usuario_id=u.id)
     return {"tipo": "usuario", "usuario": SalidaUsuario.model_validate(u)}
 
@@ -112,12 +117,18 @@ def entrar_proyecto(datos: EntradaProyecto, request: Request, respuesta: Respons
                            .order_by(Proyecto.id)).all()
     if not candidatos:
         comprobar_clave(None, datos.clave)  # mismo tiempo de respuesta que con un proyecto
-    coinciden = [p for p in candidatos if comprobar_clave(p.clave_hash, datos.clave)
-                 and not p.archivado and centro_activo(p.centro)]
+    con_clave = [p for p in candidatos if comprobar_clave(p.clave_hash, datos.clave) and not p.archivado]
+    coinciden = [p for p in con_clave if centro_activo(p.centro)]
     if len(coinciden) > 1:
         registro.warning("Proyecto %s: mismo nombre y clave en varios centros", nombre)
         raise ErrorApi(409, "proyecto_ambiguo")
     p = coinciden[0] if coinciden else None
+    if p is None and con_clave:   # clave correcta, pero de un centro deshabilitado
+        auditoria.anotar_actor(proyecto=con_clave[0])
+        registrar_intento(s, identidad, ip_cliente(request), True)
+        s.commit()
+        registro.info("Proyecto %s: su centro está deshabilitado", nombre)
+        raise ErrorApi(403, "centro_deshabilitado")
     if p is not None or len(candidatos) == 1:
         auditoria.anotar_actor(proyecto=p or candidatos[0])
     ok = p is not None

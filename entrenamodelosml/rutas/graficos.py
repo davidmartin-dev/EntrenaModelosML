@@ -31,7 +31,7 @@ from ..ejemplos import ruta_muestra
 from ..errores import ErrorApi, no_encontrado
 from ..exportadores.motor.motor import Modelo as Motor
 from ..exportadores.motor.motor import _leer_audio
-from ..graficos import Textos, cache, numeros, otros
+from ..graficos import Textos, cache, esquema, numeros, otros
 from ..modelos import Clase, Modelo, Muestra, Proyecto
 from ..prediccion import ErrorPrediccion
 from .clases import proyecto_accesible
@@ -107,7 +107,18 @@ def _leer_fila(valores: str, dimension: int) -> list[float]:
 
 @router.get("/graficos")
 def graficos(mid: int, request: Request, p: Proyecto = Depends(proyecto_accesible), s: Session = BD):
+    """Todos los modelos tienen al menos el dibujo de cómo están hechos («esquema»)."""
     m = _modelo(s, p, mid)
+    try:
+        r = _propios(request, s, p, m)
+    except ErrorApi:   # sin modelo portable: queda el modelo teórico
+        r = {"tipos": []}
+    r["tipos"].append("esquema")
+    return r
+
+
+def _propios(request: Request, s: Session, p: Proyecto, m: Modelo) -> dict:
+    """Los dibujos que dependen del tipo de proyecto y del algoritmo."""
     if p.tipo == "audio":
         return {"tipos": ["sonidos"] if _muestras(s, p, m) else []}
     if p.tipo == "texto":
@@ -139,6 +150,9 @@ def dibujo(mid: int, tipo: str, request: Request, x: str = "", y: str = "", nive
         elegidas = _grabaciones(s, p, m)
         opciones = {"muestras": {k: [x.id for x in lista] for k, lista in elegidas.items()}, "nombres": m.clases}
         return _svg(request, carpeta, tipo, {**opciones, "idioma": t.idioma}, lambda: _sonido_medio(request, m, elegidas, t))
+    if tipo == "esquema":
+        d = _descripcion(request, s, p, m)
+        return _svg(request, carpeta, tipo, {"idioma": t.idioma, "teorico": d.teorico}, lambda: esquema.esquema(d, t))
     portable = _abrir(request, s, p, m)
     if tipo == "palabras":
         motor = Motor(portable)
@@ -166,6 +180,16 @@ def dibujo(mid: int, tipo: str, request: Request, x: str = "", y: str = "", nive
     ejes = numeros.elegir_ejes(modelo, datos, x, y)
     return _svg(request, carpeta, tipo, opciones | {"ejes": ejes},
                 lambda: numeros.mapa(modelo, datos, t, *(modelo.columnas[i] for i in ejes)))
+
+
+def _descripcion(request: Request, s: Session, p: Proyecto, m: Modelo) -> esquema.Descripcion:
+    try:
+        return esquema.describir(_abrir(request, s, p, m))
+    except ErrorApi:
+        pass
+    except (KeyError, IndexError, TypeError, ValueError) as e:   # un módulo de terceros con otro formato
+        registro.warning("Proyecto %s, modelo %s: descripción no reconocida: %r", p.nombre, m.id, e)
+    return esquema.teorico(p.tipo, [c["nombre"] for c in m.clases or []], m.modulo_id)
 
 
 def _svg(request: Request, carpeta: Path, tipo: str, opciones: dict, dibujar) -> Response:

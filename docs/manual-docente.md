@@ -145,7 +145,9 @@ La ficha dibuja el modelo por dentro. En los de números sale solo; en los demá
 | **Mapa de zonas** | Todos los de números | Qué filas están cerca de una frontera |
 | **Palabras** | Bayes y regresión | Si hay palabras que no deberían importar |
 | **Sonido medio** | Todos los de sonido | Si las clases se distinguen a la vista |
+| **Cómo está hecho** | Todos | Qué entra, en qué se convierte, cómo decide y qué responde. Si hay una red, sus capas |
 
+- **Cómo está hecho** enseña las cifras del modelo (pesos, capas, ejemplos guardados). Los dibujos de sus tarjetas son inventados. Si el modelo no se puede leer, por ejemplo porque se quitó su algoritmo, sale el modelo teórico, sin cifras.
 - **Sigue el camino de una fila** señala por dónde pasa y explica cada paso.
 - **Más detalle** añade porcentajes, pesos y la cuenta de una neurona, para Bachillerato.
 - **Descargar el dibujo** da un archivo SVG para un informe o una presentación. No pierde calidad al ampliarlo.

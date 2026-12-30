@@ -1,5 +1,6 @@
-"""Tareas periódicas del servidor web: caducidad de proyectos y limpieza de restos (cada hora) y copia de seguridad
-diaria (a la hora configurada). Corren en un hilo del proceso de `servir`.
+"""Tareas periódicas del servidor web: caducidad de proyectos y limpieza de restos (cada hora), copia de seguridad
+diaria (a la hora configurada) y consulta de la última versión publicada (una vez al día). Corren en un hilo del
+proceso de `servir`.
 
 Los ajustes se leen en cada vuelta, así que los cambios del panel valen sin reiniciar.
 """
@@ -13,7 +14,7 @@ import time
 from datetime import datetime
 from pathlib import Path
 
-from . import ajustes, auditoria, caducidad, cola, copias
+from . import ajustes, auditoria, caducidad, cola, copias, versiones
 from .config import Config
 from .modelos import ahora
 
@@ -80,10 +81,11 @@ def arrancar(cfg: Config, fabrica, motor) -> threading.Event:
 
     def bucle():
         while not parar.wait(INTERVALO):
-            try:
-                vuelta(cfg, fabrica, motor, estado)
-            except Exception:
-                registro.exception("Error en las tareas periódicas")
+            for tarea in (lambda: vuelta(cfg, fabrica, motor, estado), lambda: versiones.revisar(cfg, estado, ahora())):
+                try:
+                    tarea()
+                except Exception:
+                    registro.exception("Error en las tareas periódicas")
 
     threading.Thread(target=bucle, daemon=True, name="periodicas").start()
     return parar

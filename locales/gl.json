@@ -1067,7 +1067,6 @@
   "grafico.fila_mal": "Escribe {n} números separados por comas.",
   "grafico.lista": "Ver a árbore en forma de lista",
   "grafico.neurona": "Neurona",
-  "grafico.ninguno": "Este modelo non ten un debuxo propio. En «Probas», o botón «Por que?» ensina que parte de cada exemplo decide.",
   "grafico.niveles": "Niveis que se ven",
   "grafico.paso_no": "{columna} vale {valor}, máis ca {limite}: non.",
   "grafico.paso_si": "{columna} vale {valor}, que non pasa de {limite}: si.",
@@ -1088,5 +1087,12 @@
   "grafico.todos_los_arboles": "Ver todas as árbores",
   "grafico.vecino": "Fila máis parecida",
   "grafico.ver": "Debuxar o modelo",
-  "grafico.votos": "{n} de {total} árbores din «{clase}»."
+  "grafico.votos": "{n} de {total} árbores din «{clase}».",
+  "recursos.numeros": "Números",
+  "recursos.numeros_n": "{n} filas de números",
+  "error.centro_deshabilitado": "O teu centro está deshabilitado nesta plataforma e agora non se pode entrar. Os datos non se borraron. Fala coa administración da plataforma.",
+  "acceso.version_nueva": "Hai unha versión nova de EntrenaModelosML: a {version}. Este servidor ten a {instalada}.",
+  "acceso.version_nueva_enlace": "Ver os cambios e descargala en GitHub",
+  "grafico.tipo.esquema": "Como está feito",
+  "grafico.ayuda.esquema": "O camiño de cada exemplo, de esquerda a dereita: que entra, en que números se converte, como decide o modelo e que responde."
 }

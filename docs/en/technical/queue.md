@@ -39,11 +39,11 @@ Rules:
 
 `entrenamodelosml trabajador` starts a supervisor with N processes. N comes from `[cola] trabajadores`, the panel or `ENTRENAMODELOSML_TRABAJADORES`. Each process does this:
 
-1. **Recovers abandoned jobs.** A running job with no heartbeat for `LATIDO_PERDIDO` (90 s) goes back to the queue: its worker died or the server restarted. If it had a checkpoint, it continues from there.
+1. **Recovers abandoned jobs.** A running job with no heartbeat for `LATIDO_PERDIDO` (90 s) goes back to the queue: its worker died or the server restarted. If it had a checkpoint, it continues from there. If it was being paused or cancelled, it ends up paused or cancelled.
 2. **Claims a job** with a conditional update (`UPDATE … WHERE estado = 'en_cola'`). If two change it at once, only one sees `rowcount = 1`, and that holds in SQLite and in MySQL.
 3. **Runs it in a child process** (`multiprocessing`, `spawn`). The child prepares `trabajos/<id>/`: it copies the list of examples, loads the module and calls `entrenar()`.
-4. **Supervises.** It sends a heartbeat every half second and checks whether a pause or cancellation has been requested. If the module doesn't respond to a cancellation within `espera_cancelacion` seconds, it kills the child.
-5. **Records the result.** If it went well, it creates the model (`modelos`) and copies the output to `proyectos/<id>/modelos/<model id>/`. Then it updates the calibration and deletes the job folder.
+4. **Supervises.** It sends a heartbeat every half second and checks whether a pause or cancellation has been requested. If the module doesn't respond to a cancellation within `espera_cancelacion` seconds, it kills the child. It also kills it, and the job ends as failed, if it goes over `max_minutos` or `max_memoria_mb` (`[cola]` in `config.toml`, 0 = no limit).
+5. **Records the result.** If it went well, it creates the model (`modelos`) and copies the output to `proyectos/<id>/modelos/<model id>/`. Then it updates the calibration and deletes the job folder. If it fails or is cancelled, the folder is deleted too.
 
 The threads of each job are shared out: `EMML_HILOS`, `OMP_NUM_THREADS` and similar get the cores divided by the number of workers. That way two simultaneous trainings don't step on each other. The workers' systemd service has `Nice=5` so the website keeps responding.
 

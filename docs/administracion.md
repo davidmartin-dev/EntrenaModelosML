@@ -121,6 +121,11 @@ reiniciar el servicio de los trabajadores.
 Los ajustes del panel se guardan en la base de datos (tabla `ajustes`) y **mandan sobre
 config.toml**. En config.toml quedan los valores iniciales.
 
+**Versión nueva:** una vez al día el servidor pregunta a GitHub cuál es la última versión publicada. Si
+es posterior a la instalada, la página de acceso de docentes lo dice, con un enlace para ver los cambios.
+Las versiones de prueba no cuentan y no se envía ningún dato. Sin salida a internet no hay aviso. Para
+quitarlo, pon `avisar_versiones = false` en `[general]` de config.toml y reinicia el servicio.
+
 ## Caducidad
 
 Por protección de datos (RGPD): archivar los proyectos tras N días sin que nadie entre y borrarlos

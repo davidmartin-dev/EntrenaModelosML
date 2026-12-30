@@ -1067,7 +1067,6 @@
   "grafico.fila_mal": "Gib {n} Zahlen ein, durch Kommas getrennt.",
   "grafico.lista": "Den Baum als Liste ansehen",
   "grafico.neurona": "Neuron",
-  "grafico.ninguno": "Dieses Modell hat keine eigene Zeichnung. Unter „Testen“ zeigt die Schaltfläche „Warum?“, welcher Teil jedes Beispiels entscheidet.",
   "grafico.niveles": "Sichtbare Ebenen",
   "grafico.paso_no": "{columna} ist {valor}, mehr als {limite}: nein.",
   "grafico.paso_si": "{columna} ist {valor}, nicht über {limite}: ja.",
@@ -1088,5 +1087,12 @@
   "grafico.todos_los_arboles": "Alle Bäume ansehen",
   "grafico.vecino": "Ähnlichste Zeile",
   "grafico.ver": "Modell zeichnen",
-  "grafico.votos": "{n} von {total} Bäumen sagen „{clase}“."
+  "grafico.votos": "{n} von {total} Bäumen sagen „{clase}“.",
+  "recursos.numeros": "Zahlen",
+  "recursos.numeros_n": "{n} Zahlenzeilen",
+  "error.centro_deshabilitado": "Deine Schule ist auf dieser Plattform deaktiviert, daher ist die Anmeldung zurzeit nicht möglich. Es wurden keine Daten gelöscht. Wende dich an die Verwaltung der Plattform.",
+  "acceso.version_nueva": "Es gibt eine neue Version von EntrenaModelosML: {version}. Auf diesem Server läuft {instalada}.",
+  "acceso.version_nueva_enlace": "Änderungen ansehen und auf GitHub herunterladen",
+  "grafico.tipo.esquema": "So ist es aufgebaut",
+  "grafico.ayuda.esquema": "Der Weg jedes Beispiels, von links nach rechts: was hineingeht, in welche Zahlen es umgewandelt wird, wie das Modell entscheidet und was es antwortet."
 }

@@ -30,7 +30,7 @@
      "sesión"
     ],
     "summary": "Crear Primer Admin",
-    "description": "Solo funciona mientras no exista ningún administrador (asistente de primera instalación).",
+    "description": "Solo funciona mientras no exista ninguna cuenta (asistente de primera instalación).",
     "operationId": "crear_primer_admin_api_instalacion_admin_post",
     "requestBody": {
      "content": {
@@ -3496,6 +3496,7 @@
      "gráficos"
     ],
     "summary": "Graficos",
+    "description": "Todos los modelos tienen al menos el dibujo de cómo están hechos («esquema»).",
     "operationId": "graficos_api_proyectos__pid__modelos__mid__graficos_get",
     "parameters": [
      {
@@ -6514,6 +6515,7 @@
        "textos": 0,
        "imagenes": 0,
        "audios": 0,
+       "numeros": 0,
        "bytes": 0
       }
      }
@@ -6767,6 +6769,11 @@
      "audios": {
       "type": "integer",
       "title": "Audios",
+      "default": 0
+     },
+     "numeros": {
+      "type": "integer",
+      "title": "Numeros",
       "default": 0
      },
      "bytes": {

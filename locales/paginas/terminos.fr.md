@@ -8,6 +8,7 @@
 ## Confidentialité
 
 - **Où sont les données** : tout ce qui est envoyé (exemples, modèles, instructions) n'est enregistré que sur le serveur de l'établissement. La plateforme n'envoie pas de données à des tiers et n'utilise pas de services externes d'analyse ou de publicité.
+- **Avis de nouvelle version** : une fois par jour, le serveur demande à GitHub quelle est la dernière version publiée du programme. Il n'envoie aucune donnée sur les utilisateurs ni sur les projets.
 - **Ce qui est enregistré** : le nom et le mot de passe de chaque projet (le mot de passe, chiffré), les exemples et modèles du projet, les comptes des enseignants, et un journal technique des connexions échouées pour protéger le serveur.
 - **Journal d'activité** : pour la sécurité du serveur, on enregistre ce que fait chaque utilisateur (connexions, modifications, entraînements, tests et téléchargements), avec la date et l'adresse IP. Il ne contient ni mots de passe ni le contenu des exemples. Il est consulté par l'administration et, pour son établissement, par la direction, et il est supprimé après un certain temps (un an si l'administration n'indique pas une autre durée).
 - **Cookies** : un seul cookie technique pour garder la session ouverte. Les préférences de langue et de style sont enregistrées dans le navigateur lui-même.

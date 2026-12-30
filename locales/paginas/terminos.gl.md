@@ -8,6 +8,7 @@
 ## Privacidade
 
 - **Onde están os datos**: todo o que se sobe (exemplos, modelos, instrucións) gárdase só no servidor do centro. A plataforma non envía datos a terceiros nin usa servizos externos de análise ou publicidade.
+- **Aviso de versión nova**: unha vez ao día, o servidor pregunta a GitHub cal é a última versión publicada do programa. Non envía datos dos usuarios nin dos proxectos.
 - **Que se garda**: o nome e o contrasinal de cada proxecto (o contrasinal, cifrado), os exemplos e modelos do proxecto, os usuarios docentes e un rexistro técnico de accesos fallidos para protexer o servidor.
 - **Rexistro de actividade**: para a seguridade do servidor gárdase que fai cada usuario (entradas, cambios, adestramentos, probas e descargas), coa data e o enderezo IP. Non inclúe contrasinais nin o contido dos exemplos. Consúltano a administración e, no seu centro, a dirección, e bórrase pasado un tempo (un ano se a administración non indica outro).
 - **Cookies**: só unha cookie técnica para manter a sesión aberta. As preferencias de idioma e estilo gárdanse no propio navegador.

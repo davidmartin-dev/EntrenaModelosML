@@ -1,7 +1,8 @@
 // Vistas sin sesión: instalación inicial, entrada del alumnado y acceso de docentes.
 import { api } from "../api.js";
 import { estado, mostrar, recargarSesion } from "../app.js";
-import { alEnviar, html } from "../ui.js";
+import { t } from "../i18n.js";
+import { alEnviar, esc, html } from "../ui.js";
 
 const OPCIONES_TIPO = `
   <option value="texto" data-i18n="tipo.texto">Textos</option>
@@ -85,8 +86,16 @@ export function vistaInicio() {
   return v;
 }
 
+// Aviso de que en GitHub hay una versión posterior a la instalada (lo comprueba el servidor una vez al día).
+function avisoVersion(nueva) {
+  if (!nueva) return "";
+  return `<p class="aviso-en-linea estrecha" id="aviso-version">${esc(t("acceso.version_nueva", { version: nueva.version, instalada: estado.servidor.version }))}
+    <a href="${esc(nueva.url)}" target="_blank" rel="noopener noreferrer">${esc(t("acceso.version_nueva_enlace"))}</a></p>`;
+}
+
 export function vistaAccesoDocente() {
   const v = html(`
+    ${avisoVersion(estado.servidor.version_nueva)}
     <section class="tarjeta estrecha">
       <h1 data-i18n="acceso.titulo"></h1>
       <form id="f-docente" class="formulario">
