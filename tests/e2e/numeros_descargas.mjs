@@ -45,7 +45,7 @@ await p.waitForSelector(".fila-numeros");
 await p.getByRole("link", { name: /4\. Descargas/ }).click();
 await p.locator(".tarjeta.destino").first().waitFor();
 const nombres = await p.locator(".tarjeta.destino h3").evaluateAll((h) => h.map((x) => x.firstChild.textContent.trim()));
-comprobar(nombres.length === 7, `siete destinos: ${nombres.join(", ")}`);
+comprobar(nombres.length === 8, `ocho destinos: ${nombres.join(", ")}`);
 const tarjeta = (d) => p.locator(`.tarjeta.destino[data-destino="${d}"]`);
 const opciones = await tarjeta("esp32s3").locator("select[name=entrada] option").allInnerTexts();
 comprobar(opciones.join("|") === "Lo que envía el ordenador por USB|Los sensores de la placa (lo programas tú)", `opciones de entrada: ${opciones}`);

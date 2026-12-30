@@ -49,6 +49,7 @@ A group is a class: "Year 8 B", "Robotics Year 10"... Create it by typing its na
 ![Groups and projects](../img/manual/03-grupos-y-proyectos.png)
 
 - **The group code** (for example `3UGJRG`) lets students create their own projects from the home page (*Create a new project*). If it spreads outside the class, generate another one with the arrows button: the old one stops working.
+- **Closing the group**: the button next to it stops the code from creating projects, for example once everyone has one. The existing projects keep working and the group can be opened again.
 - If you prefer to create all the projects yourself, don't give out the code. Whoever manages the platform can even remove that form from the home page.
 
 ### Projects
@@ -71,6 +72,7 @@ Buttons for each project in the list. Hovering the mouse over an icon shows its 
 | Pencil | Change the name |
 | Key | Change the password. It closes the open sessions: useful if someone outside knows it |
 | Disk | Change the storage quota of that project (by default, the school's general one) |
+| Folder with an arrow | Move the project to another group (shown if the school has more than one). It keeps the data, the models and the password |
 | Box | Archive: the project becomes read-only and nobody can enter. It can be restored |
 | Bin | Delete completely (only shown for archived projects) |
 

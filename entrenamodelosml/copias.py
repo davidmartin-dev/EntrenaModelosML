@@ -320,17 +320,11 @@ def restaurar(cfg: Config, ruta: Path, forzar: bool = False, avance=None) -> dic
                 shutil.copyfileobj(origen, f)
             if avance and i % 20 == 0:
                 avance(i + 1, len(archivos), "archivos")
-    _ajustar_secuencias(motor)
     registro.info("Copia %s restaurada", ruta.name)
     return {"filas": resumen, "archivos": len(archivos), "copia": info}
 
 
 # --- Migración entre bases de datos ------------------------------------------------------------
-
-def _ajustar_secuencias(motor: Engine) -> None:
-    """PostgreSQL necesitaría ajustar secuencias; SQLite y MySQL continúan desde el máximo."""
-    return None
-
 
 def probar_permisos(motor: Engine) -> None:
     """Crea, cambia y borra dos tablas de prueba: si al usuario le falta algún permiso, falla aquí y no a

@@ -52,6 +52,7 @@ SALIDA=capturas node tests/e2e/kit_modelo.mjs numeros_kit_arduino.zip kit_arduin
 LC_ALL=C.UTF-8 SALIDA=capturas node tests/e2e/graficos.mjs registro.csv muestras   # gráficos de los modelos y «¿Por qué?» (base de datos vacía, puerto 8060, con trabajadores y TensorFlow; «muestras», de generar_muestras.py)
 SALIDA=capturas node tests/e2e/microbit_palabras.mjs audio_palabras.zip microbit_palabras.zip palabra.wav otras.wav   # palabras propias para micro:bit; «palabra.wav»: una palabra repetida 12 veces o más con silencios (base de datos vacía, puerto 8060, con trabajadores y TensorFlow)
 SALIDA=capturas node tests/e2e/microbit_algoritmo.mjs numeros_microbit.zip registro.csv [microbit_makecode.zip]   # «Árbol para micro:bit V2» y su exportador (base de datos vacía, puerto 8060, con trabajadores)
+node tests/e2e/grupos.mjs http://127.0.0.1:8000 capturas   # cerrar un grupo y mover un proyecto a otro (base de datos vacía)
 node tests/e2e/auditoria.mjs http://127.0.0.1:8000 capturas   # Auditoría, tablas ordenables, mensajes, cancelar y versión (base de datos vacía)
 node tests/e2e/recorrido_fase5.mjs http://127.0.0.1:8000 capturas /tmp/conjuntos entradas   # Pruebas de texto, imagen y audio con cámara y micrófono simulados; «entradas» tiene margarita.jpg, girasol.jpg, tulipan.jpg, si.wav, no.wav e izquierda.wav que no estén en los zip
 ```

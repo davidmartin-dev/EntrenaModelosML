@@ -23,7 +23,7 @@ from .. import cyberpi, kits, medios, microbit
 from ..kits import arduino as kit_arduino
 from ..kits import microbit as kit_microbit
 from ..operaciones import Avance
-from ..dependencias import Actual, actual, bd
+from ..dependencias import Actual, actual, BD
 from ..informes import salida_proyecto
 from .. import auditoria, permisos
 from ..errores import ErrorApi, no_autenticado, no_encontrado
@@ -64,7 +64,7 @@ class Mover(Seleccion):
 
 # --- Permisos ----------------------------------------------------------------------------
 
-def proyecto_accesible(pid: int, a: Actual = Depends(actual), s: Session = Depends(bd)) -> Proyecto:
+def proyecto_accesible(pid: int, a: Actual = Depends(actual), s: Session = BD) -> Proyecto:
     if a.proyecto is None and a.usuario is None:
         raise no_autenticado()
     p = s.get(Proyecto, pid)
@@ -118,7 +118,7 @@ def ver_proyecto(request: Request, p: Proyecto = Depends(proyecto_accesible)):
 # --- Resumen y clases --------------------------------------------------------------------
 
 @router.get("/clases")
-def listar_clases(request: Request, p: Proyecto = Depends(proyecto_accesible), s: Session = Depends(bd)):
+def listar_clases(request: Request, p: Proyecto = Depends(proyecto_accesible), s: Session = BD):
     cuentas = dict(s.execute(select(Muestra.clase_id, func.count()).where(
         Muestra.proyecto_id == p.id, Muestra.en_papelera.is_(False)).group_by(Muestra.clase_id)).all())
     clases = s.scalars(select(Clase).where(Clase.proyecto_id == p.id).order_by(Clase.orden, Clase.id)).all()
@@ -133,7 +133,7 @@ def listar_clases(request: Request, p: Proyecto = Depends(proyecto_accesible), s
 
 
 @router.post("/clases", status_code=201)
-def nueva_clase(datos: NuevaClase, p: Proyecto = Depends(proyecto_editable), s: Session = Depends(bd)):
+def nueva_clase(datos: NuevaClase, p: Proyecto = Depends(proyecto_editable), s: Session = BD):
     auditoria.anotar(elemento=datos.nombre)
     try:
         c = ej.crear_clase(s, p.id, datos.nombre)
@@ -144,7 +144,7 @@ def nueva_clase(datos: NuevaClase, p: Proyecto = Depends(proyecto_editable), s: 
 
 @router.patch("/clases/{cid}")
 def renombrar_clase(cid: int, datos: CambioClase, p: Proyecto = Depends(proyecto_editable),
-                    s: Session = Depends(bd)):
+                    s: Session = BD):
     c = _clase(s, p, cid)
     nombre = ej.limpiar_nombre_clase(datos.nombre)
     auditoria.anotar(elemento=f"{c.nombre} → {nombre}")
@@ -158,7 +158,7 @@ def renombrar_clase(cid: int, datos: CambioClase, p: Proyecto = Depends(proyecto
 
 
 @router.put("/clases/orden", status_code=204)
-def ordenar_clases(datos: OrdenClases, p: Proyecto = Depends(proyecto_editable), s: Session = Depends(bd)):
+def ordenar_clases(datos: OrdenClases, p: Proyecto = Depends(proyecto_editable), s: Session = BD):
     clases = {c.id: c for c in s.scalars(select(Clase).where(Clase.proyecto_id == p.id))}
     if set(datos.ids) != set(clases):
         raise ErrorApi(422, "orden_no_valido")
@@ -168,7 +168,7 @@ def ordenar_clases(datos: OrdenClases, p: Proyecto = Depends(proyecto_editable),
 
 
 @router.delete("/clases/{cid}")
-def borrar_clase(cid: int, request: Request, p: Proyecto = Depends(proyecto_editable), s: Session = Depends(bd)):
+def borrar_clase(cid: int, request: Request, p: Proyecto = Depends(proyecto_editable), s: Session = BD):
     c = _clase(s, p, cid)
     auditoria.anotar(elemento=c.nombre)
     n = ej.borrar_clase(s, _cfg(request), c)
@@ -180,7 +180,7 @@ def borrar_clase(cid: int, request: Request, p: Proyecto = Depends(proyecto_edit
 # --- Ejemplos ----------------------------------------------------------------------------
 
 @router.get("/clases/{cid}/ejemplos")
-def ejemplos_de_clase(cid: int, p: Proyecto = Depends(proyecto_accesible), s: Session = Depends(bd)):
+def ejemplos_de_clase(cid: int, p: Proyecto = Depends(proyecto_accesible), s: Session = BD):
     c = _clase(s, p, cid)
     ms = s.scalars(select(Muestra).where(Muestra.clase_id == c.id, Muestra.en_papelera.is_(False))
                    .order_by(Muestra.id.desc())).all()
@@ -190,7 +190,7 @@ def ejemplos_de_clase(cid: int, p: Proyecto = Depends(proyecto_accesible), s: Se
 @router.post("/clases/{cid}/ejemplos", status_code=201)
 def subir_ejemplos(cid: int, request: Request, archivos: list[UploadFile] = File(...),
                    origen: str = Form("archivo"), op: str = Form(""), por_palabras: bool = Form(False),
-                   p: Proyecto = Depends(proyecto_editable), s: Session = Depends(bd)):
+                   p: Proyecto = Depends(proyecto_editable), s: Session = BD):
     c = _clase(s, p, cid)
     auditoria.anotar(elemento=c.nombre)
     cfg = _cfg(request)
@@ -225,7 +225,7 @@ def subir_ejemplos(cid: int, request: Request, archivos: list[UploadFile] = File
 
 @router.post("/clases/{cid}/frases", status_code=201)
 def anadir_frases(cid: int, datos: Frases, request: Request, p: Proyecto = Depends(proyecto_editable),
-                  s: Session = Depends(bd)):
+                  s: Session = BD):
     if p.tipo not in ("texto", "numeros"):
         raise ErrorApi(409, "solo_texto")
     c = _clase(s, p, cid)
@@ -240,7 +240,7 @@ class Columnas(BaseModel):
 
 @router.put("/columnas")
 def cambiar_columnas(datos: Columnas, request: Request, p: Proyecto = Depends(proyecto_editable),
-                     s: Session = Depends(bd)):
+                     s: Session = BD):
     """Nombres de las columnas de un proyecto de números. Su número solo se puede cambiar mientras
     el proyecto no tenga filas (ni en la papelera)."""
     if p.tipo != "numeros":
@@ -259,7 +259,7 @@ def cambiar_columnas(datos: Columnas, request: Request, p: Proyecto = Depends(pr
 
 @router.post("/importar", status_code=201)
 def importar(request: Request, archivo: UploadFile = File(...), op: str = Form(""),
-             p: Proyecto = Depends(proyecto_editable), s: Session = Depends(bd)):
+             p: Proyecto = Depends(proyecto_editable), s: Session = BD):
     """Importa un .zip con una carpeta por clase (o un proyecto exportado) en este proyecto.
     En los de números, también un CSV con una columna «clase»."""
     cfg = _cfg(request)
@@ -289,7 +289,7 @@ def _sumar(total: ej.Resultado, parcial: ej.Resultado) -> None:
 
 @router.post("/ejemplos/mover", status_code=204)
 def mover_ejemplos(datos: Mover, request: Request, p: Proyecto = Depends(proyecto_editable),
-                   s: Session = Depends(bd)):
+                   s: Session = BD):
     destino = _clase(s, p, datos.clase_id)
     muestras = [m for m in _muestras(s, p, datos.ids) if not m.en_papelera]
     auditoria.anotar(elemento=destino.nombre, n=len(muestras))
@@ -298,7 +298,7 @@ def mover_ejemplos(datos: Mover, request: Request, p: Proyecto = Depends(proyect
 
 @router.post("/ejemplos/papelera", status_code=204)
 def a_la_papelera(datos: Seleccion, request: Request, p: Proyecto = Depends(proyecto_editable),
-                  s: Session = Depends(bd)):
+                  s: Session = BD):
     muestras = _muestras(s, p, datos.ids)
     auditoria.anotar(n=len(muestras))
     ej.enviar_a_papelera(s, _cfg(request), muestras)
@@ -306,7 +306,7 @@ def a_la_papelera(datos: Seleccion, request: Request, p: Proyecto = Depends(proy
 
 @router.get("/ejemplos/{mid}/archivo")
 def archivo_de_ejemplo(mid: int, request: Request, p: Proyecto = Depends(proyecto_accesible),
-                       s: Session = Depends(bd)):
+                       s: Session = BD):
     m = s.get(Muestra, mid)
     if m is None or m.proyecto_id != p.id:
         raise no_encontrado()
@@ -315,7 +315,7 @@ def archivo_de_ejemplo(mid: int, request: Request, p: Proyecto = Depends(proyect
 
 @router.get("/ejemplos/{mid}/miniatura")
 def miniatura_de_ejemplo(mid: int, request: Request, p: Proyecto = Depends(proyecto_accesible),
-                         s: Session = Depends(bd)):
+                         s: Session = BD):
     m = s.get(Muestra, mid)
     if m is None or m.proyecto_id != p.id:
         raise no_encontrado()
@@ -338,7 +338,7 @@ def _enviar(ruta: Path) -> FileResponse:
 # --- Papelera ----------------------------------------------------------------------------
 
 @router.get("/papelera")
-def ver_papelera(p: Proyecto = Depends(proyecto_accesible), s: Session = Depends(bd)):
+def ver_papelera(p: Proyecto = Depends(proyecto_accesible), s: Session = BD):
     ms = s.scalars(select(Muestra).where(Muestra.proyecto_id == p.id, Muestra.en_papelera.is_(True))
                    .order_by(Muestra.papelera_desde.desc(), Muestra.id.desc())).all()
     return [_salida_muestra(m) for m in ms]
@@ -346,7 +346,7 @@ def ver_papelera(p: Proyecto = Depends(proyecto_accesible), s: Session = Depends
 
 @router.post("/papelera/restaurar")
 def restaurar(datos: Seleccion, request: Request, p: Proyecto = Depends(proyecto_editable),
-              s: Session = Depends(bd)):
+              s: Session = BD):
     muestras = _muestras(s, p, datos.ids)
     auditoria.anotar(n=len(muestras))
     return {"clases_creadas": ej.restaurar(s, _cfg(request), p, muestras)}
@@ -354,14 +354,14 @@ def restaurar(datos: Seleccion, request: Request, p: Proyecto = Depends(proyecto
 
 @router.post("/papelera/borrar", status_code=204)
 def borrar_de_la_papelera(datos: Seleccion, request: Request, p: Proyecto = Depends(proyecto_editable),
-                          s: Session = Depends(bd)):
+                          s: Session = BD):
     muestras = [m for m in _muestras(s, p, datos.ids) if m.en_papelera]
     auditoria.anotar(n=len(muestras))
     ej.borrar_definitivamente(s, _cfg(request), muestras)
 
 
 @router.delete("/papelera")
-def vaciar_papelera(request: Request, p: Proyecto = Depends(proyecto_editable), s: Session = Depends(bd)):
+def vaciar_papelera(request: Request, p: Proyecto = Depends(proyecto_editable), s: Session = BD):
     ms = s.scalars(select(Muestra).where(Muestra.proyecto_id == p.id, Muestra.en_papelera.is_(True))).all()
     auditoria.anotar(n=len(ms))
     ej.borrar_definitivamente(s, _cfg(request), list(ms))
@@ -372,7 +372,7 @@ def vaciar_papelera(request: Request, p: Proyecto = Depends(proyecto_editable), 
 # --- Exportar ----------------------------------------------------------------------------
 
 @router.get("/exportar")
-def exportar(request: Request, op: str = "", p: Proyecto = Depends(proyecto_accesible), s: Session = Depends(bd)):
+def exportar(request: Request, op: str = "", p: Proyecto = Depends(proyecto_accesible), s: Session = BD):
     avance = Avance(_cfg(request), op)
     try:
         ruta = ej.exportar_zip(s, _cfg(request), p, avance)
@@ -397,7 +397,7 @@ def sensores_microbit(p: Proyecto = Depends(proyecto_accesible)):
 
 @router.get("/microbit/{papel}")
 def programa_microbit(papel: str, request: Request, sensores: str = "", radio: int = Query(1, ge=0, le=255),
-                      p: Proyecto = Depends(proyecto_accesible), s: Session = Depends(bd)):
+                      p: Proyecto = Depends(proyecto_accesible), s: Session = BD):
     """Proyecto de MakeCode (.mkcd) que registra datos: una placa (`registro`) o una pareja (`emisora` y `receptora`)."""
     if p.tipo != "numeros":
         raise ErrorApi(409, "solo_numeros")
@@ -431,7 +431,7 @@ def sensores_cyberpi(p: Proyecto = Depends(proyecto_accesible)):
 
 @router.get("/cyberpi/{parte}")
 def programa_cyberpi(parte: str, request: Request, sensores: str = "", p: Proyecto = Depends(proyecto_accesible),
-                     s: Session = Depends(bd)):
+                     s: Session = BD):
     """Lo que hace falta para registrar con una CyberPi: `programa` (proyecto de mBlock con los sensores
     pedidos, p. ej. «distancia:2,luz») o `lector` (página que recibe los datos por el cable)."""
     if p.tipo != "numeros":
@@ -471,7 +471,7 @@ def sensores_kit_arduino(request: Request, p: Proyecto = Depends(proyecto_accesi
 
 @router.get("/kits/arduino/programa")
 def programa_kit_arduino(request: Request, sensores: str = "", p: Proyecto = Depends(proyecto_accesible),
-                         s: Session = Depends(bd)):
+                         s: Session = BD):
     """Un .zip con el programa para registrar datos con el kit de Arduino (sensores y mandos pedidos, p. ej.
     «luz,sonido,mandos,pantalla»), la página que los recibe por el cable y la hoja de conexiones."""
     if p.tipo != "numeros":
@@ -505,7 +505,7 @@ def sensores_kit_microbit(request: Request, p: Proyecto = Depends(proyecto_acces
 
 @router.get("/kits/microbit/programa")
 def programa_kit_microbit(request: Request, sensores: str = "", p: Proyecto = Depends(proyecto_accesible),
-                          s: Session = Depends(bd)):
+                          s: Session = BD):
     """Un .zip con el proyecto de MakeCode para registrar datos con el kit de micro:bit (sensores pedidos, p. ej.
     «acelerometro,tierra,ldr»), la página que los recibe por el cable y la hoja de conexiones."""
     if p.tipo != "numeros":

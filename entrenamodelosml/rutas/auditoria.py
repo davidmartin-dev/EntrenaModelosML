@@ -11,9 +11,9 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from .. import auditoria, exportadores, permisos
-from ..dependencias import bd, gestor
+from ..dependencias import BD, gestor
 from ..errores import ErrorApi, no_encontrado
-from ..modelos import Centro, Grupo, Modulo, Proyecto, Usuario
+from ..modelos import Centro, Grupo, Proyecto, Usuario
 from ..modulos import ErrorManifiesto
 from .entrenamiento import _idioma, _nombres_modulos
 
@@ -47,7 +47,7 @@ def consultar(request: Request, perfil: Literal["", *auditoria.PERFILES] = "",
               grupo: str = Query("", max_length=120), modulo: str = Query("", max_length=120),
               tipo: Literal["", *auditoria.CATEGORIAS, *auditoria.TIPOS] = "",
               desde: datetime | None = None, hasta: datetime | None = None, limite: int = 50,
-              yo: Usuario = Depends(gestor), s: Session = Depends(bd)):
+              yo: Usuario = Depends(gestor), s: Session = BD):
     """Los sucesos más recientes que cumplen los filtros. `tipo` admite un suceso o una categoría;
     `centro_id=0`, los que no son de ningún centro (el director siempre recibe los de su centro);
     `hasta` no se incluye; `limite` es 10, 20, 50, 100, 200, 500 o 1000."""
@@ -77,7 +77,7 @@ def consultar(request: Request, perfil: Literal["", *auditoria.PERFILES] = "",
 
 
 @router.get("/opciones")
-def opciones(request: Request, centro_id: int | None = None, yo: Usuario = Depends(gestor), s: Session = Depends(bd)):
+def opciones(request: Request, centro_id: int | None = None, yo: Usuario = Depends(gestor), s: Session = BD):
     """Valores para los filtros: tipos de suceso por categoría y los usuarios, grupos y módulos actuales."""
     centro_id = permisos.centro_filtro(yo, centro_id)
     usuarios, proyectos, grupos = select(Usuario.usuario), select(Proyecto.nombre), select(Grupo.nombre)

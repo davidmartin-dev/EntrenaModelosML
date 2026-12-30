@@ -8,9 +8,7 @@ from sqlalchemy import JSON, BigInteger, Boolean, DateTime, Float, ForeignKey, I
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
 from sqlalchemy.sql.elements import quoted_name
 
-ROLES = ("admin", "director", "docente")
 NOMBRE_CENTRO_POR_DEFECTO = "Centro por defecto"
-TIPOS_PROYECTO = ("texto", "imagen", "audio", "numeros")
 
 
 def ahora() -> datetime:
@@ -180,7 +178,6 @@ class Muestra(Base):
 
 ESTADOS_ACTIVOS = ("en_cola", "ejecutando", "pausando", "pausado", "cancelando")
 ESTADOS_EN_MARCHA = ("ejecutando", "pausando", "cancelando")
-ESTADOS_FINALES = ("terminado", "cancelado", "fallido")
 
 
 class Modulo(Base):

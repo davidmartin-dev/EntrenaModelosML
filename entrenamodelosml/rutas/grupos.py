@@ -18,13 +18,13 @@ from .. import ejemplos as ej
 from .. import medios
 from ..operaciones import Avance
 from ..almacen import borrar_carpeta_proyecto, guardar_instrucciones, leer_instrucciones
-from .. import auditoria, permisos
-from ..dependencias import Actual, bd, docente
+from .. import auditoria, cola, permisos
+from ..dependencias import Actual, BD, docente
 from ..errores import ErrorApi, no_encontrado
 from ..esquemas import (MIN_CLAVE_PROYECTO, CambioGrupo, CambioProyecto, Instrucciones, NuevoGrupo, NuevoProyecto, NuevoProyectoDocente,
                         SalidaGrupo, SalidaProyecto)
 from ..informes import salida_proyecto
-from ..modelos import Grupo, Proyecto, Sesion, Usuario, ahora
+from ..modelos import ESTADOS_EN_MARCHA, Grupo, Proyecto, Sesion, Trabajo, Usuario, ahora
 from ..seguridad import cifrar_clave, normalizar_nombre, nuevo_codigo_grupo
 
 router = APIRouter(prefix="/api", tags=["grupos y proyectos"])
@@ -77,13 +77,13 @@ def crear_proyecto(s: Session, datos: NuevoProyecto, grupo: Grupo, creado_por: s
 
 
 @router.get("/grupos", response_model=list[SalidaGrupo])
-def listar_grupos(yo: Usuario = Depends(docente), s: Session = Depends(bd)):
+def listar_grupos(yo: Usuario = Depends(docente), s: Session = BD):
     q = permisos.filtrar_grupos(select(Grupo).order_by(Grupo.nombre), yo)
     return [_salida_grupo(s, g) for g in s.scalars(q)]
 
 
 @router.post("/grupos", response_model=SalidaGrupo, status_code=201)
-def crear_grupo(datos: NuevoGrupo, yo: Usuario = Depends(docente), s: Session = Depends(bd)):
+def crear_grupo(datos: NuevoGrupo, yo: Usuario = Depends(docente), s: Session = BD):
     duenyo = yo
     if datos.docente_id is not None and datos.docente_id != yo.id:
         permisos.gestiona_cuentas(yo)  # el administrador o el director crean grupos para otros
@@ -103,7 +103,7 @@ def crear_grupo(datos: NuevoGrupo, yo: Usuario = Depends(docente), s: Session = 
 
 
 @router.patch("/grupos/{id_}", response_model=SalidaGrupo)
-def cambiar_grupo(id_: int, datos: CambioGrupo, yo: Usuario = Depends(docente), s: Session = Depends(bd)):
+def cambiar_grupo(id_: int, datos: CambioGrupo, yo: Usuario = Depends(docente), s: Session = BD):
     g = _grupo_permitido(s, yo, id_)
     auditoria.anotar(elemento=g.nombre, campos=sorted(datos.model_fields_set))
     if datos.nombre is not None:
@@ -116,7 +116,7 @@ def cambiar_grupo(id_: int, datos: CambioGrupo, yo: Usuario = Depends(docente), 
 
 
 @router.delete("/grupos/{id_}", status_code=204)
-def borrar_grupo(id_: int, yo: Usuario = Depends(docente), s: Session = Depends(bd)):
+def borrar_grupo(id_: int, yo: Usuario = Depends(docente), s: Session = BD):
     g = _grupo_permitido(s, yo, id_)
     auditoria.anotar(elemento=g.nombre)
     if s.scalar(select(func.count()).select_from(Proyecto).where(Proyecto.grupo_id == g.id)):
@@ -125,7 +125,7 @@ def borrar_grupo(id_: int, yo: Usuario = Depends(docente), s: Session = Depends(
 
 
 @router.get("/grupos/{id_}/proyectos", response_model=list[SalidaProyecto])
-def listar_proyectos_grupo(id_: int, request: Request, yo: Usuario = Depends(docente), s: Session = Depends(bd)):
+def listar_proyectos_grupo(id_: int, request: Request, yo: Usuario = Depends(docente), s: Session = BD):
     g = _grupo_permitido(s, yo, id_)
     datos = request.app.state.config.datos
     return [salida_proyecto(datos, p)
@@ -134,7 +134,7 @@ def listar_proyectos_grupo(id_: int, request: Request, yo: Usuario = Depends(doc
 
 @router.post("/grupos/{id_}/proyectos", response_model=SalidaProyecto, status_code=201)
 def crear_proyecto_grupo(id_: int, datos: NuevoProyectoDocente, request: Request, yo: Usuario = Depends(docente),
-                         s: Session = Depends(bd)):
+                         s: Session = BD):
     g = _grupo_permitido(s, yo, id_)
     p = crear_proyecto(s, datos, g, "docente")
     carpeta_datos = request.app.state.config.datos
@@ -146,7 +146,7 @@ def crear_proyecto_grupo(id_: int, datos: NuevoProyectoDocente, request: Request
 @router.post("/grupos/{id_}/proyectos/importar", status_code=201)
 def importar_proyecto(id_: int, request: Request, archivo: UploadFile = File(...), nombre: str = Form(...),
                       clave: str = Form(...), tipo: str = Form(""), op: str = Form(""), yo: Usuario = Depends(docente),
-                      s: Session = Depends(bd)):
+                      s: Session = BD):
     """Crea un proyecto nuevo en el grupo a partir de un .zip exportado o con una carpeta por clase."""
     g = _grupo_permitido(s, yo, id_)
     cfg = request.app.state.config
@@ -163,7 +163,17 @@ def importar_proyecto(id_: int, request: Request, archivo: UploadFile = File(...
         campo = "tipo" if not tipo else ("clave" if len(clave) < MIN_CLAVE_PROYECTO else "nombre")
         raise ErrorApi(422, "datos_no_validos", campo=campo) from None
     p = crear_proyecto(s, datos, g, "docente")
-    guardar_instrucciones(cfg.datos, p.id, datos.instrucciones)
+    try:
+        return _rellenar_importado(s, cfg, yo, g, p, cabecera, datos.instrucciones, archivo.filename or "", contenido, op)
+    except Exception:
+        # La base de datos se deshace sola; los archivos no, y el próximo proyecto puede tener el mismo número.
+        borrar_carpeta_proyecto(cfg.datos, p.id)
+        raise
+
+
+def _rellenar_importado(s: Session, cfg, yo: Usuario, g: Grupo, p: Proyecto, cabecera: dict, instrucciones: str,
+                        archivo: str, contenido: bytes, op: str) -> dict:
+    guardar_instrucciones(cfg.datos, p.id, instrucciones)
     columnas = cabecera.get("columnas")
     if p.tipo == "numeros" and isinstance(columnas, list) and 0 < len(columnas) <= medios.MAX_COLUMNAS:
         p.columnas = [str(c)[:medios.MAX_NOMBRE_COLUMNA] or f"x{i + 1}" for i, c in enumerate(columnas)]
@@ -178,7 +188,7 @@ def importar_proyecto(id_: int, request: Request, archivo: UploadFile = File(...
         resultado = ej.importar_zip(s, cfg, p, contenido, None, avance=avance)
     finally:
         avance.terminar()
-    auditoria.anotar(elemento=archivo.filename or "", n=resultado.anadidas)
+    auditoria.anotar(elemento=archivo, n=resultado.anadidas)
     registro.info("%s importa el proyecto %s en el grupo %s (%d ejemplos)", yo.usuario, p.nombre, g.nombre,
                   resultado.anadidas)
     return {"proyecto": salida_proyecto(cfg.datos, p), **resultado.como_dict()}
@@ -186,7 +196,7 @@ def importar_proyecto(id_: int, request: Request, archivo: UploadFile = File(...
 
 @router.patch("/proyectos/{id_}", response_model=SalidaProyecto)
 def cambiar_proyecto(id_: int, datos: CambioProyecto, request: Request, yo: Usuario = Depends(docente),
-                     s: Session = Depends(bd)):
+                     s: Session = BD):
     p = _proyecto_permitido(s, yo, id_)
     auditoria.anotar(campos=sorted(datos.model_fields_set))
     if datos.archivado is not None and datos.archivado != p.archivado:
@@ -217,14 +227,14 @@ def cambiar_proyecto(id_: int, datos: CambioProyecto, request: Request, yo: Usua
 
 
 @router.get("/proyectos/{id_}/instrucciones", response_model=Instrucciones)
-def ver_instrucciones(id_: int, request: Request, yo: Usuario = Depends(docente), s: Session = Depends(bd)):
+def ver_instrucciones(id_: int, request: Request, yo: Usuario = Depends(docente), s: Session = BD):
     p = _proyecto_permitido(s, yo, id_)
     return Instrucciones(texto=leer_instrucciones(request.app.state.config.datos, p.id))
 
 
 @router.put("/proyectos/{id_}/instrucciones", response_model=Instrucciones)
 def editar_instrucciones(id_: int, datos: Instrucciones, request: Request, yo: Usuario = Depends(docente),
-                         s: Session = Depends(bd)):
+                         s: Session = BD):
     p = _proyecto_permitido(s, yo, id_)
     auditoria.anotar(campos=["instrucciones"])
     guardar_instrucciones(request.app.state.config.datos, p.id, datos.texto)
@@ -233,14 +243,18 @@ def editar_instrucciones(id_: int, datos: Instrucciones, request: Request, yo: U
 
 
 @router.delete("/proyectos/{id_}", status_code=204)
-def borrar_proyecto(id_: int, request: Request, yo: Usuario = Depends(docente), s: Session = Depends(bd)):
+def borrar_proyecto(id_: int, request: Request, yo: Usuario = Depends(docente), s: Session = BD):
     """Borrado definitivo. Por seguridad, el proyecto debe estar archivado antes."""
     p = _proyecto_permitido(s, yo, id_)
     if not p.archivado:
         raise ErrorApi(409, "archivar_antes_de_borrar")
+    cfg = request.app.state.config
+    if s.scalar(select(Trabajo.id).where(Trabajo.proyecto_id == p.id, Trabajo.estado.in_(ESTADOS_EN_MARCHA)).limit(1)):
+        raise ErrorApi(409, "proyecto_entrenando")
+    cola.olvidar_proyecto(s, cfg, p.id)
     s.execute(delete(Sesion).where(Sesion.proyecto_id == p.id))
     registro.info("%s borra definitivamente el proyecto %s", yo.usuario, p.nombre)
     id_proyecto = p.id
     s.delete(p)
     s.flush()
-    borrar_carpeta_proyecto(request.app.state.config.datos, id_proyecto)
+    borrar_carpeta_proyecto(cfg.datos, id_proyecto)

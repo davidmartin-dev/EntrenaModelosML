@@ -19,9 +19,9 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from .. import cola
-from ..dependencias import Actual, actual, admin, bd, docente
+from ..dependencias import Actual, actual, admin, BD, docente
 from ..errores import ErrorApi, no_autenticado, no_encontrado, prohibido
-from ..modelos import ESTADOS_ACTIVOS, Grupo, Modelo, Modulo, Proyecto, Trabajo, Usuario, ahora
+from ..modelos import ESTADOS_ACTIVOS, Modelo, Modulo, Proyecto, Trabajo, Usuario, ahora
 from ..modulos import info_modulo, limitar_epocas, sincronizar, texto, textos_de, validar_parametros
 from .. import auditoria, centros, permisos
 from .clases import proyecto_accesible, proyecto_editable
@@ -178,7 +178,7 @@ def _modelo(s: Session, p: Proyecto, mid: int) -> Modelo:
 # --- Algoritmos y entrenamiento ----------------------------------------------------------
 
 @router.get("/proyectos/{pid}/algoritmos")
-def algoritmos(request: Request, p: Proyecto = Depends(proyecto_accesible), s: Session = Depends(bd)):
+def algoritmos(request: Request, p: Proyecto = Depends(proyecto_accesible), s: Session = BD):
     """Módulos habilitados para el tipo del proyecto, con su formulario de parámetros."""
     lista, idioma = [], _idioma(request)
     fuera = centros.modulos_deshabilitados(p.centro)
@@ -203,7 +203,7 @@ def algoritmos(request: Request, p: Proyecto = Depends(proyecto_accesible), s: S
 
 
 @router.get("/modulos/{id_}/saber-mas")
-def saber_mas(id_: str, request: Request, a: Actual = Depends(actual), s: Session = Depends(bd)):
+def saber_mas(id_: str, request: Request, a: Actual = Depends(actual), s: Session = BD):
     """Ayuda ampliada de un algoritmo (Markdown), en el idioma pedido con ?idioma=."""
     if a.usuario is None and a.proyecto is None:
         raise no_autenticado()
@@ -216,7 +216,7 @@ def saber_mas(id_: str, request: Request, a: Actual = Depends(actual), s: Sessio
 
 
 @router.post("/proyectos/{pid}/estimar")
-def estimar(datos: Peticion, request: Request, p: Proyecto = Depends(proyecto_accesible), s: Session = Depends(bd)):
+def estimar(datos: Peticion, request: Request, p: Proyecto = Depends(proyecto_accesible), s: Session = BD):
     """Duración prevista con estos parámetros y cuándo empezaría si se encolara ahora."""
     _, manifiesto = _algoritmo(s, datos.modulo_id, p, request.app.state.config.max_epocas)
     parametros = _parametros(manifiesto, datos.parametros)
@@ -230,7 +230,7 @@ def estimar(datos: Peticion, request: Request, p: Proyecto = Depends(proyecto_ac
 
 @router.post("/proyectos/{pid}/entrenar", status_code=201)
 def entrenar(datos: Peticion, request: Request, p: Proyecto = Depends(proyecto_editable), a: Actual = Depends(actual),
-             s: Session = Depends(bd)):
+             s: Session = BD):
     auditoria.anotar(modulo=datos.modulo_id)
     fila, manifiesto = _algoritmo(s, datos.modulo_id, p, request.app.state.config.max_epocas)
     parametros = _parametros(manifiesto, datos.parametros)
@@ -240,14 +240,14 @@ def entrenar(datos: Peticion, request: Request, p: Proyecto = Depends(proyecto_e
         raise ErrorApi(409, problema, minimo=cola.MINIMO_EJEMPLOS_CLASE)
     if cola.trabajo_activo(s, p.id):
         raise ErrorApi(409, "ya_hay_trabajo")
-    t = cola.encolar(s, p, fila.id, manifiesto, parametros, _ejemplos_utiles(resumen), _autor(a))
+    t = cola.encolar(s, request.app.state.config, p, fila.id, manifiesto, parametros, _ejemplos_utiles(resumen), _autor(a))
     s.commit()
     registro.info("%s encola un entrenamiento de %s en el proyecto %s", _autor(a), fila.id, p.nombre)
     return salida_trabajo(t, _previsiones(request, s), _nombres_modulos(s, _idioma(request)), p)
 
 
 @router.get("/proyectos/{pid}/trabajos")
-def trabajos_proyecto(request: Request, p: Proyecto = Depends(proyecto_accesible), s: Session = Depends(bd)):
+def trabajos_proyecto(request: Request, p: Proyecto = Depends(proyecto_accesible), s: Session = BD):
     ts = s.scalars(select(Trabajo).where(Trabajo.proyecto_id == p.id)
                    .order_by(Trabajo.id.desc()).limit(HISTORIAL)).all()
     prev, nombres = _previsiones(request, s), _nombres_modulos(s, _idioma(request))
@@ -255,7 +255,7 @@ def trabajos_proyecto(request: Request, p: Proyecto = Depends(proyecto_accesible
 
 
 @router.get("/trabajos/{id_}")
-def ver_trabajo(id_: int, request: Request, a: Actual = Depends(actual), s: Session = Depends(bd)):
+def ver_trabajo(id_: int, request: Request, a: Actual = Depends(actual), s: Session = BD):
     t = _trabajo_permitido(s, a, id_)
     return salida_trabajo(t, _previsiones(request, s), _nombres_modulos(s, _idioma(request)),
                           s.get(Proyecto, t.proyecto_id) if t.proyecto_id else None)
@@ -279,22 +279,22 @@ def _accion(id_: int, request: Request, a: Actual, s: Session, accion: str) -> d
 
 
 @router.post("/trabajos/{id_}/cancelar")
-def cancelar(id_: int, request: Request, a: Actual = Depends(actual), s: Session = Depends(bd)):
+def cancelar(id_: int, request: Request, a: Actual = Depends(actual), s: Session = BD):
     return _accion(id_, request, a, s, "cancelar")
 
 
 @router.post("/trabajos/{id_}/pausar")
-def pausar(id_: int, request: Request, a: Actual = Depends(actual), s: Session = Depends(bd)):
+def pausar(id_: int, request: Request, a: Actual = Depends(actual), s: Session = BD):
     return _accion(id_, request, a, s, "pausar")
 
 
 @router.post("/trabajos/{id_}/reanudar")
-def reanudar(id_: int, request: Request, a: Actual = Depends(actual), s: Session = Depends(bd)):
+def reanudar(id_: int, request: Request, a: Actual = Depends(actual), s: Session = BD):
     return _accion(id_, request, a, s, "reanudar")
 
 
 @router.get("/cola")
-def ver_cola(request: Request, yo: Usuario = Depends(docente), s: Session = Depends(bd)):
+def ver_cola(request: Request, yo: Usuario = Depends(docente), s: Session = BD):
     """Trabajos activos y los terminados en la última hora."""
     from datetime import timedelta
 
@@ -319,20 +319,20 @@ def ver_cola(request: Request, yo: Usuario = Depends(docente), s: Session = Depe
 # --- Registro de modelos -----------------------------------------------------------------
 
 @router.get("/proyectos/{pid}/modelos")
-def listar_modelos(request: Request, p: Proyecto = Depends(proyecto_accesible), s: Session = Depends(bd)):
+def listar_modelos(request: Request, p: Proyecto = Depends(proyecto_accesible), s: Session = BD):
     nombres = _nombres_modulos(s, _idioma(request))
     return [salida_modelo(m, nombres, request, p) for m in
             s.scalars(select(Modelo).where(Modelo.proyecto_id == p.id).order_by(Modelo.id.desc()))]
 
 
 @router.get("/proyectos/{pid}/modelos/{mid}")
-def ver_modelo(mid: int, request: Request, p: Proyecto = Depends(proyecto_accesible), s: Session = Depends(bd)):
+def ver_modelo(mid: int, request: Request, p: Proyecto = Depends(proyecto_accesible), s: Session = BD):
     return salida_modelo(_modelo(s, p, mid), _nombres_modulos(s, _idioma(request)), request, p)
 
 
 @router.patch("/proyectos/{pid}/modelos/{mid}")
 def cambiar_modelo(mid: int, datos: CambioModelo, request: Request, p: Proyecto = Depends(proyecto_editable),
-                   s: Session = Depends(bd)):
+                   s: Session = BD):
     m = _modelo(s, p, mid)
     auditoria.anotar(modulo=m.modulo_id, elemento=m.nombre, campos=sorted(datos.model_fields_set))
     if datos.nombre is not None:
@@ -344,7 +344,7 @@ def cambiar_modelo(mid: int, datos: CambioModelo, request: Request, p: Proyecto 
 
 @router.delete("/proyectos/{pid}/modelos/{mid}", status_code=204)
 def borrar_modelo(mid: int, request: Request, p: Proyecto = Depends(proyecto_editable), a: Actual = Depends(actual),
-                  s: Session = Depends(bd)):
+                  s: Session = BD):
     m = _modelo(s, p, mid)
     carpeta = cola.carpeta_modelo(request.app.state.config, p.id, m.id)
     auditoria.anotar(modulo=m.modulo_id, elemento=m.nombre)
@@ -374,7 +374,7 @@ def _salida_modulo(s: Session, fila: Modulo, activos: dict[str, int], idioma: st
 
 
 @router.get("/admin/modulos")
-def listar_modulos(request: Request, yo: Usuario = Depends(admin), s: Session = Depends(bd)):
+def listar_modulos(request: Request, yo: Usuario = Depends(admin), s: Session = BD):
     sincronizar(s, request.app.state.config.datos)
     s.commit()
     activos = {t.modulo_id: t.id for t in s.scalars(select(Trabajo).where(
@@ -389,7 +389,7 @@ def listar_modulos(request: Request, yo: Usuario = Depends(admin), s: Session = 
 
 
 @router.patch("/admin/modulos/{id_}")
-def cambiar_modulo(id_: str, datos: CambioModulo, request: Request, yo: Usuario = Depends(admin), s: Session = Depends(bd)):
+def cambiar_modulo(id_: str, datos: CambioModulo, request: Request, yo: Usuario = Depends(admin), s: Session = BD):
     fila = s.get(Modulo, id_)
     if fila is None:
         raise no_encontrado()
@@ -404,7 +404,7 @@ def cambiar_modulo(id_: str, datos: CambioModulo, request: Request, yo: Usuario 
 
 
 @router.post("/admin/modulos/{id_}/probar", status_code=202)
-def probar_modulo(id_: str, request: Request, yo: Usuario = Depends(admin), s: Session = Depends(bd)):
+def probar_modulo(id_: str, request: Request, yo: Usuario = Depends(admin), s: Session = BD):
     auditoria.anotar(modulo=id_)
     try:
         fila, manifiesto = info_modulo(s, id_)
@@ -413,7 +413,7 @@ def probar_modulo(id_: str, request: Request, yo: Usuario = Depends(admin), s: S
     if s.scalar(select(Trabajo).where(Trabajo.tipo == "probar_modulo", Trabajo.modulo_id == id_,
                                       Trabajo.estado.in_(ESTADOS_ACTIVOS))):
         raise ErrorApi(409, "ya_hay_trabajo")
-    t = cola.encolar(s, None, id_, manifiesto, validar_parametros(manifiesto, {}), 24 * len(manifiesto["tipos"]),
+    t = cola.encolar(s, request.app.state.config, None, id_, manifiesto, validar_parametros(manifiesto, {}), 24 * len(manifiesto["tipos"]),
                      yo.usuario, tipo="probar_modulo")
     t.prioridad = 10  # las pruebas son cortas y adelantan a los entrenamientos
     fila.prueba, fila.prueba_mensaje = "probando", ""

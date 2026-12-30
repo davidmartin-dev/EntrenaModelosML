@@ -49,13 +49,13 @@ await pagina.getByLabel("Contraseña").fill("clave-admin");
 await pagina.getByRole("button", { name: "Entrar" }).click();
 await pagina.getByRole("link", { name: "Administración" }).click();
 await pagina.getByRole("tab", { name: "Cuentas y proyectos" }).waitFor();
-comprobar(await pagina.getByRole("tab").count() === 6, "el panel tiene seis pestañas");
+comprobar(await pagina.getByRole("tab").count() === 8, "el panel tiene ocho pestañas");
 await pagina.locator("#tabla-proyectos").getByText("Saludos").waitFor();
 await foto("71-admin-cuentas");
 
 // --- 1. Módulos: instalar desde .zip, prueba automática, deshabilitar -------------------------
 await pestana("Módulos");
-await pagina.locator("#tabla-modulos tr", { hasText: "texto_naive_bayes" }).waitFor();
+await pagina.locator("#tabla-modulos tr", { hasText: "texto_naive_bayes" }).waitFor({ state: "attached" });
 // Con 12 módulos la lista tiene dos páginas: se muestran todos.
 await pagina.locator("#tabla-modulos").getByLabel("Mostrar").selectOption("0");
 await pagina.locator("#f-paquete input[type=file]").setInputFiles(zipModulo);
@@ -84,7 +84,7 @@ await aviso("ya está instalado");
 comprobar(true, "subir otra vez el mismo módulo pide marcar «Sustituir»");
 
 // Exportadores: deshabilitar y habilitar uno.
-const filaExp = pagina.locator("#tabla-exportadores tr", { hasText: "python" });
+const filaExp = pagina.locator("#tabla-exportadores tr[data-id=python]");
 await filaExp.getByRole("button", { name: "Deshabilitar" }).click();
 await aviso("Exportador");
 await filaExp.getByRole("button", { name: "Habilitar" }).waitFor();

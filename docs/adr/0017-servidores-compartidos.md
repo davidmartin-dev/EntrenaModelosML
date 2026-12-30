@@ -1,6 +1,6 @@
 # ADR 0017: convivir con lo que ya hay en el servidor
 
-- Estado: propuesta (2026-12-24), pendiente de que David la valide. David encontró en sus pruebas un
+- Estado: aceptada (2026-12-24), publicada con la 2.0.0. David encontró en sus pruebas un
   Apache con HTTPS, un MySQL en marcha e Icecast en el puerto 8000, y pidió una guía para esos casos y
   un prefijo para las tablas. El modo de hacerlo son decisiones propias.
 

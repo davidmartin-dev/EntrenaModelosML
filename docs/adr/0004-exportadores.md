@@ -9,7 +9,9 @@
 - **Arduino UNO R4** (32 KB SRAM): solo modelos de texto clásicos. Un modelo de 1000 palabras y 4 clases ocupa 32,9 KB de flash y 5,0 KB de RAM.
 - **App Inventor**: una extensión .aix genérica publicada en el repositorio que carga el modelo (.json) desde los Medios de la app. Texto en Java puro; imagen y audio con TensorFlow.js en un WebViewer oculto (fase 6).
 
-## Pendiente
+## Pendiente en su momento
+Hecho desde entonces: los sketches se compilan y la .aix se entrega con su .aia de ejemplo.
+
 Compilar los sketches con arduino-cli para ESP32-S3, ESP32-P4 y UNO R4, probarlos en placa y compilar la .aix.
 
 ## Ampliación (2026-12-21, antes de la fase 6)

@@ -112,6 +112,12 @@ Todos los valores se pueden cambiar a mano (perfil *Personalizado*). Las épocas
 parámetro de épocas de cada algoritmo (`coste.parametro_epocas` del manifiesto). El número de
 trabajadores se aplica al reiniciar el servicio; lo demás, al momento.
 
+**Límites por entrenamiento**: en la sección `[cola]` de `config.toml`, `max_minutos` y
+`max_memoria_mb` ponen un tope de tiempo y de memoria a cada entrenamiento (0, el valor inicial, es
+sin límite). El que se pasa se detiene y queda como fallido, con el motivo a la vista. Las pausas no
+cuentan. Una red necesita alrededor de 1000 MB, así que no pongas menos de 2000. Se aplican al
+reiniciar el servicio de los trabajadores.
+
 Los ajustes del panel se guardan en la base de datos (tabla `ajustes`) y **mandan sobre
 config.toml**. En config.toml quedan los valores iniciales.
 

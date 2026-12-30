@@ -10,7 +10,7 @@ from sqlalchemy.orm import Session
 
 from .. import auditoria
 from ..almacen import leer_instrucciones
-from ..dependencias import bd, centro_activo, ip_cliente, proyecto_actual
+from ..dependencias import BD, centro_activo, ip_cliente, proyecto_actual
 from ..errores import ErrorApi
 from ..esquemas import AltaAlumnado, Instrucciones, SalidaProyecto
 from ..informes import salida_proyecto
@@ -24,7 +24,7 @@ registro = logging.getLogger("entrenamodelosml.alumnado")
 
 
 @router.post("/proyectos/alta", status_code=201)
-def alta_proyecto(datos: AltaAlumnado, request: Request, respuesta: Response, s: Session = Depends(bd)):
+def alta_proyecto(datos: AltaAlumnado, request: Request, respuesta: Response, s: Session = BD):
     cfg = request.app.state.config
     if not cfg.alta_alumnado:
         raise ErrorApi(403, "alta_desactivada")

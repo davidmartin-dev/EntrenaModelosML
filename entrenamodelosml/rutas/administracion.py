@@ -24,7 +24,7 @@ from sqlalchemy.orm import Session
 from .. import ajustes, auditoria, caducidad, copias, exportadores, paquetes, sistema
 from .. import modulos as mods
 from .. import permisos
-from ..dependencias import admin, bd, gestor
+from ..dependencias import admin, BD, gestor
 from ..errores import ErrorApi, no_encontrado
 from ..modelos import ESTADOS_ACTIVOS, Modelo, Modulo, Trabajo, Usuario
 from . import entrenamiento
@@ -97,12 +97,12 @@ def ver_tarea(id_: str, yo: Usuario = Depends(gestor)):
 # --- Estado del servidor y ajustes -------------------------------------------------------------
 
 @router.get("/estado")
-def estado(request: Request, _: Usuario = Depends(admin), s: Session = Depends(bd)):
+def estado(request: Request, _: Usuario = Depends(admin), s: Session = BD):
     return sistema.estado(_cfg(request), s)
 
 
 @router.get("/ajustes")
-def ver_ajustes(request: Request, _: Usuario = Depends(admin), s: Session = Depends(bd)):
+def ver_ajustes(request: Request, _: Usuario = Depends(admin), s: Session = BD):
     cfg = _cfg(request)
     return {"valores": ajustes.actuales(cfg), "perfiles": ajustes.PERFILES,
             "recomendacion": ajustes.recomendacion(), "al_reiniciar": sorted(ajustes.AL_REINICIAR),
@@ -112,7 +112,7 @@ def ver_ajustes(request: Request, _: Usuario = Depends(admin), s: Session = Depe
 
 @router.patch("/ajustes")
 def cambiar_ajustes(request: Request, cambios: dict = Body(...), yo: Usuario = Depends(admin),
-                    s: Session = Depends(bd)):
+                    s: Session = BD):
     cfg = _cfg(request)
     auditoria.anotar(campos=sorted(cambios))
     try:
@@ -130,7 +130,7 @@ def cambiar_ajustes(request: Request, cambios: dict = Body(...), yo: Usuario = D
 
 @router.post("/paquetes", status_code=201)
 def instalar_paquete(request: Request, archivo: UploadFile = File(...), reemplazar: bool = Form(False),
-                     yo: Usuario = Depends(admin), s: Session = Depends(bd)):
+                     yo: Usuario = Depends(admin), s: Session = BD):
     """Instala un algoritmo o un exportador desde un .zip. Un algoritmo queda deshabilitado
     hasta pasar la prueba, que se encola sola si tiene sus dependencias."""
     cfg = _cfg(request)
@@ -173,7 +173,7 @@ def instalar_paquete(request: Request, archivo: UploadFile = File(...), reemplaz
 
 
 @router.delete("/modulos/{id_}", status_code=204)
-def eliminar_modulo(id_: str, request: Request, yo: Usuario = Depends(admin), s: Session = Depends(bd)):
+def eliminar_modulo(id_: str, request: Request, yo: Usuario = Depends(admin), s: Session = BD):
     """Elimina un módulo instalado. Los modelos ya entrenados con él se conservan, pero no se
     podrán probar ni descargar hasta que se vuelva a instalar."""
     auditoria.anotar(modulo=id_)
@@ -207,13 +207,15 @@ def _paquetes_pip_de(s: Session, id_: str) -> list[str]:
 
 
 @router.get("/modulos/{id_}/dependencias")
-def ver_dependencias(id_: str, _: Usuario = Depends(admin), s: Session = Depends(bd)):
+def ver_dependencias(id_: str, _: Usuario = Depends(admin), s: Session = BD):
     fila = s.get(Modulo, id_)
     if fila is None:
         raise no_encontrado()
-    manifiesto = mods.leer_manifiesto(Path(fila.ruta)) if fila.ruta else {}
     try:
+        manifiesto = mods.leer_manifiesto(Path(fila.ruta)) if fila.ruta else {}
         opciones = paquetes.opciones_pip(manifiesto)
+    except mods.ErrorManifiesto:
+        raise ErrorApi(409, "modulo_roto") from None
     except paquetes.ErrorPaquete as e:
         raise ErrorApi(422, e.clave, **e.datos) from None
     return {"paquetes": _paquetes_pip_de(s, id_), "opciones": opciones,
@@ -222,7 +224,7 @@ def ver_dependencias(id_: str, _: Usuario = Depends(admin), s: Session = Depends
 
 
 @router.post("/modulos/{id_}/dependencias", status_code=202)
-def instalar_dependencias(id_: str, request: Request, yo: Usuario = Depends(admin), s: Session = Depends(bd)):
+def instalar_dependencias(id_: str, request: Request, yo: Usuario = Depends(admin), s: Session = BD):
     """Instala con pip los paquetes del módulo y, si todo va bien, encola su prueba."""
     auditoria.anotar(modulo=id_)
     cfg = _cfg(request)
@@ -288,7 +290,7 @@ class CambioExportador(BaseModel):
 
 @router.patch("/exportadores/{id_}")
 def cambiar_exportador(id_: str, datos: CambioExportador, request: Request, yo: Usuario = Depends(admin),
-                       s: Session = Depends(bd)):
+                       s: Session = BD):
     cfg = _cfg(request)
     carpeta = exportadores.carpetas(cfg.datos).get(id_)
     if carpeta is None:
@@ -343,7 +345,7 @@ def instalar_dependencias_exportador(id_: str, request: Request, yo: Usuario = D
 
 
 @router.delete("/exportadores/{id_}", status_code=204)
-def eliminar_exportador(id_: str, request: Request, yo: Usuario = Depends(admin), s: Session = Depends(bd)):
+def eliminar_exportador(id_: str, request: Request, yo: Usuario = Depends(admin), s: Session = BD):
     auditoria.anotar(modulo=id_)
     cfg = _cfg(request)
     try:
@@ -358,7 +360,7 @@ def eliminar_exportador(id_: str, request: Request, yo: Usuario = Depends(admin)
 
 
 @router.get("/modulos/{id_}/uso")
-def uso_modulo(id_: str, _: Usuario = Depends(admin), s: Session = Depends(bd)):
+def uso_modulo(id_: str, _: Usuario = Depends(admin), s: Session = BD):
     """Cuántos modelos se han entrenado con el módulo (para avisar antes de eliminarlo)."""
     return {"modelos": s.scalar(select(func.count()).select_from(Modelo).where(Modelo.modulo_id == id_)) or 0}
 
@@ -373,7 +375,7 @@ def resumen_proyecto(p) -> dict:
 
 @router.get("/caducidad")
 def ver_caducidad(request: Request, archivar_dias: int | None = None, borrar_dias: int | None = None,
-                  _: Usuario = Depends(admin), s: Session = Depends(bd)):
+                  _: Usuario = Depends(admin), s: Session = BD):
     """Proyectos que se archivarían y borrarían con estos días (o con los ajustes actuales)."""
     for v in (archivar_dias, borrar_dias):
         if v is not None and not 0 <= v <= 3650:
@@ -384,7 +386,7 @@ def ver_caducidad(request: Request, archivar_dias: int | None = None, borrar_dia
 
 
 @router.post("/caducidad/aplicar")
-def aplicar_caducidad(request: Request, yo: Usuario = Depends(admin), s: Session = Depends(bd)):
+def aplicar_caducidad(request: Request, yo: Usuario = Depends(admin), s: Session = BD):
     registro.info("%s aplica la caducidad de proyectos", yo.usuario)
     return caducidad.aplicar(_cfg(request), s)
 

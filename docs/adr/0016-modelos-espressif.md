@@ -1,6 +1,6 @@
 # ADR 0016: módulos para ESP32-S3, ESP32-S31 y ESP32-P4 con las librerías de Espressif
 
-- Estado: propuesta (2026-12-24), pendiente de que David la valide y la pruebe en una placa. David
+- Estado: aceptada (2026-12-24), publicada con la 2.0.0. Falta probarla en una placa. David
   pidió evaluar las librerías de Espressif y añadir como módulos experimentales lo viable, con
   interés especial en los sonidos que no son voz. Qué entra y qué no son decisiones propias.
 

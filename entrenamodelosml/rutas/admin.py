@@ -12,7 +12,7 @@ from sqlalchemy.orm import Session
 
 from .. import auditoria, permisos
 from ..almacen import Recursos, recursos_proyecto
-from ..dependencias import bd, docente, gestor
+from ..dependencias import BD, docente, gestor
 from ..errores import ErrorApi, no_encontrado, prohibido
 from ..esquemas import CambioDocente, NuevoDocente, SalidaDocente, SalidaProyecto, SalidaRecursos, SalidaUsuario
 from ..informes import salida_proyecto
@@ -25,7 +25,7 @@ registro = logging.getLogger("entrenamodelosml.admin")
 
 @router.get("/docentes", response_model=list[SalidaDocente])
 def listar_docentes(request: Request, centro_id: int | None = None, yo: Usuario = Depends(gestor),
-                    s: Session = Depends(bd)):
+                    s: Session = BD):
     """Cuentas con el número de grupos y proyectos y el total de recursos de sus proyectos.
     El director ve las de su centro (sin los administradores); el administrador, todas o las de
     `?centro_id=`."""
@@ -57,7 +57,7 @@ def _cuenta(s: Session, id_: int) -> Usuario:
 
 
 @router.get("/docentes/{id_}/proyectos", response_model=list[SalidaProyecto])
-def proyectos_de_docente(id_: int, request: Request, yo: Usuario = Depends(docente), s: Session = Depends(bd)):
+def proyectos_de_docente(id_: int, request: Request, yo: Usuario = Depends(docente), s: Session = BD):
     permisos.cuenta_visible(yo, _cuenta(s, id_))
     datos = request.app.state.config.datos
     q = select(Proyecto).join(Grupo).where(Grupo.docente_id == id_).order_by(Grupo.nombre, Proyecto.nombre)
@@ -72,7 +72,7 @@ def _centro_existente(s: Session, centro_id: int) -> Centro:
 
 
 @router.post("/docentes", response_model=SalidaUsuario, status_code=201)
-def crear_docente(datos: NuevoDocente, yo: Usuario = Depends(gestor), s: Session = Depends(bd)):
+def crear_docente(datos: NuevoDocente, yo: Usuario = Depends(gestor), s: Session = BD):
     if permisos.es_admin(yo):
         centro_id = _centro_existente(s, datos.centro_id).id if datos.centro_id is not None else yo.centro_id
     else:
@@ -94,7 +94,7 @@ def crear_docente(datos: NuevoDocente, yo: Usuario = Depends(gestor), s: Session
 
 
 @router.patch("/docentes/{id_}", response_model=SalidaUsuario)
-def cambiar_docente(id_: int, datos: CambioDocente, yo: Usuario = Depends(docente), s: Session = Depends(bd)):
+def cambiar_docente(id_: int, datos: CambioDocente, yo: Usuario = Depends(docente), s: Session = BD):
     u = _cuenta(s, id_)
     permisos.cuenta_gestionable(yo, u)
     auditoria.anotar_cuenta(u)
@@ -127,7 +127,7 @@ def cambiar_docente(id_: int, datos: CambioDocente, yo: Usuario = Depends(docent
 
 @router.get("/proyectos", response_model=list[SalidaProyecto])
 def listar_todos_los_proyectos(request: Request, centro_id: int | None = None, yo: Usuario = Depends(gestor),
-                               s: Session = Depends(bd)):
+                               s: Session = BD):
     datos = request.app.state.config.datos
     q = select(Proyecto).order_by(Proyecto.nombre)
     filtro = permisos.centro_filtro(yo, centro_id)

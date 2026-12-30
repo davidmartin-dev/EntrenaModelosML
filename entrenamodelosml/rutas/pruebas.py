@@ -25,7 +25,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from .. import auditoria, cola, medios, microbit
-from ..dependencias import bd
+from ..dependencias import BD
 from ..errores import ErrorApi
 from ..modelos import Modelo, Modulo, Proyecto
 from ..prediccion import ErrorPrediccion, Predictor
@@ -90,7 +90,7 @@ def _salida(m: Modelo, nombres: dict, disponible: bool) -> dict:
 
 
 @router.get("/pruebas")
-def modelos_para_probar(request: Request, p: Proyecto = Depends(proyecto_accesible), s: Session = Depends(bd)):
+def modelos_para_probar(request: Request, p: Proyecto = Depends(proyecto_accesible), s: Session = BD):
     cfg = request.app.state.config
     nombres = _nombres_modulos(s, _idioma(request))
     modelos = s.scalars(select(Modelo).where(Modelo.proyecto_id == p.id).order_by(Modelo.id.desc())).all()
@@ -113,7 +113,7 @@ def _ids(texto: str) -> list[int]:
 @router.post("/probar")
 def probar(request: Request, modelos: str = Form(...), texto: str = Form(""),
            archivos: list[UploadFile] = File(default=[]), p: Proyecto = Depends(proyecto_accesible),
-           s: Session = Depends(bd)):
+           s: Session = BD):
     cfg = request.app.state.config
     elegidos = []
     for mid in _ids(modelos):

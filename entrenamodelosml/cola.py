@@ -23,6 +23,7 @@ import json
 import logging
 import multiprocessing as mp
 import os
+import re
 import shutil
 import socket
 import tempfile
@@ -159,7 +160,7 @@ def _instantanea(s: Session, cfg: Config, t: Trabajo, p: Proyecto) -> dict:
 
 # --- Acciones desde la web ---------------------------------------------------------------
 
-def encolar(s: Session, p: Proyecto | None, modulo_id: str, manifiesto: dict, parametros: dict,
+def encolar(s: Session, cfg: Config, p: Proyecto | None, modulo_id: str, manifiesto: dict, parametros: dict,
             num_ejemplos: int, creado_por: str, tipo: str = "entrenar") -> Trabajo:
     bruta = coste_bruto(manifiesto, num_ejemplos, parametros)
     t = Trabajo(tipo=tipo, proyecto_id=p.id if p else None, modulo_id=modulo_id, parametros=parametros,
@@ -167,6 +168,8 @@ def encolar(s: Session, p: Proyecto | None, modulo_id: str, manifiesto: dict, pa
                 duracion_estimada=bruta * factor_calibracion(s, modulo_id), creado_por=creado_por)
     s.add(t)
     s.flush()
+    # SQLite reutiliza los números de lo borrado: que no encuentre los datos ni el punto de control de otro trabajo.
+    shutil.rmtree(carpeta_trabajo(cfg, t.id), ignore_errors=True)
     registro.info("Trabajo %d encolado: %s %s (%d ejemplos, %.1f s estimados)", t.id, tipo, modulo_id,
                   num_ejemplos, t.duracion_estimada)
     return t
@@ -190,6 +193,26 @@ def cancelar(s: Session, cfg: Config, t: Trabajo) -> bool:
     return _cambiar_estado(s, t, ("ejecutando", "pausando"), "cancelando")
 
 
+def olvidar_proyecto(s: Session, cfg: Config, proyecto_id: int) -> None:
+    """Borra los archivos de los trabajos de un proyecto que se va a borrar (las filas se van con él)."""
+    for id_ in s.scalars(select(Trabajo.id).where(Trabajo.proyecto_id == proyecto_id)):
+        shutil.rmtree(carpeta_trabajo(cfg, id_), ignore_errors=True)
+
+
+def limpiar_restos(s: Session, cfg: Config, antes_de: float) -> int:
+    """Borra las carpetas de trabajos que ya no están activos (de un corte de luz, por ejemplo)."""
+    base = Path(cfg.datos) / "trabajos"
+    if not base.is_dir():
+        return 0
+    activos = {str(x) for x in s.scalars(select(Trabajo.id).where(Trabajo.estado.in_(ESTADOS_ACTIVOS)))}
+    n = 0
+    for c in base.iterdir():
+        if c.name.isdigit() and c.name not in activos and c.stat().st_mtime < antes_de:
+            shutil.rmtree(c, ignore_errors=True)
+            n += 1
+    return n
+
+
 def pausar(s: Session, t: Trabajo, pausable: bool) -> bool:
     if _cambiar_estado(s, t, ("en_cola",), "pausado"):
         return True
@@ -202,8 +225,8 @@ def reanudar(s: Session, t: Trabajo) -> bool:
 
 # --- Lado del trabajador -----------------------------------------------------------------
 
-def recuperar_abandonados(s: Session) -> int:
-    """Devuelve a la cola los trabajos cuyo trabajador dejó de dar señales."""
+def recuperar_abandonados(s: Session, cfg: Config) -> int:
+    """Devuelve a la cola los trabajos cuyo trabajador dejó de dar señales (o atiende la orden que tenían)."""
     limite = ahora() - timedelta(seconds=LATIDO_PERDIDO)
     perdidos = s.scalars(select(Trabajo).where(Trabajo.estado.in_(ESTADOS_EN_MARCHA), Trabajo.latido < limite)).all()
     for t in perdidos:
@@ -211,6 +234,9 @@ def recuperar_abandonados(s: Session) -> int:
         t.tramo_iniciado = None
         if t.estado == "cancelando":
             t.estado, t.terminado = "cancelado", ahora()
+            shutil.rmtree(carpeta_trabajo(cfg, t.id), ignore_errors=True)
+        elif t.estado == "pausando":
+            t.estado, t.con_pausas = "pausado", True
         else:
             t.estado, t.mensaje = "en_cola", "reanudado tras un reinicio del servidor"
             t.con_pausas = True
@@ -267,6 +293,36 @@ def _finalizar(s: Session, t: Trabajo, estado: str, mensaje: str = "") -> None:
         t.terminado = momento
 
 
+def _fallar(s: Session, cfg: Config, t: Trabajo, mensaje: str) -> None:
+    """Un trabajo fallido no se puede reanudar: se borran sus archivos y, si probaba un módulo, se dice en él."""
+    _finalizar(s, t, "fallido", mensaje)
+    shutil.rmtree(carpeta_trabajo(cfg, t.id), ignore_errors=True)
+    fila = s.get(Modulo, t.modulo_id) if t.tipo == "probar_modulo" else None
+    if fila:
+        fila.prueba, fila.prueba_mensaje, fila.probado = "fallido", mensaje[:2000], ahora()
+        fila.habilitado = False
+
+
+def _memoria_mb(pid: int) -> float:
+    """Memoria que ocupa un proceso (0 si el sistema no lo dice)."""
+    try:
+        for linea in Path(f"/proc/{pid}/status").read_text().splitlines():
+            if linea.startswith("VmRSS:"):
+                return int(linea.split()[1]) / 1024
+    except (OSError, ValueError, IndexError):
+        pass
+    return 0.0
+
+
+def _limite_superado(cfg: Config, t: Trabajo, pid: int) -> str | None:
+    """Mensaje si el trabajo pasa del tiempo o de la memoria máximos de config.toml (0 = sin límite)."""
+    if cfg.max_minutos and segundos_ejecutados(t) > cfg.max_minutos * 60:
+        return f"ha superado el tiempo máximo por entrenamiento ({cfg.max_minutos:g} min)"
+    if cfg.max_memoria_mb and _memoria_mb(pid) > cfg.max_memoria_mb:
+        return f"ha superado la memoria máxima por entrenamiento ({cfg.max_memoria_mb} MB)"
+    return None
+
+
 def _ejecutar_entrenamiento(s: Session, cfg: Config, t: Trabajo, fabrica) -> None:
     p = s.get(Proyecto, t.proyecto_id)
     fila, manifiesto = info_modulo(s, t.modulo_id)
@@ -296,7 +352,9 @@ def _ejecutar_entrenamiento(s: Session, cfg: Config, t: Trabajo, fabrica) -> Non
         raise ErrorModulo("el módulo no ha devuelto métricas")
     _finalizar(s, t, "terminado")
     t.progreso = 1.0
-    numero = s.scalar(select(func.count()).select_from(Modelo).where(Modelo.proyecto_id == p.id)) + 1
+    nombres = s.scalars(select(Modelo.nombre).where(Modelo.proyecto_id == p.id)).all()
+    # Uno más que el mayor «Modelo N»: contar los modelos repetiría un nombre después de borrar alguno.
+    numero = max([len(nombres), *(int(x[1]) for n in nombres if (x := re.fullmatch(r"Modelo (\d{1,9})", n)))]) + 1
     m = Modelo(proyecto_id=p.id, trabajo_id=t.id, nombre=f"Modelo {numero}", modulo_id=t.modulo_id,
                modulo_version=fila.version, parametros=dict(t.parametros),
                clases=[{"nombre": n, "ejemplos": c} for n, c in zip(inst["clases"], inst["cuentas"])],
@@ -413,14 +471,11 @@ def ejecutar(cfg: Config, trabajo_id: int) -> None:
                 registro.info("Trabajo %d cancelado", t.id)
             except Exception as e:  # noqa: BLE001 - cualquier fallo del módulo se registra
                 s.rollback()
-                s.refresh(t)
+                if s.get(Trabajo, trabajo_id, populate_existing=True) is None:   # se borró mientras tanto
+                    shutil.rmtree(carpeta_trabajo(cfg, trabajo_id), ignore_errors=True)
+                    return
                 mensaje = str(e) if isinstance(e, ErrorModulo) else f"{type(e).__name__}: {e}"
-                _finalizar(s, t, "fallido", mensaje)
-                if t.tipo == "probar_modulo":
-                    fila = s.get(Modulo, t.modulo_id)
-                    if fila:
-                        fila.prueba, fila.prueba_mensaje, fila.probado = "fallido", mensaje, ahora()
-                        fila.habilitado = False
+                _fallar(s, cfg, t, mensaje)
                 registro.error("Trabajo %d fallido: %s\n%s", t.id, mensaje, traceback.format_exc())
             s.commit()
             _auditar(cfg, s, t)
@@ -481,7 +536,7 @@ def bucle_trabajador(cfg: Config, nombre: str, parar, sondeo: float = 1.0) -> No
     while not parar.is_set():
         senal()
         with fabrica() as s:
-            recuperar_abandonados(s)
+            recuperar_abandonados(s, cfg)
             s.commit()
             t = reclamar(s, nombre)
         if t is None:
@@ -501,13 +556,27 @@ def bucle_trabajador(cfg: Config, nombre: str, parar, sondeo: float = 1.0) -> No
                     s.commit()
             if estado == "cancelando" and cancelado_en is None:
                 cancelado_en = time.monotonic()
+            limite = _limite_superado(cfg, t, hijo.pid) if estado == "ejecutando" and hijo.is_alive() else None
+            if limite:
+                hijo.kill()
+                hijo.join()
+                with fabrica() as s:
+                    tt = s.get(Trabajo, t.id)
+                    if tt is not None and tt.estado in ESTADOS_EN_MARCHA:
+                        _fallar(s, cfg, tt, limite)
+                        s.commit()
+                        _auditar(cfg, s, tt)
+                registro.warning("Trabajo %d detenido: %s", t.id, limite)
+                break
             if (cancelado_en and hijo.is_alive()
                     and time.monotonic() - cancelado_en > cfg.espera_cancelacion) or (parar.is_set() and hijo.is_alive()):
                 hijo.kill()
                 hijo.join()
                 with fabrica() as s:
                     tt = s.get(Trabajo, t.id)
-                    if parar.is_set() and estado != "cancelando":
+                    if tt is None:   # el proyecto se borró mientras tanto
+                        shutil.rmtree(carpeta_trabajo(cfg, t.id), ignore_errors=True)
+                    elif parar.is_set() and estado != "cancelando":
                         # Parada del servicio: el trabajo vuelve a la cola.
                         tt.segundos_previos, tt.tramo_iniciado = segundos_ejecutados(tt), None
                         tt.estado, tt.mensaje, tt.con_pausas = "en_cola", "interrumpido al parar el servicio", True
@@ -518,8 +587,8 @@ def bucle_trabajador(cfg: Config, nombre: str, parar, sondeo: float = 1.0) -> No
                 registro.warning("Trabajo %d detenido a la fuerza", t.id)
         with fabrica() as s:
             tt = s.get(Trabajo, t.id)
-            if tt.estado in ESTADOS_EN_MARCHA:
-                _finalizar(s, tt, "fallido", f"el proceso terminó de forma inesperada (código {hijo.exitcode})")
+            if tt is not None and tt.estado in ESTADOS_EN_MARCHA:
+                _fallar(s, cfg, tt, f"el proceso terminó de forma inesperada (código {hijo.exitcode})")
                 s.commit()
                 _auditar(cfg, s, tt)
     with fabrica() as s:

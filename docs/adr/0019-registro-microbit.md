@@ -1,6 +1,6 @@
 # ADR 0019: registro de datos con micro:bit V2
 
-- Estado: propuesta (2026-12-25), pendiente de que David la valide. David pidió registrar datos con una
+- Estado: aceptada (2026-12-25), publicada con la 2.1.0. David pidió registrar datos con una
   placa («Data logging») o con una pareja por radio, y todos los sensores. El modo de hacerlo son
   decisiones propias.
 

@@ -25,6 +25,9 @@ class Config:
     guardar_originales: bool = False
     # Procesos que entrenan a la vez. En el servidor de referencia (8 hilos, 16 GB) caben 4.
     trabajadores: int = 2
+    # Tiempo y memoria máximos de cada entrenamiento (0 = sin límite). Si se pasa, se detiene y queda como fallido.
+    max_minutos: float = 0
+    max_memoria_mb: int = 0
     # Segundos que se espera a que un trabajo atienda la cancelación antes de matarlo.
     espera_cancelacion: float = 5.0
     # Minutos sin pruebas tras los que se cierra el proceso que tiene los modelos en memoria.
@@ -86,6 +89,8 @@ def cargar(ruta: str | os.PathLike | None = None) -> Config:
         q = datos.get("cola", {})
         c.trabajadores = max(1, int(q.get("trabajadores", c.trabajadores)))
         c.espera_cancelacion = float(q.get("espera_cancelacion", c.espera_cancelacion))
+        c.max_minutos = max(0.0, float(q.get("max_minutos", c.max_minutos)))
+        c.max_memoria_mb = max(0, int(q.get("max_memoria_mb", c.max_memoria_mb)))
         pr = datos.get("pruebas", {})
         c.pruebas_inactividad_minutos = float(pr.get("inactividad_minutos", c.pruebas_inactividad_minutos))
         c.pruebas_max_entradas = max(1, int(pr.get("max_entradas", c.pruebas_max_entradas)))

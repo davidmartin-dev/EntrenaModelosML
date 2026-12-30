@@ -12,7 +12,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from .. import auditoria, caducidad, centros, copias, exportadores, permisos
-from ..dependencias import admin, bd, docente, gestor
+from ..dependencias import admin, BD, docente, gestor
 from ..errores import ErrorApi, no_encontrado, prohibido
 from ..esquemas import AjustesCentro, CambioCentro, Habilitar, NuevoCentro
 from ..modelos import Centro, Grupo, Modulo, Proyecto, Usuario, ahora
@@ -64,7 +64,7 @@ def _salida(s: Session, cfg, c: Centro) -> dict:
 # --- Centros ----------------------------------------------------------------------------------
 
 @router.get("")
-def listar(request: Request, yo: Usuario = Depends(gestor), s: Session = Depends(bd)):
+def listar(request: Request, yo: Usuario = Depends(gestor), s: Session = BD):
     """Todos los centros (administrador) o el propio (director)."""
     q = select(Centro).order_by(Centro.nombre)
     if not permisos.es_admin(yo):
@@ -73,7 +73,7 @@ def listar(request: Request, yo: Usuario = Depends(gestor), s: Session = Depends
 
 
 @router.post("", status_code=201)
-def crear(datos: NuevoCentro, request: Request, yo: Usuario = Depends(admin), s: Session = Depends(bd)):
+def crear(datos: NuevoCentro, request: Request, yo: Usuario = Depends(admin), s: Session = BD):
     c = Centro(nombre=datos.nombre.strip(), ajustes={})
     s.add(c)
     s.flush()
@@ -84,13 +84,13 @@ def crear(datos: NuevoCentro, request: Request, yo: Usuario = Depends(admin), s:
 
 
 @router.get("/{cid}")
-def ver(cid: int, request: Request, yo: Usuario = Depends(docente), s: Session = Depends(bd)):
+def ver(cid: int, request: Request, yo: Usuario = Depends(docente), s: Session = BD):
     return _salida(s, _cfg(request), _centro(s, yo, cid))
 
 
 @router.patch("/{cid}")
 def cambiar(cid: int, datos: CambioCentro, request: Request, yo: Usuario = Depends(docente),
-            s: Session = Depends(bd)):
+            s: Session = BD):
     c = _centro(s, yo, cid)
     if not permisos.es_admin(yo):
         raise prohibido()
@@ -106,7 +106,7 @@ def cambiar(cid: int, datos: CambioCentro, request: Request, yo: Usuario = Depen
 
 
 @router.delete("/{cid}", status_code=204)
-def borrar(cid: int, yo: Usuario = Depends(docente), s: Session = Depends(bd)):
+def borrar(cid: int, yo: Usuario = Depends(docente), s: Session = BD):
     """Solo un centro vacío (sin cuentas, grupos ni proyectos)."""
     c = _centro(s, yo, cid)
     if not permisos.es_admin(yo):
@@ -121,7 +121,7 @@ def borrar(cid: int, yo: Usuario = Depends(docente), s: Session = Depends(bd)):
 
 @router.patch("/{cid}/ajustes")
 def cambiar_ajustes(cid: int, datos: AjustesCentro, request: Request, yo: Usuario = Depends(docente),
-                    s: Session = Depends(bd)):
+                    s: Session = BD):
     """Cuotas (solo el administrador) y caducidad (también el director). null = la de la instalación."""
     c = _centro(s, yo, cid)
     cambios = datos.model_dump(exclude_unset=True)
@@ -164,7 +164,7 @@ def _modulos(s: Session, request: Request, c: Centro) -> dict:
 
 
 @router.get("/{cid}/modulos")
-def ver_modulos(cid: int, request: Request, yo: Usuario = Depends(docente), s: Session = Depends(bd)):
+def ver_modulos(cid: int, request: Request, yo: Usuario = Depends(docente), s: Session = BD):
     c = _centro(s, yo, cid)
     sincronizar(s, _cfg(request).datos)
     return _modulos(s, request, c)
@@ -172,7 +172,7 @@ def ver_modulos(cid: int, request: Request, yo: Usuario = Depends(docente), s: S
 
 @router.patch("/{cid}/modulos/{id_}")
 def cambiar_modulo(cid: int, id_: str, datos: Habilitar, request: Request, yo: Usuario = Depends(docente),
-                   s: Session = Depends(bd)):
+                   s: Session = BD):
     c = _centro(s, yo, cid)
     fila = s.get(Modulo, id_)
     if fila is None:
@@ -188,7 +188,7 @@ def cambiar_modulo(cid: int, id_: str, datos: Habilitar, request: Request, yo: U
 
 @router.patch("/{cid}/exportadores/{id_}")
 def cambiar_exportador(cid: int, id_: str, datos: Habilitar, request: Request, yo: Usuario = Depends(docente),
-                       s: Session = Depends(bd)):
+                       s: Session = BD):
     c = _centro(s, yo, cid)
     cfg = _cfg(request)
     if id_ not in exportadores.carpetas(cfg.datos):
@@ -205,7 +205,7 @@ def cambiar_exportador(cid: int, id_: str, datos: Habilitar, request: Request, y
 # --- Caducidad del centro -----------------------------------------------------------------------
 
 @router.get("/{cid}/caducidad")
-def ver_caducidad(cid: int, request: Request, yo: Usuario = Depends(docente), s: Session = Depends(bd)):
+def ver_caducidad(cid: int, request: Request, yo: Usuario = Depends(docente), s: Session = BD):
     """Proyectos del centro que se archivarían o borrarían con sus ajustes actuales."""
     c = _centro(s, yo, cid)
     r = caducidad.revisar(_cfg(request), s, centro_id=c.id)
@@ -220,14 +220,14 @@ def _tipo_copia(cid: int) -> str:
 
 
 @router.get("/{cid}/copias")
-def listar_copias(cid: int, request: Request, yo: Usuario = Depends(docente), s: Session = Depends(bd)):
+def listar_copias(cid: int, request: Request, yo: Usuario = Depends(docente), s: Session = BD):
     c = _centro(s, yo, cid)
     return {"copias": copias.listar(_cfg(request), c.id), "en_curso": _hay_tarea(_tipo_copia(c.id)),
             "conservar": COPIAS_CONSERVAR}
 
 
 @router.post("/{cid}/copias", status_code=202)
-def crear_copia(cid: int, request: Request, yo: Usuario = Depends(docente), s: Session = Depends(bd)):
+def crear_copia(cid: int, request: Request, yo: Usuario = Depends(docente), s: Session = BD):
     c = _centro(s, yo, cid)
     cfg, motor, centro_id = _cfg(request), request.app.state.motor, c.id
     nombre = f"{copias.PREFIJO}centro{centro_id}-{ahora().strftime('%Y%m%d-%H%M%S')}.zip"
@@ -244,7 +244,7 @@ def crear_copia(cid: int, request: Request, yo: Usuario = Depends(docente), s: S
 
 @router.get("/{cid}/copias/{nombre}")
 def descargar_copia(cid: int, nombre: str, request: Request, yo: Usuario = Depends(docente),
-                    s: Session = Depends(bd)):
+                    s: Session = BD):
     c = _centro(s, yo, cid)
     ruta = copias.ruta_valida(_cfg(request), nombre, c.id)
     if ruta is None:
@@ -256,7 +256,7 @@ def descargar_copia(cid: int, nombre: str, request: Request, yo: Usuario = Depen
 
 @router.delete("/{cid}/copias/{nombre}", status_code=204)
 def borrar_copia(cid: int, nombre: str, request: Request, yo: Usuario = Depends(docente),
-                 s: Session = Depends(bd)):
+                 s: Session = BD):
     c = _centro(s, yo, cid)
     ruta = copias.ruta_valida(_cfg(request), nombre, c.id)
     if ruta is None:

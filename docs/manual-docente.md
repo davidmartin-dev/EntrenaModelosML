@@ -47,6 +47,7 @@ Un grupo es una clase: «2º ESO B», «Robótica 4º»... Créalo escribiendo s
 ![Grupos y proyectos](img/manual/03-grupos-y-proyectos.png)
 
 - **El código del grupo** (por ejemplo `3UGJRG`) sirve para que el alumnado cree sus propios proyectos desde la portada (*Crear un proyecto nuevo*). Si se difunde fuera de la clase, genera otro con el botón de las flechas: el anterior deja de valer.
+- **Cerrar el grupo**: el botón que hay al lado hace que el código deje de crear proyectos, por ejemplo cuando ya están todos. Los proyectos que hay siguen funcionando y se puede volver a abrir.
 - Si prefieres crear tú todos los proyectos, no des el código. Quien administra la plataforma puede incluso quitar ese formulario de la portada.
 
 ### Proyectos
@@ -69,6 +70,7 @@ Botones de cada proyecto en la lista. Al dejar el ratón encima de un icono apar
 | Lápiz | Cambiar el nombre |
 | Llave | Cambiar la contraseña. Cierra las sesiones abiertas: útil si alguien de fuera la conoce |
 | Disco | Cambiar la cuota de espacio de ese proyecto (por defecto, la general del centro) |
+| Carpeta con flecha | Mover el proyecto a otro grupo (aparece si hay más de uno en el centro). Conserva los datos, los modelos y la contraseña |
 | Caja | Archivar: el proyecto queda de solo lectura y nadie puede entrar. Se puede restaurar |
 | Papelera | Borrar del todo (solo aparece en los proyectos archivados) |
 
