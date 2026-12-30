@@ -58,6 +58,45 @@ The board's sensors give the same columns as in [Record with micro:bit](microbit
 - **A yes-or-no module on its own does not need a model:** an “if... then” is enough. Use it together with other sensors.
 - **Left out on purpose:** the LM35 temperature and MQ-2 gas sensors, which need more than 3.3 V; the flame sensor, for safety; and the kit's microphone, because the board's own is better.
 
+## Taking the model to the board
+
+The board measures, decides and moves the kit outputs on its own, without a computer or internet. It needs two experimental modules, which the administrator installs in *Administration > Modules*: **Tree for the micro:bit kit** (`numeros_kit_microbit`) and **micro:bit V2 kit** (`kit_microbit`).
+
+1. In step 2, train with **Tree for the micro:bit kit**. The model details say how much room it takes on the board and warn about problems in the data. The other algorithms use decimals and do not work for this download.
+2. In step 4, download **School micro:bit kit** and unzip it.
+3. Open `conexiones.html`. Leave the sensors on the same pins and add the outputs you want.
+4. Import the `.mkcd` into MakeCode, download it to the board and turn on the batteries.
+5. Press button **A**: the board tests the outputs one by one.
+
+The screen shows the class number, or “?” if the confidence is below 60%. The first three classes also turn on the red, yellow and green of the traffic light.
+
+### The outputs
+
+They use the pins the sensors leave free, so they change from one project to another. The table in `conexiones.html` says which ones.
+
+| Output | Pins | Power (red cable) | Block |
+| --- | --- | --- | --- |
+| Servo | Connectors S1 to S8 on the expansion board | VIN | **move servo** to some degrees |
+| Traffic light | 3 | None | **traffic light**: one light |
+| Strip of 30 LEDs | 1 | VIN | **strip**: turn on LEDs in a colour |
+| Passive buzzer | 1 | 3V3 | **beep**, and the MakeCode music blocks |
+
+- Pins are reserved first for the traffic light, then for the buzzer and last for the strip. If one does not fit, its block does not appear: use fewer sensors.
+- **beep** also sounds on the board's own speaker, even without a buzzer.
+- If the model uses the microphone, the board hears its own beeps and the noise of the servo.
+
+### The model blocks
+
+**My model** has **when a class starts** and **ends**, **is detected**, **recognised class**, **votes**, **measurement of** a column, **minimum confidence** and **change class after 2 equal measurements**. For example, to open a door: **when** “near” **starts**, **move servo** S8 to 90 degrees.
+
+### Checking that it answers like the platform
+
+![Page showing what the board recognises, in Spanish](../img/manual/34-kit-microbit-modelo.png)
+
+1. Close the MakeCode tab, open the `lector.html` of that download and connect the board. You will see the class, the percentages and the measurements.
+2. Change what the sensors measure for a minute and save the CSV. It contains the class the board has chosen.
+3. Upload it in step 3, the tests: the total must be 100%. That percentage says that both calculations are the same, not that the model is right.
+
 ## If something goes wrong
 
 | What happens | What to do |
@@ -67,7 +106,11 @@ The board's sensors give the same columns as in [Record with micro:bit](microbit
 | A module does not change on the graph | Check the batteries of the expansion board and the module's three wires |
 | The display shows a skull | The memory is full: save the CSV and erase the board |
 | Lines are missing | Press **Read again** |
+| The servo or the strip does nothing with button A | Its red cable goes to VIN, and the batteries must be on |
+| The board always answers the same | Check on the graph that the measurements change and that each sensor is on its pin |
 
 ## What has been tested
 
-The program works in the MakeCode simulator together with the reader. It has not been tested yet on a real micro:bit. Earlier, with a test program, soil moisture, LDR, vibration, force, ultrasonic and joystick measured well on a real board. The Reed gave no signal and the NTC barely changed: this program reads the Reed in a different way, and both need checking. The other modules are untested.
+Recording data has been validated on a real micro:bit. Soil moisture, LDR, vibration, force, ultrasonic and joystick measured well on it. With the earlier test program, the Reed gave no signal and the NTC barely changed: it is not confirmed that they work now. The other modules have not been tested one by one.
+
+The program with the model works in the MakeCode simulator together with the reader and gives the same answers as the platform. **It is still to be tested on a real board, and so are the four outputs.** The simulator does not move the servo on the expansion board.

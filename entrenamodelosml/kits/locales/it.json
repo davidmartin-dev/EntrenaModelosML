@@ -112,7 +112,7 @@
   "kits.mb_pin": "Pin",
   "kits.mb_aviso": "La tabella dice dove va il cavo di segnale di ogni modulo. Collega e scollega con la scheda di espansione spenta e senza il cavo USB.",
   "kits.mb_antes": "Prima di iniziare",
-  "kits.mb_antes_vcc": "Ogni modulo ha anche altri due cavi: VCC al pin 3V3 e GND al pin GND. Non usare i 5 V: possono rovinare la micro:bit.",
+  "kits.mb_antes_vcc": "Ogni sensore ha anche altri due cavi: VCC al pin 3V3 e GND al pin GND. Non usare i 5 V: possono rovinare la micro:bit.",
   "kits.mb_antes_pilas": "Alimenta la scheda di espansione con le sue pile, anche quando la micro:bit è collegata via USB. Senza pile, i moduli possono misurare male.",
   "kits.mb_antes_mirar": "Usa sempre la stessa alimentazione quando registri e quando riconosci: le misure cambiano con essa.",
   "kits.mb_paso_montar": "Inserisci la micro:bit nella scheda di espansione e collega i moduli come dice la tabella.",
@@ -122,5 +122,10 @@
   "kits.mb_paso_lejos": "Per misurare lontano dal computer bastano le pile. Le righe restano sulla scheda, anche se si spegne. Ce ne stanno circa {n}. Caricare un altro programma le cancella.",
   "kits.mb_paso_guardar": "Al ritorno, collega il cavo e apri lector.html: le righe compaiono da sole. Salva il CSV e caricalo nel progetto con «Importa». Poi cancella la scheda da quella pagina o premendo A+B due volte di seguito.",
   "kits.lector_mb_paso1": "Chiudi la scheda del browser con MakeCode e qualsiasi programma che usi la scheda. Il cavo ne ammette uno solo alla volta.",
-  "kits.lector_mb_ocupado": "Impossibile aprire la porta. Chiudi la scheda del browser con MakeCode e riprova."
+  "kits.lector_mb_ocupado": "Impossibile aprire la porta. Chiudi la scheda del browser con MakeCode e riprova.",
+  "kits.modulo.servo": "Servo",
+  "kits.modulo.semaforo": "Semaforo",
+  "kits.modulo.tira": "Striscia di led",
+  "kits.mb_salidas": "Uscite (facoltative)",
+  "kits.mb_salidas_aviso": "Collega solo quelle che userai. Il cavo rosso del servo e della striscia di led va a VIN, non a 3V3, e servono le pile. Il cicalino, quello passivo, va a 3V3. Tutte hanno bisogno anche del cavo GND."
 }

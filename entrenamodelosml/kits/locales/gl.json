@@ -112,7 +112,7 @@
   "kits.mb_pin": "Pin",
   "kits.mb_aviso": "A táboa di onde vai o cable de sinal de cada módulo. Conecta e desconecta coa placa de expansión apagada e sen o cable USB.",
   "kits.mb_antes": "Antes de empezar",
-  "kits.mb_antes_vcc": "Cada módulo leva ademais dous cables: VCC ao pin de 3V3 e GND ao de GND. Non uses 5 V: pode estragar a micro:bit.",
+  "kits.mb_antes_vcc": "Cada sensor leva ademais dous cables: VCC ao pin de 3V3 e GND ao de GND. Non uses 5 V: pode estragar a micro:bit.",
   "kits.mb_antes_pilas": "Alimenta a placa de expansión coas súas pilas, tamén cando a micro:bit estea conectada por USB. Sen elas, os módulos poden medir mal.",
   "kits.mb_antes_mirar": "Usa sempre a mesma alimentación ao gravar e ao recoñecer: as medidas cambian con ela.",
   "kits.mb_paso_montar": "Encaixa a micro:bit na placa de expansión e conecta os módulos como di a táboa.",
@@ -122,5 +122,10 @@
   "kits.mb_paso_lejos": "Para medir lonxe do ordenador abondan as pilas. As filas quedan na placa, aínda que se apague. Caben unhas {n}. Cargar outro programa bórraas.",
   "kits.mb_paso_guardar": "Á volta, conecta o cable e abre lector.html: as filas aparecen soas. Garda o CSV e súbeo ao proxecto con «Importar». Despois borra a placa desde esa páxina ou premendo A+B dúas veces seguidas.",
   "kits.lector_mb_paso1": "Pecha a lapela de MakeCode e calquera programa que use a placa. O cable só admite un á vez.",
-  "kits.lector_mb_ocupado": "Non se pode abrir o porto. Pecha a lapela de MakeCode e téntao de novo."
+  "kits.lector_mb_ocupado": "Non se pode abrir o porto. Pecha a lapela de MakeCode e téntao de novo.",
+  "kits.modulo.servo": "Servo",
+  "kits.modulo.semaforo": "Semáforo",
+  "kits.modulo.tira": "Tira de ledes",
+  "kits.mb_salidas": "Saídas (opcionais)",
+  "kits.mb_salidas_aviso": "Conecta só as que vaias usar. O servo e a tira de ledes levan o seu cable vermello a VIN, non a 3V3, e necesitan as pilas. O zumbador, que é o pasivo, vai a 3V3. Todas levan tamén o cable de GND."
 }

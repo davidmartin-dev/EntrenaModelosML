@@ -112,7 +112,7 @@
   "kits.mb_pin": "Pin",
   "kits.mb_aviso": "The table says where the signal wire of each module goes. Connect and disconnect with the expansion board switched off and without the USB cable.",
   "kits.mb_antes": "Before you start",
-  "kits.mb_antes_vcc": "Each module also has two more wires: VCC to the 3V3 pin and GND to the GND pin. Do not use 5 V: it can damage the micro:bit.",
+  "kits.mb_antes_vcc": "Each sensor also has two more wires: VCC to the 3V3 pin and GND to the GND pin. Do not use 5 V: it can damage the micro:bit.",
   "kits.mb_antes_pilas": "Power the expansion board with its batteries, also when the micro:bit is connected over USB. Without them, the modules may measure badly.",
   "kits.mb_antes_mirar": "Always use the same power supply when recording and when recognising: the measurements change with it.",
   "kits.mb_paso_montar": "Fit the micro:bit into the expansion board and connect the modules as the table says.",
@@ -122,5 +122,10 @@
   "kits.mb_paso_lejos": "To measure away from the computer, the batteries are enough. The rows stay on the board, even if it is switched off. About {n} fit. Loading another program erases them.",
   "kits.mb_paso_guardar": "When you are back, connect the cable and open lector.html: the rows appear on their own. Save the CSV and upload it to the project with “Import”. Then erase the board from that page or by pressing A+B twice in a row.",
   "kits.lector_mb_paso1": "Close the MakeCode tab and any other program using the board. The cable only allows one at a time.",
-  "kits.lector_mb_ocupado": "The port cannot be opened. Close the MakeCode tab and try again."
+  "kits.lector_mb_ocupado": "The port cannot be opened. Close the MakeCode tab and try again.",
+  "kits.modulo.servo": "Servo",
+  "kits.modulo.semaforo": "Traffic light",
+  "kits.modulo.tira": "LED strip",
+  "kits.mb_salidas": "Outputs (optional)",
+  "kits.mb_salidas_aviso": "Connect only the ones you are going to use. The red cable of the servo and of the LED strip goes to VIN, not to 3V3, and they need the batteries. The buzzer, the passive one, goes to 3V3. They all also need the GND cable."
 }

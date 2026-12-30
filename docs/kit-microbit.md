@@ -58,6 +58,45 @@ Los sensores de la placa dan las mismas columnas que en [Registrar con micro:bit
 - **Un módulo de sí o no, solo, no necesita un modelo:** basta un «si... entonces». Úsalo junto a otros sensores.
 - **Faltan a propósito** la temperatura LM35 y el gas MQ-2, que piden más de 3,3 V, la llama, por seguridad, y el micrófono del kit, porque el de la placa es mejor.
 
+## Llevar el modelo a la placa
+
+La placa mide, decide y mueve las salidas del kit sola, sin ordenador ni internet. Hacen falta dos módulos experimentales, que instala la administración en *Administración > Módulos*: **Árbol para el kit de micro:bit** (`numeros_kit_microbit`) y **Kit de micro:bit V2** (`kit_microbit`).
+
+1. En **2. Generar modelo**, entrena con **Árbol para el kit de micro:bit**. La ficha dice cuánto ocupa en la placa y avisa de los problemas de los datos. Los otros algoritmos usan decimales y no sirven para esta descarga.
+2. En **4. Descargas**, descarga **Kit escolar de micro:bit** y descomprímelo.
+3. Abre `conexiones.html`. Deja los sensores en los mismos pines y añade las salidas que quieras.
+4. Importa el `.mkcd` en MakeCode, descárgalo a la placa y enciende las pilas.
+5. Pulsa el botón **A**: la placa prueba las salidas una por una.
+
+La pantalla enseña el número de la clase, o «?» si la seguridad es menor del 60 %. Las tres primeras clases encienden además el rojo, el amarillo y el verde del semáforo.
+
+### Las salidas
+
+Usan los pines que dejan libres los sensores, así que cambian de un proyecto a otro. La tabla de `conexiones.html` dice cuáles son.
+
+| Salida | Pines | Corriente (cable rojo) | Bloque |
+| --- | --- | --- | --- |
+| Servo | Conectores S1 a S8 de la placa de expansión | VIN | **mover servo** a unos grados |
+| Semáforo | 3 | No lleva | **semáforo**: una luz |
+| Tira de 30 ledes | 1 | VIN | **tira**: encender ledes de un color |
+| Zumbador pasivo | 1 | 3V3 | **pitar**, y los bloques de música de MakeCode |
+
+- Primero se reserva sitio para el semáforo, después para el zumbador y al final para la tira. Si una no cabe, su bloque no aparece: usa menos sensores.
+- **pitar** suena también en el altavoz de la placa, aunque no haya zumbador.
+- Si el modelo usa el micrófono, la placa oye sus propios pitidos y el ruido del servo.
+
+### Los bloques del modelo
+
+En **Mi modelo** están **al empezar** y **al terminar** una clase, **se detecta**, **clase reconocida**, **votos**, **medida de** una columna, **seguridad mínima** y **cambiar de clase tras 2 medidas iguales**. Por ejemplo, para abrir una puerta: **al empezar** «cerca», **mover servo** S8 a 90 grados.
+
+### Comprobar que responde igual que la plataforma
+
+![Página que enseña lo que reconoce la placa](img/manual/34-kit-microbit-modelo.png)
+
+1. Cierra la pestaña de MakeCode, abre el `lector.html` de esa descarga y conecta la placa. Verás la clase, los porcentajes y las medidas.
+2. Cambia lo que miden los sensores durante un minuto y guarda el CSV. Lleva la clase que ha elegido la placa.
+3. Súbelo en **3. Pruebas**: el total tiene que ser del 100 %. Ese porcentaje dice que las dos cuentas son iguales, no que el modelo acierte.
+
 ## Si algo falla
 
 | Qué pasa | Qué hacer |
@@ -67,7 +106,11 @@ Los sensores de la placa dan las mismas columnas que en [Registrar con micro:bit
 | Un módulo no cambia en la gráfica | Mira las pilas de la placa de expansión y los tres cables del módulo |
 | La pantalla enseña una calavera | La memoria está llena: guarda el CSV y borra la placa |
 | Faltan líneas | Pulsa **Leer otra vez** |
+| El servo o la tira no hacen nada con el botón A | Su cable rojo va a VIN, y las pilas tienen que estar encendidas |
+| La placa siempre responde lo mismo | Comprueba en la gráfica que las medidas cambian y que cada sensor está en su pin |
 
 ## Qué se ha probado
 
-El programa funciona en el simulador de MakeCode junto con el lector. En una micro:bit real está por probar. Antes, con un programa de prueba, midieron bien en una placa la humedad de tierra, la LDR, la vibración, la fuerza, los ultrasonidos y el joystick. El Reed no dio señal y la NTC apenas cambió: este programa lee el Reed de otra forma, y hay que comprobar los dos. Los demás módulos están sin probar.
+El registro de datos está validado en una micro:bit real. En ella midieron bien la humedad de tierra, la LDR, la vibración, la fuerza, los ultrasonidos y el joystick. Con el programa de prueba anterior, el Reed no dio señal y la NTC apenas cambió: no está confirmado que ahora vayan. Los demás módulos están sin probar uno por uno.
+
+El programa con el modelo funciona en el simulador de MakeCode junto con el lector y da las mismas respuestas que la plataforma. **En una placa real está por probar, igual que las cuatro salidas.** El simulador no mueve el servo de la placa de expansión.

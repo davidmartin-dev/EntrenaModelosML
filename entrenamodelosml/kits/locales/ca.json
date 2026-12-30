@@ -112,7 +112,7 @@
   "kits.mb_pin": "Pin",
   "kits.mb_aviso": "La taula diu on va el cable de senyal de cada mòdul. Connecta i desconnecta amb la placa d'expansió apagada i sense el cable USB.",
   "kits.mb_antes": "Abans de començar",
-  "kits.mb_antes_vcc": "Cada mòdul porta a més dos cables: VCC al pin de 3V3 i GND al de GND. No facis servir 5 V: pot fer malbé la micro:bit.",
+  "kits.mb_antes_vcc": "Cada sensor porta a més dos cables: VCC al pin de 3V3 i GND al de GND. No facis servir 5 V: pot fer malbé la micro:bit.",
   "kits.mb_antes_pilas": "Alimenta la placa d'expansió amb les seves piles, també quan la micro:bit estigui connectada per USB. Sense elles, els mòduls poden mesurar malament.",
   "kits.mb_antes_mirar": "Fes servir sempre la mateixa alimentació en gravar i en reconèixer: les mesures canvien amb ella.",
   "kits.mb_paso_montar": "Encaixa la micro:bit a la placa d'expansió i connecta els mòduls com diu la taula.",
@@ -122,5 +122,10 @@
   "kits.mb_paso_lejos": "Per mesurar lluny de l'ordinador n'hi ha prou amb les piles. Les files es queden a la placa, encara que s'apagui. N'hi caben unes {n}. Carregar un altre programa les esborra.",
   "kits.mb_paso_guardar": "En tornar, connecta el cable i obre lector.html: les files apareixen soles. Desa el CSV i puja'l al projecte amb «Importar». Després esborra la placa des d'aquesta pàgina o prement A+B dues vegades seguides.",
   "kits.lector_mb_paso1": "Tanca la pestanya de MakeCode i qualsevol programa que faci servir la placa. El cable només n'admet un a la vegada.",
-  "kits.lector_mb_ocupado": "No es pot obrir el port. Tanca la pestanya de MakeCode i torna-ho a provar."
+  "kits.lector_mb_ocupado": "No es pot obrir el port. Tanca la pestanya de MakeCode i torna-ho a provar.",
+  "kits.modulo.servo": "Servo",
+  "kits.modulo.semaforo": "Semàfor",
+  "kits.modulo.tira": "Tira de leds",
+  "kits.mb_salidas": "Sortides (opcionals)",
+  "kits.mb_salidas_aviso": "Connecta només les que hagis de fer servir. El servo i la tira de leds porten el cable vermell a VIN, no a 3V3, i necessiten les piles. El brunzidor, que és el passiu, va a 3V3. Totes porten també el cable de GND."
 }

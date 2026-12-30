@@ -1,6 +1,6 @@
 # ADR 0030: registro de datos con el kit de micro:bit V2
 
-- Estado: propuesta (2026-12-30), pendiente de probarse en una placa. Sigue el plan de los kits aprobado por David y las medidas de la fase 1 en su placa.
+- Estado: aceptada (2026-12-30), validada por David en su placa. Sigue el plan de los kits aprobado por David y las medidas de la fase 1 en su placa.
 
 ## Los pines salen de los sensores elegidos
 
@@ -12,7 +12,7 @@
 
 - Los sensores de la placa se miden con el `medida.ts` de siempre (ADR 0019), en el mismo bucle de 50 lecturas. Tres líneas marcadas `//#kit` llaman a `kit.ts`. Sin el kit no se incluyen, y el programa ya validado no cambia.
 - De los módulos de sí o no se guarda el tiempo con señal y las veces que cambia, no «activado»: algunos dan la señal al revés.
-- Se leen sin la resistencia interna (`PullNone`). Es la explicación probable de que el Reed diera siempre 0 en la fase 1; falta comprobarlo.
+- Se leen sin la resistencia interna (`PullNone`). Es la explicación probable de que el Reed diera siempre 0 en la fase 1; David no ha dicho si ahora va.
 - Fuera: LM35 y MQ-2 (necesitan más de 3,3 V), llama (seguridad), micrófono del kit (el de la placa es mejor) y el color con led RGB y LDR, que no distinguió nada en la fase 1.
 
 ## La placa habla con el lector de los kits

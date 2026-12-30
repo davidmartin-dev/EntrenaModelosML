@@ -1,6 +1,7 @@
 """Kit de micro:bit V2: los módulos que se conectan a los pines, junto a los sensores de la propia placa.
 
 La receta son los sensores elegidos. De ella salen los pines, las columnas, la hoja de conexiones y el programa.
+El programa que lleva el modelo (exportador `kit_microbit`) mide igual y usa los pines que sobran para las salidas.
 Los sensores de la placa se miden como siempre (`microbit/recursos/medida.ts`); los del kit, en
 `recursos/microbit/kit.ts`. El programa se entrega como proyecto de MakeCode y habla con `lector.html`.
 """
@@ -96,6 +97,31 @@ def receta_de(nombres) -> list[str] | None:
         return None
 
 
+def rango(columna: str) -> tuple[int, int]:
+    """Valores que puede dar la placa en una columna del kit o de sus propios sensores."""
+    if not any(columna in s.columnas for s in SENSORES):
+        return placa.rango(columna)
+    if columna.startswith("eco_"):
+        return (-400, 400) if columna == "eco_cambio" else (0, 400)
+    return {"si": (0, 100), "cambios": (0, 49)}.get(columna.rsplit("_", 1)[1], (0, 1023))
+
+
+def salidas(kit: list[str]) -> dict[str, tuple[str, ...]]:
+    """Pines de las salidas del kit, entre los que dejan libres los sensores. La que no cabe, no está.
+    El servo no gasta pines: va en los conectores S1 a S8 de la placa de expansión."""
+    usados = {p for x in pines(kit).values() for p in x}
+    libres = [p for p in (*DIGITALES, *ANALOGICOS[::-1]) if p not in usados]
+    reparto = {}
+    if len(libres) >= 3:        # P14, P15 y P16 si están libres, como en el manual del kit
+        reparto["semaforo"] = tuple(sorted(libres[:3], key=lambda p: int(p[1:])))
+        del libres[:3]
+    if libres:                  # el sonido de la micro:bit sale por P0 si no se le dice otra cosa
+        reparto["zumbador"] = (libres.pop(),)
+    if libres:
+        reparto["tira"] = (libres.pop(0),)
+    return reparto
+
+
 def filas_que_caben(n_columnas: int) -> int:
     """Más o menos: el registro guarda texto, y lo que ocupa una fila depende de los números."""
     return MEMORIA // (12 + 5 * n_columnas) // 100 * 100
@@ -166,8 +192,12 @@ def conexiones(kit: list[str]) -> list[tuple[str, str, str]]:
     return sorted(lista, key=lambda c: int(c[0][1:]))
 
 
-def guia(propios: list[str], kit: list[str], clases: list[str], idioma: str, t) -> str:
-    """Hoja para imprimir: qué va en cada pin, la corriente, las clases y los pasos."""
+CABLES_SALIDAS = {"semaforo": ("R", "Y", "G"), "zumbador": ("S",), "tira": ("S",)}
+
+
+def guia(propios: list[str], kit: list[str], clases: list[str], idioma: str, t, titulo: str = "", pasos: list[str] | None = None) -> str:
+    """Hoja para imprimir: qué va en cada pin, la corriente, las clases y los pasos.
+    El programa con el modelo pasa su título y sus pasos, y su hoja lleva además las salidas."""
     n = str(filas_que_caben(len(columnas(propios, kit))))
 
     def fila(pin, modulo, cable):
@@ -175,14 +205,20 @@ def guia(propios: list[str], kit: list[str], clases: list[str], idioma: str, t) 
 
     def lista(claves):
         return "".join(f"<li>{html(t(f'kits.mb_{c}').replace('{n}', n))}</li>" for c in claves)
-    return rellenar(recurso("arduino/guia.html"), {
-        "idioma": idioma, "titulo": html(t("kits.mb_titulo")), "conexiones": html(t("kits.guia_conexiones")),
+    pagina = recurso("arduino/guia.html")
+    if pasos is not None:
+        filas = [(pin, x, cable) for x, suyos in salidas(kit).items() for pin, cable in zip(suyos, CABLES_SALIDAS[x])]
+        extra = "".join(fila(*c) for c in [*filas, ("S8", "servo", "S")])
+        pagina = pagina.replace("<h2>{{bibliotecas}}", f"<h2>{html(t('kits.mb_salidas'))}</h2>\n<table><tr><th>{{{{puerto}}}}</th>"
+                                f"<th>{{{{modulo}}}}</th></tr>{extra}</table>\n<p>{html(t('kits.mb_salidas_aviso'))}</p>\n<h2>{{{{bibliotecas}}}}")
+    return rellenar(pagina, {
+        "idioma": idioma, "titulo": html(titulo or t("kits.mb_titulo")), "conexiones": html(t("kits.guia_conexiones")),
         "puerto": html(t("kits.mb_pin")), "modulo": html(t("kits.guia_modulo")), "aviso": html(t("kits.mb_aviso")),
         "filas": "".join(fila(*c) for c in conexiones(kit)) or "<tr><td>–</td><td>–</td></tr>",
         "bibliotecas": html(t("kits.mb_antes")), "lista_bibliotecas": lista(("antes_vcc", "antes_pilas", "antes_mirar")),
         "clases": html(t("kits.guia_clases")), "lista_clases": "".join(f"<li>{html(c)}</li>" for c in etiquetas(clases)),
         "pasos_titulo": html(t("kits.guia_pasos")),
-        "pasos": lista(("paso_montar", "paso_subir", "paso_lector", "paso_grabar", "paso_lejos", "paso_guardar"))})
+        "pasos": "".join(f"<li>{html(p)}</li>" for p in pasos) if pasos is not None else lista(("paso_montar", "paso_subir", "paso_lector", "paso_grabar", "paso_lejos", "paso_guardar"))})
 
 
 def paquete(propios: list[str], kit: list[str], clases: list[str], nombre: str, idioma: str, t) -> bytes:

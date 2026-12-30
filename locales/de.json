@@ -768,6 +768,7 @@
   "destino.microbit": "micro:bit V2 (MakeCode)",
   "destino.cyberpi": "CyberPi (mBlock)",
   "destino.kit_arduino": "Arduino-Schulkit (UNO R4 WiFi)",
+  "destino.kit_microbit": "micro:bit-Schulkit (V2, MakeCode)",
   "rol.director": "Schulleitung",
   "menu.mi_centro": "Meine Schule",
   "admin.pestana.centros": "Schulen",

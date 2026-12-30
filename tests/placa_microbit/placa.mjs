@@ -23,13 +23,15 @@ const pausa = (ms) => {
 const nombres = (lista) => Object.fromEntries(lista.map((x) => [x, x]));
 const basic = { pause: pausa, showNumber: (n) => { pantalla = String(n); salida += `PANTALLA ${n}\n`; }, showIcon: (i, ms = 600) => { pantalla = i; salida += `PANTALLA ${i}\n`; pausa(ms); }, showString: (t) => { salida += `PANTALLA ${t}\n`; } };
 const led = { toggle() {} };
-const control = { millis: () => ahora, micros: () => ahora * 1000 + us, waitMicros: (n) => { us += n; }, inBackground: (f) => { fondo.push(f); } };
+const control = { millis: () => ahora, micros: () => ahora * 1000 + us, waitMicros: (n) => { us += n; }, inBackground: (f) => { if (enMarcha) f(); else fondo.push(f); } };
 const fondo = [];
+let enMarcha = false;    // con el programa en marcha, lo que se lanza aparte se hace en el momento
 const input = { onButtonPressed: (b, f) => { pulsar[b] = f; }, acceleration: (d) => eje[d], soundLevel: () => 40, lightLevel: () => 90, temperature: () => 21, magneticForce: () => 12.4, logoIsPressed: () => false, buttonIsPressed: () => false };
 const pins = {
   analogReadPin: (p) => (p in analogico ? analogico[p] : error(`analógico en ${p}`)),
   digitalReadPin: (p) => { if (!sinResistencia.has(p)) error(`${p} con resistencia`); return digital[p] ?? 0; },
-  digitalWritePin() {}, setPull: (p, r) => { if (r === "PullNone") sinResistencia.add(p); }, pulseIn: () => eco * 58,
+  digitalWritePin: (p, v) => { salida += `PIN ${p} ${v}\n`; }, setAudioPin: (p) => { salida += `SONIDO ${p}\n`; }, setAudioPinEnabled: (x) => { salida += `SONIDO ${x}\n`; },
+  createBuffer: (n) => new Uint8Array(n), i2cWriteBuffer: (a, b) => { salida += `I2C ${a} ${[...b]}\n`; }, setPull: (p, r) => { if (r === "PullNone") sinResistencia.add(p); }, pulseIn: () => eco * 58,
 };
 const serial = { setRxBufferSize() {}, onDataReceived: (_, f) => { alRecibir = f; }, readString: () => { const x = entrada; entrada = ""; return x; },
   writeString: (t) => { trozo += t; const l = trozo.split("\n"); trozo = l.pop(); for (const x of l) salida += x + "\n"; } };
@@ -50,14 +52,17 @@ const flashlog = {
   clear() { flash.filas = []; flash.cabecera = []; }, getNumberOfRows: () => flash.filas.length,
   getRows(n, cuantas) { const x = flash.filas.slice(n, n + cuantas).join("\n"); if (x.length > 1200) error(`${x.length} letras de golpe: no caben en la pila`); return x; },
 };
+const music = { playTone: (_, ms) => { salida += "PITIDO\n"; pausa(ms); } };
+const light = { sendWS2812Buffer: (b, p) => { salida += `TIRA ${p} ${b.length} ${[...b.slice(0, 3)]} ${b.filter((x) => x).length}\n`; } };
 Object.assign(Math, { idiv: (a, b) => Math.trunc(a / b), randomRange: (a, b) => a + Math.floor(Math.random() * (b - a + 1)) });
-const entorno = { basic, led, control, input, pins, serial, flashlog, Button: nombres(["A", "B", "AB"]), IconNames: nombres(["Yes", "No", "Skull", "SmallDiamond"]),
-  Dimension: nombres(["X", "Y", "Z", "Strength"]), AnalogPin: nombres(["P0", "P1", "P2"]), DigitalPin: nombres(["P8", "P13", "P14", "P15", "P16"]),
+const entorno = { basic, led, control, input, pins, serial, flashlog, music, light, Button: nombres(["A", "B", "AB"]), IconNames: nombres(["Yes", "No", "Skull", "SmallDiamond"]),
+  Dimension: nombres(["X", "Y", "Z", "Strength"]), AnalogPin: nombres(["P0", "P1", "P2"]), DigitalPin: nombres(["P0", "P1", "P2", "P8", "P13", "P14", "P15", "P16"]),
   PinPullMode: nombres(["PullNone"]), PulseValue: nombres(["High"]), FlashLogTimeStampFormat: nombres(["None"]) };
 const orden = JSON.parse(F["pxt.json"]).files.filter((x) => x.endsWith(".ts"));
 const js = stripTypeScriptTypes(orden.map((x) => F[x]).join("\n"), { mode: "transform" });
 try {
   new Function(...Object.keys(entorno), js)(...Object.values(entorno));
+  enMarcha = true;
   for (const f of fondo) f();
 } catch (e) {
   if (!(e instanceof Fin)) error(e.stack);

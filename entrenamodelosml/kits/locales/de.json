@@ -112,7 +112,7 @@
   "kits.mb_pin": "Pin",
   "kits.mb_aviso": "Die Tabelle zeigt, wohin das Signalkabel jedes Moduls gehört. Stecke nur um, wenn die Erweiterungsplatine ausgeschaltet und das USB-Kabel abgezogen ist.",
   "kits.mb_antes": "Bevor es losgeht",
-  "kits.mb_antes_vcc": "Jedes Modul hat außerdem zwei Kabel: VCC an den 3V3-Pin und GND an den GND-Pin. Benutze keine 5 V: Das kann den micro:bit beschädigen.",
+  "kits.mb_antes_vcc": "Jeder Sensor hat außerdem zwei Kabel: VCC an den 3V3-Pin und GND an den GND-Pin. Benutze keine 5 V: Das kann den micro:bit beschädigen.",
   "kits.mb_antes_pilas": "Versorge die Erweiterungsplatine mit ihren Batterien, auch wenn der micro:bit über USB angeschlossen ist. Ohne sie messen die Module vielleicht falsch.",
   "kits.mb_antes_mirar": "Benutze beim Aufzeichnen und beim Erkennen immer dieselbe Stromversorgung: Die Messwerte hängen davon ab.",
   "kits.mb_paso_montar": "Stecke den micro:bit in die Erweiterungsplatine und schließe die Module wie in der Tabelle an.",
@@ -122,5 +122,10 @@
   "kits.mb_paso_lejos": "Zum Messen ohne Computer reichen die Batterien. Die Zeilen bleiben auf der Platine, auch wenn sie ausgeschaltet wird. Es passen etwa {n} darauf. Ein anderes Programm zu laden löscht sie.",
   "kits.mb_paso_guardar": "Schließe danach das Kabel an und öffne lector.html: Die Zeilen erscheinen von selbst. Speichere die CSV und lade sie mit „Importieren“ ins Projekt hoch. Lösche dann die Platine auf dieser Seite oder drücke zweimal hintereinander A+B.",
   "kits.lector_mb_paso1": "Schließe den MakeCode-Tab und jedes Programm, das die Platine benutzt. Das Kabel erlaubt nur eines gleichzeitig.",
-  "kits.lector_mb_ocupado": "Der Port lässt sich nicht öffnen. Schließe den MakeCode-Tab und versuche es noch einmal."
+  "kits.lector_mb_ocupado": "Der Port lässt sich nicht öffnen. Schließe den MakeCode-Tab und versuche es noch einmal.",
+  "kits.modulo.servo": "Servo",
+  "kits.modulo.semaforo": "Ampel",
+  "kits.modulo.tira": "LED-Streifen",
+  "kits.mb_salidas": "Ausgänge (optional)",
+  "kits.mb_salidas_aviso": "Schließe nur die an, die du nutzen willst. Das rote Kabel von Servo und LED-Streifen kommt an VIN, nicht an 3V3, und sie brauchen die Batterien. Der Summer, der passive, kommt an 3V3. Alle brauchen auch das GND-Kabel."
 }

@@ -112,7 +112,7 @@
   "kits.mb_pin": "Pina",
   "kits.mb_aviso": "Taulak dio nora doan modulu bakoitzaren seinale-kablea. Konektatu eta deskonektatu hedapen-plaka itzalita eta USB kablerik gabe.",
   "kits.mb_antes": "Hasi aurretik",
-  "kits.mb_antes_vcc": "Modulu bakoitzak beste bi kable ditu: VCC 3V3 pinera eta GND GND pinera. Ez erabili 5 V: micro:bit plaka honda dezake.",
+  "kits.mb_antes_vcc": "Sentsore bakoitzak beste bi kable ditu: VCC 3V3 pinera eta GND GND pinera. Ez erabili 5 V: micro:bit plaka honda dezake.",
   "kits.mb_antes_pilas": "Elikatu hedapen-plaka bere pilekin, baita micro:bit plaka USB bidez konektatuta dagoenean ere. Pilarik gabe, moduluek gaizki neur dezakete.",
   "kits.mb_antes_mirar": "Erabili beti elikatze bera grabatzean eta ezagutzean: neurriak aldatu egiten dira haren arabera.",
   "kits.mb_paso_montar": "Sartu micro:bit plaka hedapen-plakan eta konektatu moduluak taulak dioen bezala.",
@@ -122,5 +122,10 @@
   "kits.mb_paso_lejos": "Ordenagailutik urrun neurtzeko, nahikoa dira pilak. Errenkadak plakan geratzen dira, itzaltzen bada ere. {n} inguru sartzen dira. Beste programa bat kargatzeak ezabatu egiten ditu.",
   "kits.mb_paso_guardar": "Itzultzean, konektatu kablea eta ireki lector.html: errenkadak berez agertzen dira. Gorde CSVa eta igo proiektura «Inportatu» botoiarekin. Gero ezabatu plaka orri horretatik edo A+B bi aldiz jarraian sakatuz.",
   "kits.lector_mb_paso1": "Itxi MakeCode fitxa eta plaka erabiltzen duen edozein programa. Kableak bakarra onartzen du aldi berean.",
-  "kits.lector_mb_ocupado": "Ezin da ataka ireki. Itxi MakeCode fitxa eta saiatu berriro."
+  "kits.lector_mb_ocupado": "Ezin da ataka ireki. Itxi MakeCode fitxa eta saiatu berriro.",
+  "kits.modulo.servo": "Servoa",
+  "kits.modulo.semaforo": "Semaforoa",
+  "kits.modulo.tira": "Led-zerrenda",
+  "kits.mb_salidas": "Irteerak (aukerakoak)",
+  "kits.mb_salidas_aviso": "Konektatu erabiliko dituzunak bakarrik. Servoaren eta led-zerrendaren kable gorria VINera doa, ez 3V3ra, eta pilak behar dituzte. Burrunbagailua, pasiboa, 3V3ra doa. Guztiek GND kablea ere behar dute."
 }

@@ -112,7 +112,7 @@
   "kits.mb_pin": "Broche",
   "kits.mb_aviso": "Le tableau indique où va le fil de signal de chaque module. Branche et débranche avec la carte d'extension éteinte et sans le câble USB.",
   "kits.mb_antes": "Avant de commencer",
-  "kits.mb_antes_vcc": "Chaque module a aussi deux autres fils : VCC sur la broche 3V3 et GND sur la broche GND. N'utilise pas le 5 V : il peut abîmer la micro:bit.",
+  "kits.mb_antes_vcc": "Chaque capteur a aussi deux autres fils : VCC sur la broche 3V3 et GND sur la broche GND. N'utilise pas le 5 V : il peut abîmer la micro:bit.",
   "kits.mb_antes_pilas": "Alimente la carte d'extension avec ses piles, même quand la micro:bit est branchée en USB. Sans elles, les modules peuvent mal mesurer.",
   "kits.mb_antes_mirar": "Utilise toujours la même alimentation pour enregistrer et pour reconnaître : les mesures changent avec elle.",
   "kits.mb_paso_montar": "Insère la micro:bit dans la carte d'extension et branche les modules comme l'indique le tableau.",
@@ -122,5 +122,10 @@
   "kits.mb_paso_lejos": "Pour mesurer loin de l'ordinateur, les piles suffisent. Les lignes restent sur la carte, même éteinte. Il y a de la place pour environ {n}. Charger un autre programme les efface.",
   "kits.mb_paso_guardar": "Au retour, branche le câble et ouvre lector.html : les lignes apparaissent toutes seules. Enregistre le CSV et envoie-le au projet avec « Importer ». Efface ensuite la carte depuis cette page ou en appuyant deux fois de suite sur A+B.",
   "kits.lector_mb_paso1": "Ferme l'onglet de MakeCode et tout programme qui utilise la carte. Le câble n'en accepte qu'un à la fois.",
-  "kits.lector_mb_ocupado": "Impossible d'ouvrir le port. Ferme l'onglet de MakeCode et réessaie."
+  "kits.lector_mb_ocupado": "Impossible d'ouvrir le port. Ferme l'onglet de MakeCode et réessaie.",
+  "kits.modulo.servo": "Servo",
+  "kits.modulo.semaforo": "Feu tricolore",
+  "kits.modulo.tira": "Ruban de leds",
+  "kits.mb_salidas": "Sorties (facultatives)",
+  "kits.mb_salidas_aviso": "Branche seulement celles que tu vas utiliser. Le câble rouge du servo et du ruban de leds va sur VIN, pas sur 3V3, et ils ont besoin des piles. Le buzzer, le passif, va sur 3V3. Toutes ont aussi besoin du câble GND."
 }
