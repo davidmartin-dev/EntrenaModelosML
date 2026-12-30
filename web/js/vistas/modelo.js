@@ -3,7 +3,7 @@
 import { api } from "../api.js";
 import { idioma, t } from "../i18n.js";
 import { visorGraficos } from "../graficos.js";
-import { botonIcono } from "../iconos.js";
+import { botonIcono, dibujoAlgoritmo } from "../iconos.js";
 import { paginar } from "../listado.js";
 import { cuerpoInstrucciones } from "../instrucciones.js";
 import { elegirModeloParaDescargar } from "./descargas.js";
@@ -230,6 +230,7 @@ export async function vistaModelo(proyecto) {
         <fieldset class="opciones-algoritmo"><legend class="etiqueta-campo">${esc(t("modelo.algoritmo"))}</legend>
           ${algoritmos.map((x) => `<label class="opcion-algoritmo${x.id === a.id ? " elegida" : ""}">
             <input type="radio" name="__algoritmo" value="${esc(x.id)}" ${x.id === a.id ? "checked" : ""}>
+            ${dibujoAlgoritmo(x.id, 32)}
             <span><strong>${esc(x.nombre)}</strong> <span class="version-modulo">v${esc(x.version)}</span> <span class="etiqueta etiqueta-nivel">${esc(t("nivel." + x.nivel))}</span>${x.experimental ? ` <span class="etiqueta etiqueta-experimental" title="${esc(t("experimental.ayuda"))}">${esc(t("experimental.etiqueta"))}</span>` : ""}
             <span class="ayuda">${esc(x.descripcion)}</span>
             ${x.experimental && x.id === a.id ? `<span class="texto-aviso">${esc(t("experimental.aviso_algoritmo"))}</span>` : ""}

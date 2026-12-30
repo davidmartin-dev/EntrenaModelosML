@@ -11,7 +11,7 @@ Hay [cuatro actividades preparadas](actividades/kit-arduino/README.md) para ESO 
 ## Registrar los datos
 
 1. Crea las clases del proyecto. El programa las lleva dentro: si después las cambias, vuelve a descargarlo.
-2. Pulsa **Registrar con el kit de Arduino**, marca los sensores que tengas y descarga el `.zip`. Descomprímelo.
+2. Pulsa el icono de la placa con «+kit», **Registrar con el kit de Arduino**, marca los sensores que tengas y descarga el `.zip`. Descomprímelo.
 3. Abre `conexiones.html` y conecta cada módulo en su puerto, con la placa sin corriente. Se puede imprimir.
 4. Instala las bibliotecas de la lista, abre `datos_kit_arduino.ino` y súbelo a la placa. Cierra el Monitor Serie.
 5. Abre `lector.html` con doble clic y pulsa **Conectar**. Toca o tapa cada sensor y mira si cambia en la gráfica.

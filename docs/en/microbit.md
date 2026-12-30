@@ -7,7 +7,7 @@ A micro:bit V2 can measure with its sensors and create the rows of a **Numbers (
 ## With one board
 
 1. Create the project's classes (for example, *Still*, *Walking* and *Jumping*). The program includes them: if you change them later, download it again.
-2. Press **Record with micro:bit**, choose the sensors and press **Download program**.
+2. Press the board icon, **Record with micro:bit**, choose the sensors and press **Download program**.
 3. At makecode.microbit.org, press **Import**, **Import File** and choose the `.mkcd` file. Then load the program onto the board with **Download**.
 4. On the board:
 

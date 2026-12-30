@@ -313,7 +313,10 @@ def ver_cola(request: Request, yo: Usuario = Depends(docente), s: Session = BD):
     return {"trabajadores": request.app.state.config.trabajadores,
             "en_marcha": sum(1 for t in activos if t.estado not in ("en_cola", "pausado")),
             "en_cola": sum(1 for t in activos if t.estado == "en_cola"),
-            "trabajos": [salida_trabajo(t, prev, nombres, proyectos.get(t.proyecto_id)) for t in ts]}
+            "trabajos": [salida_trabajo(t, prev, nombres, p) | {
+                "grupo_nombre": p.grupo.nombre if p and p.grupo else "",
+                "centro_nombre": p.centro.nombre if p else ""}
+                for t, p in ((t, proyectos.get(t.proyecto_id)) for t in ts)]}
 
 
 # --- Registro de modelos -----------------------------------------------------------------

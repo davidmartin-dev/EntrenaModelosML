@@ -385,6 +385,8 @@ def test_listados_del_director(centros):
     assert panel["centro"]["id"] == a["centro"]
     cola = d.get("/api/cola").json()
     assert {t["id"] for t in cola["trabajos"]} <= {a["trabajo"]}
+    grupo = d.get("/api/grupos").json()[0]["nombre"]
+    assert all(t["centro_nombre"] == panel["centro"]["nombre"] and t["grupo_nombre"] == grupo for t in cola["trabajos"])
     assert b["trabajo"] not in {t["id"] for t in cola["trabajos"]}
 
 

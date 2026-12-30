@@ -349,8 +349,14 @@ h1 .boton-icono, h2 .boton-icono { margin-left: 0.25rem; }
 
 /* Fase 3: pasos enlazados, generar modelo, cola y ficha del modelo */
 .pasos.enlazados li { padding: 0; }
-.pasos.enlazados li > a { display: grid; gap: 0.25rem; padding: 0.5rem 0.75rem; color: inherit; text-decoration: none; border-radius: var(--radio); }
+.pasos.enlazados li > a { display: flex; align-items: center; gap: 0.7rem; padding: 0.5rem 0.75rem; color: inherit; text-decoration: none; border-radius: var(--radio); }
 .pasos.enlazados li > a:hover { background: var(--primario-claro); }
+.pasos .paso-texto { display: grid; gap: 0.25rem; min-width: 0; }
+.pasos .paso-numero { font-size: 1.35em; line-height: 1; }
+.dibujo { flex: none; }
+.pasos li[class*="paso-"] .dibujo, .opcion-algoritmo .dibujo, .destino h3 .dibujo { color: var(--primario); }
+:root[data-color="color"] .pasos li[class*="paso-"] .dibujo { color: var(--tono); }
+.boton-placa { display: inline-flex; align-items: center; gap: 0.3rem; padding: 0.25rem 0.5rem; font-weight: 600; }
 .pasos.enlazados li.proximamente { padding: 0.5rem 0.75rem; opacity: 0.6; }
 .pasos.enlazados li.actual { border-width: 2px; }
 .texto-aviso { color: var(--aviso); font-weight: 500; }
@@ -396,6 +402,8 @@ h1 .boton-icono, h2 .boton-icono { margin-left: 0.25rem; }
 .linea-progreso { display: flex; gap: 0.75rem; align-items: baseline; flex-wrap: wrap; }
 .cifra-progreso { font-size: 1.4rem; font-weight: 600; font-variant-numeric: tabular-nums; }
 .tabla-cola .celda-progreso { min-width: 220px; }
+.tabla-cola .celda-centro { min-width: 10rem; }
+.tabla-cola .celda-grupo { min-width: 6rem; }
 .tabla-cola .celda-progreso .medidor { margin-bottom: 0.2rem; height: 8px; }
 #seccion-cola { margin-bottom: 1.25rem; }
 #seccion-cola .barra-titulo { margin-bottom: 0.5rem; }

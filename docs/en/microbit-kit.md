@@ -11,7 +11,7 @@ There are [five activities ready to use](activities/kit-microbit/README.md) for 
 ## Recording the data
 
 1. Create the classes of the project. The program carries them inside: if you change them later, download it again.
-2. Press **Record with the micro:bit kit**, tick the modules and sensors, and download the `.zip`. Unzip it.
+2. Press the board icon with “+kit”, **Record with the micro:bit kit**, tick the modules and sensors, and download the `.zip`. Unzip it.
 3. Open `conexiones.html` and connect each module as the table says, with the expansion board switched off and without the USB cable. It can be printed.
 4. Switch on the expansion board with its batteries.
 5. In [makecode.microbit.org](https://makecode.microbit.org), press **Import > Import File**, choose the `.mkcd` and download it to the board. Then **close that tab**: if it stays open, it keeps the data from the cable.

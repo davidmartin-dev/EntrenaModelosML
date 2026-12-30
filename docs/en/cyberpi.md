@@ -13,7 +13,7 @@ There are [four activities ready to use](activities/cyberpi/README.md): one with
 ## Recording the data
 
 1. Create the project's classes. The program carries them inside: if you change them later, download it again.
-2. Press **Record with CyberPi**, tick your sensors and type how many you have of each.
+2. Press the board icon, **Record with CyberPi**, tick your sensors and type how many you have of each.
 3. Download the **program** (`.mblock`) and the **reader** (`lector.html`). The same reader works for every project.
 4. At ide.mblock.cc, open the `.mblock` from your computer and upload it to the board in **Upload** mode.
 5. In mBlock, disconnect the board or close the tab, without unplugging the cable.

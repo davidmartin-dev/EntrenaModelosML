@@ -7,10 +7,12 @@ Los iconos de los pasos, los tipos de datos, los exportadores y los algoritmos e
 Con `<use>`, el icono toma el color del texto que lo rodea, así que vale para los estilos claro, oscuro, monocromo y color:
 
 ```html
-<svg width="24" height="24" aria-hidden="true"><use href="img/iconos/pasos/datos.svg#icono"></use></svg>
+<svg viewBox="0 0 24 24" width="32" height="32" aria-hidden="true"><use href="img/iconos/pasos/datos.svg#icono"></use></svg>
 ```
 
 Con `<img src="img/iconos/pasos/datos.svg" alt="">` también se ve, pero siempre en negro. Se leen bien desde 18 píxeles.
+
+En el JavaScript, `dibujo()`, `dibujoAlgoritmo()` y `dibujoExportador()` de `web/js/iconos.js` escriben ese SVG. Las tablas de abajo están también en `ICONO_ALGORITMO` e `ICONO_EXPORTADOR`: al añadir un módulo, apúntalo en los dos sitios.
 
 ## Qué icono lleva cada cosa
 

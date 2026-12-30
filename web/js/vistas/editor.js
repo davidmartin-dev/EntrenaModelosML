@@ -7,7 +7,7 @@ import { instruccionesDocente, verInstrucciones } from "../instrucciones.js";
 import { aviso, avisoError, dialogo, esc, formatosAdmitidos, html, tamano } from "../ui.js";
 import { abrirCamara, abrirMicrofono } from "../captura.js";
 import { renombrarProyecto } from "../acciones.js";
-import { botonIcono } from "../iconos.js";
+import { botonIcono, dibujo } from "../iconos.js";
 import { paginar } from "../listado.js";
 import { registrarConCyberpi } from "../cyberpi.js";
 import { registrarConKitArduino, registrarConKitMicrobit } from "../kits.js";
@@ -27,6 +27,11 @@ const numero = (n) => Number(n).toLocaleString(document.documentElement.lang);
 const numeroFila = (x) => Number(x).toLocaleString(document.documentElement.lang, { maximumFractionDigits: 6 });
 
 // esDocente: muestra las acciones del docente (editar instrucciones, volver a la lista).
+// Botón «Registrar con...» de una placa: su dibujo y, si es la del kit escolar, «+kit».
+function botonPlaca(id, placa, titulo, kit = false) {
+  return `<button type="button" class="secundario boton-placa" id="${id}" title="${esc(titulo)}" aria-label="${esc(titulo)}">${dibujo(`exportadores/${placa}`, 28)}${kit ? "<span>+kit</span>" : ""}</button>`;
+}
+
 export async function vistaEditor(proyecto, { esDocente = false } = {}) {
   const base = `/api/proyectos/${proyecto.id}`;
   const tipo = proyecto.tipo;
@@ -41,10 +46,10 @@ export async function vistaEditor(proyecto, { esDocente = false } = {}) {
       </div>
       <div class="botonera">
         <button class="secundario" id="b-instrucciones">${esc(t("instrucciones.ver"))}</button>
-        ${tipo === "numeros" ? `<button class="secundario" id="b-microbit">${esc(t("microbit.boton"))}</button>
-        <button class="secundario" id="b-cyberpi">${esc(t("cyberpi.boton"))}</button>
-        <button class="secundario" id="b-kit-arduino">${esc(t("kits.arduino.boton"))}</button>
-        <button class="secundario" id="b-kit-microbit">${esc(t("kits.microbit.boton"))}</button>` : ""}
+        ${tipo === "numeros" ? `${botonPlaca("b-microbit", "microbit", t("microbit.boton"))}
+        ${botonPlaca("b-cyberpi", "cyberpi", t("cyberpi.boton"))}
+        ${botonPlaca("b-kit-arduino", "arduino", t("kits.arduino.boton"), true)}
+        ${botonPlaca("b-kit-microbit", "microbit", t("kits.microbit.boton"), true)}` : ""}
         ${botonIcono("importar", "importar", t(tipo === "numeros" ? "editor.importar_zip_csv" : "editor.importar_zip"), { clase: "contorno", extra: 'id="b-importar"' })}
         ${botonIcono("exportar", "exportar", t("editor.exportar_zip"), { clase: "contorno", extra: 'id="b-exportar"' })}
         <button class="secundario" id="b-papelera"></button>

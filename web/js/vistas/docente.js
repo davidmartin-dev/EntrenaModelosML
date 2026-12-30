@@ -5,7 +5,7 @@ import { estado, mostrar } from "../app.js";
 import { BASES, COLORES, olvidarElecciones } from "../preferencias.js";
 import { t } from "../i18n.js";
 import { renombrarProyecto } from "../acciones.js";
-import { botonIcono, enlaceIcono, icono } from "../iconos.js";
+import { botonIcono, icono } from "../iconos.js";
 import { paginar } from "../listado.js";
 import { campoInstrucciones, instruccionesDocente } from "../instrucciones.js";
 import { alEnviar, aviso, avisoError, celdaRecursos, dialogo, esc, fecha, fechaHora, formatosAdmitidos, html } from "../ui.js";
@@ -33,9 +33,9 @@ export async function vistaDocente() {
           ${botonIcono("anadir", "anadir", t("docente.anadir_grupo"), { tipo: "submit", clase: "principal" })}
         </form>
       </aside>
-      <section class="tarjeta" id="detalle-grupo">
-        <p class="vacio" data-i18n="docente.elige_grupo"></p>
-      </section>
+      <div id="detalle-grupo">
+        <section class="tarjeta"><p class="vacio" data-i18n="docente.elige_grupo"></p></section>
+      </div>
     </div>`);
   const lista = v.querySelector("#lista-grupos");
   const detalle = v.querySelector("#detalle-grupo");
@@ -71,7 +71,6 @@ export async function vistaDocente() {
         <td data-orden="${esc(p.ultimo_acceso ?? "")}">${esc(p.ultimo_acceso ? fechaHora(p.ultimo_acceso) : t("panel.nunca"))}</td>
         <td class="recursos" data-orden="${p.recursos?.bytes ?? 0}">${celdaRecursos(p.recursos)}</td>
         <td class="acciones varias">
-          ${enlaceIcono(`#/proyecto/${p.id}`, "abrir", t("docente.abrir_proyecto"))}
           ${botonIcono("instrucciones", p.tiene_instrucciones ? "instrucciones" : "instrucciones_anadir", t(p.tiene_instrucciones ? "instrucciones.ver" : "instrucciones.anadir"))}
           ${botonIcono("renombrar", "renombrar", t("docente.renombrar"))}
           ${botonIcono("clave", "clave", t("docente.cambiar_clave_proyecto"))}
@@ -82,7 +81,7 @@ export async function vistaDocente() {
         </td>
       </tr>`).join("");
     const textoAltas = t(g.activo ? "docente.cerrar_altas" : "docente.abrir_altas");
-    const contenido = html(`
+    const contenido = html(`<section class="tarjeta">
       <div class="barra-titulo">
         <h2>${esc(g.nombre)} <button type="button" class="boton-icono" id="b-renombrar-grupo" title="${esc(t("docente.renombrar_grupo"))}" aria-label="${esc(t("docente.renombrar_grupo"))}">${icono("renombrar")}</button></h2>
         <div class="codigo-grupo">
@@ -101,7 +100,10 @@ export async function vistaDocente() {
         </tr></thead>
         <tbody>${filas}</tbody>
       </table></div>` : `<p class="vacio">${esc(t("docente.sin_proyectos"))}</p>`}
-      <h3 data-i18n="docente.nuevo_proyecto"></h3>
+      <p class="pie-detalle"><button type="button" class="boton-icono peligro" id="b-borrar-grupo" title="${esc(t("docente.borrar_grupo"))}" aria-label="${esc(t("docente.borrar_grupo"))}">${icono("borrar")}</button></p>
+      </section>
+      <section class="tarjeta" id="panel-nuevo-proyecto">
+      <h2 data-i18n="docente.nuevo_proyecto"></h2>
       <form id="f-proyecto" class="formulario rejilla-campos">
         <label><span data-i18n="campo.nombre_proyecto"></span><input name="nombre" required minlength="2" maxlength="80"></label>
         <label><span data-i18n="campo.tipo"></span><select name="tipo">${OPCIONES_TIPO}</select></label>
@@ -123,7 +125,7 @@ export async function vistaDocente() {
           ${botonIcono("importar", "importar", t("docente.importar"), { tipo: "submit", clase: "principal" })}
         </form>
       </details>
-      <p class="pie-detalle"><button type="button" class="boton-icono peligro" id="b-borrar-grupo" title="${esc(t("docente.borrar_grupo"))}" aria-label="${esc(t("docente.borrar_grupo"))}">${icono("borrar")}</button></p>`);
+      </section>`);
     contenido.querySelector("#b-codigo").addEventListener("click", async () => {
       const g2 = await api.patch(`/api/grupos/${g.id}`, { nuevo_codigo: true }).catch(avisoError);
       if (g2) {
@@ -157,7 +159,7 @@ export async function vistaDocente() {
         await api.delete(`/api/grupos/${g.id}`);
         aviso(t("docente.grupo_borrado", { nombre: g.nombre }));
         grupoSeleccionado = null;
-        detalle.replaceChildren(html(`<p class="vacio">${esc(t("docente.elige_grupo"))}</p>`));
+        detalle.replaceChildren(html(`<section class="tarjeta"><p class="vacio">${esc(t("docente.elige_grupo"))}</p></section>`));
         delete detalle.dataset.grupo;
         pintarGrupos();
       } catch (e) { avisoError(e); }
