@@ -1,6 +1,8 @@
 # Cambios
 
-## Sin publicar
+## 2.1.2 (30 de diciembre de 2026)
+
+Iconos nuevos, paneles más claros y dos arreglos. No hay migraciones de la base de datos, `config.toml` sigue valiendo y, de los módulos, solo cambia ESP-DL. Para actualizar, ver [docs/actualizar-2.0.md](docs/actualizar-2.0.md#desde-la-211-a-la-212).
 
 - **Arreglo:** después de actualizar, la web podía enseñar claves como «recursos.numeros_n» en lugar del texto, porque el navegador seguía usando las traducciones de la versión anterior. Ahora comprueba en cada carga si han cambiado.
 - La columna **«Recursos»** de los proyectos de un grupo va en dos filas: el recuento y, debajo, el espacio que ocupan.
@@ -8,11 +10,11 @@
 - **Mis grupos y Administración:** «Nuevo proyecto», «Nueva cuenta» y «Nuevo centro» van en su propio panel, y la lista de proyectos ya no repite el icono de abrir: se abre con el nombre.
 - «Salir» es un icono del menú, y la auditoría escribe la fecha y la hora en dos líneas.
 - **Iconos nuevos** para los pasos, los tipos de datos, los exportadores y los algoritmos, en `web/img/iconos/`. Se ven en los cuatro pasos, en cada algoritmo, en cada descarga y en los botones para registrar con placas. Ver [docs/tecnica/iconos.md](docs/tecnica/iconos.md).
-- **Arreglo en ESP-DL** (`espdl` 0.2.1): el botón de instalar sus paquetes fallaba con Python 3.14, el de Ubuntu 26.04 («Failed building wheel for onnx»). Basta con subir el .zip nuevo marcando *Sustituir si ya está instalado* y volver a pulsar el botón; vale con la 2.1.1.
+- **Arreglo en ESP-DL** (`espdl` 0.2.1): el botón de instalar sus paquetes fallaba con Python 3.14, el de Ubuntu 26.04 («Failed building wheel for onnx»). Basta con subir el .zip nuevo marcando *Sustituir si ya está instalado* y volver a pulsar el botón; vale también con la 2.1.1.
 
 ## 2.1.1 (30 de diciembre de 2026)
 
-Corrige lo encontrado al probar la 2.1.0 y en una auditoría del código. No hay migraciones de la base de datos, `config.toml` sigue valiendo y los .zip de los módulos son los mismos. Para actualizar, ver [docs/actualizar-2.0.md](docs/actualizar-2.0.md#desde-la-210-a-la-211).
+Corrige lo encontrado al probar la 2.1.0 y en una auditoría del código. No hay migraciones de la base de datos, `config.toml` sigue valiendo y los .zip de los módulos son los mismos. Para actualizar, ver [docs/actualizar-2.0.md](docs/actualizar-2.0.md#desde-la-210-a-la-212).
 
 - **«Dibujar el modelo» funciona con todos los algoritmos** de textos, imágenes, sonidos y números. El dibujo nuevo «Cómo está hecho» enseña qué entra, en qué números se convierte, cómo decide el modelo y qué responde, con las capas de la red si la tiene. Si no se pueden leer las cifras del modelo, dibuja el modelo teórico. Ver [el manual](docs/manual-docente.md#cómo-decide-el-modelo).
 - **Aviso de versión nueva** en la página de acceso de docentes, con un enlace a GitHub. El servidor lo consulta una vez al día, sin enviar datos. Se desactiva con `avisar_versiones = false` en `config.toml`.
