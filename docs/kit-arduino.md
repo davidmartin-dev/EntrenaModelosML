@@ -6,6 +6,8 @@ La Arduino UNO R4 WiFi, con la placa de expansión y los módulos del kit escola
 
 Necesitas un ordenador con el [IDE de Arduino](https://www.arduino.cc/en/software), Chrome o Edge y un cable USB de datos.
 
+Hay [cuatro actividades preparadas](actividades/kit-arduino/README.md) para ESO y Bachillerato.
+
 ## Registrar los datos
 
 1. Crea las clases del proyecto. El programa las lleva dentro: si después las cambias, vuelve a descargarlo.
@@ -114,4 +116,4 @@ Al principio del programa está **tu parte**:
 
 El registro de datos y el programa con el modelo están validados en una Arduino real. En una placa simulada, el modelo da las mismas respuestas que la plataforma con los cinco algoritmos. En la placa contestan la luz, el sonido, el potenciómetro, el pulsador, el acelerómetro y la pantalla, y que la memoria se conserva. La temperatura y humedad y la presión están por probar.
 
-El sonido por tonos compila para la placa y en la simulada reconoce lo mismo que la plataforma. **En una placa real está por probar.** En el ordenador, con grabaciones de internet que el modelo no había oído y el micrófono imitado, acertó de media unas 9 de cada 10 veces entre cuatro sonidos (golpes o palmadas, alarma o sirena, risas y silencio).
+El sonido por tonos está validado en una Arduino real, y en la simulada reconoce lo mismo que la plataforma. En el ordenador, con grabaciones de internet que el modelo no había oído y el micrófono imitado, acertó de media unas 9 de cada 10 veces entre cuatro sonidos (golpes o palmadas, alarma o sirena, risas y silencio).

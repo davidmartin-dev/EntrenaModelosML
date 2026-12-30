@@ -8,6 +8,8 @@ The Arduino UNO R4 WiFi, with the expansion board and the modules of the school 
 
 You need a computer with the [Arduino IDE](https://www.arduino.cc/en/software), Chrome or Edge, and a USB data cable.
 
+There are [four activities ready to use](activities/kit-arduino/README.md) for secondary school.
+
 ## Recording the data
 
 1. Create the project's classes. The program carries them inside: if you change them later, download it again.
@@ -116,4 +118,4 @@ Every second, the matrix shows the class number, or a question mark if the confi
 
 Recording data and the program with the model have been validated on a real Arduino. On a simulated board, the model gives the same answers as the platform with all five algorithms. On the board, the light, sound, potentiometer, push button, accelerometer and screen answer, and the memory is kept. Temperature and humidity, and pressure, are still to be tested.
 
-Sound by pitch compiles for the board and, on the simulated one, recognises the same as the platform. **It is still to be tested on a real board.** On the computer, with recordings from the internet that the model had not heard and an imitation of the microphone, it was right about 9 times out of 10 among four sounds (knocks or claps, alarm or siren, laughter and silence).
+Sound by pitch has been validated on a real Arduino and, on the simulated one, recognises the same as the platform. On the computer, with recordings from the internet that the model had not heard and an imitation of the microphone, it was right about 9 times out of 10 among four sounds (knocks or claps, alarm or siren, laughter and silence).

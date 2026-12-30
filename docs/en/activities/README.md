@@ -15,6 +15,8 @@ There are five more for the micro:bit V2, adapted from the CreateAI ones: [Activ
 
 There are four more for the Makeblock CyberPi: [Activities with CyberPi](cyberpi/README.md) (experimental).
 
+There are nine more for the school kits (experimental): [four with the Arduino UNO R4 WiFi kit](kit-arduino/README.md) and [five with the micro:bit V2 kit](kit-microbit/README.md).
+
 All four work on the same ideas, each time in more depth:
 
 - A model learns from **examples**, not from rules someone writes.

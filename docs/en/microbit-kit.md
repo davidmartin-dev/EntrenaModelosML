@@ -6,6 +6,8 @@ The micro:bit V2, with its expansion board and the modules of the school kit, ca
 
 You need a computer with Chrome or Edge, a USB data cable and the batteries of the expansion board. If you only want the board's own sensors, [Record with micro:bit](microbit.md) also works.
 
+There are [five activities ready to use](activities/kit-microbit/README.md) for secondary school.
+
 ## Recording the data
 
 1. Create the classes of the project. The program carries them inside: if you change them later, download it again.
@@ -132,4 +134,4 @@ They use the pins the sensors leave free, so they change from one project to ano
 
 Recording data, the program with the model and the outputs have been validated on a real micro:bit. Soil moisture, LDR, vibration, force, ultrasonic and joystick measured well on it. With the earlier test program, the Reed gave no signal and the NTC barely changed: it is not confirmed that they work now. The other modules have not been tested one by one.
 
-The microphone by pitch compiles for the board. **It is still to be tested on a real board.** On the computer, with recordings from the internet that the model had not heard, it was right about 9 times out of 10 among four sounds (knocks or claps, alarm or siren, laughter and silence).
+The microphone by pitch has also been validated on a real micro:bit. On the computer, with recordings from the internet that the model had not heard, it was right about 9 times out of 10 among four sounds (knocks or claps, alarm or siren, laughter and silence).

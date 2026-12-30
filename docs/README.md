@@ -10,7 +10,7 @@
 - [CyberPi](cyberpi.md) (experimental): registrar datos con cualquier combinación de sensores y llevar el modelo a la placa con mBlock.
 - [Kit de Arduino UNO R4 WiFi](kit-arduino.md) (experimental): registrar datos con los sensores del kit escolar, con el cable o lejos del ordenador, y llevar el modelo a la placa.
 - [Kit de micro:bit V2](kit-microbit.md) (experimental): registrar datos con los módulos del kit escolar y los sensores de la placa, y llevar el modelo a la placa con sus salidas.
-- [Actividades de aula](actividades/): cuatro actividades listas para usar (textos, imágenes, sonidos y números) cinco más para [micro:bit V2](actividades/microbit/README.md) y cuatro para [CyberPi](actividades/cyberpi/README.md).
+- [Actividades de aula](actividades/): cuatro actividades listas para usar (textos, imágenes, sonidos y números), cinco más para [micro:bit V2](actividades/microbit/README.md), cuatro para [CyberPi](actividades/cyberpi/README.md), cuatro para el [kit de Arduino](actividades/kit-arduino/README.md) y cinco para el [kit de micro:bit](actividades/kit-microbit/README.md).
 
 ## Para instalarla y administrarla
 

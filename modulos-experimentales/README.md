@@ -48,7 +48,7 @@ Quedan en `modulos-experimentales/dist/<id>-<versión>.zip`, listos para adjunta
 - «Árbol para el kit de micro:bit» y su exportador: compila con el editor oficial y responde lo mismo que el servidor en
   su simulador. Validado por David en su placa, con las cuatro salidas.
 - El sonido por tonos de los dos kits (0.2.0): compila para las dos placas; la Arduino simulada responde lo mismo que el
-  servidor. **Sin probar en una placa real.**
+  servidor. Validado por David en sus placas.
 - `espnn` y `espdl`: compilan con ESP-IDF 6.1.1 para los tres chips. Ejecutado en un ESP32-S3 simulado.
   **Sin probar en una placa real.**
 - `espdl` 0.1.0 reiniciaba la placa al cargar la red: usa la 0.2.0.

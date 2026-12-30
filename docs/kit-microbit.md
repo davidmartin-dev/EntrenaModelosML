@@ -6,6 +6,8 @@ La micro:bit V2, con su placa de expansión y los módulos del kit escolar, pued
 
 Necesitas un ordenador con Chrome o Edge, un cable USB de datos y las pilas de la placa de expansión. Si solo vas a usar los sensores de la propia placa, también sirve [Registrar con micro:bit](microbit.md).
 
+Hay [cinco actividades preparadas](actividades/kit-microbit/README.md) para ESO y Bachillerato.
+
 ## Registrar los datos
 
 1. Crea las clases del proyecto. El programa las lleva dentro: si después las cambias, vuelve a descargarlo.
@@ -132,4 +134,4 @@ En **Mi modelo** están **al empezar** y **al terminar** una clase, **se detecta
 
 El registro de datos, el programa con el modelo y las salidas están validados en una micro:bit real. En ella midieron bien la humedad de tierra, la LDR, la vibración, la fuerza, los ultrasonidos y el joystick. Con el programa de prueba anterior, el Reed no dio señal y la NTC apenas cambió: no está confirmado que ahora vayan. Los demás módulos están sin probar uno por uno.
 
-El micrófono por tonos compila para la placa. **En una placa real está por probar.** En el ordenador, con grabaciones de internet que el modelo no había oído, acertó de media unas 9 de cada 10 veces entre cuatro sonidos (golpes o palmadas, alarma o sirena, risas y silencio).
+El micrófono por tonos también está validado en una micro:bit real. En el ordenador, con grabaciones de internet que el modelo no había oído, acertó de media unas 9 de cada 10 veces entre cuatro sonidos (golpes o palmadas, alarma o sirena, risas y silencio).

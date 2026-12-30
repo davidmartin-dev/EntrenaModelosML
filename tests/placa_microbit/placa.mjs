@@ -21,7 +21,7 @@ const pausa = (ms) => {
   ahora = Math.max(ahora, hasta);
 };
 const nombres = (lista) => Object.fromEntries(lista.map((x) => [x, x]));
-const basic = { pause: pausa, showNumber: (n) => { pantalla = String(n); salida += `PANTALLA ${n}\n`; }, showIcon: (i, ms = 600) => { pantalla = i; salida += `PANTALLA ${i}\n`; pausa(ms); }, showString: (t) => { salida += `PANTALLA ${t}\n`; } };
+const basic = { pause: pausa, clearScreen: () => { salida += "PANTALLA\n"; }, showNumber: (n) => { pantalla = String(n); salida += `PANTALLA ${n}\n`; }, showIcon: (i, ms = 600) => { pantalla = i; salida += `PANTALLA ${i}\n`; pausa(ms); }, showString: (t) => { salida += `PANTALLA ${t}\n`; } };
 const led = { toggle() {} };
 const control = { millis: () => ahora, micros: () => ahora * 1000 + us, waitMicros: (n) => { us += n; }, inBackground: (f) => { if (enMarcha) f(); else fondo.push(f); } };
 const fondo = [];
