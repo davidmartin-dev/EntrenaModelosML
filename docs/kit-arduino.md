@@ -91,4 +91,4 @@ Al principio del programa está **tu parte**:
 
 ## Qué se ha probado
 
-El registro de datos está validado en una Arduino real. El programa con el modelo se ha compilado para la placa y, en una placa simulada, da las mismas respuestas que la plataforma con los cinco algoritmos: falta probarlo en una real. En la placa contestan la luz, el sonido, el potenciómetro, el pulsador, el acelerómetro y la pantalla, y que la memoria se conserva. La temperatura y humedad y la presión están por probar.
+El registro de datos y el programa con el modelo están validados en una Arduino real. En una placa simulada, el modelo da las mismas respuestas que la plataforma con los cinco algoritmos. En la placa contestan la luz, el sonido, el potenciómetro, el pulsador, el acelerómetro y la pantalla, y que la memoria se conserva. La temperatura y humedad y la presión están por probar.

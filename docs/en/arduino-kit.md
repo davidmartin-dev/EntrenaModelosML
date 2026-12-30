@@ -93,4 +93,4 @@ Every second, the matrix shows the class number, or a question mark if the confi
 
 ## What has been tested
 
-Recording data has been validated on a real Arduino. The program with the model has been compiled for the board and, on a simulated board, gives the same answers as the platform with all five algorithms: it is still to be tested on a real one. On the board, the light, sound, potentiometer, push button, accelerometer and screen answer, and the memory is kept. Temperature and humidity, and pressure, are still to be tested.
+Recording data and the program with the model have been validated on a real Arduino. On a simulated board, the model gives the same answers as the platform with all five algorithms. On the board, the light, sound, potentiometer, push button, accelerometer and screen answer, and the memory is kept. Temperature and humidity, and pressure, are still to be tested.

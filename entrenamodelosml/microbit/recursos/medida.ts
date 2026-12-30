@@ -38,6 +38,9 @@ namespace medidaML {
         //#logo
         let logo = 0
         //#fin
+        //#kit
+        kitML.empezar()
+        //#fin
         for (let i = 0; i < 50; i++) {
             //#acelerometro
             x.push(input.acceleration(Dimension.X))
@@ -72,6 +75,9 @@ namespace medidaML {
             //#logo
             if (input.logoIsPressed()) logo = 1
             //#fin
+            //#kit
+            kitML.leer(i)
+            //#fin
             basic.pause(Math.max(1, t0 + (i + 1) * 20 - control.millis()))
         }
         const fila: number[] = []
@@ -105,6 +111,9 @@ namespace medidaML {
         //#fin
         //#logo
         fila.push(logo)
+        //#fin
+        //#kit
+        for (let a of kitML.resumen()) fila.push(a)
         //#fin
         return fila
     }

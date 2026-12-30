@@ -130,9 +130,10 @@ def _recurso(nombre: str) -> str:
     return (RECURSOS / nombre).read_text(encoding="utf-8")
 
 
-def codigo_medida(ids) -> str:
-    """El archivo que mide un segundo. Los trozos «//#sensor» solo quedan si se ha elegido ese sensor."""
-    elegidos = set(ordenar(ids))
+def codigo_medida(ids, kit: bool = False) -> str:
+    """El archivo que mide un segundo. Los trozos «//#sensor» solo quedan si se ha elegido ese sensor.
+    Con `kit`, mide también los módulos del kit escolar (`kits/microbit.py`) y puede no usar los de la placa."""
+    elegidos = {"kit", *(ordenar(ids) if ids else ())} if kit else set(ordenar(ids))
     lineas, dentro = [], None
     for linea in _recurso("medida.ts").splitlines():
         marca = re.match(r"\s*//#(\w+)$", linea)

@@ -32,7 +32,7 @@ const pieza = (x) => p.locator(`[name=pieza][value=${x}]`);
 await pieza("acelerometro").uncheck();
 console.log("sin sensores, desactivado:", await p.locator("[data-descarga]").isDisabled());
 for (const s of ["acelerometro", "sonido", "luz"]) await pieza(s).check();
-console.log(await p.locator("[data-parte=columnas]").innerText(), "|", await p.locator("[data-parte=bibliotecas]").innerText());
+console.log(await p.locator("[data-parte=columnas]").innerText(), "|", await p.locator("[data-parte=montaje]").innerText());
 const bajar = async (pagina, boton) => {
   const [d] = await Promise.all([pagina.waitForEvent("download"), pagina.locator(boton).click()]);
   await d.saveAs(`${salida}/${d.suggestedFilename()}`);

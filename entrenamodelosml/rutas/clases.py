@@ -21,6 +21,7 @@ from starlette.background import BackgroundTask
 from .. import ejemplos as ej
 from .. import cyberpi, kits, medios, microbit
 from ..kits import arduino as kit_arduino
+from ..kits import microbit as kit_microbit
 from ..operaciones import Avance
 from ..dependencias import Actual, actual, bd
 from ..informes import salida_proyecto
@@ -487,3 +488,38 @@ def programa_kit_arduino(request: Request, sensores: str = "", p: Proyecto = Dep
     nombre = "_".join(kit_arduino.etiqueta(f"{traducir('kits.nombre')} {p.nombre}".replace(".", " ")).split()) + ".zip"
     return Response(contenido, media_type="application/zip",
                     headers={"Content-Disposition": f'attachment; filename="{nombre}"'})
+
+
+@router.get("/kits/microbit")
+def sensores_kit_microbit(request: Request, p: Proyecto = Depends(proyecto_accesible)):
+    """Sensores de la micro:bit V2 y módulos de su kit, con sus columnas, y los pines que se reparten."""
+    if p.tipo != "numeros":
+        raise ErrorApi(409, "solo_numeros")
+    t = kits.traductor(request.query_params.get("idioma", "es")[:5])
+    return {"placa": [{"id": x.id, "columnas": list(x.columnas)} for x in kit_microbit.DE_LA_PLACA],
+            "kit": [{"id": x.id, "nombre": t(f"kits.modulo.{x.id}"), "columnas": list(x.columnas), "cables": list(x.cables),
+                     "analogico": x.tipo == "analogico"} for x in kit_microbit.SENSORES],
+            "analogicos": list(kit_microbit.ANALOGICOS), "digitales": list(kit_microbit.DIGITALES), "memoria": kit_microbit.MEMORIA,
+            "elegidos": kit_microbit.receta_de(p.columnas)}
+
+
+@router.get("/kits/microbit/programa")
+def programa_kit_microbit(request: Request, sensores: str = "", p: Proyecto = Depends(proyecto_accesible),
+                          s: Session = Depends(bd)):
+    """Un .zip con el proyecto de MakeCode para registrar datos con el kit de micro:bit (sensores pedidos, p. ej.
+    «acelerometro,tierra,ldr»), la página que los recibe por el cable y la hoja de conexiones."""
+    if p.tipo != "numeros":
+        raise ErrorApi(409, "solo_numeros")
+    idioma = request.query_params.get("idioma", "es")[:5]
+    idioma = idioma if re.fullmatch(r"[a-z]{2}", idioma) else "es"
+    traducir = kits.traductor(idioma)
+    clases = s.scalars(select(Clase.nombre).where(Clase.proyecto_id == p.id).order_by(Clase.orden, Clase.id)).all()
+    nombre = f"{traducir('kits.mb_nombre')} {p.nombre}"
+    try:
+        contenido = kit_microbit.paquete(*kit_microbit.leer_receta(sensores), list(clases), nombre, idioma, traducir)
+    except kit_microbit.ErrorReceta as e:
+        raise ErrorApi(422, e.motivo) from None
+    auditoria.anotar(elemento="kit de micro:bit (programa)")
+    archivo = "_".join(kit_microbit.etiqueta(nombre.replace(".", " ")).split()) + ".zip"
+    return Response(contenido, media_type="application/zip",
+                    headers={"Content-Disposition": f'attachment; filename="{archivo}"'})

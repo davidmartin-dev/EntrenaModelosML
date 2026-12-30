@@ -1,6 +1,6 @@
 # ADR 0029: el modelo en el kit de Arduino UNO R4 WiFi
 
-- Estado: propuesta (2026-12-30), pendiente de probarse en una placa. David pidió módulos propios para el kit, a partir de los ya validados. El modo de hacerlo son decisiones propias.
+- Estado: aceptada (2026-12-30), validada por David en su placa. David pidió módulos propios para el kit, a partir de los ya validados. El modo de hacerlo son decisiones propias.
 
 ## Dos módulos nuevos y las cuentas de siempre
 

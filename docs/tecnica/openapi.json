@@ -2397,6 +2397,98 @@
     }
    }
   },
+  "/api/proyectos/{pid}/kits/microbit": {
+   "get": {
+    "tags": [
+     "clases y ejemplos"
+    ],
+    "summary": "Sensores Kit Microbit",
+    "description": "Sensores de la micro:bit V2 y módulos de su kit, con sus columnas, y los pines que se reparten.",
+    "operationId": "sensores_kit_microbit_api_proyectos__pid__kits_microbit_get",
+    "parameters": [
+     {
+      "name": "pid",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Pid"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/proyectos/{pid}/kits/microbit/programa": {
+   "get": {
+    "tags": [
+     "clases y ejemplos"
+    ],
+    "summary": "Programa Kit Microbit",
+    "description": "Un .zip con el proyecto de MakeCode para registrar datos con el kit de micro:bit (sensores pedidos, p. ej.\n«acelerometro,tierra,ldr»), la página que los recibe por el cable y la hoja de conexiones.",
+    "operationId": "programa_kit_microbit_api_proyectos__pid__kits_microbit_programa_get",
+    "parameters": [
+     {
+      "name": "pid",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Pid"
+      }
+     },
+     {
+      "name": "sensores",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "default": "",
+       "title": "Sensores"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
   "/api/proyectos/{pid}/algoritmos": {
    "get": {
     "tags": [

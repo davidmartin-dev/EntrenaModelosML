@@ -97,6 +97,8 @@ Todas las peticiones que cambian algo (POST, PUT, PATCH, DELETE) necesitan la ca
 | POST | `/api/proyectos/{pid}/importar` | Importa un .zip con una carpeta por clase (o un proyecto exportado) en este proyecto. En los de números, también un CSV con una columna «clase». |
 | GET | `/api/proyectos/{pid}/kits/arduino` | Sensores y mandos del kit de Arduino UNO R4 WiFi, con su puerto, sus columnas y la biblioteca que necesitan. |
 | GET | `/api/proyectos/{pid}/kits/arduino/programa` | Un .zip con el programa para registrar datos con el kit de Arduino (sensores y mandos pedidos, p. ej. «luz,sonido,mandos,pantalla»), la página que los recibe por el cable y la hoja de conexiones. |
+| GET | `/api/proyectos/{pid}/kits/microbit` | Sensores de la micro:bit V2 y módulos de su kit, con sus columnas, y los pines que se reparten. |
+| GET | `/api/proyectos/{pid}/kits/microbit/programa` | Un .zip con el proyecto de MakeCode para registrar datos con el kit de micro:bit (sensores pedidos, p. ej. «acelerometro,tierra,ldr»), la página que los recibe por el cable y la hoja de conexiones. |
 | GET | `/api/proyectos/{pid}/microbit` | Sensores que se pueden registrar con una micro:bit y las columnas que da cada uno. |
 | GET | `/api/proyectos/{pid}/microbit/{papel}` | Proyecto de MakeCode (.mkcd) que registra datos: una placa (`registro`) o una pareja (`emisora` y `receptora`). |
 | DELETE | `/api/proyectos/{pid}/papelera` | Vaciar Papelera |
