@@ -1,6 +1,6 @@
 # ADR 0027: gráficos de los modelos en SVG
 
-- Estado: propuesta (2026-12-27), pendiente de que David la valide en clase. David pidió gráficos didácticos para ESO y Bachillerato, en SVG bajo demanda y con los dibujos guardados mientras no cambie el modelo. El diseño es decisión propia.
+- Estado: aceptada (2026-12-30), validada por David. Queda por ver con alumnado. David pidió gráficos didácticos para ESO y Bachillerato, en SVG bajo demanda y con los dibujos guardados mientras no cambie el modelo. El diseño es decisión propia.
 
 ## Dónde se dibuja
 
