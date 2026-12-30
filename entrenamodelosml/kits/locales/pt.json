@@ -105,6 +105,8 @@
   "kits.modulo.obstaculo": "Obstáculo por infravermelhos",
   "kits.modulo.presencia": "Presença PIR",
   "kits.modulo.final": "Fim de curso",
+  "kits.modulo.bandas": "Som por tons (grave ou agudo)",
+  "kits.modulo.tonos": "Microfone, por tons (grave ou agudo)",
   "kits.mb_categoria": "Kit micro:bit",
   "kits.mb_bloque": "registar dados do kit",
   "kits.mb_leeme": "Programa do EntrenaModelosML que mede com a micro:bit V2 e os módulos do kit. A grava 10 linhas ou para, B muda de classe e A+B duas vezes seguidas apaga o que está guardado. Ligações e colunas:",

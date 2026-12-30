@@ -105,6 +105,8 @@
   "kits.modulo.obstaculo": "Infrared obstacle",
   "kits.modulo.presencia": "PIR presence",
   "kits.modulo.final": "Limit switch",
+  "kits.modulo.bandas": "Sound by pitch (low or high)",
+  "kits.modulo.tonos": "Microphone, by pitch (low or high)",
   "kits.mb_categoria": "micro:bit kit",
   "kits.mb_bloque": "record data from the kit",
   "kits.mb_leeme": "EntrenaModelosML program that measures with the micro:bit V2 and the modules of the kit. A records 10 rows or stops, B changes the class and A+B twice in a row erases what is stored. Connections and columns:",

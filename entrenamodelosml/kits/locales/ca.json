@@ -105,6 +105,8 @@
   "kits.modulo.obstaculo": "Obstacle per infrarojos",
   "kits.modulo.presencia": "Presència PIR",
   "kits.modulo.final": "Final de carrera",
+  "kits.modulo.bandas": "So per tons (greu o agut)",
+  "kits.modulo.tonos": "Micròfon, per tons (greu o agut)",
   "kits.mb_categoria": "Kit micro:bit",
   "kits.mb_bloque": "registrar dades del kit",
   "kits.mb_leeme": "Programa d'EntrenaModelosML que mesura amb la micro:bit V2 i els mòduls del kit. A grava 10 files o para, B canvia de classe i A+B dues vegades seguides esborra el que s'ha desat. Connexions i columnes:",

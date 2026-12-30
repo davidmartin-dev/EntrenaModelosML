@@ -2,7 +2,7 @@
 # escolar de Arduino UNO R4 WiFi. Necesita la plataforma 2.1 o posterior (entrenamodelosml.kits).
 id = "numeros_kit_arduino"
 api = 1
-version = "0.1.0"
+version = "0.2.0"
 experimental = true
 tipos = ["numeros"]
 nivel = "principiante"

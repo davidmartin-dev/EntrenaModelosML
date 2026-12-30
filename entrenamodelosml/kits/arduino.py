@@ -31,6 +31,9 @@ class Sensor:
 
 
 # Los nombres de las columnas son distintos de los de micro:bit y CyberPi: la receta se deduce de ellos.
+# Las medidas del sonido por tonos (`recursos/comun/tonos.h`), en el orden en que las da la placa.
+TONOS = ("muy_graves", "graves", "medios", "altos", "agudos", "muy_agudos", "fuerza", "fuerza_max", "fuerza_var", "sonando")
+
 SENSORES = (
     Sensor("acelerometro", "I2C", (
         *((f"eje_{e}_{r}", 100) for e in "xyz" for r in ("media", "var", "min", "max")),
@@ -39,6 +42,7 @@ SENSORES = (
     Sensor("luz", "A0", (("brillo_media", 10), ("brillo_var", 10))),
     Sensor("ambiente", "D4", (("ambiente_temp", 10), ("ambiente_humedad", 10)), "DHT sensor library"),
     Sensor("presion", "I2C", (("presion_aire", 10),), "Adafruit BMP085 Library"),
+    Sensor("bandas", "A2", tuple((f"bandas_{x}", 10) for x in TONOS)),       # el mismo módulo que «sonido»
 )
 POR_ID = {s.id: s for s in SENSORES}
 # Lo que no mide: elegir la clase y grabar en la propia placa, y verlo en la pantalla.
@@ -71,7 +75,7 @@ def filas_que_caben(sensores: list[str]) -> int:
 
 def conexiones(sensores: list[str], opciones: list[str]) -> list[tuple[str, str]]:
     """(módulo, puerto) de todo lo que se conecta, en el orden de los puertos."""
-    lista = [(s, POR_ID[s].puerto) for s in sensores] + list(SIEMPRE)
+    lista = [(s, POR_ID[s].puerto) for s in dict.fromkeys("sonido" if x == "bandas" else x for x in sensores)] + list(SIEMPRE)
     if "mandos" in opciones:
         lista += [("potenciometro", "A1"), ("pulsador", "D2")]
     if "pantalla" in opciones:
@@ -102,7 +106,8 @@ def _vistas(sensores: list[str]) -> list[str]:
     """Las columnas que se ven en la pantalla: caben cinco."""
     todas = columnas(sensores)
     ejes = [c for c in todas if c in ("eje_x_media", "eje_y_media", "eje_z_media")]
-    otras = [c for c in todas if c in ("ruido_media", "brillo_media", "ambiente_temp", "ambiente_humedad", "presion_aire")]
+    otras = [c for c in todas if c in ("ruido_media", "brillo_media", "ambiente_temp", "ambiente_humedad", "presion_aire",
+                                      "bandas_fuerza", "bandas_medios", "bandas_agudos")]
     return ((ejes if len(ejes + otras) <= 5 else ejes and ["eje_total_media"]) + otras)[:5]
 
 
@@ -128,6 +133,11 @@ def codigo_sensores(sensores: list[str], opciones: list[str], clases: list[str],
     return "\n".join(lineas)
 
 
+def medida(sensores: list[str]) -> dict[str, str]:
+    """Los archivos que miden: los mismos al registrar las filas y con el modelo."""
+    return {"medida.h": recurso("arduino/medida.h"), **({"tonos.h": recurso("comun/tonos.h")} if "bandas" in sensores else {})}
+
+
 def programa(sensores: list[str], opciones: list[str], clases: list[str], t) -> dict[str, str]:
     """Los archivos del programa. Lo que se ve en la pantalla y los comentarios van en ASCII."""
     if not clases:
@@ -142,7 +152,7 @@ def programa(sensores: list[str], opciones: list[str], clases: list[str], t) -> 
         "bibliotecas": f"// {etiqueta(t('kits.guia_bibliotecas'))}: {', '.join(libs) or '-'}"}
     return {"programa.ino": rellenar(recurso("arduino/programa.ino"), valores),
             "sensores.h": codigo_sensores(sensores, opciones, etiquetas(clases), t),
-            **{n: recurso(f"arduino/{n}") for n in ("medida.h", "memoria.h", "pantalla.h")}}
+            **medida(sensores), **{n: recurso(f"arduino/{n}") for n in ("memoria.h", "pantalla.h")}}
 
 
 def guia(sensores: list[str], opciones: list[str], clases: list[str], carpeta: str, idioma: str, t, titulo: str = "",

@@ -70,7 +70,8 @@ class Exportador(Base):
             "titulo": comentario(titulo), "seguridad": str(SEGURIDAD), "enum": ", ".join(nombres), "columna": columnas[0],
             "conexiones": "\n".join([f"// {base('kits.guia_conexiones')}:", *cables]),
             "bibliotecas": f"// {base('kits.guia_bibliotecas')}: {', '.join(bibliotecas) or '-'}",
-            "casos": "\n".join(f"    case {n}:\n      led({'true' if i else 'false'});\n{'      pitar(1);' + chr(10) if i else ''}      break;"
+            # Si escucha, no pita: podría oírse a sí misma.
+            "casos": "\n".join(f"    case {n}:\n      led({'true' if i else 'false'});\n{'      pitar(1);' + chr(10) if i and 'bandas' not in sensores else ''}      break;"
                                for i, n in enumerate(nombres))}
 
         def propio(nombre):
@@ -84,7 +85,8 @@ class Exportador(Base):
             f"{carpeta}/sensores.h": kit.codigo_sensores(sensores, opciones, clases, base),
             f"{carpeta}/modelo.h": g.texto(f"// {comentario(e.t('modelo_h'))}"),
             **{f"{carpeta}/{n}": motor.recurso(n).read_text(encoding="utf-8") for n in ("emml.h", "emml_nucleo.h")},
-            **{f"{carpeta}/{n}": kits.recurso(f"arduino/{n}") for n in ("medida.h", "pantalla.h")},
+            **{f"{carpeta}/{n}": x for n, x in kit.medida(sensores).items()},
+            f"{carpeta}/pantalla.h": kits.recurso("arduino/pantalla.h"),
             "conexiones.html": guia.replace("</main>", f"<section>{e.resumen_html()}</section>\n</main>"),
             "lector.html": kits.lector(e.idioma, base, modelo=True)}
         ruta = e.salida / f"arduino-kit-{e.nombre_archivo}.zip"

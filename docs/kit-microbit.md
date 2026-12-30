@@ -58,6 +58,25 @@ Los sensores de la placa dan las mismas columnas que en [Registrar con micro:bit
 - **Un módulo de sí o no, solo, no necesita un modelo:** basta un «si... entonces». Úsalo junto a otros sensores.
 - **Faltan a propósito** la temperatura LM35 y el gas MQ-2, que piden más de 3,3 V, la llama, por seguridad, y el micrófono del kit, porque el de la placa es mejor.
 
+## Reconocer sonidos
+
+**Micrófono, por tonos (grave o agudo)** está entre los sensores de la propia placa y no gasta pines. Cada segundo mide qué parte de lo que suena es grave y qué parte es aguda. No graba ni guarda el sonido: en la placa y en el CSV solo quedan estos números, de 0 a 100.
+
+| Columnas | Qué dicen |
+| --- | --- |
+| `tonos_muy_graves`, `tonos_graves`, `tonos_medios`, `tonos_altos`, `tonos_agudos` y `tonos_muy_agudos` | Tanto por ciento del sonido en cada zona. Los cortes están cerca de 400, 750, 1400, 2200 y 3200 Hz |
+| `tonos_fuerza`, `tonos_fuerza_max`, `tonos_fuerza_var` | Fuerza media, máxima y variación, en decibelios de la placa (no son los de un sonómetro) |
+| `tonos_sonando` | Tanto por ciento del segundo que suena casi tan fuerte como el máximo: poco en una palmada, mucho en un pitido largo |
+
+Para que funcione bien:
+
+- **Elige sonidos distintos entre sí**, como palmada, silbato, voz y silencio. Para palabras están [las palabras propias](microbit.md#vuestras-propias-palabras), que son otro tipo de proyecto.
+- **Repite el sonido durante toda la grabación.** Son 10 filas, una por segundo: da una palmada o más en cada segundo.
+- **Graba 30 filas o más por clase**, cerca y lejos, y con más de una persona.
+- **Añade una clase «ruido de clase»** con lo que se oye normalmente: sillas, pasos y gente hablando. Sin ella, la placa confunde el ruido con alguno de los sonidos.
+- **La respuesta llega entre uno y dos segundos después.** Un sonido muy corto puede quedar partido entre dos medidas.
+- **El simulador de MakeCode da 0 en estas columnas.** Pruébalo en la placa.
+
 ## Llevar el modelo a la placa
 
 La placa mide, decide y mueve las salidas del kit sola, sin ordenador ni internet. Hacen falta dos módulos experimentales, que instala la administración en *Administración > Módulos*: **Árbol para el kit de micro:bit** (`numeros_kit_microbit`) y **Kit de micro:bit V2** (`kit_microbit`).
@@ -111,6 +130,6 @@ En **Mi modelo** están **al empezar** y **al terminar** una clase, **se detecta
 
 ## Qué se ha probado
 
-El registro de datos está validado en una micro:bit real. En ella midieron bien la humedad de tierra, la LDR, la vibración, la fuerza, los ultrasonidos y el joystick. Con el programa de prueba anterior, el Reed no dio señal y la NTC apenas cambió: no está confirmado que ahora vayan. Los demás módulos están sin probar uno por uno.
+El registro de datos, el programa con el modelo y las salidas están validados en una micro:bit real. En ella midieron bien la humedad de tierra, la LDR, la vibración, la fuerza, los ultrasonidos y el joystick. Con el programa de prueba anterior, el Reed no dio señal y la NTC apenas cambió: no está confirmado que ahora vayan. Los demás módulos están sin probar uno por uno.
 
-El programa con el modelo funciona en el simulador de MakeCode junto con el lector y da las mismas respuestas que la plataforma. **En una placa real está por probar, igual que las cuatro salidas.** El simulador no mueve el servo de la placa de expansión.
+El micrófono por tonos compila para la placa. **En una placa real está por probar.** En el ordenador, con grabaciones de internet que el modelo no había oído, acertó de media unas 9 de cada 10 veces entre cuatro sonidos (golpes o palmadas, alarma o sirena, risas y silencio).

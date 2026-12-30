@@ -18,7 +18,7 @@ from test_pruebas import _proyecto
 
 AQUI = Path(__file__).resolve().parent
 T = kits.traductor("es")
-TODO = "acelerometro,sonido,luz,ambiente,presion,mandos,pantalla"
+TODO = "acelerometro,sonido,luz,ambiente,presion,bandas,mandos,pantalla"
 CLASES = ["Quieto", "Añil", "Agitar"]
 
 

@@ -1,6 +1,6 @@
 # ADR 0031: el modelo y las salidas en el kit de micro:bit V2
 
-- Estado: propuesta (2026-12-30), pendiente de probarse en una placa. Fase 5 del plan de los kits aprobado por David.
+- Estado: aceptada (2026-12-30), validada por David en su placa. Fase 5 del plan de los kits.
 
 ## Dos módulos nuevos y las cuentas de siempre
 

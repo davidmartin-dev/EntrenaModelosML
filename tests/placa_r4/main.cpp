@@ -18,6 +18,7 @@ static void hacer(const char* x) {
   if (es("fin")) exit(0);
   if (es("pote")) placa.pote = v;
   if (es("boton")) placa.boton = v;
+  if (es("tono")) placa.tono = v;
   if (es("acel")) placa.acel = v;
   if (es("presion")) placa.presion = v;
   if (es("ambiente")) placa.ambiente = v;

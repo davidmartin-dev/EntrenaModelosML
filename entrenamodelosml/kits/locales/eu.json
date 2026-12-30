@@ -105,6 +105,8 @@
   "kits.modulo.obstaculo": "Oztopoa infragorriz",
   "kits.modulo.presencia": "PIR presentzia",
   "kits.modulo.final": "Ibiltarte-amaierakoa",
+  "kits.modulo.bandas": "Soinua tonuka (baxua edo altua)",
+  "kits.modulo.tonos": "Mikrofonoa, tonuka (baxua edo altua)",
   "kits.mb_categoria": "micro:bit kita",
   "kits.mb_bloque": "erregistratu kitaren datuak",
   "kits.mb_leeme": "EntrenaModelosML programa, micro:bit V2 plakarekin eta kitaren moduluekin neurtzen duena. A botoiak 10 errenkada grabatzen ditu edo gelditzen du, B botoiak klasea aldatzen du eta A+B bi aldiz jarraian sakatuz gordetakoa ezabatzen da. Konexioak eta zutabeak:",

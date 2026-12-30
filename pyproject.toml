@@ -42,7 +42,7 @@ entrenamodelosml = ["migraciones/*.py", "migraciones/*.mako", "migraciones/versi
                     "modulos/integrados/*/locales/*", "exportadores/motor/*", "exportadores/locales/*", "exportadores/integrados/*/*",
                     "exportadores/integrados/*/locales/*", "exportadores/integrados/*/recursos/*",
                     "exportadores/integrados/*/recursos/aix/*", "microbit/recursos/*", "microbit/locales/*", "graficos/locales/*",
-                    "cyberpi/recursos/*", "cyberpi/locales/*", "kits/recursos/*", "kits/recursos/arduino/*", "kits/recursos/microbit/*", "kits/locales/*"]
+                    "cyberpi/recursos/*", "cyberpi/locales/*", "kits/recursos/*", "kits/recursos/comun/*", "kits/recursos/arduino/*", "kits/recursos/microbit/*", "kits/locales/*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

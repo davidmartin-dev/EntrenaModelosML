@@ -27,7 +27,7 @@ PESO_DEL_SITIO = 0.1            # parte de las decisiones del modelo a partir de
 VOTOS = 128
 # Valores posibles según el principio del nombre de la columna. El acelerómetro mide hasta 4 g.
 RANGOS = {"eje_total": (0, 70), "eje_": (-40, 40), "ruido_": (0, 1024), "brillo_": (0, 1024), "ambiente_temp": (-20, 80),
-          "ambiente_humedad": (0, 100), "presion_": (300, 1100)}
+          "ambiente_humedad": (0, 100), "presion_": (300, 1100), "bandas_": (0, 100)}
 
 
 def _nota(clave: str, tipo: str = "aviso", **datos) -> dict:

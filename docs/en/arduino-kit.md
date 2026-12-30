@@ -44,13 +44,34 @@ Each row sums up one second, with 50 readings.
 | --- | --- | --- |
 | Accelerometer | I2C | For each axis: mean, variation, minimum and maximum (`eje_x_media`, `eje_x_var`...), in m/s². And the total force: `eje_total_media` and `eje_total_var` |
 | Sound | A2 | `ruido_media`, `ruido_var` and `ruido_max`, from 0 to 1023: how much the signal goes up and down every 20 milliseconds |
+| Sound by pitch | A2 | Ten `bandas_` columns, explained [below](#recognising-sounds) |
 | Light | A0 | `brillo_media` and `brillo_var`, from 0 to 1023 |
 | Temperature and humidity | D4 | `ambiente_temp` (°C) and `ambiente_humedad` (%) |
 | Pressure | I2C | `presion_aire` (hPa) |
 
-- **Sound is only the noise level.** It can tell apart silence, claps or a steady noise, not words.
+- **Sound (noise) is only the level.** It says whether it is quiet or loud. To know what is sounding, use sound by pitch.
 - **If the accelerometer, the pressure or the temperature sensor does not answer,** the board says so and does not record. It cannot tell with light and sound: check them on the chart.
 - **Repeated rows are discarded when importing.** Temperature, humidity and pressure change slowly: use them together with other sensors.
+
+## Recognising sounds
+
+**Sound by pitch (low or high)** uses the same sound module, on A2. Every second it measures how much of the sound is low and how much is high. It does not record or keep the sound: only these numbers stay on the board and in the CSV.
+
+| Columns | What they say |
+| --- | --- |
+| `bandas_muy_graves`, `bandas_graves`, `bandas_medios`, `bandas_altos`, `bandas_agudos` and `bandas_muy_agudos` | Percentage of the sound in each range, from very low to very high. They add up to 100. The cut-offs are close to 400, 750, 1400, 2300 and 3300 Hz |
+| `bandas_fuerza`, `bandas_fuerza_max`, `bandas_fuerza_var` | Mean and maximum strength, and its variation, in the board's own decibels (not those of a sound level meter) |
+| `bandas_sonando` | Percentage of the second that sounds almost as loud as the maximum: low for a clap, high for a long beep |
+
+To make it work well:
+
+- **Choose sounds that are different from each other**, such as clap, whistle, voice and silence. It cannot tell two words apart.
+- **Repeat the sound during the whole recording.** It is 10 rows, one per second: clap at least once in every second.
+- **Record 30 rows or more per class**, near and far, and with more than one person.
+- **Add a "classroom noise" class** with what you normally hear: chairs, steps and people talking. Without it, the board takes the noise for one of the sounds.
+- **The answer arrives one to two seconds later.** A very short sound can be split between two measurements.
+
+With this sensor the program with the model does not beep when the class changes, because it would hear itself. Use the LED.
 
 ## Taking the model to the board
 
@@ -94,3 +115,5 @@ Every second, the matrix shows the class number, or a question mark if the confi
 ## What has been tested
 
 Recording data and the program with the model have been validated on a real Arduino. On a simulated board, the model gives the same answers as the platform with all five algorithms. On the board, the light, sound, potentiometer, push button, accelerometer and screen answer, and the memory is kept. Temperature and humidity, and pressure, are still to be tested.
+
+Sound by pitch compiles for the board and, on the simulated one, recognises the same as the platform. **It is still to be tested on a real board.** On the computer, with recordings from the internet that the model had not heard and an imitation of the microphone, it was right about 9 times out of 10 among four sounds (knocks or claps, alarm or siren, laughter and silence).

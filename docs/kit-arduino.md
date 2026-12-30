@@ -42,13 +42,34 @@ Cada fila resume un segundo, con 50 lecturas.
 | --- | --- | --- |
 | Acelerómetro | I2C | Por cada eje: media, variación, mínimo y máximo (`eje_x_media`, `eje_x_var`...), en m/s². Y la fuerza total: `eje_total_media` y `eje_total_var` |
 | Sonido | A2 | `ruido_media`, `ruido_var` y `ruido_max`, de 0 a 1023: cuánto sube y baja la señal cada 20 milésimas de segundo |
+| Sonido por tonos | A2 | Diez columnas `bandas_`, explicadas [más abajo](#reconocer-sonidos) |
 | Luz | A0 | `brillo_media` y `brillo_var`, de 0 a 1023 |
 | Temperatura y humedad | D4 | `ambiente_temp` (°C) y `ambiente_humedad` (%) |
 | Presión | I2C | `presion_aire` (hPa) |
 
-- **El sonido es solo el nivel de ruido.** Sirve para distinguir silencio, palmadas o un ruido continuo, no palabras.
+- **El sonido (ruido) es solo el nivel.** Dice si hay silencio o jaleo. Para saber qué suena, usa el sonido por tonos.
 - **Si no contesta el acelerómetro, la presión o la temperatura,** la placa lo dice y no graba. Con la luz y el sonido no puede saberlo: compruébalos en la gráfica.
 - **Las filas repetidas se descartan al importar.** La temperatura, la humedad y la presión cambian despacio: úsalas junto a otros sensores.
+
+## Reconocer sonidos
+
+**Sonido por tonos (grave o agudo)** usa el mismo módulo de sonido, en A2. Cada segundo mide qué parte de lo que suena es grave y qué parte es aguda. No graba ni guarda el sonido: en la placa y en el CSV solo quedan estos números.
+
+| Columnas | Qué dicen |
+| --- | --- |
+| `bandas_muy_graves`, `bandas_graves`, `bandas_medios`, `bandas_altos`, `bandas_agudos` y `bandas_muy_agudos` | Tanto por ciento del sonido en cada zona. Suman 100. Los cortes están cerca de 400, 750, 1400, 2300 y 3300 Hz |
+| `bandas_fuerza`, `bandas_fuerza_max`, `bandas_fuerza_var` | Fuerza media, máxima y variación, en decibelios de la placa (no son los de un sonómetro) |
+| `bandas_sonando` | Tanto por ciento del segundo que suena casi tan fuerte como el máximo: poco en una palmada, mucho en un pitido largo |
+
+Para que funcione bien:
+
+- **Elige sonidos distintos entre sí**, como palmada, silbato, voz y silencio. Dos palabras no se distinguen.
+- **Repite el sonido durante toda la grabación.** Son 10 filas, una por segundo: da una palmada o más en cada segundo.
+- **Graba 30 filas o más por clase**, cerca y lejos, y con más de una persona.
+- **Añade una clase «ruido de clase»** con lo que se oye normalmente: sillas, pasos y gente hablando. Sin ella, la placa confunde el ruido con alguno de los sonidos.
+- **La respuesta llega entre uno y dos segundos después.** Un sonido muy corto puede quedar partido entre dos medidas.
+
+Con este sensor el programa del modelo no pita al cambiar de clase, porque se oiría a sí mismo. Usa el led.
 
 ## Llevar el modelo a la placa
 
@@ -92,3 +113,5 @@ Al principio del programa está **tu parte**:
 ## Qué se ha probado
 
 El registro de datos y el programa con el modelo están validados en una Arduino real. En una placa simulada, el modelo da las mismas respuestas que la plataforma con los cinco algoritmos. En la placa contestan la luz, el sonido, el potenciómetro, el pulsador, el acelerómetro y la pantalla, y que la memoria se conserva. La temperatura y humedad y la presión están por probar.
+
+El sonido por tonos compila para la placa y en la simulada reconoce lo mismo que la plataforma. **En una placa real está por probar.** En el ordenador, con grabaciones de internet que el modelo no había oído y el micrófono imitado, acertó de media unas 9 de cada 10 veces entre cuatro sonidos (golpes o palmadas, alarma o sirena, risas y silencio).

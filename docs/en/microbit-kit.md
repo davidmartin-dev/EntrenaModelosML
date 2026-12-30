@@ -58,6 +58,25 @@ The board's sensors give the same columns as in [Record with micro:bit](microbit
 - **A yes-or-no module on its own does not need a model:** an “if... then” is enough. Use it together with other sensors.
 - **Left out on purpose:** the LM35 temperature and MQ-2 gas sensors, which need more than 3.3 V; the flame sensor, for safety; and the kit's microphone, because the board's own is better.
 
+## Recognising sounds
+
+**Microphone, by pitch (low or high)** is among the board's own sensors and uses no pins. Every second it measures how much of the sound is low and how much is high. It does not record or keep the sound: only these numbers, from 0 to 100, stay on the board and in the CSV.
+
+| Columns | What they say |
+| --- | --- |
+| `tonos_muy_graves`, `tonos_graves`, `tonos_medios`, `tonos_altos`, `tonos_agudos` and `tonos_muy_agudos` | Percentage of the sound in each range, from very low to very high. The cut-offs are close to 400, 750, 1400, 2200 and 3200 Hz |
+| `tonos_fuerza`, `tonos_fuerza_max`, `tonos_fuerza_var` | Mean and maximum strength, and its variation, in the board's own decibels (not those of a sound level meter) |
+| `tonos_sonando` | Percentage of the second that sounds almost as loud as the maximum: low for a clap, high for a long beep |
+
+To make it work well:
+
+- **Choose sounds that are different from each other**, such as clap, whistle, voice and silence. For words, use [your own words](microbit.md#your-own-words), which is another type of project.
+- **Repeat the sound during the whole recording.** It is 10 rows, one per second: clap at least once in every second.
+- **Record 30 rows or more per class**, near and far, and with more than one person.
+- **Add a "classroom noise" class** with what you normally hear: chairs, steps and people talking. Without it, the board takes the noise for one of the sounds.
+- **The answer arrives one to two seconds later.** A very short sound can be split between two measurements.
+- **The MakeCode simulator gives 0 in these columns.** Try it on the board.
+
 ## Taking the model to the board
 
 The board measures, decides and moves the kit outputs on its own, without a computer or internet. It needs two experimental modules, which the administrator installs in *Administration > Modules*: **Tree for the micro:bit kit** (`numeros_kit_microbit`) and **micro:bit V2 kit** (`kit_microbit`).
@@ -111,6 +130,6 @@ They use the pins the sensors leave free, so they change from one project to ano
 
 ## What has been tested
 
-Recording data has been validated on a real micro:bit. Soil moisture, LDR, vibration, force, ultrasonic and joystick measured well on it. With the earlier test program, the Reed gave no signal and the NTC barely changed: it is not confirmed that they work now. The other modules have not been tested one by one.
+Recording data, the program with the model and the outputs have been validated on a real micro:bit. Soil moisture, LDR, vibration, force, ultrasonic and joystick measured well on it. With the earlier test program, the Reed gave no signal and the NTC barely changed: it is not confirmed that they work now. The other modules have not been tested one by one.
 
-The program with the model works in the MakeCode simulator together with the reader and gives the same answers as the platform. **It is still to be tested on a real board, and so are the four outputs.** The simulator does not move the servo on the expansion board.
+The microphone by pitch compiles for the board. **It is still to be tested on a real board.** On the computer, with recordings from the internet that the model had not heard, it was right about 9 times out of 10 among four sounds (knocks or claps, alarm or siren, laughter and silence).

@@ -70,6 +70,7 @@ namespace kitML {
 
     export function empezar() {
         guardadas = new Lecturas()
+{{empezar}}
     }
 
     export function leer(i: number) {

@@ -105,6 +105,8 @@
   "kits.modulo.obstaculo": "Infrarot-Hindernis",
   "kits.modulo.presencia": "PIR-Bewegungsmelder",
   "kits.modulo.final": "Endschalter",
+  "kits.modulo.bandas": "Klang nach Tonhöhe (tief oder hoch)",
+  "kits.modulo.tonos": "Mikrofon, nach Tonhöhe (tief oder hoch)",
   "kits.mb_categoria": "micro:bit-Kit",
   "kits.mb_bloque": "Daten des Kits aufzeichnen",
   "kits.mb_leeme": "Programm von EntrenaModelosML, das mit dem micro:bit V2 und den Modulen des Kits misst. A nimmt 10 Zeilen auf oder hält an, B wechselt die Klasse und zweimal A+B hintereinander löscht das Gespeicherte. Anschlüsse und Spalten:",

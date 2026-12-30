@@ -119,14 +119,12 @@ class Exportador(Base):
         fuentes = {
             "main.blocks": self.programa_bloques(ids, "semaforo" in salidas),
             "README.md": self.leeme(e, nombre, clases, modulos, salidas, bosque, base),
-            "kit.ts": kit.codigo_kit(modulos), "medida.ts": microbit.codigo_medida(propios, kit=True),
+            **kit.fuentes_medida(propios, modulos),
             "modelo.ts": placa.codigo(bosque, etiquetas, columnas),
             "salidas.ts": recurso("salidas.ts"), "bloques.ts": recurso("bloques.ts"),
             "main.ts": self.programa(ids, "semaforo" in salidas),
         }
-        config = {"name": nombre, "description": "", "dependencies": {"core": "*", "radio": "*", "microphone": "*"},
-                  "files": list(fuentes), "targetVersions": {"target": microbit.VERSION_MAKECODE}, "preferredEditor": "blocksprj"}
-        proyecto = {**fuentes, "pxt.json": json.dumps(config, indent=4, ensure_ascii=False) + "\n"}
+        proyecto = {**fuentes, "pxt.json": kit.configuracion(nombre, fuentes, ("core", "radio", "microphone"))}
         titulo = e.t("titulo", proyecto=nombre)
         guia = kit.guia(propios, modulos, clases, e.idioma, base, titulo,
                         [e.t("paso_montar"), base("kits.mb_paso_subir"),

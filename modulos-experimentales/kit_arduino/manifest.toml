@@ -3,7 +3,7 @@
 # (entrenamodelosml.kits).
 id = "kit_arduino"
 api = 1
-version = "0.1.0"
+version = "0.2.0"
 experimental = true
 destinos = ["kit_arduino"]
 tipos = ["numeros"]

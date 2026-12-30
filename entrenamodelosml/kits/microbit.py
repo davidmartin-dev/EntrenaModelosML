@@ -35,6 +35,10 @@ class Sensor:
         return tuple(f"{self.id}_{m}" for m in self.medidas)
 
 
+# Sin cables: usa el micrófono de la placa. Las cuentas son las de `recursos/comun/tonos.h`.
+TONOS = ("muy_graves", "graves", "medios", "altos", "agudos", "muy_agudos", "fuerza", "fuerza_max", "fuerza_var", "sonando")
+FUENTES_TONOS = ("tonos.h", "tonosplaca.cpp", "tonos.ts")
+
 CUENTAS = ("media", "var", "min", "max")
 LENTO, RAPIDO, SI_NO = ("media", "var"), ("media", "var", "max"), ("si", "cambios")
 
@@ -53,6 +57,7 @@ SENSORES = (
     Sensor("eco", ("media", "min", "max", "cambio"), ("TRIGGER", "ECHO"), "eco"),
     *(Sensor(x, SI_NO, tipo="digital") for x in (
         "reed", "barrera", "tactil", "hall", "siguelineas", "obstaculo", "presencia", "final")),
+    Sensor("tonos", TONOS, (), "tonos"),
 )
 POR_ID = {s.id: s for s in SENSORES}
 DE_LA_PLACA = tuple(s for s in placa.SENSORES if not s.solo_radio)      # los botones sirven para grabar
@@ -101,6 +106,8 @@ def rango(columna: str) -> tuple[int, int]:
     """Valores que puede dar la placa en una columna del kit o de sus propios sensores."""
     if not any(columna in s.columnas for s in SENSORES):
         return placa.rango(columna)
+    if columna.startswith("tonos_"):
+        return 0, 100
     if columna.startswith("eco_"):
         return (-400, 400) if columna == "eco_cambio" else (0, 400)
     return {"si": (0, 100), "cambios": (0, 49)}.get(columna.rsplit("_", 1)[1], (0, 1023))
@@ -131,7 +138,7 @@ def filas_que_caben(n_columnas: int) -> int:
 
 def codigo_kit(kit: list[str]) -> str:
     """`kit.ts`: lee cada módulo en su pin y resume el segundo en las columnas de `SENSORES`."""
-    donde, preparar, leer, resumen = pines(kit), [], [], []
+    donde, preparar, empezar, leer, resumen = pines(kit), [], [], [], []
     analogicos = digitales = 0
     for x in kit:
         s = POR_ID[x]
@@ -145,6 +152,11 @@ def codigo_kit(kit: list[str]) -> str:
         elif s.tipo == "eco":
             leer += ["if (i % 5 == 0) {", "    const cm = distancia()", "    if (cm > 0) g.ecos.push(cm)", "}"]
             resumen.append("for (let a of resumenEcos(g.ecos)) fila.push(a)")
+        elif s.tipo == "tonos":
+            preparar.append("oidoML.empezar()")
+            empezar.append("oidoML.empezar()")
+            leer.append("oidoML.leer()")
+            resumen.append(f"for (let n = 0; n < {len(s.medidas)}; n++) fila.push(oidoML.medida(n))")
         else:
             pin = f"DigitalPin.{donde[x][0]}"
             preparar.append(f"pins.setPull({pin}, PinPullMode.PullNone)")
@@ -158,8 +170,23 @@ def codigo_kit(kit: list[str]) -> str:
         return "\n".join("        " + n for n in lineas)
     codigo = rellenar(recurso("microbit/kit.ts"), {
         "n_analogicos": str(analogicos), "n_digitales": str(digitales), "trigger": trigger, "echo": echo,
-        "preparar": sangrar(preparar), "leer": sangrar(leer), "resumen": sangrar(resumen)})
+        "preparar": sangrar(preparar), "empezar": sangrar(empezar), "leer": sangrar(leer), "resumen": sangrar(resumen)})
     return codigo
+
+
+def fuentes_medida(propios: list[str], kit: list[str]) -> dict[str, str]:
+    """Los archivos que miden: los mismos al registrar las filas y con el modelo."""
+    tonos = {n: recurso(f"{'comun' if n == 'tonos.h' else 'microbit'}/{n}") for n in FUENTES_TONOS} if "tonos" in kit else {}
+    return {**tonos, "kit.ts": codigo_kit(kit), "medida.ts": placa.codigo_medida(propios, kit=True)}
+
+
+def configuracion(nombre: str, fuentes: dict[str, str], dependencias: tuple[str, ...]) -> str:
+    """`pxt.json`. Con C++ se deja fuera la V1, que no tiene micrófono."""
+    config = {"name": nombre, "description": "", "dependencies": {d: "*" for d in dependencias},
+              "files": list(fuentes), "targetVersions": {"target": placa.VERSION_MAKECODE}, "preferredEditor": "blocksprj"}
+    if "tonosplaca.cpp" in fuentes:
+        config["disablesVariants"] = ["mbdal"]
+    return json.dumps(config, indent=4, ensure_ascii=False) + "\n"
 
 
 def proyecto(propios: list[str], kit: list[str], clases: list[str], nombre: str, t) -> dict[str, str]:
@@ -176,12 +203,10 @@ def proyecto(propios: list[str], kit: list[str], clases: list[str], nombre: str,
     conectar = "\n".join(f"- {pin}: {t(f'kits.modulo.{m}')}, {cable}" for pin, m, cable in conexiones(kit))
     leeme = "\n\n".join(x for x in (f"# {nombre}", t("kits.mb_leeme"), conectar, ", ".join(nombres)) if x)
     # main.ts va el último: MakeCode ejecuta los archivos por orden.
-    fuentes = {"main.blocks": placa._recurso("main.blocks"), "README.md": leeme + "\n", "kit.ts": codigo_kit(kit),
-               "medida.ts": placa.codigo_medida(propios, kit=True),
+    fuentes = {"main.blocks": placa._recurso("main.blocks"), "README.md": leeme + "\n",
+               **fuentes_medida(propios, kit),
                "programa.ts": rellenar(recurso("microbit/programa.ts"), valores), "main.ts": "programaML.empezar()\n"}
-    config = {"name": nombre, "description": "", "dependencies": {"core": "*", "microphone": "*", "datalogger": "*"},
-              "files": list(fuentes), "targetVersions": {"target": placa.VERSION_MAKECODE}, "preferredEditor": "blocksprj"}
-    return {**fuentes, "pxt.json": json.dumps(config, indent=4, ensure_ascii=False) + "\n"}
+    return {**fuentes, "pxt.json": configuracion(nombre, fuentes, ("core", "microphone", "datalogger"))}
 
 
 # --- Hoja de conexiones --------------------------------------------------------------------

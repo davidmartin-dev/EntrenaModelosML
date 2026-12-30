@@ -105,6 +105,8 @@
   "kits.modulo.obstaculo": "Obstacle infrarouge",
   "kits.modulo.presencia": "Présence PIR",
   "kits.modulo.final": "Fin de course",
+  "kits.modulo.bandas": "Son par hauteur (grave ou aigu)",
+  "kits.modulo.tonos": "Microphone, par hauteur (grave ou aigu)",
   "kits.mb_categoria": "Kit micro:bit",
   "kits.mb_bloque": "enregistrer les données du kit",
   "kits.mb_leeme": "Programme d'EntrenaModelosML qui mesure avec la micro:bit V2 et les modules du kit. A enregistre 10 lignes ou arrête, B change de classe et A+B deux fois de suite efface ce qui est gardé. Branchements et colonnes :",

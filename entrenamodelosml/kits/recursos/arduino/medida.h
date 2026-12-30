@@ -12,6 +12,11 @@
 #include <Adafruit_BMP085.h>
 #endif
 
+#if CON_BANDAS
+#define TONOS_N 64
+#include "tonos.h"
+#endif
+
 const int PIN_LUZ = A0, PIN_SONIDO = A2, PIN_AMBIENTE = 4;
 const uint8_t DIR_ACEL = 0x19, DIR_PRESION = 0x77;
 
@@ -91,9 +96,27 @@ Resumen resumir(int senal) {
   return r;
 }
 
+#if CON_BANDAS
+// 64 muestras del micrófono, una cada 125 millonésimas de segundo.
+void escuchar(int& menor, int& mayor) {
+  static int16_t muestras[TONOS_N];
+  uint32_t t = micros();
+  for (int i = 0; i < TONOS_N; i++, t += 125) {
+    while ((int32_t)(micros() - t) < 0) {}
+    int s = muestras[i] = analogRead(PIN_SONIDO);
+    if (s < menor) menor = s;
+    if (s > mayor) mayor = s;
+  }
+  tonosML::sumarTrama(muestras);
+}
+#endif
+
 // Mide un segundo y deja una fila en `fila`. Cada 20 ms llama a `seguir`; si da false, lo deja a medias.
 bool medir(int16_t* fila, bool (*seguir)()) {
   uint32_t t0 = millis();
+#if CON_BANDAS
+  tonosML::empezarSegundo();
+#endif
   for (int i = 0; i < LECTURAS; i++) {
 #if CON_ACELEROMETRO
     sensors_event_t e;
@@ -106,7 +129,15 @@ bool medir(int16_t* fila, bool (*seguir)()) {
     lecturas[S_LUZ][i] = analogRead(PIN_LUZ) / 4.0f;       // de 0 a 1023, como en el manual del kit
 #endif
     if (!seguir()) return false;
+#if CON_BANDAS
+    // Una trama siempre, y otra si queda tiempo en estos 20 ms.
+    int menor = 4095, mayor = 0;
+    do escuchar(menor, mayor); while (millis() - t0 + 10 <= (uint32_t)(i + 1) * 20);
 #if CON_SONIDO
+    lecturas[S_RUIDO][i] = (mayor - menor) / 4.0f;
+#endif
+    while (millis() - t0 < (uint32_t)(i + 1) * 20) delay(1);
+#elif CON_SONIDO
     // El ruido es lo que sube y baja la señal del micrófono en lo que queda de estos 20 ms.
     int menor = 4095, mayor = 0;
     do {
@@ -133,6 +164,11 @@ bool medir(int16_t* fila, bool (*seguir)()) {
 #endif
 #if CON_PRESION
   fila[c] = redondear(barometro.readPressure() / 100.0f, c); c++;
+#endif
+#if CON_BANDAS
+  float tonos[tonosML::VALORES];
+  tonosML::resumirSegundo(tonos);
+  for (float v : tonos) { fila[c] = redondear(v, c); c++; }
 #endif
   return true;
 }

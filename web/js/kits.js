@@ -91,14 +91,15 @@ export async function registrarConKitArduino(base, resumen, clases) {
 export async function registrarConKitMicrobit(base, resumen, clases) {
   const info = await pedir(base, "microbit");
   const elegidos = info.elegidos ?? ["ldr"];
-  const casillas = grupo(t("kits.microbit.kit"), info.kit.map((s) => casilla(s.id, s.nombre, elegidos.includes(s.id))))
-    + grupo(t("kits.microbit.placa"), info.placa.map((s) => casilla(s.id, t(`microbit.sensor.${s.id}`), elegidos.includes(s.id))));
+  const casillas = grupo(t("kits.microbit.kit"), info.kit.filter((s) => s.cables.length).map((s) => casilla(s.id, s.nombre, elegidos.includes(s.id))))
+    + grupo(t("kits.microbit.placa"), [...info.placa.map((s) => casilla(s.id, t(`microbit.sensor.${s.id}`), elegidos.includes(s.id))),
+      ...info.kit.filter((s) => !s.cables.length).map((s) => casilla(s.id, s.nombre, elegidos.includes(s.id)))]);   // el micrófono, por tonos
   await ventana({ placa: "microbit", base, resumen, clases, casillas, pasos: [1, 2, 3, 4], revisar(marcada) {
     const columnas = [...info.placa, ...info.kit].filter(marcada).flatMap((s) => s.columnas);
     // El mismo reparto que `pines()` en el servidor: por orden, los que queden libres.
     const libres = { a: [...info.analogicos], d: [...info.digitales] };
     let sobran = false;
-    const conexiones = info.kit.filter(marcada).map((s) => {
+    const conexiones = info.kit.filter((s) => s.cables.length && marcada(s)).map((s) => {
       const suyos = s.cables.map((c) => [c, libres[s.analogico ? "a" : "d"].shift()]);
       sobran ||= suyos.some(([, pin]) => !pin);
       return `${s.nombre} ${suyos.map(([c, pin]) => (s.cables.length > 1 ? `${c} ${pin}` : pin)).join(", ")}`;

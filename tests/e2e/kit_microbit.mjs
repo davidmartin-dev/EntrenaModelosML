@@ -35,7 +35,7 @@ for (const s of ["tierra", "ldr", "ntc", "agua"]) await pieza(s).check();
 console.log("cuatro analógicos:", await parte("columnas").innerText(), "| desactivado:", await p.locator("[data-descarga]").isDisabled());
 await pieza("ntc").uncheck();
 await pieza("agua").uncheck();
-for (const s of ["eco", "luz"]) await pieza(s).check();
+for (const s of ["eco", "luz", "tonos"]) await pieza(s).check();
 console.log(await parte("columnas").innerText(), "|", await parte("montaje").innerText());
 await p.waitForTimeout(300);
 await p.screenshot({ path: `${salida}/kit-microbit.png` });
