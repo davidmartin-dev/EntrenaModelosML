@@ -2,7 +2,7 @@
 
 **Nivel:** 4º de ESO, Bachillerato o FP · **Duración:** 3 o 4 sesiones de 50 minutos · **Agrupamiento:** equipos de 3 · **Tipo de proyecto:** sonidos
 
-Cada equipo entrena un modelo que reconoce cuatro órdenes de voz y el silencio, y lo usa para mover un personaje de TurboWarp o, con más tiempo, una placa ESP32-S3 con micrófono. Es la más exigente de las tres: los sonidos varían mucho (voces, distancia, ruido) y la clase «fondo» es imprescindible.
+Cada equipo entrena un modelo que reconoce cuatro órdenes de voz y el silencio, y lo usa para mover un personaje de TurboWarp o, con más tiempo, una placa ESP32-S3 con micrófono. Es la más exigente de las tres primeras: los sonidos varían mucho (voces, distancia, ruido) y la clase «fondo» es imprescindible.
 
 ## Objetivos
 

@@ -9,7 +9,7 @@ There are two ways of installing the platform on the school's server. Both leave
 
 If the server already has Apache with other websites, MySQL without root access or ports in use, also read **[Installing on a server already in use](installation-existing-server.md)**.
 
-To get to know the platform on a Windows PC, without a server, there is the [quick test on Windows](../prueba-windows.en.md). It is only for trying it out: it is not suitable for the classroom.
+To get to know the platform on a Windows PC, without a server, there is the [quick test on Windows](windows-trial.md). It is only for trying it out: it is not suitable for the classroom.
 
 | | Classic package | Docker package |
 |---|---|---|

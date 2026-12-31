@@ -4,7 +4,7 @@ Guía para los centros que quieran **revisar** una traducción o **añadir** un 
 
 La interfaz está en nueve idiomas: castellano, inglés, catalán, euskera, gallego, alemán, francés, italiano y portugués. El **castellano es el idioma de origen**: todo se escribe primero en castellano y los demás idiomas se traducen desde él. Salvo el castellano, todas las traducciones se han hecho con inteligencia artificial y están **pendientes de revisión**: mientras un idioma no esté revisado, la web avisa de ello en las páginas del pie y en el selector de idioma.
 
-Los manuales (docente, alumnado, actividades, instalación, administración y documentación técnica) solo están en castellano y en inglés ([docs/en/](en/README.md)).
+La documentación de uso también está en los nueve idiomas; se traduce de otra manera, que se explica en [Manuales](#manuales).
 
 ## Dónde están los textos
 
@@ -88,20 +88,37 @@ Deja una `recursos/aix/entrenamodelosml-<idioma>.aix` por cada `locales/<idioma>
 
 ## Manuales
 
-Los manuales solo se mantienen en castellano y en inglés. La versión inglesa está en `docs/en/`, con nombres de archivo en inglés; cada archivo enlaza su original y, si difieren, manda el castellano:
+La **documentación de uso** (guía visual, manual del docente, guía del alumnado, actividades, guías de las placas, instalación, administración, varios centros, actualización y prueba en Windows) está en los nueve idiomas, con sus capturas y sus PDF. La de **desarrollo** está en castellano y en inglés, y las referencias generadas (`tecnica/api.md`, `tecnica/modelo-datos.md`) y los ADR, solo en castellano. Si dos versiones difieren, manda el castellano.
 
-| Castellano | Inglés |
-| --- | --- |
-| `manual-docente.md` | `en/teacher-manual.md` |
-| `guia-alumnado.md` | `en/student-guide.md` |
-| `actividades/` | `en/activities/` |
-| `instalacion.md`, `instalacion-clasica.md`, `instalacion-docker.md` | `en/installation.md`, `en/installation-classic.md`, `en/installation-docker.md` |
-| `administracion.md` | `en/administration.md` |
-| `modulos.md`, `algoritmos.md`, `exportadores.md`, `desarrollo.md` | `en/modules.md`, `en/algorithms.md`, `en/exporters.md`, `en/development.md` |
-| `tecnica/arquitectura.md`, `cola.md`, `crear-algoritmo.md`, `crear-exportador.md` | `en/technical/architecture.md`, `queue.md`, `create-algorithm.md`, `create-exporter.md` |
-| `multicentro.md`, `actualizar-2.0.md` | `en/multi-school.md`, `en/upgrading-2.0.md` |
-| `traducir.md` | `en/translating.md` |
+Los originales están en `docs/`; las traducciones, en `docs/<idioma>/`, con los nombres de archivo en inglés (`manual-docente.md` es `fr/teacher-manual.md`). La lista completa está en `DOCUMENTOS`, en `herramientas/documentos/traducciones.py`.
 
-Las referencias generadas (`tecnica/api.md`, `tecnica/modelo-datos.md`) y los ADR quedan solo en castellano. Las capturas de pantalla son las del castellano (`docs/img/manual/`).
+- **El inglés** (`docs/en/`) se escribe a mano: quien cambie un documento en castellano cambia también el inglés en el mismo *pull request*, o indica en él que queda pendiente.
+- **Los otros siete** se montan con una memoria de traducción, `herramientas/documentos/memoria/<idioma>.json`, que guarda cada párrafo, celda o pie de foto. **No edites los `.md` de esas carpetas:** se vuelven a escribir al montarlos.
 
-Quien cambie un manual en castellano debe cambiar también la versión inglesa en el mismo *pull request*, o indicar en él que queda pendiente.
+### Traducir lo que ha cambiado
+
+```bash
+cd herramientas/documentos
+python3 traducciones.py pendientes fr -o pendientes.txt   # un fragmento por línea: número|texto en castellano
+cp pendientes.txt fr.txt                                  # traduce en fr.txt lo que va detrás de cada número
+python3 traducciones.py importar fr fr.txt pendientes.txt
+python3 traducciones.py montar fr                         # escribe docs/fr/
+python3 traducciones.py comprobar                         # falla si falta algo en algún idioma
+```
+
+En los fragmentos, el destino de cada enlace es un número, `[texto](1)`, y se conserva. Lo que va entre comillas inversas tampoco se traduce.
+
+### Corregir una traducción
+
+Estas traducciones también se han hecho con inteligencia artificial. Para corregir una frase, búscala en `memoria/<idioma>.json`, cambia el texto de la derecha y vuelve a montar ese idioma. También puedes abrir una incidencia en GitHub con la frase y la corrección.
+
+### Capturas y PDF
+
+```bash
+npm install                                               # la primera vez, en herramientas/documentos
+node capturas.mjs http://127.0.0.1:8070 conjuntos paquetes trabajo todos   # docs/img/guia/<idioma>/
+node pdf.mjs todos                                        # docs/pdf/<idioma>/
+node pdf.mjs fr guia-visual,manual-docente                # solo algunos
+```
+
+`capturas.mjs` necesita un servidor con la base de datos vacía; su cabecera explica cómo prepararlo. `pdf.mjs` termina con un aviso si encuentra un enlace o una imagen que no existe. La documentación de las versiones anteriores se guarda con `historico.sh` (ver el [histórico](historico/README.md#guardar-una-versión-más)).

@@ -2,7 +2,7 @@
 
 La micro:bit V2, con su placa de expansión y los módulos del kit escolar, puede medir y crear las filas de un proyecto de **Números (sensores)**. No hace falta programar. Se pueden mezclar los módulos del kit con los sensores que ya lleva la placa.
 
-![Ventana «Registrar con el kit de micro:bit»](img/manual/33-kit-microbit.png)
+![Ventana «Registrar con el kit de micro:bit»](img/guia/es/26-kit-microbit.webp)
 
 Necesitas un ordenador con Chrome o Edge, un cable USB de datos y las pilas de la placa de expansión. Si solo vas a usar los sensores de la propia placa, también sirve [Registrar con micro:bit](microbit.md).
 
@@ -112,7 +112,7 @@ En **Mi modelo** están **al empezar** y **al terminar** una clase, **se detecta
 
 ### Comprobar que responde igual que la plataforma
 
-![Página que enseña lo que reconoce la placa](img/manual/34-kit-microbit-modelo.png)
+![Página que enseña lo que reconoce la placa](img/guia/es/65-placa-reconoce.webp)
 
 1. Cierra la pestaña de MakeCode, abre el `lector.html` de esa descarga y conecta la placa. Verás la clase, los porcentajes y las medidas.
 2. Cambia lo que miden los sensores durante un minuto y guarda el CSV. Lleva la clase que ha elegido la placa.

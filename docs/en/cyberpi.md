@@ -4,7 +4,7 @@
 
 A Makeblock CyberPi can measure with its sensors and create the rows of a **Numbers (sensors)** project. It works with the board alone or with any combination of modules: you choose the ones you have. The platform prepares the program and you load it with [mBlock](https://ide.mblock.cc). No programming is needed. Afterwards, [you take the trained model to the board](#taking-the-model-to-the-board).
 
-![The “Record with CyberPi” window, in Spanish](../img/manual/30-cyberpi.png)
+![The “Record with CyberPi” window](../img/guia/en/23-cyberpi.webp)
 
 You need Chrome or Edge on a computer and the USB cable, which must stay connected while you record.
 

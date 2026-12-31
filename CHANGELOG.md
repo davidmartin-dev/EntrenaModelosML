@@ -1,5 +1,17 @@
 # Cambios
 
+## Sin publicar
+
+Documentación al día con la 2.1, en los nueve idiomas. No cambia el funcionamiento de la plataforma.
+
+- **[Guía visual](docs/guia-visual.md)** nueva: 85 capturas de todas las pantallas, ordenadas por quién las usa (alumnado, docentes, dirección y administración) y en el orden de uso.
+- **La documentación de uso, en los nueve idiomas:** guía visual, manuales, actividades, guías de las placas, instalación y administración, con las capturas en cada idioma. La de desarrollo sigue en castellano y en inglés.
+- **PDF de todos los documentos**, listos para descargar, en `docs/pdf/<idioma>/`. Los enlaces están en la [portada de la documentación](docs/README.md).
+- **[Histórico](docs/historico/README.md)** con la documentación de la 1.0 y de la 2.0, en PDF.
+- Portada del repositorio e imágenes de los manuales nuevas.
+- **Arreglo:** en *Administración → Servidor*, el panel «Perfil de recursos» se titulaba «Mi perfil».
+- Para quien desarrolla: `herramientas/documentos/` tiene las herramientas que hacen las capturas, los PDF y las traducciones. Ver [docs/traducir.md](docs/traducir.md#manuales).
+
 ## 2.1.2 (30 de diciembre de 2026)
 
 Iconos nuevos, paneles más claros y dos arreglos. No hay migraciones de la base de datos, `config.toml` sigue valiendo y, de los módulos, solo cambia ESP-DL. Para actualizar, ver [docs/actualizar-2.0.md](docs/actualizar-2.0.md#desde-la-211-a-la-212).

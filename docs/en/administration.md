@@ -2,7 +2,7 @@
 
 > English version of [administracion.md](../administracion.md). If the two differ, the Spanish version is the reference.
 
-Only accounts with the administrator role see it, under *Administration*. It is organised in tabs. The head of each school has their own view, *My school* (see below).
+Only accounts with the administrator role see it, under *Administration*. It is organised in tabs. The head of each school has their own view, *My school* (see below). Every screen is also in the [visual guide](visual-guide.md#5-administration).
 
 Every table can be sorted by clicking a column heading; another click reverses the order. The order, the search and the page are remembered until you sign out.
 
@@ -10,9 +10,13 @@ Every table can be sorted by clicking a column heading; another click reverses t
 
 Teachers, heads and administrators with their resources (texts, images, sounds, space), creating accounts, resetting passwords, activating and deactivating, and the list of all projects. With more than one school, the *School* column appears and, when creating an account, the school selector. The *Change the role or the school* button appoints heads or moves an account to another school (only if it has no groups).
 
+![Accounts and projects](../img/guia/en/92-admin-cuentas.webp)
+
 ## Schools
 
 One installation can serve several schools (ADR 0015). Each school has its own accounts, groups and projects and sees nothing of the others. After installation there is a single school, the "Centro por defecto" ("default school"; rename it), and everything works as in 1.0: while there is only one school, no selector appears.
+
+![Schools](../img/guia/en/93-admin-centros.webp)
 
 - **Create, rename, activate or deactivate and delete** schools. Deactivating a school stops its teachers, its head and its students from signing in, without deleting anything. Only an empty school can be deleted.
 - **Quotas** (disk icon): total space for the school (0 = no limit) and default quota for its projects (empty = the server's). When the school's space is full, new examples are rejected with the message "The school's space is full".
@@ -40,7 +44,11 @@ Accounts with the *Head* role see *My school* in the menu, with five tabs:
 
 The head's **Dashboard** summarises their school: accounts, groups, projects, used space and the training queue of its projects. The head also sees and manages the groups and projects of all the teachers in the school.
 
+![The school's modules and exporters](../img/guia/en/82-centro-modulos.webp)
+
 ## Modules
+
+![Installing modules and list of algorithms](../img/guia/en/95-admin-modulos.webp)
 
 - **Install a module or an exporter**: upload a .zip with the module's folder (or its files at the root). If it has `modulo.py` it is an algorithm; if it has `exportador.py`, an exporter. It is checked before copying: nothing outside its folder, 50 MB and 2000 files at most, a valid manifest and an `id` different from the built-in ones. To replace an installed version, tick *Replace if already installed*.
 - An **algorithm** stays disabled and its test is queued with synthetic data of each type (it trains, predicts and, if it has targets, checks the portable model). If it passes, it is enabled by itself (unless `habilitar_al_instalar = false`); if it fails, it stays disabled with the reason.
@@ -53,6 +61,8 @@ The head's **Dashboard** summarises their school: accounts, groups, projects, us
 A module is code the server runs: install only trusted modules.
 
 ## Server
+
+![Server status and resource profile](../img/guia/en/97-admin-servidor.webp)
 
 Processor, memory, data disk, queue and live workers (each worker sends a signal every 10 s; after a minute without a signal it is no longer counted). It updates every 5 seconds.
 
@@ -74,9 +84,13 @@ The panel settings are saved in the database (`ajustes` table) and **take preced
 
 ## Expiry
 
+![Project expiry](../img/guia/en/98-admin-caducidad.webp)
+
 For data protection (GDPR): archive projects after N days without anyone entering and delete them for good after M days archived. 0 turns off each step; it comes turned off. *See which projects it affects* shows the list before saving. It is checked every hour while the server is running; *Apply now* does it at once. Projects with a training running or queued are not touched. From the console: `entrenamodelosml caducidad --revisar` and `entrenamodelosml caducidad`. The days in this tab are the server's: schools that set their own in *My school* use theirs.
 
 ## Backups
+
+![Backups](../img/guia/en/99-admin-copias.webp)
 
 A backup is a .zip in `<data>/copias/` with the database (a logical copy, table by table, valid for SQLite and MySQL) and the files of the projects and of the installed modules and exporters. It doesn't include caches, pretrained networks, logs or temporary files.
 
@@ -85,6 +99,8 @@ A backup is a .zip in `<data>/copias/` with the database (a logical copy, table 
 - **Restoring** only from the console, with the service stopped: `entrenamodelosml copia restaurar copia-YYYYMMDD-HHMMSS.zip`. It must be an empty installation (or `--forzar`, which deletes what is there). A backup from an earlier version is restored on a new installation: the schema is updated before loading the rows.
 
 ## Database
+
+![Migrating to MySQL or MariaDB](../img/guia/en/100-admin-bd.webp)
 
 With SQLite, the panel lets you migrate to MySQL or MariaDB:
 
@@ -101,6 +117,8 @@ With SQLite, the panel lets you migrate to MySQL or MariaDB:
 Do it when there are no classes: whatever changes during the copy doesn't go to MySQL. From the console: `entrenamodelosml migrar-bd "mysql+pymysql://emml:a-password@localhost/entrenamodelosml?charset=utf8mb4"` (with `--prefijo ml_` if needed).
 
 ## Audit log
+
+![Audit log of the whole installation](../img/guia/en/101-admin-auditoria.webp)
 
 What each user has done, when and from which IP address. The administration sees the whole installation; the head of a school, in *My school → Audit log*, only their school.
 

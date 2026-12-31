@@ -1,6 +1,8 @@
 # Guía rápida para el alumnado
 
-Vas a enseñar a un ordenador a reconocer cosas: frases, fotos o sonidos. No se programa: se le dan **ejemplos** y aprende de ellos. A eso que aprende lo llamamos **modelo**.
+Vas a enseñar a un ordenador a reconocer cosas: frases, fotos, sonidos o medidas de sensores. No se programa: se le dan **ejemplos** y aprende de ellos. A eso que aprende lo llamamos **modelo**.
+
+En la [guía visual](guia-visual.md#2-el-proyecto) puedes ver todas las pantallas.
 
 ## Entrar
 
@@ -8,7 +10,7 @@ Vas a enseñar a un ordenador a reconocer cosas: frases, fotos o sonidos. No se 
 2. En **Entrar en mi proyecto**, escribe el nombre del proyecto y su contraseña. No importan las mayúsculas ni las tildes del nombre.
 3. Si tu docente te ha dado un **código de grupo**, puedes crear tu propio proyecto en **Crear un proyecto nuevo**. Apunta bien el nombre y la contraseña: sin ellos no podrás volver a entrar.
 
-![Entrar en el proyecto](img/manual/10-entrar-proyecto.png)
+![Entrar en el proyecto](img/guia/es/01-portada.webp)
 
 Al entrar verás las instrucciones de tu docente. Puedes volver a leerlas con el botón **Instrucciones**.
 
@@ -18,7 +20,7 @@ Arriba tienes siempre los cuatro pasos. Puedes ir y volver entre ellos cuando qu
 
 ### 1. Datos: reúne ejemplos
 
-![Clases y ejemplos](img/manual/12-clases-imagen.png)
+![Clases y ejemplos](img/guia/es/11-datos-imagen.webp)
 
 - Crea una **clase** por cada cosa que quieras reconocer: «piedra», «papel», «tijera». Hacen falta al menos dos.
 - Añade **ejemplos** a cada clase:
@@ -32,15 +34,15 @@ Arriba tienes siempre los cuatro pasos. Puedes ir y volver entre ellos cuando qu
 
 ### 2. Generar modelo: entrena
 
-![Generar modelo](img/manual/13-generar-modelo.png)
+![Generar modelo](img/guia/es/30-generar-modelo.webp)
 
 1. Elige un algoritmo. Empieza por uno de **Para empezar**. En **¿Cómo aprende?** te explica qué hace.
 2. Pulsa **Entrenar**. Verás cuánto falta; si hay otros proyectos entrenando, esperarás tu turno.
-3. Al terminar aparece tu modelo en **Modelos del proyecto**. Abre su **ficha** (el icono de las barras) para ver qué tal acierta y qué clases confunde.
+3. Al terminar aparece tu modelo en **Modelos del proyecto**. Abre su **ficha** (el icono de las barras) para ver qué tal acierta, qué clases confunde y cómo decide.
 
 ### 3. Pruebas: ¿lo ha aprendido?
 
-![Pruebas](img/manual/17-pruebas-imagen.png)
+![Pruebas](img/guia/es/51-pruebas-imagen.webp)
 
 Prueba con ejemplos **nuevos**, que el modelo no haya visto: una foto distinta, otra voz, una frase inventada, una fila medida de nuevo. Mira la clase que elige y lo seguro que está (el porcentaje).
 
@@ -52,9 +54,9 @@ Lo que pruebas aquí no se guarda en el proyecto.
 
 ### 4. Descargas: llévatelo
 
-Elige el modelo y descárgalo para lo que vayas a usar: **TurboWarp**, **App Inventor**, una **placa** (ESP32 o Arduino), **MicroPython**, **Python** o una **página web**. El botón **Instrucciones** te dice cómo usarlo. Funciona sin internet.
+Elige el modelo y descárgalo para lo que vayas a usar: **TurboWarp**, **App Inventor**, una **placa** (ESP32, Arduino, micro:bit o CyberPi), **MicroPython**, **Python** o una **página web**. El botón **Instrucciones** te dice cómo usarlo. Funciona sin internet.
 
-![Descargas](img/manual/19-descargas.png)
+![Descargas](img/guia/es/60-descargas.webp)
 
 ## Si algo no va
 

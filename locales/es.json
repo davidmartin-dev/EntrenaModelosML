@@ -599,6 +599,7 @@
   "perfil.perfil": "Perfil",
   "perfil.personalizado": "Personalizado",
   "perfil.recomendado": "Para este servidor se recomienda el perfil {perfil} con {trabajadores} trabajadores.",
+  "perfil.recursos": "Perfil de recursos",
   "perfil.titulo": "Mi perfil",
   "perfil.usar_recomendado": "Usar lo recomendado",
   "pie.acerca": "Acerca de EntrenaModelosML",

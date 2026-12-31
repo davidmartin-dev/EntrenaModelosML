@@ -1,0 +1,7 @@
+{
+  "name": "documentos-entrenamodelosml",
+  "private": true,
+  "type": "module",
+  "description": "Capturas y PDF de la documentación. No hace falta para usar la plataforma.",
+  "dependencies": { "marked": "^18.0.0", "marked-gfm-heading-id": "^4.1.0", "playwright": "^1.50.0" }
+}
