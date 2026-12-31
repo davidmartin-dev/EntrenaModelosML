@@ -2,7 +2,7 @@
 
 A micro:bit V2 can measure with its sensors and create the rows of a **Numbers (sensors)** project. The platform prepares the program for the board and you load it with [MakeCode](https://makecode.microbit.org). No coding is needed.
 
-![The “Record with micro:bit” window, in Spanish](../img/manual/28-microbit.png)
+![The “Record with micro:bit” window](../img/guia/en/21-microbit-una-placa.webp)
 
 ## With one board
 
@@ -31,6 +31,8 @@ One board measures and the other, connected to the computer, stores. The measuri
 2. Download both programs and load each one onto its board.
 3. Record with the buttons of the storing board. A cross on its display means nothing is arriving from the other one.
 4. Download the CSV from the storing board, as above. The rows are also sent over USB: in MakeCode, **Show data Device** and the button that saves the raw text. That `.txt` file can be imported too.
+
+![Recording with two micro:bit boards by radio](../img/guia/en/22-microbit-dos-placas.webp)
 
 ## What each sensor measures
 
@@ -73,7 +75,7 @@ The **micro:bit V2 (MakeCode)** exporter is another experimental module: the adm
 2. In makecode.microbit.org, press **Import**, **Import File** and choose the `.mkcd`. Connect the board and press **Download**.
 3. Use the board as you did when recording the rows. The screen shows the number of the class, or “?” if the model is not sure.
 
-![The project open in MakeCode](../img/manual/29-microbit-makecode.png)
+![The project open in MakeCode](../img/microbit-makecode.png)
 
 The board measures for one second, decides and measures again, with no computer or internet. The blocks are in the **My model** group:
 

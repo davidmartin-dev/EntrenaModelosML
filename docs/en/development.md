@@ -45,7 +45,6 @@ node tests/e2e/recorrido_fase3.mjs http://127.0.0.1:8000 capturas   # train, pau
 node tests/e2e/recorrido_fase4.mjs http://127.0.0.1:8000 capturas imagen_flores.zip   # image algorithms: MobileNet, neighbours and 96 px (needs the "redes" extra)
 node tests/e2e/recorrido_usabilidad.mjs http://127.0.0.1:8000 capturas imagen_flores.zip   # progress when importing/exporting .zip and "Learn more..."
 node tests/e2e/recorrido_fase6.mjs http://127.0.0.1:8000 capturas /tmp/conjuntos   # Downloads for the seven targets
-node tests/e2e/capturas_manual.mjs http://127.0.0.1:8000 docs/img/manual /tmp/conjuntos girasol.jpg   # manual screenshots (empty database; VIDEO_CAMARA=camara.y4m for the simulated camera)
 node tests/e2e/idiomas.mjs http://127.0.0.1:8000 capturas de,fr,it,pt   # the website in other languages: no keys on view and the translation notice (empty database)
 node tests/e2e/grupos.mjs http://127.0.0.1:8000 capturas   # close a group and move a project to another one (empty database)
 node tests/e2e/auditoria.mjs http://127.0.0.1:8000 capturas   # audit log, sortable tables, messages, cancel and version (empty database)
@@ -57,6 +56,8 @@ node tests/e2e/recorrido_fase5.mjs http://127.0.0.1:8000 capturas /tmp/conjuntos
 ```bash
 python ejemplos/preparar.py /tmp/conjuntos && python ejemplos/evaluar.py /tmp/conjuntos   # accuracy of each algorithm → ejemplos/RESULTADOS.md
 ```
+
+The screenshots of the visual guide, the PDF files and the translations of the documentation are made with the tools in `herramientas/documentos/`: see [Translating the platform](translating.md#manuals).
 
 ## Roles and access
 

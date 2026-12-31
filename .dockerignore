@@ -10,3 +10,7 @@ node_modules
 *.egg-info
 config.toml
 docker/.env
+# La imagen no necesita los PDF ni las capturas de la documentación
+docs/pdf
+docs/historico
+docs/img

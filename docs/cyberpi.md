@@ -2,7 +2,7 @@
 
 Una CyberPi de Makeblock puede medir con sus sensores y crear las filas de un proyecto de **Números (sensores)**. Sirve con la placa sola o con cualquier combinación de módulos: eliges los que tengas. La plataforma prepara el programa y tú lo cargas con [mBlock](https://ide.mblock.cc). No hace falta programar. Después, [llevas el modelo entrenado a la placa](#llevar-el-modelo-a-la-placa).
 
-![Ventana «Registrar con CyberPi»](img/manual/30-cyberpi.png)
+![Ventana «Registrar con CyberPi»](img/guia/es/23-cyberpi.webp)
 
 Necesitas Chrome o Edge en un ordenador y el cable USB, que tiene que estar conectado mientras grabas.
 

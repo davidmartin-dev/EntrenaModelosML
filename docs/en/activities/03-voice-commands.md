@@ -4,7 +4,7 @@
 
 **Level:** 4th ESO, Bachillerato or vocational training (ages 15-18) · **Duration:** 3 or 4 sessions of 50 minutes · **Grouping:** teams of 3 · **Project type:** sounds
 
-Each team trains a model that recognises four voice commands and silence, and uses it to move a TurboWarp character or, with more time, an ESP32-S3 board with a microphone. It is the most demanding of the three: sounds vary a lot (voices, distance, noise) and the "background" class is essential.
+Each team trains a model that recognises four voice commands and silence, and uses it to move a TurboWarp character or, with more time, an ESP32-S3 board with a microphone. It is the most demanding of the first three: sounds vary a lot (voices, distance, noise) and the "background" class is essential.
 
 ## Objectives
 

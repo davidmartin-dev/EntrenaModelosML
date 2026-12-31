@@ -4,7 +4,7 @@
 
 The Arduino UNO R4 WiFi, with the expansion board and the modules of the school kit, can measure and create the rows of a **Numbers (sensors)** project. No programming is needed. The rows are stored on the board, so you can measure away from the computer.
 
-![The “Record with the Arduino kit” window, in Spanish](../img/manual/31-kit-arduino.png)
+![The “Record with the Arduino kit” window](../img/guia/en/24-kit-arduino.webp)
 
 You need a computer with the [Arduino IDE](https://www.arduino.cc/en/software), Chrome or Edge, and a USB data cable.
 
@@ -29,6 +29,8 @@ There are [four activities ready to use](activities/kit-arduino/README.md) for s
 7. Press **Save CSV**. In the project, press **Import** and choose that file. Each row goes to its class.
 
 The modules in the table are optional. If you do not have the potentiometer or the push button, **untick them** when downloading: an unconnected button can give false presses. The matrix on the board itself shows the number of the class, and a cross if a sensor is missing.
+
+![Board data reader](../img/guia/en/25-lector-placa.webp)
 
 ## Measuring away from the computer
 
@@ -97,7 +99,7 @@ Every second, the matrix shows the class number, or a question mark if the confi
 
 ### Checking that it answers like the platform
 
-![Page showing what the board recognises, in Spanish](../img/manual/32-kit-arduino-modelo.png)
+![Page showing what the board recognises](../img/guia/en/65-placa-reconoce.webp)
 
 1. Open the `lector.html` of that download and connect the board. You will see the class, the percentages and the measurements.
 2. Move the board or change what it measures for a minute and save the CSV. It contains the class the board has chosen.

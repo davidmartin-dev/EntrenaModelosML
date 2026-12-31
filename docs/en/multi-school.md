@@ -20,6 +20,8 @@ With a single school none of this is needed: the platform works as in 1.0 and no
 | Teacher | Their groups and projects |
 | Students | Their project |
 
+![Schools](../img/guia/en/93-admin-centros.webp)
+
 ## Before you start
 
 - **Someone responsible for the server.** The administration has access to the data of every school. Agree in writing who that is, which data is kept and for how long, and review the *Terms and privacy* page (in `locales/paginas/terminos.<language>.md`) so that it names the data controller.
@@ -36,6 +38,8 @@ With a single school none of this is needed: the platform works as in 1.0 and no
 6. **Turn on the daily full backup** (*Administration → Backups*). The heads' backups only cover their school and don't replace this one.
 
 ## Step by step (head of school)
+
+![The school's accounts and projects](../img/guia/en/81-centro-cuentas.webp)
 
 1. Sign in with your account and change the password (*My profile*).
 2. **Add your teachers** in *My school → Accounts and projects*.

@@ -4,6 +4,8 @@
 
 The micro:bit V2, with its expansion board and the modules of the school kit, can measure and create the rows of a **Numbers (sensors)** project. No programming is needed. You can mix the modules of the kit with the sensors already on the board.
 
+![The “Record with the micro:bit kit” window](../img/guia/en/26-kit-microbit.webp)
+
 You need a computer with Chrome or Edge, a USB data cable and the batteries of the expansion board. If you only want the board's own sensors, [Record with micro:bit](microbit.md) also works.
 
 There are [five activities ready to use](activities/kit-microbit/README.md) for secondary school.
@@ -112,7 +114,7 @@ They use the pins the sensors leave free, so they change from one project to ano
 
 ### Checking that it answers like the platform
 
-![Page showing what the board recognises, in Spanish](../img/manual/34-kit-microbit-modelo.png)
+![Page showing what the board recognises](../img/guia/en/65-placa-reconoce.webp)
 
 1. Close the MakeCode tab, open the `lector.html` of that download and connect the board. You will see the class, the percentages and the measurements.
 2. Change what the sensors measure for a minute and save the CSV. It contains the class the board has chosen.

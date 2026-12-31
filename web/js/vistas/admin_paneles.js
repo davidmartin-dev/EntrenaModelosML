@@ -292,7 +292,7 @@ export function panelServidor() {
       <div id="tabla-trabajadores"></div>
     </section>
     <section class="tarjeta">
-      <h2 data-i18n="perfil.titulo"></h2>
+      <h2 data-i18n="perfil.recursos"></h2>
       <p class="ayuda" id="perfil-recomendado"></p>
       <form id="f-perfil" class="formulario rejilla-campos">
         <label><span data-i18n="perfil.perfil"></span><select name="perfil">

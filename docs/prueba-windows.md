@@ -1,6 +1,6 @@
 # Prueba rápida en Windows
 
-**Castellano** · [English](prueba-windows.en.md) · [Galego](prueba-windows.gl.md) · [Euskara](prueba-windows.eu.md) · [Català](prueba-windows.ca.md)
+**Castellano** · [Català](ca/windows-trial.md) · [Euskara](eu/windows-trial.md) · [Galego](gl/windows-trial.md) · [English](en/windows-trial.md) · [Deutsch](de/windows-trial.md) · [Français](fr/windows-trial.md) · [Italiano](it/windows-trial.md) · [Português](pt/windows-trial.md)
 
 > **Esto es un mecanismo de prueba, no una instalación.** Sirve para conocer la plataforma en un PC con Windows y probarla una persona sola, en ese mismo equipo. Para usarla con una clase hay que instalarla en un servidor Linux: [instalación clásica](instalacion-clasica.md) o [con Docker](instalacion-docker.md).
 

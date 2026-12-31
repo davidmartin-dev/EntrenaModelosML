@@ -2,7 +2,7 @@
 
 Una micro:bit V2 puede medir con sus sensores y crear las filas de un proyecto de **Números (sensores)**. La plataforma prepara el programa de la placa y tú lo cargas con [MakeCode](https://makecode.microbit.org). No hace falta programar.
 
-![Ventana «Registrar con micro:bit»](img/manual/28-microbit.png)
+![Ventana «Registrar con micro:bit»](img/guia/es/21-microbit-una-placa.webp)
 
 ## Con una placa
 
@@ -31,6 +31,8 @@ Una placa mide y la otra, conectada al ordenador, guarda. La que mide puede ir e
 2. Descarga los dos programas y carga cada uno en su placa.
 3. Graba con los botones de la placa que guarda. Una equis en su pantalla indica que no llega nada de la otra.
 4. Descarga el CSV de la placa que guarda, como en el caso anterior. Las filas también salen por USB: en MakeCode, **Mostrar datos del dispositivo** y el botón de guardar el texto en bruto. Ese archivo `.txt` también se puede importar.
+
+![Registrar con dos micro:bit por radio](img/guia/es/22-microbit-dos-placas.webp)
 
 ## Qué mide cada sensor
 
@@ -73,7 +75,7 @@ El exportador **micro:bit V2 (MakeCode)** es otro módulo experimental: el admin
 2. En makecode.microbit.org, pulsa **Importar**, **Importar archivo** y elige el `.mkcd`. Conecta la placa y pulsa **Descargar**.
 3. Usa la placa como al grabar las filas. La pantalla muestra el número de la clase, o «?» si el modelo no está seguro.
 
-![El proyecto abierto en MakeCode](img/manual/29-microbit-makecode.png)
+![El proyecto abierto en MakeCode](img/microbit-makecode.png)
 
 La placa mide un segundo, decide y vuelve a medir, sin ordenador ni internet. Los bloques están en el grupo **Mi modelo**:
 

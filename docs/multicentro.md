@@ -18,6 +18,8 @@ Con un solo centro no hace falta nada de esto: la plataforma funciona como en la
 | Docente | Sus grupos y proyectos |
 | Alumnado | Su proyecto |
 
+![Centros](img/guia/es/93-admin-centros.webp)
+
 ## Antes de empezar
 
 - **Un responsable del servidor.** La administración tiene acceso a los datos de todos los centros. Acordad por escrito quién es, qué datos se guardan y durante cuánto tiempo, y revisad la página de *Términos y privacidad* (en `locales/paginas/terminos.es.md`) para que diga quién es el responsable del tratamiento.
@@ -34,6 +36,8 @@ Con un solo centro no hace falta nada de esto: la plataforma funciona como en la
 6. **Activa la copia diaria completa** (*Administración → Copias*). Las copias de la dirección son solo de su centro y no sustituyen a esta.
 
 ## Paso a paso (dirección)
+
+![Cuentas y proyectos del centro](img/guia/es/81-centro-cuentas.webp)
 
 1. Entra con tu cuenta y cambia la contraseña (*Mi perfil*).
 2. **Da de alta a tus docentes** en *Mi centro → Cuentas y proyectos*.

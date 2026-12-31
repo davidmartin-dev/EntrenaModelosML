@@ -90,8 +90,37 @@ It leaves one `recursos/aix/entrenamodelosml-<language>.aix` for each `locales/<
 
 ## Manuals
 
-The manuals are maintained in Spanish and English only. The English version is in `docs/en/`, with English file names; each file links to its original and, if they differ, the Spanish one is the reference. See the table of equivalences in [traducir.md](../traducir.md#manuales).
+The **user documentation** (visual guide, teacher manual, student guide, activities, board guides, installation, administration, several schools, upgrading and the Windows trial) is available in the nine languages, with its screenshots and PDF files. The **development** documentation is in Spanish and English, and the generated references (`tecnica/api.md`, `tecnica/modelo-datos.md`) and the ADRs are in Spanish only. If two versions differ, the Spanish one is the reference.
 
-The generated references (`tecnica/api.md`, `tecnica/modelo-datos.md`) and the ADRs stay in Spanish only. The screenshots are the Spanish ones (`docs/img/manual/`).
+The originals are in `docs/`; the translations are in `docs/<language>/`, with English file names (`manual-docente.md` is `fr/teacher-manual.md`). The full list is `DOCUMENTOS`, in `herramientas/documentos/traducciones.py`.
 
-Whoever changes a Spanish manual should change the English version in the same pull request too, or say in it that it is still pending.
+- **English** (`docs/en/`) is written by hand: whoever changes a Spanish document changes the English one too in the same pull request, or says in it that it is still pending.
+- **The other seven** are assembled from a translation memory, `herramientas/documentos/memoria/<language>.json`, which keeps every paragraph, cell and caption. **Do not edit the `.md` files in those folders:** they are written again each time they are assembled.
+
+### Translating what has changed
+
+```bash
+cd herramientas/documentos
+python3 traducciones.py pendientes fr -o pendientes.txt   # one segment per line: number|Spanish text
+cp pendientes.txt fr.txt                                  # in fr.txt, translate what follows each number
+python3 traducciones.py importar fr fr.txt pendientes.txt
+python3 traducciones.py montar fr                         # writes docs/fr/
+python3 traducciones.py comprobar                         # fails if anything is missing in any language
+```
+
+In the segments, the target of each link is a number, `[text](1)`, and must be kept. Text between backticks is not translated either.
+
+### Correcting a translation
+
+These translations were made with artificial intelligence too. To correct a sentence, find it in `memoria/<language>.json`, change the text on the right and assemble that language again. You can also open a GitHub issue with the sentence and the correction.
+
+### Screenshots and PDF files
+
+```bash
+npm install                                               # the first time, in herramientas/documentos
+node capturas.mjs http://127.0.0.1:8070 conjuntos paquetes trabajo todos   # docs/img/guia/<language>/
+node pdf.mjs todos                                        # docs/pdf/<language>/
+node pdf.mjs fr guia-visual,manual-docente                # only some of them
+```
+
+`capturas.mjs` needs a server with an empty database; its header explains how to prepare it. `pdf.mjs` ends with a warning if a link or an image does not exist. The documentation of previous versions is archived with `historico.sh` (see the [archive](../historico/README.md)).

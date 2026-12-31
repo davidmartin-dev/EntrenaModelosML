@@ -2,7 +2,7 @@
 
 La Arduino UNO R4 WiFi, con la placa de expansión y los módulos del kit escolar, puede medir y crear las filas de un proyecto de **Números (sensores)**. No hace falta programar. Las filas se guardan en la placa, así que se puede medir lejos del ordenador.
 
-![Ventana «Registrar con el kit de Arduino»](img/manual/31-kit-arduino.png)
+![Ventana «Registrar con el kit de Arduino»](img/guia/es/24-kit-arduino.webp)
 
 Necesitas un ordenador con el [IDE de Arduino](https://www.arduino.cc/en/software), Chrome o Edge y un cable USB de datos.
 
@@ -27,6 +27,8 @@ Hay [cuatro actividades preparadas](actividades/kit-arduino/README.md) para ESO 
 7. Pulsa **Guardar CSV**. En el proyecto, pulsa **Importar** y elige ese archivo. Cada fila va a su clase.
 
 Los módulos de la tabla son opcionales. Si no tienes el potenciómetro o el pulsador, **desmárcalos** al descargar: un pulsador sin conectar puede dar pulsaciones falsas. La matriz de la propia placa enseña el número de la clase, y un aspa si falta un sensor.
+
+![Lector de datos de la placa](img/guia/es/25-lector-placa.webp)
 
 ## Medir lejos del ordenador
 
@@ -95,7 +97,7 @@ Al principio del programa está **tu parte**:
 
 ### Comprobar que responde igual que la plataforma
 
-![Página que enseña lo que reconoce la placa](img/manual/32-kit-arduino-modelo.png)
+![Página que enseña lo que reconoce la placa](img/guia/es/65-placa-reconoce.webp)
 
 1. Abre el `lector.html` de esa descarga y conecta la placa. Verás la clase, los porcentajes y las medidas.
 2. Mueve la placa o cambia lo que mide durante un minuto y guarda el CSV. Lleva la clase que ha elegido la placa.

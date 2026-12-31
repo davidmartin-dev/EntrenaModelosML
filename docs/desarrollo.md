@@ -42,7 +42,6 @@ node tests/e2e/recorrido_fase3.mjs http://127.0.0.1:8000 capturas   # entrenar, 
 node tests/e2e/recorrido_fase4.mjs http://127.0.0.1:8000 capturas imagen_flores.zip   # algoritmos de imagen: MobileNet, vecinos y 96 px (necesita el extra «redes»)
 node tests/e2e/recorrido_usabilidad.mjs http://127.0.0.1:8000 capturas imagen_flores.zip   # progreso al importar/exportar .zip y «Saber más...»
 node tests/e2e/recorrido_fase6.mjs http://127.0.0.1:8000 capturas /tmp/conjuntos   # Descargas de los siete destinos
-node tests/e2e/capturas_manual.mjs http://127.0.0.1:8000 docs/img/manual /tmp/conjuntos girasol.jpg   # capturas del manual (base de datos vacía; VIDEO_CAMARA=camara.y4m para la cámara simulada)
 node tests/e2e/idiomas.mjs http://127.0.0.1:8000 capturas de,fr,it,pt   # la web en otros idiomas: sin claves a la vista y con el aviso de traducción (base de datos vacía)
 SALIDA=capturas node tests/e2e/microbit.mjs   # Registrar con micro:bit y CSV con columna «clase» (base de datos vacía, puerto 8060)
 SALIDA=capturas node tests/e2e/cyberpi.mjs [datos.csv]   # Registrar con CyberPi, lector con un puerto simulado y entrenamiento (base de datos vacía, puerto 8060, con trabajadores)
@@ -62,6 +61,8 @@ node tests/e2e/recorrido_fase5.mjs http://127.0.0.1:8000 capturas /tmp/conjuntos
 ```bash
 python ejemplos/preparar.py /tmp/conjuntos && python ejemplos/evaluar.py /tmp/conjuntos   # exactitud de cada algoritmo → ejemplos/RESULTADOS.md
 ```
+
+Las capturas de la guía visual, los PDF y las traducciones de la documentación se hacen con las herramientas de `herramientas/documentos/`: ver [Traducir la plataforma](traducir.md#manuales).
 
 ## Roles y acceso
 

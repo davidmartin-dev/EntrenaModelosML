@@ -15,6 +15,12 @@ def test_herramienta_comprobar():
     assert r.returncode == 0, r.stdout + r.stderr
 
 
+def test_documentacion_montada():
+    r = subprocess.run([sys.executable, str(RAIZ / "herramientas" / "documentos" / "traducciones.py"), "comprobar"],
+                       capture_output=True, text=True, cwd=RAIZ)
+    assert r.returncode == 0, r.stdout + r.stderr
+
+
 def test_nueve_idiomas_y_estado_de_revision():
     idiomas = {i["codigo"]: i for i in idiomas_interfaz(RAIZ / "locales")}
     assert set(idiomas) == {"es", "en", "ca", "eu", "gl", "de", "fr", "it", "pt"}

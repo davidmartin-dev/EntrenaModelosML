@@ -599,6 +599,7 @@
   "perfil.perfil": "Profil",
   "perfil.personalizado": "Eigenes",
   "perfil.recomendado": "Für diesen Server wird das Profil {perfil} mit {trabajadores} Workern empfohlen.",
+  "perfil.recursos": "Ressourcenprofil",
   "perfil.titulo": "Mein Profil",
   "perfil.usar_recomendado": "Empfehlung übernehmen",
   "pie.acerca": "Über EntrenaModelosML",
